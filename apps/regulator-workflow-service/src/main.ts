@@ -1,0 +1,504 @@
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { createTenantMiddleware } from '@buffrsandbox/auth';
+
+@Controller()
+class AppController {
+  @Get('health')
+  health() {
+    return { status: 'ok', service: 'regulator-workflow-service', port: 3003 };
+  }
+
+  @Get()
+  async list() {
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT id, code, name, jurisdiction, contact_email, status
+       FROM regulators
+       WHERE org_id = $1 AND deleted_at IS NULL
+       ORDER BY code`,
+      [PLATFORM_OPERATOR_ORG_ID],
+    );
+    return { regulators: rows };
+  }
+
+  @Get('directives')
+  async directives(@Query('status') status?: string, @Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    const { rows } = status
+      ? await pool.query(
+          `SELECT id, application_id, regulator_id, action, status, body, due_at, created_at
+           FROM regulator_directives
+           WHERE org_id = $1 AND status = $2 AND deleted_at IS NULL
+           ORDER BY created_at DESC`,
+          [orgId || PLATFORM_OPERATOR_ORG_ID, status],
+        )
+      : await pool.query(
+          `SELECT id, application_id, regulator_id, action, status, body, due_at, created_at
+           FROM regulator_directives
+           WHERE org_id = $1 AND deleted_at IS NULL
+           ORDER BY created_at DESC`,
+          [orgId || PLATFORM_OPERATOR_ORG_ID],
+        );
+    return { directives: rows };
+  }
+
+  @Post('directives')
+  async createDirective(
+    @Body() body: { application_id?: string; regulator_id: string; action: string; body: string; due_at?: string },
+    @Headers('x-org-id') orgId?: string,
+  ) {
+    const pool = getPool();
+    const id = randomUUID();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    await pool.query(
+      `INSERT INTO regulator_directives (id, org_id, application_id, regulator_id, action, status, body, due_at)
+       VALUES ($1, $2, $3, $4, $5, 'OPEN', $6, $7)`,
+      [id, org, body.application_id || null, body.regulator_id, body.action, body.body, body.due_at || null],
+    );
+    await pool.query(
+      `INSERT INTO regulator_directive_status_log (status_log_id, org_id, directive_id, old_status, new_status, reason)
+       VALUES ($1, $2, $3, NULL, 'OPEN', 'created')`,
+      [randomUUID(), org, id],
+    );
+    return { id, status: 'OPEN' };
+  }
+
+  @Post('directives/:id/acknowledge')
+  async acknowledgeDirective(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+    return this.transitionDirective(id, 'OPEN', 'ACKNOWLEDGED', orgId);
+  }
+
+  @Post('directives/:id/close')
+  async closeDirective(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+    return this.transitionDirective(id, 'ACKNOWLEDGED', 'CLOSED', orgId);
+  }
+
+  private async transitionDirective(id: string, from: string, to: string, orgId?: string) {
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const current = await pool.query(`SELECT status FROM regulator_directives WHERE id = $1`, [id]);
+    if (current.rowCount === 0) {
+      return { error: 'directive_not_found' };
+    }
+    if (current.rows[0].status !== from) {
+      return { error: 'invalid_transition', current_status: current.rows[0].status, expected: from };
+    }
+    await pool.query(
+      `INSERT INTO regulator_directive_status_log (status_log_id, org_id, directive_id, old_status, new_status, reason)
+       VALUES ($1, $2, $3, $4, $5, 'transition')`,
+      [randomUUID(), org, id, from, to],
+    );
+    await pool.query(`UPDATE regulator_directives SET status = $1, updated_at = now() WHERE id = $2`, [to, id]);
+    return { id, status: to };
+  }
+
+  @Get('meetings')
+  async meetings(@Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT id, title, status, scheduled_at, action_items
+       FROM committee_meetings
+       WHERE org_id = $1 AND deleted_at IS NULL
+       ORDER BY scheduled_at DESC`,
+      [orgId || PLATFORM_OPERATOR_ORG_ID],
+    );
+    return { meetings: rows };
+  }
+
+  @Post('meetings')
+  async createMeeting(@Body() body: { title: string; scheduled_at: string }, @Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    const id = randomUUID();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    await pool.query(
+      `INSERT INTO committee_meetings (id, org_id, title, status, scheduled_at)
+       VALUES ($1, $2, $3, 'SCHEDULED', $4)`,
+      [id, org, body.title, body.scheduled_at],
+    );
+    await pool.query(
+      `INSERT INTO committee_meeting_status_log (status_log_id, org_id, meeting_id, old_status, new_status, reason)
+       VALUES ($1, $2, $3, NULL, 'SCHEDULED', 'created')`,
+      [randomUUID(), org, id],
+    );
+    return { id, status: 'SCHEDULED' };
+  }
+
+  @Post('meetings/:id/cancel')
+  async cancelMeeting(@Param('id') id: string, @Body() body: { reason?: string }, @Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const current = await pool.query(`SELECT status FROM committee_meetings WHERE id = $1`, [id]);
+    if (current.rowCount === 0) {
+      return { error: 'meeting_not_found' };
+    }
+    if (current.rows[0].status !== 'SCHEDULED') {
+      return { error: 'invalid_transition', current_status: current.rows[0].status, expected: 'SCHEDULED' };
+    }
+    await pool.query(
+      `INSERT INTO committee_meeting_status_log (status_log_id, org_id, meeting_id, old_status, new_status, reason)
+       VALUES ($1, $2, $3, 'SCHEDULED', 'CANCELLED', $4)`,
+      [randomUUID(), org, id, body.reason || null],
+    );
+    await pool.query(
+      `UPDATE committee_meetings SET status = 'CANCELLED', cancelled_at = now(), cancellation_reason = $1, updated_at = now() WHERE id = $2`,
+      [body.reason || null, id],
+    );
+    return { id, status: 'CANCELLED' };
+  }
+
+  @Get('fmi/authorisations')
+  async listFmiAuthorisations(@Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    try {
+      const { rows } = await pool.query(
+        `SELECT id, applicant_name, system_code, status, metadata, created_at
+         FROM fmi_authorisation_applications
+         WHERE org_id = $1 AND deleted_at IS NULL
+         ORDER BY created_at DESC`,
+        [orgId || PLATFORM_OPERATOR_ORG_ID],
+      );
+      return { applications: rows, note: 'PSD-6 sandbox artefacts; never auto-licence' };
+    } catch {
+      return { applications: [], note: 'fmi_schema_pending' };
+    }
+  }
+
+  @Post('fmi/authorisations')
+  async createFmiAuthorisation(
+    @Body() body: { applicant_name: string; system_code: string; metadata?: Record<string, unknown> },
+    @Headers('x-org-id') orgId?: string,
+  ) {
+    if (!body.applicant_name || !body.system_code) {
+      return { error: 'applicant_name_and_system_code_required' };
+    }
+    const pool = getPool();
+    const id = randomUUID();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    await pool.query(
+      `INSERT INTO fmi_authorisation_applications (id, org_id, applicant_name, system_code, status, metadata)
+       VALUES ($1, $2, $3, $4, 'DRAFT', $5)`,
+      [id, org, body.applicant_name, body.system_code, JSON.stringify(body.metadata || {})],
+    );
+    await pool.query(
+      `INSERT INTO fmi_authorisation_application_status_log
+         (status_log_id, org_id, application_id, old_status, new_status, reason)
+       VALUES ($1, $2, $3, NULL, 'DRAFT', 'created')`,
+      [randomUUID(), org, id],
+    );
+    return { id, status: 'DRAFT', note: 'PSD-6; exit never auto-authorises PSO/PSP' };
+  }
+
+  @Post('fmi/authorisations/:id/submit')
+  async submitFmiAuthorisation(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+    return this.transitionFmiAuth(id, 'DRAFT', 'SUBMITTED', orgId);
+  }
+
+  @Post('fmi/authorisations/:id/review')
+  async reviewFmiAuthorisation(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+    return this.transitionFmiAuth(id, 'SUBMITTED', 'UNDER_REVIEW', orgId);
+  }
+
+  @Post('fmi/authorisations/:id/sandbox-approve')
+  async sandboxApproveFmiAuthorisation(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+    return this.transitionFmiAuth(id, 'UNDER_REVIEW', 'APPROVED_SANDBOX', orgId);
+  }
+
+  private async transitionFmiAuth(id: string, from: string, to: string, orgId?: string) {
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const current = await pool.query(
+      `SELECT status FROM fmi_authorisation_applications WHERE id = $1 AND deleted_at IS NULL`,
+      [id],
+    );
+    if (current.rowCount === 0) return { error: 'application_not_found' };
+    if (current.rows[0].status !== from) {
+      return { error: 'invalid_transition', current_status: current.rows[0].status, expected: from };
+    }
+    await pool.query(
+      `INSERT INTO fmi_authorisation_application_status_log
+         (status_log_id, org_id, application_id, old_status, new_status, reason)
+       VALUES ($1, $2, $3, $4, $5, 'transition')`,
+      [randomUUID(), org, id, from, to],
+    );
+    await pool.query(
+      `UPDATE fmi_authorisation_applications SET status = $1, updated_at = now() WHERE id = $2`,
+      [to, id],
+    );
+    return { id, status: to, note: to === 'APPROVED_SANDBOX' ? 'sandbox_only_not_live_licence' : undefined };
+  }
+
+  @Get('fmi/designations')
+  async listFmiDesignations(@Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    try {
+      const { rows } = await pool.query(
+        `SELECT id, system_code, status, metadata, created_at
+         FROM fmi_designations
+         WHERE org_id = $1 AND deleted_at IS NULL
+         ORDER BY system_code`,
+        [orgId || PLATFORM_OPERATOR_ORG_ID],
+      );
+      return { designations: rows, note: 'PSD-13 sandbox config only' };
+    } catch {
+      return { designations: [], note: 'fmi_schema_pending' };
+    }
+  }
+
+  @Get('fmi/penalties')
+  async listFmiPenalties(@Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    try {
+      const { rows } = await pool.query(
+        `SELECT id, subject_name, status, amount, currency_code, body, created_at
+         FROM fmi_penalty_notices
+         WHERE org_id = $1 AND deleted_at IS NULL
+         ORDER BY created_at DESC`,
+        [orgId || PLATFORM_OPERATOR_ORG_ID],
+      );
+      return { penalties: rows, note: 'PSD-8 administrative penalties (not STP)' };
+    } catch {
+      return { penalties: [], note: 'fmi_schema_pending' };
+    }
+  }
+
+  @Post('fmi/penalties')
+  async createFmiPenalty(
+    @Body()
+    body: {
+      subject_name: string;
+      body: string;
+      amount?: number;
+      currency_code?: string;
+      metadata?: Record<string, unknown>;
+    },
+    @Headers('x-org-id') orgId?: string,
+  ) {
+    if (!body.subject_name || !body.body) {
+      return { error: 'subject_name_and_body_required' };
+    }
+    const pool = getPool();
+    const id = randomUUID();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    await pool.query(
+      `INSERT INTO fmi_penalty_notices
+         (id, org_id, subject_name, status, amount, currency_code, body, metadata)
+       VALUES ($1, $2, $3, 'ISSUED', $4, $5, $6, $7)`,
+      [
+        id,
+        org,
+        body.subject_name,
+        body.amount ?? null,
+        body.currency_code || 'NAD',
+        body.body,
+        JSON.stringify({ ...(body.metadata || {}), psd: 'PSD-8' }),
+      ],
+    );
+    return { id, status: 'ISSUED' };
+  }
+
+  @Post('fmi/eft-attestations')
+  async createEftAttestation(
+    @Body() body: { participant_code: string; metadata?: Record<string, unknown> },
+    @Headers('x-org-id') orgId?: string,
+  ) {
+    if (!body.participant_code) return { error: 'participant_code_required' };
+    const id = randomUUID();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    await getPool().query(
+      `INSERT INTO fmi_eft_conduct_attestations (id, org_id, participant_code, metadata)
+       VALUES ($1, $2, $3, $4)`,
+      [id, org, body.participant_code, JSON.stringify({ ...(body.metadata || {}), psd: 'PSD-9' })],
+    );
+    return { id, psd: 'PSD-9' };
+  }
+
+  @Post('fmi/stp-attestations')
+  async createStpAttestation(
+    @Body() body: { participant_code: string; metadata?: Record<string, unknown> },
+    @Headers('x-org-id') orgId?: string,
+  ) {
+    if (!body.participant_code) return { error: 'participant_code_required' };
+    const id = randomUUID();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    await getPool().query(
+      `INSERT INTO fmi_stp_attestations (id, org_id, participant_code, metadata)
+       VALUES ($1, $2, $3, $4)`,
+      [
+        id,
+        org,
+        body.participant_code,
+        JSON.stringify({ ...(body.metadata || {}), note: 'operational_stp_not_psd8' }),
+      ],
+    );
+    return { id, note: 'STP is operational attestation — not PSD-8' };
+  }
+
+  @Get('fmi/pfmi-assessments')
+  async listPfmi(@Headers('x-org-id') orgId?: string) {
+    try {
+      const { rows } = await getPool().query(
+        `SELECT id, system_code, title, hitl_published, metadata, created_at
+         FROM fmi_pfmi_self_assessments
+         WHERE org_id = $1 AND deleted_at IS NULL
+         ORDER BY created_at DESC`,
+        [orgId || PLATFORM_OPERATOR_ORG_ID],
+      );
+      return { assessments: rows, note: 'HITL required; never auto-publish' };
+    } catch {
+      return { assessments: [], note: 'fmi_schema_pending' };
+    }
+  }
+
+  @Post('fmi/pfmi-assessments')
+  async createPfmi(
+    @Body() body: { system_code: string; title: string; metadata?: Record<string, unknown> },
+    @Headers('x-org-id') orgId?: string,
+  ) {
+    if (!body.system_code || !body.title) return { error: 'system_code_and_title_required' };
+    const id = randomUUID();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    await getPool().query(
+      `INSERT INTO fmi_pfmi_self_assessments (id, org_id, system_code, title, hitl_published, metadata)
+       VALUES ($1, $2, $3, $4, false, $5)`,
+      [id, org, body.system_code, body.title, JSON.stringify(body.metadata || {})],
+    );
+    return { id, hitl_published: false };
+  }
+
+  @Get('fmi/compliance-summary')
+  async fmiComplianceSummary(@Headers('x-org-id') orgId?: string) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const pool = getPool();
+    try {
+      const [auth, des, pen, eft, stp, pfmi] = await Promise.all([
+        pool.query(
+          `SELECT status, count(*)::int AS n FROM fmi_authorisation_applications
+           WHERE org_id = $1 AND deleted_at IS NULL GROUP BY status`,
+          [org],
+        ),
+        pool.query(
+          `SELECT status, count(*)::int AS n FROM fmi_designations
+           WHERE org_id = $1 AND deleted_at IS NULL GROUP BY status`,
+          [org],
+        ),
+        pool.query(
+          `SELECT count(*)::int AS n FROM fmi_penalty_notices
+           WHERE org_id = $1 AND deleted_at IS NULL`,
+          [org],
+        ),
+        pool.query(
+          `SELECT count(*)::int AS n FROM fmi_eft_conduct_attestations
+           WHERE org_id = $1 AND deleted_at IS NULL`,
+          [org],
+        ),
+        pool.query(
+          `SELECT count(*)::int AS n FROM fmi_stp_attestations
+           WHERE org_id = $1 AND deleted_at IS NULL`,
+          [org],
+        ),
+        pool.query(
+          `SELECT count(*)::int AS n FROM fmi_pfmi_self_assessments
+           WHERE org_id = $1 AND deleted_at IS NULL AND hitl_published = true`,
+          [org],
+        ),
+      ]);
+      return {
+        psd_map: {
+          'PSD-6': 'authorisation_applications',
+          'PSD-8': 'administrative_penalties',
+          'PSD-9': 'eft_conduct_attestations',
+          'PSD-11': 'interchange_type_definitions',
+          'PSD-13': 'designations',
+        },
+        authorisations_by_status: auth.rows,
+        designations_by_status: des.rows,
+        penalty_notices: pen.rows[0]?.n ?? 0,
+        eft_attestations: eft.rows[0]?.n ?? 0,
+        stp_attestations: stp.rows[0]?.n ?? 0,
+        pfmi_hitl_published: pfmi.rows[0]?.n ?? 0,
+        note: 'Sandbox artefacts only; never auto-licence or auto-designate',
+      };
+    } catch {
+      return { error: 'fmi_schema_pending' };
+    }
+  }
+
+  @Get('gfin/shares')
+  async listGfinShares(@Headers('x-org-id') orgId?: string) {
+    const { rows } = await getPool().query(
+      `SELECT id, application_id, peer_jurisdiction, partner_regulator_code, mou_reference, status, metadata, created_at
+       FROM gfin_share_records
+       WHERE org_id = $1 AND deleted_at IS NULL
+       ORDER BY created_at DESC`,
+      [orgId || PLATFORM_OPERATOR_ORG_ID],
+    );
+    return { shares: rows };
+  }
+
+  @Post('gfin/shares')
+  async createGfinShare(
+    @Body()
+    body: {
+      application_id?: string;
+      peer_jurisdiction: string;
+      partner_regulator_code?: string;
+      mou_reference?: string;
+      metadata?: Record<string, unknown>;
+    },
+    @Headers('x-org-id') orgId?: string,
+  ) {
+    if (!body.peer_jurisdiction) return { error: 'peer_jurisdiction_required' };
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const id = randomUUID();
+    await getPool().query(
+      `INSERT INTO gfin_share_records
+         (id, org_id, application_id, peer_jurisdiction, partner_regulator_code, mou_reference, status, metadata)
+       VALUES ($1, $2, $3, $4, $5, $6, 'DRAFT', $7)`,
+      [
+        id,
+        org,
+        body.application_id || null,
+        body.peer_jurisdiction,
+        body.partner_regulator_code || null,
+        body.mou_reference || null,
+        JSON.stringify(body.metadata || {}),
+      ],
+    );
+    return { id, status: 'DRAFT', peer_jurisdiction: body.peer_jurisdiction };
+  }
+
+  @Post('gfin/shares/:id/share')
+  async publishGfinShare(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const current = await pool.query(
+      `SELECT status FROM gfin_share_records WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      [id, org],
+    );
+    if (current.rowCount === 0) return { error: 'gfin_share_not_found' };
+    if (current.rows[0].status !== 'DRAFT') {
+      return { error: 'invalid_transition', status: current.rows[0].status };
+    }
+    await pool.query(
+      `UPDATE gfin_share_records SET status = 'SHARED', updated_at = now() WHERE id = $1`,
+      [id],
+    );
+    return { id, status: 'SHARED' };
+  }
+}
+
+@Module({ controllers: [AppController] })
+class AppModule {}
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  app.enableCors();
+  app.use(createTenantMiddleware());
+  await app.listen(3003, '0.0.0.0');
+  console.log('regulator-workflow-service listening on 3003');
+}
+bootstrap();

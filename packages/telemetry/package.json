@@ -1,0 +1,10 @@
+{
+  "name": "@buffrsandbox/telemetry",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@buffrsandbox/db": "0.1.0"
+  }
+}

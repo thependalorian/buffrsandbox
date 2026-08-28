@@ -1,0 +1,95 @@
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { Controller, Get, Post, Body, Headers, Query, Module } from '@nestjs/common';
+import { randomUUID, createHash } from 'node:crypto';
+import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+
+@Controller()
+class AppController {
+  @Get('health')
+  health() {
+    return { status: 'ok', service: 'audit-service', port: 3012 };
+  }
+
+  @Post('events')
+  async append(
+    @Body()
+    body: {
+      event_type: string;
+      actor_user_id?: string;
+      resource_type?: string;
+      resource_id?: string;
+      payload?: Record<string, unknown>;
+    },
+    @Headers('x-org-id') orgId?: string,
+  ) {
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const last = await pool.query(
+      `SELECT immutable_signature FROM audit_events WHERE org_id = $1 ORDER BY created_at DESC LIMIT 1`,
+      [org],
+    );
+    const previousSignature: string | null = last.rows[0]?.immutable_signature || null;
+    const id = randomUUID();
+    const payload = body.payload || {};
+    const signaturePayload = JSON.stringify({
+      id,
+      org,
+      event_type: body.event_type,
+      resource_type: body.resource_type || null,
+      resource_id: body.resource_id || null,
+      payload,
+      previous_signature: previousSignature,
+    });
+    const immutableSignature = createHash('sha256').update(signaturePayload).digest('hex');
+
+    await pool.query(
+      `INSERT INTO audit_events
+         (id, org_id, event_type, actor_user_id, resource_type, resource_id, payload, previous_signature, immutable_signature)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [
+        id,
+        org,
+        body.event_type,
+        body.actor_user_id || null,
+        body.resource_type || null,
+        body.resource_id || null,
+        JSON.stringify(payload),
+        previousSignature,
+        immutableSignature,
+      ],
+    );
+    return { id, org_id: org, event_type: body.event_type, immutable_signature: immutableSignature, previous_signature: previousSignature };
+  }
+
+  @Get('events')
+  async list(@Query('event_type') eventType?: string, @Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const { rows } = eventType
+      ? await pool.query(
+          `SELECT id, event_type, actor_user_id, resource_type, resource_id, payload,
+                  previous_signature, immutable_signature, created_at
+           FROM audit_events WHERE org_id = $1 AND event_type = $2 ORDER BY created_at DESC LIMIT 200`,
+          [org, eventType],
+        )
+      : await pool.query(
+          `SELECT id, event_type, actor_user_id, resource_type, resource_id, payload,
+                  previous_signature, immutable_signature, created_at
+           FROM audit_events WHERE org_id = $1 ORDER BY created_at DESC LIMIT 200`,
+          [org],
+        );
+    return { org_id: org, events: rows, retention_years: 7 };
+  }
+}
+
+@Module({ controllers: [AppController] })
+class AppModule {}
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  app.enableCors();
+  await app.listen(3012, '0.0.0.0');
+  console.log('audit-service listening on 3012');
+}
+bootstrap();

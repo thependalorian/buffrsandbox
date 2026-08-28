@@ -1,0 +1,64 @@
+:root {
+  --buffr-black: #0a0a0a;
+  --buffr-sandbox-blue: #1e6fff;
+  --buffr-blue-soft: #e8f0ff;
+  --buffr-white: #ffffff;
+  --buffr-surface: #f5f7fb;
+  --buffr-surface-elevated: #ffffff;
+  --buffr-surface-muted: #eef1f6;
+  --buffr-sidebar: #fafbfc;
+  --buffr-overlay: rgba(10, 10, 10, 0.48);
+  --buffr-border: #dce1e8;
+  --buffr-muted: #5c6570;
+  --buffr-danger: #c62828;
+  --buffr-success: #1b7a4e;
+  --buffr-warning: #9a6b00;
+  --buffr-danger-soft: #fdecea;
+  --buffr-success-soft: #e8f6ef;
+  --buffr-warning-soft: #fff6e0;
+  --buffr-danger-border: #f0b8b4;
+  --buffr-success-border: #b7dfc9;
+  --buffr-warning-border: #f0dba0;
+  --buffr-info: #1857c7;
+  --buffr-info-soft: #e8f0ff;
+  --buffr-info-border: #b7c9ef;
+  --buffr-code-bg: #0f141c;
+  --buffr-code-fg: #e8edf5;
+  --buffr-skeleton: #e4e8ef;
+  --buffr-hero-wash: #eef3fb;
+  --buffr-chart-1: #1e6fff;
+  --buffr-chart-2: #1b7a4e;
+  --buffr-chart-3: #9a6b00;
+  --buffr-chart-4: #5c6570;
+  --buffr-shadow-sm: 0 1px 3px rgba(10, 10, 10, 0.05);
+  --buffr-shadow-md: 0 8px 24px rgba(10, 10, 10, 0.08);
+  --buffr-sidebar-width: 248px;
+  --buffr-panel-pad: 1.15rem 1.35rem;
+  --buffr-radius: 12px;
+  --buffr-radius-panel: 16px;
+  --buffr-radius-pill: 9999px;
+  --buffr-font-display: "DM Sans", system-ui, sans-serif;
+  --buffr-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --buffr-focus: 0 0 0 3px rgba(30, 111, 255, 0.35);
+  --buffr-space-1: 0.25rem;
+  --buffr-space-2: 0.5rem;
+  --buffr-space-3: 0.75rem;
+  --buffr-space-4: 1rem;
+  --buffr-space-5: 1.5rem;
+  --buffr-space-6: 2rem;
+  --buffr-space-8: 3rem;
+  --buffr-text-xs: 0.75rem;
+  --buffr-text-sm: 0.875rem;
+  --buffr-text-md: 1rem;
+  --buffr-text-lg: 1.25rem;
+  --buffr-text-xl: 1.75rem;
+  --buffr-text-2xl: clamp(2rem, 4vw, 3rem);
+  --buffr-logo-aspect: 875 / 459;
+  --buffr-touch: 44px;
+  --buffr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*:focus-visible {
+  outline: none;
+  box-shadow: var(--buffr-focus);
+}

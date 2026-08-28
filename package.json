@@ -1,0 +1,25 @@
+{
+  "name": "buffrsandbox",
+  "private": true,
+  "packageManager": "npm@10.9.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "migrate": "npm run migrate -w @buffrsandbox/db",
+    "migrate:check": "npm run migrate:check -w @buffrsandbox/db",
+    "smoke": "bash scripts/smoke.sh",
+    "schema:audit": "bash scripts/schema-audit.sh",
+    "guard:licence": "bash scripts/never-auto-licence-audit.sh",
+    "guard:nampost": "bash scripts/nampost-boundary-guard.sh",
+    "guard:naming": "bash scripts/naming-unbundle-audit.sh",
+    "ci:static": "bash scripts/schema-audit.sh && bash scripts/never-auto-licence-audit.sh && bash scripts/nampost-boundary-guard.sh && bash scripts/naming-unbundle-audit.sh && npm run migrate:check"
+  },
+  "devDependencies": {
+    "turbo": "2.3.3",
+    "typescript": "5.7.2"
+  }
+}

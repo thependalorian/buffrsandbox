@@ -1,0 +1,94 @@
+{
+  "jurisdiction": "NA",
+  "regulators": [
+    {
+      "code": "BON",
+      "name": "Bank of Namibia",
+      "default_dual": true,
+      "mandate_focus": [
+        "payments_psma",
+        "e_money",
+        "open_banking_standards",
+        "banking_nps",
+        "fintech_innovations_framework"
+      ]
+    },
+    {
+      "code": "NAMFISA",
+      "name": "NAMFISA",
+      "default_dual": true,
+      "mandate_focus": [
+        "nbfi",
+        "microlending_sandbox_process",
+        "insurance_pensions_markets"
+      ]
+    },
+    {
+      "code": "CRAN",
+      "name": "Communications Regulatory Authority of Namibia",
+      "default_dual": false,
+      "db_seed_migration": "0021_seed_cran_regulator.sql",
+      "join_when": [
+        "postal_rails",
+        "ussd_sms_channel",
+        "mobile_money_channel",
+        "open_banking_ussd_or_sms_otp",
+        "namqr_messaging_rail",
+        "spectrum_numbering",
+        "sim_registration_kyc",
+        "eta_2019_pki_esignature",
+        "cybersecurity_namcir",
+        "ict_sandbox_cohort"
+      ],
+      "mandate_source": "Communications Act 8 of 2009",
+      "mandate_focus": [
+        "telecommunications",
+        "broadcasting",
+        "postal",
+        "radio_spectrum",
+        "sim_registration",
+        "pki_eta_expanded",
+        "cybersecurity_namcir",
+        "planned_ict_sandbox"
+      ],
+      "mous": [
+        {
+          "peer": "BON",
+          "signed": "2024-12-06",
+          "replaces": "2016",
+          "topics": [
+            "mobile_money",
+            "sim_registration",
+            "type_approval",
+            "cybersecurity",
+            "consumer_protection",
+            "eta_2019",
+            "open_banking",
+            "open_finance",
+            "ussd",
+            "information_sharing"
+          ]
+        },
+        {
+          "peer": "NAMFISA",
+          "signed": "2023-11-27",
+          "topics": [
+            "digital_financial_technologies",
+            "consumer_protection",
+            "cybersecurity",
+            "sim_registration",
+            "electronic_transactions",
+            "communications_laws",
+            "information_sharing"
+          ]
+        }
+      ],
+      "sandbox_status": "planned_framework_not_live",
+      "notes": "First-class REGULATOR tenant now (SQL 0021 + this pack). Rail-/sludge-triggered application_regulators — not deferred. ICT sandbox (ISBP 2026-2030 / Eita Economist commentary) is CRAN policy clock, not Buffr wait gate. Act has no sandbox section. See docs/regulator-model.md domain + sludge map."
+    }
+  ],
+  "rails": ["AIS", "PIS", "COF", "NAMQR"],
+  "currency": "NAD",
+  "lifecycle_stages": 7,
+  "notes": "Namibia jurisdiction pack — not hardcoded kernel. Default dual BON+NAMFISA; CRAN first-class seed (0021), rail-/sludge-triggered on applications. None of BON/NAMFISA/CRAN operate digital sandbox infra; Buffr is the shared technical layer where mandates overlap (BoN↔CRAN MoU 2024-12-06; NAMFISA↔CRAN MoU 2023-11-27). Build does not wait for any supervisor process/policy clock."
+}

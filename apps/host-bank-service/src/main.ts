@@ -1,0 +1,64 @@
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { Controller, Get, Param, Module } from '@nestjs/common';
+import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+
+@Controller()
+class AppController {
+  @Get('health')
+  health() {
+    return { status: 'ok', service: 'host-bank-service', port: 3002 };
+  }
+
+  @Get()
+  async list() {
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT code, name, pack_slug, is_postal_bank, status
+       FROM institutions
+       WHERE org_id = $1 AND deleted_at IS NULL
+       ORDER BY name`,
+      [PLATFORM_OPERATOR_ORG_ID],
+    );
+    return { institutions: rows };
+  }
+
+  @Get('rails')
+  async rails() {
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT code, name, category, api_base_path, status
+       FROM rail_products
+       WHERE org_id = $1 AND deleted_at IS NULL
+       ORDER BY category, code`,
+      [PLATFORM_OPERATOR_ORG_ID],
+    );
+    return { rails: rows };
+  }
+
+  @Get(':code')
+  async detail(@Param('code') code: string) {
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT code, name, pack_slug, is_postal_bank, status, metadata
+       FROM institutions
+       WHERE org_id = $1 AND code = $2 AND deleted_at IS NULL`,
+      [PLATFORM_OPERATOR_ORG_ID, code],
+    );
+    if (rows.length === 0) {
+      return { error: 'institution_not_found', code };
+    }
+    return rows[0];
+  }
+}
+
+@Module({ controllers: [AppController] })
+class AppModule {}
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  app.enableCors();
+  await app.listen(3002, '0.0.0.0');
+  console.log('host-bank-service listening on 3002');
+}
+bootstrap();
