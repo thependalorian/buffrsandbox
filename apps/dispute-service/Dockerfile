@@ -1,11 +1,19 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json ./
-COPY packages/db ./packages/db
-COPY packages/telemetry ./packages/telemetry
-COPY packages/auth ./packages/auth
-COPY apps/dispute-service ./apps/dispute-service
-RUN npm install
+
+COPY package.json package-lock.json ./
+COPY packages/db/package.json packages/db/
+COPY packages/auth/package.json packages/auth/
+COPY packages/telemetry/package.json packages/telemetry/
+COPY packages/contracts/package.json packages/contracts/
+COPY packages/institution-packs/package.json packages/institution-packs/
+COPY apps/dispute-service/package.json apps/dispute-service/
+
+RUN npm ci --workspace=@buffrsandbox/dispute-service --include-workspace-root
+
+COPY packages packages
+COPY apps/dispute-service apps/dispute-service
+
 WORKDIR /app/apps/dispute-service
 RUN npx tsc -p tsconfig.json || true
 EXPOSE 3032

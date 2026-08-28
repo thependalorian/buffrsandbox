@@ -1,9 +1,19 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json ./
-COPY packages/db ./packages/db
-COPY apps/notification-service ./apps/notification-service
-RUN npm install
+
+COPY package.json package-lock.json ./
+COPY packages/db/package.json packages/db/
+COPY packages/auth/package.json packages/auth/
+COPY packages/telemetry/package.json packages/telemetry/
+COPY packages/contracts/package.json packages/contracts/
+COPY packages/institution-packs/package.json packages/institution-packs/
+COPY apps/notification-service/package.json apps/notification-service/
+
+RUN npm ci --workspace=@buffrsandbox/notification-service --include-workspace-root
+
+COPY packages packages
+COPY apps/notification-service apps/notification-service
+
 WORKDIR /app/apps/notification-service
 RUN npx tsc -p tsconfig.json || true
 EXPOSE 3013

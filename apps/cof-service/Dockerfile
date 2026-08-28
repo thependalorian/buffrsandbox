@@ -1,11 +1,19 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json ./
-COPY packages/db ./packages/db
-COPY packages/auth ./packages/auth
-COPY packages/telemetry ./packages/telemetry
-COPY apps/cof-service ./apps/cof-service
-RUN npm install
+
+COPY package.json package-lock.json ./
+COPY packages/db/package.json packages/db/
+COPY packages/auth/package.json packages/auth/
+COPY packages/telemetry/package.json packages/telemetry/
+COPY packages/contracts/package.json packages/contracts/
+COPY packages/institution-packs/package.json packages/institution-packs/
+COPY apps/cof-service/package.json apps/cof-service/
+
+RUN npm ci --workspace=@buffrsandbox/cof-service --include-workspace-root
+
+COPY packages packages
+COPY apps/cof-service apps/cof-service
+
 WORKDIR /app/apps/cof-service
 RUN npx tsc -p tsconfig.json || true
 EXPOSE 3024

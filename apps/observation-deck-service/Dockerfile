@@ -1,9 +1,20 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json ./
-RUN npm install --omit=dev=false
-COPY tsconfig.json ./
-COPY src ./src
+
+COPY package.json package-lock.json ./
+COPY packages/db/package.json packages/db/
+COPY packages/auth/package.json packages/auth/
+COPY packages/telemetry/package.json packages/telemetry/
+COPY packages/contracts/package.json packages/contracts/
+COPY packages/institution-packs/package.json packages/institution-packs/
+COPY apps/observation-deck-service/package.json apps/observation-deck-service/
+
+RUN npm ci --workspace=@buffrsandbox/observation-deck-service --include-workspace-root
+
+COPY packages packages
+COPY apps/observation-deck-service apps/observation-deck-service
+
+WORKDIR /app/apps/observation-deck-service
 RUN npx tsc -p tsconfig.json || true
 EXPOSE 3007
 CMD ["npx", "tsx", "src/main.ts"]

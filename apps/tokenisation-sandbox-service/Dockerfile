@@ -1,11 +1,19 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json ./
-COPY packages/db ./packages/db
-COPY packages/auth ./packages/auth
-COPY packages/telemetry ./packages/telemetry
-COPY apps/tokenisation-sandbox-service ./apps/tokenisation-sandbox-service
-RUN npm install
+
+COPY package.json package-lock.json ./
+COPY packages/db/package.json packages/db/
+COPY packages/auth/package.json packages/auth/
+COPY packages/telemetry/package.json packages/telemetry/
+COPY packages/contracts/package.json packages/contracts/
+COPY packages/institution-packs/package.json packages/institution-packs/
+COPY apps/tokenisation-sandbox-service/package.json apps/tokenisation-sandbox-service/
+
+RUN npm ci --workspace=@buffrsandbox/tokenisation-sandbox-service --include-workspace-root
+
+COPY packages packages
+COPY apps/tokenisation-sandbox-service apps/tokenisation-sandbox-service
+
 WORKDIR /app/apps/tokenisation-sandbox-service
 RUN npx tsc -p tsconfig.json || true
 EXPOSE 3039

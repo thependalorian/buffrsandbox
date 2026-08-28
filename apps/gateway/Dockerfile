@@ -1,9 +1,20 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json ./
-RUN npm install --omit=dev=false
-COPY tsconfig.json ./
-COPY src ./src
+
+COPY package.json package-lock.json ./
+COPY packages/db/package.json packages/db/
+COPY packages/auth/package.json packages/auth/
+COPY packages/telemetry/package.json packages/telemetry/
+COPY packages/contracts/package.json packages/contracts/
+COPY packages/institution-packs/package.json packages/institution-packs/
+COPY apps/gateway/package.json apps/gateway/
+
+RUN npm ci --workspace=@buffrsandbox/gateway --include-workspace-root
+
+COPY packages packages
+COPY apps/gateway apps/gateway
+
+WORKDIR /app/apps/gateway
 RUN npx tsc -p tsconfig.json || true
 EXPOSE 3000
 CMD ["npx", "tsx", "src/main.ts"]

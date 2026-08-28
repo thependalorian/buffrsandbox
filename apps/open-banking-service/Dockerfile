@@ -1,11 +1,19 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json ./
-COPY packages/db ./packages/db
-COPY packages/auth ./packages/auth
-COPY packages/telemetry ./packages/telemetry
-COPY apps/open-banking-service ./apps/open-banking-service
-RUN npm install
+
+COPY package.json package-lock.json ./
+COPY packages/db/package.json packages/db/
+COPY packages/auth/package.json packages/auth/
+COPY packages/telemetry/package.json packages/telemetry/
+COPY packages/contracts/package.json packages/contracts/
+COPY packages/institution-packs/package.json packages/institution-packs/
+COPY apps/open-banking-service/package.json apps/open-banking-service/
+
+RUN npm ci --workspace=@buffrsandbox/open-banking-service --include-workspace-root
+
+COPY packages packages
+COPY apps/open-banking-service apps/open-banking-service
+
 WORKDIR /app/apps/open-banking-service
 RUN npx tsc -p tsconfig.json || true
 EXPOSE 3004

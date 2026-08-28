@@ -30,10 +30,12 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: sh -c "cd packages/db && npm install && npx tsx src/migrate.ts"
+    command: sh -c "npm ci --workspace=@buffrsandbox/db --include-workspace-root && npx tsx packages/db/src/migrate.ts"
 
   gateway:
-    build: ./apps/gateway
+    build:
+      context: .
+      dockerfile: apps/gateway/Dockerfile
     ports: ["3000:3000"]
     environment:
       UPSTREAM_IDENTITY: http://identity-service:3001
@@ -474,7 +476,9 @@ services:
         condition: service_completed_successfully
 
   observation-deck-service:
-    build: ./apps/observation-deck-service
+    build:
+      context: .
+      dockerfile: apps/observation-deck-service/Dockerfile
     ports: ["3007:3007"]
     environment:
       UPSTREAM_LIFECYCLE: http://sandbox-lifecycle-service:3006

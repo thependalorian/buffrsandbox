@@ -1,10 +1,19 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json ./
-COPY packages/db ./packages/db
-COPY packages/auth ./packages/auth
-COPY apps/marketplace-service ./apps/marketplace-service
-RUN npm install
+
+COPY package.json package-lock.json ./
+COPY packages/db/package.json packages/db/
+COPY packages/auth/package.json packages/auth/
+COPY packages/telemetry/package.json packages/telemetry/
+COPY packages/contracts/package.json packages/contracts/
+COPY packages/institution-packs/package.json packages/institution-packs/
+COPY apps/marketplace-service/package.json apps/marketplace-service/
+
+RUN npm ci --workspace=@buffrsandbox/marketplace-service --include-workspace-root
+
+COPY packages packages
+COPY apps/marketplace-service apps/marketplace-service
+
 WORKDIR /app/apps/marketplace-service
 RUN npx tsc -p tsconfig.json || true
 EXPOSE 3009

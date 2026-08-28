@@ -1,10 +1,19 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json ./
-COPY packages/db ./packages/db
-COPY packages/auth ./packages/auth
-COPY apps/synthetic-data-service ./apps/synthetic-data-service
-RUN npm install
+
+COPY package.json package-lock.json ./
+COPY packages/db/package.json packages/db/
+COPY packages/auth/package.json packages/auth/
+COPY packages/telemetry/package.json packages/telemetry/
+COPY packages/contracts/package.json packages/contracts/
+COPY packages/institution-packs/package.json packages/institution-packs/
+COPY apps/synthetic-data-service/package.json apps/synthetic-data-service/
+
+RUN npm ci --workspace=@buffrsandbox/synthetic-data-service --include-workspace-root
+
+COPY packages packages
+COPY apps/synthetic-data-service apps/synthetic-data-service
+
 WORKDIR /app/apps/synthetic-data-service
 RUN npx tsc -p tsconfig.json || true
 EXPOSE 3008

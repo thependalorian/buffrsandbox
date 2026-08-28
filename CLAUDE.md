@@ -57,3 +57,16 @@ seven-stage NBFI guidance note; CRAN planned ICT sandbox under ISBP 2026–2030
   Intelligence). Masterclass backlog B1–B12 lives in `docs/nps-fmi.md`.
 - Innovation sandboxes (NAMQR, DLT, ML, tokenisation, GFIN): `docs/innovation-sandbox-extensions.md`.
   Never use phase-number roadmap labels or teaser-flag language in product/marketing copy — name the domain.
+
+## Supply-chain security
+
+Standing rules from `docs/security-setup.md` (see `Security_Setup.pdf`):
+
+- Exact pins in every `package.json` — no `^` or `~`.
+- Commit `package-lock.json`; never gitignore it.
+- Prefer `npm ci` in Docker (service Dockerfiles still migrating).
+- Global `npm config set ignore-scripts true` on dev machines.
+- Wire IOC hook: `git config core.hooksPath .githooks`.
+- 7-day cool-down before adopting newly published packages.
+- Run `npm run guard:security` (included in `ci:static`) before merge/deploy.
+- Next.js: `15.5.24` (RSC patch floor met).

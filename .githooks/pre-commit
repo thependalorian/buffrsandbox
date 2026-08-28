@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# IOC scanner — blocks known supply-chain malware indicators (Security_Setup.pdf).
+set -euo pipefail
+
+BAD_NAMES=(
+  router_init.js
+  tanstack_runner.js
+  trap-core.js
+  .claude/setup.mjs
+  AUDIT-MATRIX.md
+)
+
+IOC_PATTERN='masscan\.cloud|filev2\.getsession\.org|seed1\.getsession\.org|git-tanstack\.com|sfrclak\.com|ddjidd564\.github\.io|plain-crypto-js|cargo-build-helper-2026|P-2024-001|IfYouRevokeThisTokenItWillWipeTheComputerOfTheOwner'
+
+ROOT="$(git rev-parse --show-toplevel)"
+HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+for name in "${BAD_NAMES[@]}"; do
+  if git diff --cached --name-only | rg -F "$name" >/dev/null 2>&1; then
+    echo "pre-commit BLOCK: forbidden filename '$name'"
+    exit 1
+  fi
+done
+
+while IFS= read -r file; do
+  [[ -z "$file" ]] && continue
+  [[ "$file" == *.md ]] && continue
+  [[ "$file" == .githooks/* ]] && continue
+  [[ ! -f "$ROOT/$file" ]] && continue
+
+  size=$(wc -c <"$ROOT/$file" | tr -d ' ')
+  if [[ "$size" -gt 1048576 ]]; then
+    continue
+  fi
+
+  if file "$ROOT/$file" | rg -q 'binary|executable'; then
+    if ! file "$ROOT/$file" | rg -q 'text|JSON|ASCII'; then
+      continue
+    fi
+  fi
+
+  if rg -n -i "$IOC_PATTERN" "$ROOT/$file" >/dev/null 2>&1; then
+    echo "pre-commit BLOCK: IOC pattern in staged file '$file'"
+    exit 1
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACMR)
+
+exit 0
