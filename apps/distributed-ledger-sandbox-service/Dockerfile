@@ -5,6 +5,7 @@ COPY package.json package-lock.json ./
 COPY packages/db/package.json packages/db/
 COPY packages/auth/package.json packages/auth/
 COPY packages/telemetry/package.json packages/telemetry/
+COPY packages/events/package.json packages/events/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/institution-packs/package.json packages/institution-packs/
 COPY apps/distributed-ledger-sandbox-service/package.json apps/distributed-ledger-sandbox-service/

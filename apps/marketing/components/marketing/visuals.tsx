@@ -100,6 +100,76 @@ export function SupervisorPlatformMap() {
   );
 }
 
+const VENUE_ROOMS = [
+  {
+    area: "lobby",
+    name: "Independence Avenue",
+    sub: "Lobby, registration, welcome desk",
+    avatars: 3,
+  },
+  {
+    area: "common",
+    name: "Etosha Pan",
+    sub: "Common area, gallery walls, demos",
+    avatars: 4,
+  },
+  {
+    area: "stage",
+    name: "Dune 45",
+    sub: "Stage: briefings, pitches",
+    avatars: 2,
+  },
+  {
+    area: "judges",
+    name: "Brandberg",
+    sub: "Judges' chamber, scoped token",
+    avatars: 1,
+    restricted: true,
+  },
+  {
+    area: "mentor",
+    name: "Welwitschia",
+    sub: "Mentor office hours",
+    avatars: 1,
+  },
+  {
+    area: "sponsor",
+    name: "Trans-Kalahari",
+    sub: "Sponsor booths",
+    avatars: 2,
+  },
+  {
+    area: "teams",
+    name: "Team rooms",
+    sub: "Private, locked to each team's members",
+    avatars: 5,
+  },
+];
+
+export function VenueMap() {
+  return (
+    <div className="venue-map" role="img" aria-label="Buffr HQ tiled venue: Independence Avenue lobby, Etosha Pan common area, Dune 45 stage, Brandberg judges' chamber, Welwitschia mentor office, Trans-Kalahari sponsor booths, and team rooms">
+      {VENUE_ROOMS.map((room) => (
+        <div
+          key={room.area}
+          className={
+            room.restricted ? "venue-room venue-room-restricted" : "venue-room"
+          }
+          style={{ gridArea: room.area }}
+        >
+          <span className="venue-room-label">{room.name}</span>
+          <span className="venue-room-sub">{room.sub}</span>
+          <span className="venue-avatars" aria-hidden="true">
+            {Array.from({ length: Math.min(room.avatars, 4) }).map((_, i) => (
+              <span key={i} className="venue-avatar-dot" />
+            ))}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function ProductLayersSchematic() {
   const layers = [
     {

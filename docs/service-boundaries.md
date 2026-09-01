@@ -86,7 +86,13 @@ below is now executed**, not a proposal.
 | tokenisation-sandbox-service | `tokenisation_assets`, `tokenisation_mint_requests` (+ mint status_log) | — |
 | buffr-reglens-service | `buffr_reglens_runs`, `buffr_reglens_findings`, `buffr_reglens_run_status_log` | — (Nest/TS scaffold; full agent/corpus port from `../reglens` follow-on) |
 | gateway | none | proxies all of the above |
-| regulator-workflow-service | `gfin_share_records` (+`partner_regulator_code`/`mou_reference`), regulators/directives/FMI | cross-border / GFIN evidence export (`GET/POST /regulators/gfin/shares`) |
+| regulator-workflow-service | `gfin_share_records` (+`partner_regulator_code`/`mou_reference`), regulators/directives/FMI, `regulator_mou` (+status_log, 0048) | cross-border / GFIN evidence export (`GET/POST /regulators/gfin/shares`); exposes `GET /mous`, `GET /mous/:id` for sludge-routing lookups |
+| regulatory-status-service | `regulatory_status_fixtures` (+status_log), `regulatory_status_checks` | `regulator-workflow-service` (soft, `GET /mous/:id` to hydrate a fixture's regulator pair) |
+| pki-service | `csp_accreditations` (+status_log) | `audit-service` (soft, accreditation status changes) |
+| certificate-service | `digital_certificates` (+status_log), `certificate_status_checks` | `pki-service` (validates accreditation before issuance) |
+| esignature-service | `electronic_signatures` (+status_log), `electronic_signature_verifications` | `certificate-service` (requires an `ISSUED` certificate for ADVANCED/RECOGNISED signatures) |
+| atm-service | `atm_terminals` (+status_log), `atm_transactions` (+status_log) | `bank-simulator-service` (soft, cash withdrawal/deposit debit-credit leg) |
+| infrastructure-service | `usf_towers` (+status_log), `usf_subsidy_disbursements` (+status_log), `usf_coverage_gaps` | — |
 
 ## Executed: 5 service renames
 
@@ -140,9 +146,13 @@ with its own `UPSTREAM_HACKATHON_*` env var. See `docs/hackathon-service-design.
 the full endpoint list per service.
 
 **Not done as part of the split** (same reasoning as before, still holds): real-time
-chat/messaging between the 4 services' domains — no websocket/event-bus pattern exists
-anywhere in this codebase, and adding one is an infrastructure decision independent of
-whether hackathon-service is one process or four.
+chat/messaging between the 4 services' domains was not part of this split — that's a
+separate `venue-websocket-service` (port 3046), added later and real today (see
+`docs/hackathon-service-design.md`'s chat/venue sections). Corrected 2026-09-01: this
+line previously said "no websocket/event-bus pattern exists anywhere in this
+codebase," which was true when written but went stale once that service shipped —
+left uncorrected past the point of being misleading, which is exactly the kind of
+staleness this document exists to avoid.
 
 ## Fixed: bank-simulator-service and synthetic-data-service both wrote the same tables
 
@@ -264,6 +274,53 @@ Sandbox FMI implements scheme/switch stand-ins only. Schema `0032`–`0044` (mas
 Do not fold card (PSD-4) or e-money (PSD-3) into Namclear/IPS. Do not fold channel
 playbooks into `pis-service`. Do not fold NPS 2030 ritual into `evidence_*` ownership.
 Do not fold fee-cap / capital monitoring into `policy-service` — B9 owns `economics_*`.
+
+## Executed: regulatory-status simulation, DigiNam PKI cluster, ATM, USF infrastructure (2026-08-31)
+
+Six new services, ports 3040-3045. `regulatory-status-service` closes the previously-open
+gap of zero regulatory-status checking on TPP registration (`POST /ob/register` in
+`open-banking-service` created OAuth clients with no verification against any regulator
+status). `regulator_mou` (0048) replaces the narrative-only BoN<->CRAN / NAMFISA<->CRAN
+MoU text in `docs/regulator-model.md` with a real table.
+
+| Service | Port | Gateway | Owns |
+|---|---|---|---|
+| `regulatory-status-service` | 3040 | `/regulatory-status` | `regulatory_status_fixtures`, `regulatory_status_checks` |
+| `pki-service` | 3041 | `/pki` | `csp_accreditations` |
+| `certificate-service` | 3042 | `/certificates` | `digital_certificates`, `certificate_status_checks` |
+| `esignature-service` | 3043 | `/esignatures` | `electronic_signatures`, `electronic_signature_verifications` |
+| `atm-service` | 3044 | `/atm` | `atm_terminals`, `atm_transactions` |
+| `infrastructure-service` | 3045 | `/infrastructure` | `usf_towers`, `usf_subsidy_disbursements`, `usf_coverage_gaps` |
+
+SQL: `0048`-`0055`.
+
+**The DigiNam PKI cluster (pki-service / certificate-service / esignature-service) is
+deliberately three services, not one**, even though they share a single CA trust chain
+and are usually invoked as one logical flow (accredit -> issue certificate -> sign).
+This was an explicit decision, not an oversight: each has a distinct lifecycle and
+Electronic Transactions Act 4 of 2019 legal basis (Ch.5 CSP accreditation vs. digital
+certificate issuance vs. e-signature verification), and each is independently useful
+(a service can validate a certificate without ever touching accreditation or signature
+logic). **The real cost**: `esignature-service` -> `certificate-service` -> `pki-service`
+is a 2-hop HTTP chain for every ADVANCED/RECOGNISED signature creation, versus a single
+local table read if all three were one service. Accepted because it keeps each service's
+table family and legal-basis mapping exact, matching this doc's existing bar for when
+unbundling is worth the extra hop (see the OB AIS/PIS/CoF/CoP split above).
+
+`regulatory-status-service` gates `open-banking-service`'s `GET /authorize` and
+`pis-service`'s `POST /payments` — both now call `GET {UPSTREAM_REGULATORY_STATUS}
+/checks/:tpp_ref` (keyed on `oauth_clients.id`, not the external `client_id` string,
+since both callers already carry that internal UUID with zero extra joins) and return
+the codebase's first real non-200 HTTP status (`403 TPP_NOT_AUTHORISED` via Nest's
+`HttpException`) when the returned status isn't `AUTHORISED`. Every previous "error"
+path in this codebase returns `200` with an `{error: "..."}` body — this is a
+deliberate, narrow exception because the user's spec required an actual gate, not an
+advisory field. The gateway forwards a new `X-Simulate-Regulatory-Status` test-override
+header end-to-end (previously the proxy only forwarded 5 fixed headers).
+
+`atm-service` and `infrastructure-service` are independent sandbox stand-ins (ATM/VTM/
+blockchain-ATM network; CRAN Universal Service Fund tower/subsidy/coverage-gap tracking)
+— see `docs/innovation-sandbox-extensions.md`.
 
 ## Accepted (documentation-only, done)
 

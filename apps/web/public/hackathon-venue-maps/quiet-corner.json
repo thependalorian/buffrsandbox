@@ -1,0 +1,58 @@
+{
+  "compressionlevel": -1,
+  "width": 8,
+  "height": 5,
+  "tilewidth": 32,
+  "tileheight": 32,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "note": "Quiet Corner — a single-occupant concentration/focus zone (2026-09-01, docs/hackathon-service-design.md \"Venue Sizing, Capacity & Zone Design Standards\"), the real gap that research pass found: every other room is 40x30 regardless of purpose. 8x5 = 40 tiles, at the top of the 20-40-tiles-per-occupant range for exactly 1 person, per Gather.town's own published density guidance. Hand-authored directly rather than via scripts/assets/generate-venue-room-maps.mjs, since that generator's source has drifted from the real on-disk maps (it does not know about the deco-* decoration objects already placed in lobby/etosha-pan/brandberg/trans-kalahari) — regenerating from it would have silently deleted those. No new sprite needed: reuses the existing deco-bush-simple.png for calm ambiance, matching this zone's documented \"concentration\" mood (cooler/muted, low-stimulation).",
+  "layers": [
+    {
+      "name": "ground",
+      "type": "tilelayer",
+      "width": 8,
+      "height": 5,
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1,
+        1, 0, 0, 0, 0, 0, 0, 1,
+        1, 0, 0, 0, 0, 0, 0, 1,
+        1, 0, 0, 0, 0, 0, 0, 1,
+        1, 1, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "name": "objects",
+      "type": "objectgroup",
+      "objects": [
+        {
+          "id": 1,
+          "name": "Portal — Independence Avenue",
+          "type": "portal",
+          "x": 3,
+          "y": 2,
+          "width": 2,
+          "height": 1,
+          "properties": {
+            "target_room": "lobby"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Decoration",
+          "type": "decoration",
+          "x": 5,
+          "y": 1,
+          "width": 1,
+          "height": 1,
+          "properties": {
+            "sprite": "deco-bush-simple"
+          }
+        }
+      ]
+    }
+  ]
+}

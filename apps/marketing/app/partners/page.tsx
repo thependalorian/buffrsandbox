@@ -23,7 +23,7 @@ export default function PartnersPage() {
             <li>Standard Bank Namibia</li>
             <li>Bank Windhoek</li>
             <li>Nedbank Namibia</li>
-            <li>NamPost — postal bank with banking and National Payment System licence</li>
+            <li>NamPost, postal bank with banking and National Payment System licence</li>
           </ul>
           <div className="link-row">
             <Link href="/for/banks">For banks</Link>
@@ -36,16 +36,16 @@ export default function PartnersPage() {
         <h2>Supervisors</h2>
         <ul className="prose-list">
           <li>
-            <strong>Bank of Namibia</strong> — payments and FinTech Innovations
+            <strong>Bank of Namibia.</strong> Payments and FinTech Innovations
             process.{" "}
             <Link href="/for/regulators">Full thesis</Link>
           </li>
           <li>
-            <strong>NAMFISA</strong> — non-bank financial institution seven-stage guidance-note sandbox.{" "}
+            <strong>NAMFISA.</strong> Non-bank financial institution seven-stage guidance-note sandbox.{" "}
             <Link href="/for/regulators">Full thesis</Link>
           </li>
           <li>
-            <strong>Communications Regulatory Authority</strong> — Communications Act mandate. Information and communications technology sandbox planned. First-class Buffr tenant today.{" "}
+            <strong>Communications Regulatory Authority.</strong> Communications Act mandate, including Universal Service Fund tower rollout and subsidy oversight. Information and communications technology sandbox planned. First-class Buffr tenant today.{" "}
             <Link href="/for/regulators">Full thesis</Link>
           </li>
         </ul>

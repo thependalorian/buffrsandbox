@@ -22,7 +22,6 @@ export const copy = {
     marketplace: "Marketplace",
     workspaces: "Workspaces",
     observation: "Observation Deck",
-    hackathons: "Hackathons",
     institutions: "Institutions",
     audit: "Audit trail",
     notifications: "Notifications",
@@ -32,6 +31,44 @@ export const copy = {
     dlt: "Distributed ledger sandbox",
     ml: "Machine learning sandbox",
     tokenisation: "Tokenisation",
+  },
+  // Buffr HQ (apps/web/app/hackathons/) — a separate hackathon platform, not a
+  // Sandbox feature. Host-agnostic tone throughout: "an event"/"your event",
+  // never "the event" — any bank, fintech, or independent organiser can host.
+  hackathon: {
+    nav: {
+      events: "Events",
+      hostAnEvent: "Host an event",
+      aboutHq: "About HQ",
+      switchToSandbox: "Switch to Sandbox",
+    },
+    home: {
+      heroHeadline: "Step into the venue. Skip the submission form.",
+      heroSub:
+        "Buffr HQ runs hackathons in a real spatial venue. Browse an event, join a team, and walk in before you write a line of code.",
+      browseCta: "Browse events",
+      hostCta: "Host an event",
+      liveNowTitle: "Live now",
+      liveNowEmpty: "No events are open right now. Check back soon, or host your own.",
+      howItWorksTitle: "How it works",
+      howItWorksSteps: [
+        { title: "Register", body: "Sign up for an event in minutes." },
+        { title: "Team up", body: "Create or join a team before the event starts." },
+        { title: "Build", body: "Work inside a real spatial venue instead of a video call." },
+        { title: "Judged live", body: "Judges score in the open, and rankings update as scores come in." },
+      ],
+      venueShowcaseTitle: "A venue, not a video call",
+      venueShowcaseSub: "This is a live render of a real event space, not a screenshot.",
+      gamificationTitle: "Progress you can see",
+      statsTitle: "Across every event hosted on Buffr HQ",
+      finalCtaTitle: "Ready to take part?",
+    },
+    register: {
+      title: "Register",
+      teamStepTitle: "Find your team",
+      avatarStepTitle: "Pick your avatar",
+      enterVenueCta: "Enter venue",
+    },
   },
 } as const;
 

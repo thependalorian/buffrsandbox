@@ -18,6 +18,7 @@ COPY package.json package-lock.json ./
 COPY packages/db/package.json packages/db/
 COPY packages/auth/package.json packages/auth/
 COPY packages/telemetry/package.json packages/telemetry/
+COPY packages/events/package.json packages/events/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/institution-packs/package.json packages/institution-packs/
 COPY apps/${service_dir}/package.json apps/${service_dir}/
@@ -74,6 +75,13 @@ SERVICES=(
   "nps-roadmap-service:@buffrsandbox/nps-roadmap-service:3037"
   "economics-service:@buffrsandbox/economics-service:3038"
   "tokenisation-sandbox-service:@buffrsandbox/tokenisation-sandbox-service:3039"
+  "regulatory-status-service:@buffrsandbox/regulatory-status-service:3040"
+  "pki-service:@buffrsandbox/pki-service:3041"
+  "certificate-service:@buffrsandbox/certificate-service:3042"
+  "esignature-service:@buffrsandbox/esignature-service:3043"
+  "atm-service:@buffrsandbox/atm-service:3044"
+  "infrastructure-service:@buffrsandbox/infrastructure-service:3045"
+  "venue-websocket-service:@buffrsandbox/venue-websocket-service:3046"
   "gateway:@buffrsandbox/gateway:3000"
 )
 

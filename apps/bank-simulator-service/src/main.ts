@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { publishEvent } from '@buffrsandbox/events';
 
 const SERVICE_NAME = 'bank-simulator-service';
 
@@ -17,6 +18,77 @@ function normalizeName(value: string): string {
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+type FaultScenario = { code: string; http_status: number; message: string };
+
+const UPSTREAM_NOTIFICATIONS = process.env.UPSTREAM_NOTIFICATIONS || 'http://127.0.0.1:3013';
+
+/**
+ * Publishes to Redis instead of writing gamification tables directly — this
+ * service does not own `gamification.hackathon_team_fault_coverage` or
+ * `gamification.hackathon_badges` (hackathon-team-service does, since it
+ * already owns `hackathon_teams`). An earlier version of this function wrote
+ * those tables inline, a table-ownership violation of the standing
+ * unbundle/decouple rule (docs/service-boundaries.md). Recorded only when the
+ * caller identifies itself as a hackathon team via `x-hackathon-team-id`
+ * (documented for hackathon participants integrating against the reference
+ * bank) — this service has no other way to know a call belongs to a
+ * hackathon team's integration test.
+ *
+ * "passed" here means the fault scenario was successfully triggered and its
+ * response observed by the caller — the only signal bank-simulator-service can
+ * actually attest to. It is NOT a claim that the caller's own error-handling code
+ * is correct (this service cannot see the caller's code); that stronger claim
+ * would need the caller to separately report a result, which doesn't exist yet.
+ */
+async function recordHackathonFaultCoverage(teamId: string | undefined, institution: string, errorBehavior: string) {
+  if (!teamId) return;
+  await publishEvent('hackathon.fault_scenario.fired', {
+    team_id: teamId,
+    institution,
+    error_behavior: errorBehavior,
+  });
+}
+
+/** V146/docs/prd.md gap #2 — push the assigned case officer the moment a
+ *  fault-injection scenario actually fires, instead of leaving it for a later Deck
+ *  review. Best-effort: a notification failure must never block the bank response. */
+async function notifyFaultFired(orgId: string, institution: string, accountId: string, scenarioCode: string) {
+  try {
+    await fetch(`${UPSTREAM_NOTIFICATIONS}/send`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-org-id': orgId },
+      body: JSON.stringify({
+        channel: 'EMAIL',
+        template: 'fault_injection_fired',
+        to: accountId,
+        payload: { institution, account_id: accountId, scenario: scenarioCode },
+      }),
+    });
+  } catch {
+    // best-effort
+  }
+}
+
+/**
+ * Per-request fault-injection trigger (docs/open-questions.md Q23): the
+ * `x-fault-scenario` header, validated against `type_definition` domain
+ * `fault_scenario_code` — config-driven per the Wiebe rule, not a hardcoded list.
+ * Applies for this one request only; never touches the account's persisted
+ * metadata.error_behavior (that stays the per-account trigger).
+ */
+async function resolveRequestFaultScenario(headerValue?: string): Promise<FaultScenario | null> {
+  if (!headerValue) return null;
+  const pool = getPool();
+  const { rows } = await pool.query(
+    `SELECT code, metadata FROM type_definition
+     WHERE domain = 'fault_scenario_code' AND code = $1 AND active = true`,
+    [headerValue.toUpperCase()],
+  );
+  if (rows.length === 0) return null;
+  const meta = rows[0].metadata || {};
+  return { code: rows[0].code, http_status: meta.http_status || 500, message: meta.message || rows[0].code };
 }
 
 function matchPayeeName(
@@ -249,10 +321,16 @@ class AppController {
     @Param('institution') institution: string,
     @Param('accountId') accountId: string,
     @Headers('x-org-id') orgId?: string,
+    @Headers('x-fault-scenario') faultScenarioHeader?: string,
     @Res() res?: Response,
   ) {
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const requestFault = await resolveRequestFaultScenario(faultScenarioHeader);
+    if (requestFault) {
+      res!.status(requestFault.http_status).json({ error: requestFault.code, message: requestFault.message, scope: 'per_request' });
+      return;
+    }
     const { rows } = await pool.query(
       `SELECT id, account_number_masked, account_type, product_category, currency_code, balance, status,
               metadata->>'error_behavior' AS error_behavior,
@@ -287,10 +365,19 @@ class AppController {
     @Param('institution') institution: string,
     @Param('accountId') accountId: string,
     @Headers('x-org-id') orgId?: string,
+    @Headers('x-fault-scenario') faultScenarioHeader?: string,
+    @Headers('x-hackathon-team-id') hackathonTeamId?: string,
     @Res() res?: Response,
   ) {
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const requestFault = await resolveRequestFaultScenario(faultScenarioHeader);
+    if (requestFault) {
+      await notifyFaultFired(org, institution, accountId, requestFault.code);
+      await recordHackathonFaultCoverage(hackathonTeamId, institution, requestFault.code);
+      res!.status(requestFault.http_status).json({ error: requestFault.code, message: requestFault.message, scope: 'per_request' });
+      return;
+    }
 
     const account = await pool.query(
       `SELECT metadata->>'error_behavior' AS error_behavior,
@@ -306,6 +393,8 @@ class AppController {
     }
     const fault = account.rows[0];
     if (fault.error_behavior) {
+      await notifyFaultFired(org, institution, accountId, fault.error_behavior);
+      await recordHackathonFaultCoverage(hackathonTeamId, institution, fault.error_behavior);
       res!.status(fault.error_http_status || 500).json({
         error: fault.error_behavior,
         message: fault.error_message,
@@ -333,10 +422,16 @@ class AppController {
     @Param('institution') institution: string,
     @Param('accountId') accountId: string,
     @Headers('x-org-id') orgId?: string,
+    @Headers('x-fault-scenario') faultScenarioHeader?: string,
     @Res() res?: Response,
   ) {
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const requestFault = await resolveRequestFaultScenario(faultScenarioHeader);
+    if (requestFault) {
+      res!.status(requestFault.http_status).json({ error: requestFault.code, message: requestFault.message, scope: 'per_request' });
+      return;
+    }
     const { rows } = await pool.query(
       `SELECT id, currency_code, balance, status,
               metadata->>'error_behavior' AS error_behavior,
@@ -383,6 +478,7 @@ class AppController {
       account_number_masked?: string;
     },
     @Headers('x-org-id') orgId?: string,
+    @Headers('x-fault-scenario') faultScenarioHeader?: string,
     @Res() res?: Response,
   ) {
     const pool = getPool();
@@ -390,6 +486,11 @@ class AppController {
     const payeeName = (body.payee_name || '').trim();
     if (!body.account_id || !payeeName) {
       res!.status(400).json({ error: 'invalid_payee_check' });
+      return;
+    }
+    const requestFault = await resolveRequestFaultScenario(faultScenarioHeader);
+    if (requestFault) {
+      res!.status(requestFault.http_status).json({ error: requestFault.code, message: requestFault.message, scope: 'per_request' });
       return;
     }
 
@@ -442,6 +543,8 @@ class AppController {
       idempotency_key?: string;
     },
     @Headers('x-org-id') orgId?: string,
+    @Headers('x-fault-scenario') faultScenarioHeader?: string,
+    @Headers('x-hackathon-team-id') hackathonTeamId?: string,
     @Res() res?: Response,
   ) {
     const pool = getPool();
@@ -458,6 +561,29 @@ class AppController {
         supported: ['ON_US', 'EnCR', 'NRTC', 'EnDo', 'INSTANT'],
       });
       return;
+    }
+    const requestFault = await resolveRequestFaultScenario(faultScenarioHeader);
+    if (requestFault) {
+      await notifyFaultFired(org, institution, body.account_id, requestFault.code);
+      await recordHackathonFaultCoverage(hackathonTeamId, institution, requestFault.code);
+      res!.status(requestFault.http_status).json({ error: requestFault.code, message: requestFault.message, scope: 'per_request' });
+      return;
+    }
+
+    // Duplicate idempotency-key replay (docs/open-questions.md Q24): a retry with the
+    // same key returns the original cached response instead of re-debiting the account.
+    if (body.idempotency_key) {
+      const cached = await pool.query(
+        `SELECT response_status, response_body FROM bank_payment_idempotency
+         WHERE org_id = $1 AND institution_code = $2 AND idempotency_key = $3 AND deleted_at IS NULL`,
+        [org, institution, body.idempotency_key],
+      );
+      if (cached.rowCount && cached.rowCount > 0) {
+        res!
+          .status(cached.rows[0].response_status)
+          .json({ ...cached.rows[0].response_body, replayed: true });
+        return;
+      }
     }
 
     const paymentRef = randomUUID();
@@ -483,6 +609,8 @@ class AppController {
       const row = account.rows[0];
       if (row.error_behavior) {
         await client.query('ROLLBACK');
+        await notifyFaultFired(org, institution, body.account_id, row.error_behavior);
+        await recordHackathonFaultCoverage(hackathonTeamId, institution, row.error_behavior);
         res!.status(row.error_http_status || 500).json({
           error: row.error_behavior,
           message: row.error_message,
@@ -534,8 +662,7 @@ class AppController {
         `SELECT balance FROM bank_accounts WHERE id = $1`,
         [body.account_id],
       );
-      await client.query('COMMIT');
-      res!.status(201).json({
+      const responseBody = {
         payment_ref: paymentRef,
         transaction_id: txnId,
         institution,
@@ -547,9 +674,32 @@ class AppController {
         creditor_account: body.creditor_account || null,
         status: 'ACCEPTED',
         balance_after: Number(refreshed.rows[0]?.balance),
-      });
+      };
+      if (body.idempotency_key) {
+        await client.query(
+          `INSERT INTO bank_payment_idempotency
+             (id, org_id, institution_code, idempotency_key, response_status, response_body)
+           VALUES ($1, $2, $3, $4, 201, $5)`,
+          [randomUUID(), org, institution, body.idempotency_key, JSON.stringify(responseBody)],
+        );
+      }
+      await client.query('COMMIT');
+      res!.status(201).json(responseBody);
     } catch (e: unknown) {
       await client.query('ROLLBACK').catch(() => {});
+      // Concurrent replay of the same key raced past the pre-check above — the other
+      // request's cached response is now the source of truth; return it rather than error.
+      if (body.idempotency_key && (e as { code?: string })?.code === '23505') {
+        const cached = await pool.query(
+          `SELECT response_status, response_body FROM bank_payment_idempotency
+           WHERE org_id = $1 AND institution_code = $2 AND idempotency_key = $3 AND deleted_at IS NULL`,
+          [org, institution, body.idempotency_key],
+        );
+        if (cached.rowCount && cached.rowCount > 0) {
+          res!.status(cached.rows[0].response_status).json({ ...cached.rows[0].response_body, replayed: true });
+          return;
+        }
+      }
       const detail = e instanceof Error ? e.message : String(e);
       res!.status(500).json({ error: 'payment_failed', detail });
     } finally {

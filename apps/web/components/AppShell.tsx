@@ -119,11 +119,6 @@ const NAV_GROUPS: NavGroup[] = [
       },
     ],
   },
-  {
-    id: "programme",
-    label: "Programme",
-    links: [{ href: "/hackathons", label: copy.nav.hackathons }],
-  },
 ];
 
 function isActive(pathname: string, href: string) {

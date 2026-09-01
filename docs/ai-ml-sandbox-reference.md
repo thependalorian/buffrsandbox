@@ -72,6 +72,90 @@ Cross-referenced against Source 1's top use cases: random forests and logistic r
 cover most fraud/credit-scoring demos; k-means covers segmentation; GenAI/LLM notebooks
 need a separate reference.
 
+## Source 3: "Data Science for Business" (Provost & Fawcett, O'Reilly 2013) — read in full
+
+The field's standard framing of data mining as principled, evaluable engineering rather
+than algorithm trivia. Two of its concepts directly named gaps in the shipped
+`ml-sandbox-service` stand-in, which are now closed (2026-08-31); a third is
+deliberately left open and documented rather than closed, because closing it properly
+is an infrastructure decision, not a formula change.
+
+### 3.1 Canonical data-mining-task coverage (ch. 2) — mapped, one gap named
+
+The book names nine canonical task types: classification/class-probability estimation,
+regression, similarity matching, clustering, co-occurrence grouping, profiling
+(behavior description / anomaly detection), link prediction, data reduction, and causal
+modeling. Buffr's `ml-sandbox-service` exercises exactly **one** — classification — via
+its fixed `credit-risk-basic` notebook. That is consistent with Source 1's "start with a
+lightweight default tier" guidance, but worth naming plainly: Source 1's own **top-cited
+use case, fraud detection, is canonically a profiling / anomaly-detection task** (ch. 2,
+task 6 — "establish behavioral norms ... determine whether a new charge fits that
+profile"), not a classification task, and nothing in `risk-service` or
+`ml-sandbox-service` today runs an unsupervised profiling pipeline. `risk-service` owns
+`risk_alerts`/`risk_cases` (see `docs/schema.md`), but those are case-management tables
+for alerts, not a data-mining pipeline that produces the alerts — there is no documented
+or implemented anomaly-scoring model behind them. Closing this gap (adding a profiling/
+anomaly-detection notebook type to `ml-sandbox-service`, or documenting that
+`risk-service`'s alerts are rule-based rather than mined) is follow-on scope, not done in
+this pass — flagged here so the next person scoping the ML sandbox roadmap sees it
+against the book's own taxonomy rather than rediscovering it.
+
+### 3.2 Evaluation framework (ch. 5, 7, 8) — closed 2026-08-31
+
+Before this pass, `runSandboxNotebook`'s `credit-risk-basic` pipeline scored a single
+live input vector and returned four numbers under the key `scores` —
+`explainability`/`robustness`/`privacy`/`fairness` — computed by arithmetic on that one
+vector's mean and variance (e.g. `robustness: 0.65 + (1 - variance) * 0.2`). Two problems,
+both named directly by this book:
+
+- **No evaluation against held-out labeled data at all.** Ch. 7-8's entire point is that
+  a classifier is judged by a confusion matrix, precision/recall, and AUC computed
+  against data whose true labels are known — not by inspecting one unlabeled instance.
+  A one-instance "pipeline" cannot produce any of those metrics; there was nothing to
+  overfit or generalize *to* (ch. 5's foundational overfitting/generalization concept
+  had no dataset to apply to).
+- **Name collision with the human reviewer scorecard.** `ml_sandbox_scorecards` (the
+  `POST /sessions/:id/scorecard` reviewer-entered dimensions) uses the *same four field
+  names* — `explainability_score`/`robustness_score`/`privacy_score`/`fairness_score` —
+  for a human's qualitative judgment call. The auto-computed arithmetic formula and the
+  human's judgment were one rename away from being silently conflated in an exit pack.
+
+Fixed in `apps/ml-sandbox-service/src/main.ts`: the pipeline now evaluates against a
+fixed 12-row labeled calibration set (`CREDIT_RISK_CALIBRATION_SET`) and returns a
+quantitative `evaluation` object — confusion matrix (`true_positive`/`false_positive`/
+`true_negative`/`false_negative`), `accuracy`, `precision`, `recall`, and `auc` (via the
+standard Mann-Whitney rank-sum estimator, ch. 8's "Area Under the ROC Curve" section) —
+distinct from and never overwriting `ml_sandbox_scorecards`'s reviewer dimensions. This
+is still a stand-in (12 fixed rows, not a real held-out test set drawn from
+`synthetic-data-service`), but it is now a real confusion-matrix-and-AUC evaluation
+rather than an arithmetic formula dressed up as one, and an exit pack reviewer can no
+longer confuse the two `explainability`-shaped fields because they no longer share a name
+or a computation.
+
+### 3.3 Data leakage (ch. 2, "beware of leaks") — closed (2026-09-01, schema `0060`)
+
+The book's leakage example (knowing "total webpages visited in the session" before the
+session ends) has a direct analogue in a credit-scoring synthetic dataset: a feature
+that would not actually be known at underwriting time (e.g. a derived value computed
+from the loan's own later repayment history) leaking into the training features would
+make any sandbox-trained model look better than it could ever perform in production.
+
+`ml-sandbox-service`'s `POST /sessions/:id/notebooks/run` now accepts an optional
+`named_features` map alongside the existing anonymous `features` array. Each name is
+checked against the `ml_feature_manifest` `type_definition` domain (config, not code —
+adding or reclassifying a feature is an INSERT), which tags every named feature for the
+`credit-risk-basic` profile as `available_at_underwriting: true` (income, age,
+debt ratio, collateral value, bureau score, days since application) or `false` — the
+leakage set: `total_repayments_made`, `final_repayment_status`, `days_to_default`,
+`realized_recovery_amount`, all of which are only knowable after disbursement or loan
+maturity, the exact analogue to the book's session-length example. A run containing any
+leakage feature is rejected (`status: LEAKAGE_REJECTED`, logged to `ml_notebook_runs`
+for audit) unless the caller explicitly passes `override_leakage_check: true`, in which
+case the run proceeds and the override itself is recorded. This covers the
+`credit-risk-basic` profile's named feature set as specced in `0060`; it does not
+enumerate every feature a future persona might add — extending coverage is a
+`type_definition` INSERT, not a code change.
+
 ## What this doc deliberately does not do
 
 Does not replace `docs/innovation-sandbox-extensions.md` or service code. A future GPU

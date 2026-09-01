@@ -1,6 +1,15 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Put, Post, Body, Param, Module, Injectable } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Put,
+  Post,
+  Body,
+  Param,
+  Module,
+  Injectable,
+} from '@nestjs/common';
 import {
   WebSocketGateway,
   WebSocketServer,
@@ -69,7 +78,12 @@ class AppController {
   async upsertSubmission(
     @Param('id') id: string,
     @Param('teamId') teamId: string,
-    @Body() body: { title: string; payload?: Record<string, unknown> },
+    @Body()
+    body: {
+      title: string;
+      payload?: Record<string, unknown>;
+      status?: string;
+    },
   ) {
     const event = await fetchEvent(id);
     if (!event) {
@@ -77,24 +91,33 @@ class AppController {
     }
     const pool = getPool();
     const existing = await pool.query(
-      `SELECT id FROM hackathon_submissions WHERE event_id = $1 AND team_id = $2 AND deleted_at IS NULL`,
+      `SELECT id, status FROM hackathon_submissions WHERE event_id = $1 AND team_id = $2 AND deleted_at IS NULL`,
       [id, teamId],
     );
     if (existing.rowCount && existing.rowCount > 0) {
       const submissionId = existing.rows[0].id;
+      const newStatus = body.status || existing.rows[0].status;
       await pool.query(
-        `UPDATE hackathon_submissions SET title = $1, payload = $2, status = 'SUBMITTED', submitted_at = now() WHERE id = $3`,
-        [body.title, JSON.stringify(body.payload || {}), submissionId],
+        `UPDATE hackathon_submissions SET title = $1, payload = $2, status = $3, updated_at = now() WHERE id = $4`,
+        [body.title, JSON.stringify(body.payload || {}), newStatus, submissionId],
       );
-      return { id: submissionId, event_id: id, team_id: teamId, status: 'SUBMITTED', updated: true };
+      return { id: submissionId, event_id: id, team_id: teamId, status: newStatus, updated: true };
     }
     const submissionId = randomUUID();
     await pool.query(
       `INSERT INTO hackathon_submissions (id, org_id, event_id, team_id, title, status, payload, submitted_at)
-       VALUES ($1, $2, $3, $4, $5, 'SUBMITTED', $6, now())`,
-      [submissionId, event.org_id, id, teamId, body.title, JSON.stringify(body.payload || {})],
+       VALUES ($1, $2, $3, $4, $5, $6, $7, now())`,
+      [
+        submissionId,
+        event.org_id,
+        id,
+        teamId,
+        body.title,
+        body.status || 'DRAFT',
+        JSON.stringify(body.payload || {}),
+      ],
     );
-    return { id: submissionId, event_id: id, team_id: teamId, status: 'SUBMITTED', updated: false };
+    return { id: submissionId, event_id: id, team_id: teamId, status: body.status || 'DRAFT', updated: false };
   }
 
   @Get('events/:id/submissions')
@@ -136,7 +159,7 @@ class AppController {
   async submissionDetail(@Param('id') id: string) {
     const pool = getPool();
     const { rows } = await pool.query(
-      `SELECT id, org_id, event_id, team_id, title, status, payload, submitted_at
+      `SELECT id, org_id, event_id, team_id, title, status, payload, submitted_at, screening_results
        FROM hackathon_submissions WHERE id = $1 AND deleted_at IS NULL`,
       [id],
     );
@@ -144,6 +167,23 @@ class AppController {
       return { error: 'submission_not_found' };
     }
     return rows[0];
+  }
+
+  @Post('submissions/:id/validate')
+  async validateSubmission(@Param('id') id: string) {
+    const pool = getPool();
+    const submission = await pool.query(
+      `SELECT payload, screening_results FROM hackathon_submissions WHERE id = $1 AND deleted_at IS NULL`,
+      [id],
+    );
+    if (submission.rowCount === 0) {
+      return { error: 'submission_not_found' };
+    }
+    const payload = submission.rows[0].payload || {};
+    const screeningResults = submission.rows[0].screening_results || {};
+    const checks = screeningResults.checks || [];
+    const passed = checks.every((c: Record<string, unknown>) => c.passed !== false);
+    return { id, passed, checks };
   }
 
   @Post('submissions/:id/screen')
@@ -164,8 +204,19 @@ class AppController {
 
     const passed = reasons.length === 0;
     const newStatus = passed ? 'TECHNICAL_REVIEW' : 'SCREENING';
-    await pool.query(`UPDATE hackathon_submissions SET status = $1 WHERE id = $2`, [newStatus, id]);
-    return { id, passed, status: newStatus, reasons };
+    const screeningResults = {
+      passed,
+      checks: [
+        { name: 'repo_accessible', passed: !!payload.repository_url, message: payload.repository_url ? 'OK' : 'missing repository_url' },
+        { name: 'demo_video_present', passed: !!payload.demo_url, message: payload.demo_url ? 'OK' : 'missing demo_url' },
+        { name: 'description_minimum', passed: !!(payload.description && String(payload.description).length >= 50), message: payload.description && String(payload.description).length >= 50 ? 'OK' : 'description under 50 characters' },
+      ],
+    };
+    await pool.query(
+      `UPDATE hackathon_submissions SET status = $1, screening_results = $2 WHERE id = $3`,
+      [newStatus, JSON.stringify(screeningResults), id],
+    );
+    return { id, passed, status: newStatus, reasons, screening_results: screeningResults };
   }
 
   /** Called by hackathon-judging-service after an outcome is recorded. */
@@ -185,7 +236,10 @@ class AppController {
   @Post('submissions/:id/comments')
   async addComment(@Param('id') id: string, @Body() body: { author_user_id: string; body: string }) {
     const pool = getPool();
-    const submission = await pool.query(`SELECT org_id FROM hackathon_submissions WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const submission = await pool.query(
+      `SELECT org_id FROM hackathon_submissions WHERE id = $1 AND deleted_at IS NULL`,
+      [id],
+    );
     if (submission.rowCount === 0) {
       return { error: 'submission_not_found' };
     }

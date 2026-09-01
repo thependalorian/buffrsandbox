@@ -55,6 +55,7 @@ export function SiteHeader() {
           <NavMenu label="How it works" links={HOW_IT_WORKS_LINKS} />
           <Link href="/sandbox">The Sandbox</Link>
           <Link href="/reglens">RegLens</Link>
+          <Link href="/hackathons">Buffr HQ</Link>
           <NavMenu label="Audiences" links={AUDIENCE_LINKS} />
           <NavMenu label="Resources" links={RESOURCE_LINKS} />
           <Link className="btn btn-primary" href={`${APP_URL}/apply`}>
@@ -95,6 +96,9 @@ export function SiteFooter() {
           </p>
           <p>
             <Link href="/reglens">Buffr RegLens</Link>
+          </p>
+          <p>
+            <Link href="/hackathons">Buffr HQ</Link>
           </p>
           <p>
             <Link href="/sandbox/observation">Observation Deck</Link>

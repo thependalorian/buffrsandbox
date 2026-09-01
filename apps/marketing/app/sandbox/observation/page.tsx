@@ -17,6 +17,15 @@ export default function ObservationMarketingPage() {
         lead="Live supervisory visibility for the Bank of Namibia, NAMFISA, and the Communications Regulatory Authority. Caps, breach alerts, multi-supervisor rows, and exit evidence in one place."
       />
 
+      <img
+        className="section-screenshot"
+        src="/screenshots/observation-deck.png"
+        alt="The Observation Deck showing live KPIs, a by-status breakdown, and the case queue with real applications and status badges"
+        width={1440}
+        height={1038}
+        style={{ marginBottom: "1rem" }}
+      />
+
       <section className="section-block split-section">
         <div className="split-section-copy">
           <h2>Sandbox observation</h2>

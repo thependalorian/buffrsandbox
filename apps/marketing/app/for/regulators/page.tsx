@@ -74,6 +74,14 @@ export default function ForRegulatorsPage() {
           November 2023 on digital fintech and subscriber identity module
           channels.
         </p>
+        <p>
+          A sandbox console also tracks Universal Service Fund tower rollout,
+          subsidy disbursement, and coverage gaps the way the authority would
+          for its own network-access mandate, and a certificate service
+          provider accreditation and digital certificate chain mirrors
+          Chapter 5 of the Electronic Transactions Act 4 of 2019. Both are
+          reference sandbox data, not a live feed from the authority.
+        </p>
       </div>
 
       <SplitSection

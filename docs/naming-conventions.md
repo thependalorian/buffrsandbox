@@ -118,6 +118,13 @@ SQL when splitting; gateway prefix per service — full standing rule in
 | Audit | `audit-service` | `audit_` |
 | Notifications | `notification-service` | `notification_` |
 | Innovation sandboxes | `namibia-qr-service`, `distributed-ledger-sandbox-service`, `ml-sandbox-service`, `tokenisation-sandbox-service` | `namqr_` (payloads, trust_*, transactions), `dlt_`, `ml_`, `tokenisation_*` — see `docs/innovation-sandbox-extensions.md` |
+| Regulator MoU / sludge routing | `regulator-workflow-service` | `regulator_mou` (+status_log) |
+| TPP regulatory-status simulation | `regulatory-status-service` | `regulatory_status_` |
+| Digital trust — CSP accreditation | `pki-service` | `csp_` |
+| Digital trust — certificates | `certificate-service` | `digital_certificate_` (exception: table itself is `digital_certificates`, plural, like `audit_events`) |
+| Digital trust — e-signatures | `esignature-service` | `electronic_signature_` |
+| ATM network sandbox | `atm-service` | `atm_` |
+| USF infrastructure tracking | `infrastructure-service` | `usf_` |
 
 \* `hackathon_event_surveys`/`hackathon_event_survey_status_log`/`hackathon_survey_responses`.
 See `docs/hackathon-service-design.md` for the full 4-service split (why it was split,

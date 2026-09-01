@@ -35,6 +35,13 @@ export default function MarketingHome() {
             </Link>
           </div>
         </div>
+        <img
+          className="hero-visual"
+          src="/screenshots/console-home.jpg"
+          alt="The Buffr Sandbox console: a persona home screen showing gateway health and primary paths into Apply, Lifecycle, and Marketplace"
+          width={1483}
+          height={829}
+        />
       </main>
 
       <div className="home-below">

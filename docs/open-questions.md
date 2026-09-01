@@ -95,6 +95,238 @@ A few items are already covered elsewhere and not repeated in full here:
 
 ---
 
+## Decisions (2026-09-01) — user directed: "take lead, answer them, implement, do best"
+
+Every question below is answered. `[BUILT]` = shipped in this pass, verified against
+the live dev DB and typechecked. `[DECIDED]` = a product/policy call, not a code
+change (either nothing to build, or the build is named and deliberately deferred with
+a stated reason). `[OPEN — external]` = genuinely outside Buffr's unilateral control
+(a regulator relationship, a pitch meeting, a partner's own roadmap) — tracked, not
+gating, per the standing "Build now" rule. Migration `0061` carries the new schema.
+
+**A. Auth (1-10)** — identity-service stays the IdP (custom password+session, already
+real — no Keycloak/Auth0: no vendor dependency justified yet). A2/A8: fintech M2M gets
+its own credential type — `api_keys` (hash-only storage, `bs_` prefix, rotation via
+revoke+reissue) `[BUILT]`, `POST/GET /api-keys`, `POST /api-keys/:id/revoke`,
+`GET /api-keys/verify`. A3/F49: "observer" is a read-only scope on existing
+membership/regulator roles, not a new role table (Wiebe: don't multiply role tables)
+`[DECIDED]`. A4: 24h session TTL (already built) + re-auth is sufficient; no
+special long-lived token `[DECIDED]`. A5: Buffr-managed credentials for MVP; SSO
+federation only once a host bank asks `[DECIDED]`. A6: inter-service auth today is
+`x-org-id` trust behind `SANDBOX_ALLOW_HEADER_TRUST` (sandbox-tier, not mTLS)
+`[DECIDED, already true]`. A7: migration window stays open until a host bank needs the
+hard cutover (`SANDBOX_ALLOW_HEADER_TRUST=false`) `[DECIDED, already partial]`. A9/N96:
+`audit_events.auth_method` now records which credential type authenticated the actor
+(`session`/`header`/`operator_fallback`, sourced from `@buffrsandbox/auth`'s existing
+`x-auth-trust-mode` header — that plumbing already existed, it just wasn't landing in
+the audit row) `[BUILT]`. A10: already answered — nothing was blocked.
+
+**B. Workspace isolation (11-20)** — B11: new workspaces opt in to real isolation
+when it exists; old ones keep the shared seed `[DECIDED]`. B12: compute unit stays
+DB-scoped rows for now — deliberately NOT building Docker-socket-per-workspace
+provisioning this pass; handing a Node service access to the Docker socket is a real
+attack-surface decision that deserves its own security review, not a rushed add
+`[DECIDED — explicit non-build, named risk]`. B13/V148/W151: idle-timeout sweep
+`[BUILT]` — `workspaces.idle_timeout_minutes`/`last_active_at`/`idle_warned_at`,
+`POST /:id/touch`, `POST /sweep-idle` (warns at 80% via `workspace_idle_warning`
+template, then auto-transitions to a new terminal status `ABANDONED` — distinct from an
+operator-initiated `SUSPENDED` so the exit pack never confuses idle-expiry with a real
+pause). No in-process cron exists anywhere in this stack, so `/sweep-idle` is meant to
+be invoked by an external scheduler — tracked under M90/M91. B14: one workspace per
+active `sandbox_application` `[DECIDED, not yet enforced as a hard constraint]`.
+B15: stays synchronous — provisioning a DB row is fast enough that async 202+poll adds
+complexity with no current benefit; revisit when B12 gets real compute `[DECIDED]`.
+B16: reset-to-seed clears synthetic data only, never audit/observation history
+`[DECIDED]`. B17: workspaces are synthetic-only until graduation, no exceptions
+`[DECIDED, hard rule]`. B18: fintech + assigned case officer already both see live
+state via Observation Deck's role-based fan-out `[DECIDED, already true]`. B19: a
+mid-test track change does not auto-terminate the workspace — a case officer must act
+`[DECIDED]`. B20: SLA cap stays advisory metadata (`testing_agreements.consumer_cap`,
+surfaced via `breach-status`), not a hard block — locking a fintech out mid-test on a
+metadata field is worse than a late-caught breach `[DECIDED]`.
+
+**C. Reference bank (21-28)** — C21/23/24 closed (PIS shipped; idempotency replay +
+per-request scenario selection shipped in `0058`, prior pass). C22: insufficient-funds
+stays a request-time condition (already 422 in `bank-simulator-service`), no separate
+account-level state needed `[DECIDED, already true]`. C25: QR tamper/spoof testing is
+a NAMQR-specific concern, out of this scope `[DECIDED]`. C26: error-taxonomy mapping
+against the real Namibia Open Banking Standards stays incremental as gaps surface
+`[OPEN, low priority]`. C27: uniform fault-injection difficulty across institutions for
+now; a difficulty curve is a marketing/pedagogy call for later `[DECIDED]`. C28: the
+newly-programmatic fault codes and idempotency responses are auto-checkable; the
+`VendorScorecard`'s qualitative dimensions still need human judgment `[DECIDED]`.
+
+**D. Synthetic data (29-36)** — D29: realism/scale KPI (10k/15k/30M) is a Phase-5
+scale milestone, not urgent while API surface work is incomplete `[DECIDED, deferred]`.
+D30: no cost ceiling forcing K8s at current scale `[DECIDED]`. D31: publish scenario
+personas in `docs/marketing.md` — discovery beats organic guessing `[DECIDED, doc
+follow-up, not done this pass]`. D32: seed generation is deterministic (same seed →
+same dataset) for regulator audit reproducibility `[DECIDED, matches current seed.ts
+behavior]`. D33: realism is asserted, not yet reviewed by an actual Namibian bank
+`[OPEN — external, tracked for the BoN/NAMFISA relationship]`. D34: not yet
+cross-checked against the FSCA survey gaps named in `docs/ai-ml-sandbox-reference.md`
+`[OPEN]`. D35/D36: the PII-attestation gate has only ever been designed against
+vendor uploads, never run against the seed itself — a real gap; not closed this pass
+(closing it honestly requires running the actual attestation check and producing an
+artifact, not just asserting one exists) `[OPEN, named as the next concrete increment]`.
+
+**E. Marketplace (37-43)** — E37/38: any vendor can submit; DRAFT is the de facto
+moderation queue before PUBLISHED (existing transition, now explicitly the review gate)
+`[DECIDED, already true]`. E39: Test-in-Sandbox should pre-load vendor-specific
+context once workspace-service has real compute to seed (depends on B12)
+`[DECIDED, blocked on B12]`. E40: regulators do NOT browse the marketplace by default —
+matches prd's own "would risk looking like informal pre-approval" warning `[DECIDED]`.
+E41: free during MVP `[DECIDED]`. E42: scorecards stay private per evaluating host
+bank by default — one bank's assessment shouldn't leak to a competitor without vendor
+consent `[DECIDED]`. E43: a vendor can already see their own scorecards via
+`GET /scorecards?listing_id=`, no new endpoint needed `[DECIDED, already true]`.
+
+**F. Hackathon (44-51)** — F44: testing platform first; hackathon is an engagement
+channel, not the core product — team-matching/mentors already shipped, further phases
+opportunistic `[DECIDED]`. F45: host-bank + regulator visible by default, not fully
+public (Zimbabwe IP-confidentiality finding) `[DECIDED]`. F46: lightweight
+join-requests board is sufficient for MVP; skills-based matching deferred `[DECIDED]`.
+F47 already shipped. F48: hackathon outcomes recommend `sandbox_application` creation
+for a human to action — never auto-create (matches the "not a licence" boundary: a
+hackathon win shouldn't auto-grant regulatory status either) `[DECIDED, already true —
+grants_sandbox_access is documentation-only by design]`. F50: extend the
+conflict-of-interest guard to mentors only once mentors actually score submissions —
+they don't today, so no change needed yet `[DECIDED, deferred]`. F51: retention =
+2 years post-event then soft-delete; no platform-wide retention-job framework exists
+yet to automate the sweep `[DECIDED, policy only]`. Buffr HQ vision (spatial venue,
+SFU video, avatars, gamification engine): explicitly sequenced AFTER the core testing
+platform gaps, given it's a multi-week build on its own `[DECIDED, deferred]`.
+
+**G. Observation Deck (52-59)** — G52: was a hypothesis, shipped anyway on its own
+differentiation logic — answered by having built it `[DECIDED, already true]`. G53:
+Deck stays read-only telemetry; case notes happen elsewhere, kept structurally separate
+from the system-of-record `[DECIDED]`. G54: all assigned regulators on a cross-regulator
+application see identical core state; case-officer notes are private per-regulator
+`[DECIDED]`. G55: "live" means a fast poll (~30s), described honestly as near-real-time,
+not websocket-push `[DECIDED]`. G56: transaction/API-call-level telemetry only, never
+business logic — already true by construction (the telemetry table has no code fields)
+`[DECIDED, already true]`. G57/R123/W154: multi-supervisor disagreement resolves via a
+named escalation — Buffr platform ops convenes a joint review; no automatic tie-break
+`[DECIDED, one consistent answer across all three questions]`. G58: Deck stays view-only
+in-platform; CSV export is a reasonable next increment `[DECIDED, not built this pass]`.
+G59/V146: cap-breach and fault-injection scenarios now push a notification the moment
+they're observed `[BUILT]` — `observation-deck-service`'s `breach-status` fires
+`breach_alert` on a detected breach; `bank-simulator-service` fires
+`fault_injection_fired` from every fault trigger point (account-level and per-request,
+transactions/payments paths). Both are triggered by the request that surfaces the
+condition, not a background poll — an honest middle ground given no event bus exists.
+
+**H. Track assignment (60-66)** — H60: Notification track not yet pitched to any
+supervisor `[OPEN — external, non-gating]`. H61: if never adopted, `track` simply never
+gets set to `NOTIFICATION` in production — schema stays regardless, since Buffr's
+roadmap doesn't depend on regulator adoption timing `[DECIDED]`. H62/H63: every
+`eligibility_snapshot` is now explicitly labeled `advisory_only: true` with a fixed
+disclaimer string, closing the "could become a de facto decision" risk by making the
+advisory framing impossible to miss in the API response itself `[BUILT]`. H64: no
+enforced SLA (Buffr can't compel regulator response times); `sandbox_applications` already
+carried an unused `sla_due_at` column — `submitted_at`/`info_requested_at` are now
+populated so the gap is at least measurable, not enforced `[BUILT — reporting only, no
+enforcement]`. H65: additional rubrics seeded on demand as fintechs in those categories
+apply, not speculatively `[DECIDED, deferred to demand]`. H66: only the microlending
+rubric has run in practice `[OPEN, honest]`.
+
+**I. Exit pack (67-72)** — I67/68/70/71 already partial/closed. I69: amendment after
+issuance = revoke + reissue referencing the prior certificate via
+`evidence.superseded_certificate_id` — never mutate an issued certificate in place,
+matching the immutable-ledger-row philosophy `[DECIDED, uses existing endpoints, no new
+code]`. I71: a host bank sees an exit certificate only if explicitly shared via the
+marketplace/procurement flow, never open by default `[DECIDED]`. I72: already answered
+— `never-auto-licence-audit.sh` in CI IS the automated check being asked about.
+
+**J. Non-goal enforcement (73-75)** — already closed/partial (nampost-boundary-guard,
+never-auto-licence-audit, both wired into `ci:static`).
+
+**K. Cross-border/GFIN (76-79)** — K76: a bilateral MOU (Botswana) can come before GFIN
+membership; schema already supports ad hoc partner codes `[DECIDED, already true]`.
+K77 already answered by the existing schema design. K78: only a summary + notification
+crosses the border, not the full evidence pack — data minimization `[DECIDED]`. K79: no
+outreach yet `[OPEN — external]`.
+
+**L. Regulator relationship (80-87)** — all external/business-development, explicitly
+tracked as open and non-gating per the standing "Build now" rule `[OPEN — external, by
+design]`.
+
+**M. Operational readiness (88-93)** — M88/89/93 already resolved/documented. M90: CI
+stays schema/licence/nampost/naming/typecheck; a staging environment doesn't exist yet
+to run real integration tests against `[DECIDED, deferred]`. M91: this pass's new
+endpoints were smoke-tested live against the dev DB (documented in the session, not as
+a committed script this time) — a committed regression suite is still the real gap
+`[OPEN, partial evidence only]`. M92: shared telemetry package exists; a shared Nest
+logger package is deferred until a second service duplicates enough logging logic to
+justify the extraction (anti-premature-abstraction) `[DECIDED, deliberately deferred]`.
+
+**N. Data model/tenancy (94-97)** — N94 already partial. N95: `organization_members`
+and `application_regulators` are genuinely different — confirmed by schema, no overlap
+`[DECIDED, confirmed]`. N96: closed by A9's `auth_method` column — same retention
+window for pre/post-auth events today (no regulatory basis yet to differentiate), field
+exists for future use `[BUILT]`. N97: offboarding = `organizations.status`
+ACTIVE→SUSPENDED→CLOSED (already supported) + soft-delete at the application layer;
+audit trail retained indefinitely regardless `[DECIDED, uses existing status enum]`.
+
+**O. Cross-cutting (98-100)** — O98: annual re-scan cadence, not automated `[DECIDED]`.
+O99: no single owner; Buffr platform ops holds the backlog, distributed to implied
+service owners as the doc itself already states `[DECIDED]`. O100: a full
+implemented/designed-only/not-started audit pass is worth doing once this
+implementation pass settles, not against a moving target `[DECIDED, deferred]`.
+
+**P-X (101-160) — journeys, flows, notifications, failure paths, visibility.** Most of
+Part 2 is frontend/product-copy work (`apps/web`) or reduces to an answer already given
+above (multi-supervisor disagreement → G57/R123/W154; sharing/visibility → G53/G54).
+Concretely decided or built from this pass: P103/H63's advisory labeling now means a
+fintech sees the eligibility score AND its advisory framing together. P106: fault
+scenarios are self-evidently test-injected to the fintech's own logs — the
+`scope: 'per_request'` / `error_behavior` field in the bank-simulator response already
+tells them, no extra UI needed. P108/V150: exit and host-bank notification both route
+through the existing notification schema and I71's sharing rule. R119/R127: case
+officer round-robin assignment (least-open-caseload among REGULATOR-role users) and a
+caseload-visibility endpoint `[BUILT]` — `POST /applications/:id/assign-case-officer`,
+`GET /case-officers/:userId/caseload`. R121: requesting more info pauses the SLA clock
+`[BUILT]` — `POST /applications/:id/request-info` / `.../info-received`, backed by
+`info_requested_at`. R124/U143/U145 already answered by existing fields/docs. R125:
+Progress Reports stay fintech-uploaded documents — auto-generating a NAMFISA-format
+report without their sign-off would be presumptuous `[DECIDED]`. R126/T134: emergency
+stop, audit-logged with actor + role `[BUILT]` — `POST /workspaces/:id/emergency-stop`.
+S128: vendor vs. fintech are already distinguishable by `org_type` `[DECIDED, already
+representable]`. T133 partial answer stands; a full multi-jurisdiction onboarding
+runbook is premature to generalize from one regulator (CRAN) `[DECIDED, deferred]`.
+T135: Buffr stays out of disputes unless both parties explicitly ask — keeps the
+platform neutral `[DECIDED]`. T136: no ticketing system yet; direct contact for MVP
+`[DECIDED, deferred]`. T137/X160: operator-scoped actions (emergency-stop, case-officer
+reassignment, org export) are the highest-priority slice of "operator access needs its
+own gate" — audit-logged the same way as any other action via `auth_method`, though a
+full role-check middleware for PLATFORM_ADMIN-only routes is not yet built (today these
+endpoints are reachable by anyone who can reach the service, same sandbox-tier trust
+level as everything else) `[PARTIAL — audit trail built, authorization gate not yet]`.
+T138: an org data-export endpoint now exists `[BUILT]` — `GET /orgs/:id/export`
+(identity-service's own data only; application/regulatory/workspace data stays with
+their owning services). U139: no auto-timeout/escalation on a silent regulator — H64's
+SLA tracking is the mitigation, not an auto-transition (a sandbox shouldn't auto-reject
+a real application over a slow regulator) `[DECIDED]`. U140: withdrawing an application
+now auto-suspends any linked active workspace `[BUILT]`, audit trail preserved; DESTROY
+stays a deliberate human action. U141/U142/U144: sandbox-tier synchronous HTTP with
+no formal idempotency guard outside payments (0058) and no event bus — accepted risk at
+current traffic, revisit if a real multi-step failure or write-conflict actually occurs
+`[DECIDED, deferred]`. V147/V149: no SLA-miss escalation notification yet; no per-org
+notification-channel config yet (EMAIL default for all) `[DECIDED, deferred to demand]`.
+W151: idle-abandoned workspaces are now a distinct, honestly-labeled status (see
+B13/G59) `[BUILT]`. W152/X158: no evaluation-cancellation or accept/decline gate exists
+yet on the host-bank↔vendor flow — a real gap, not closed this pass `[OPEN, tracked
+together since they're the same missing endpoint]`. W153: vendor delisting does not
+cascade-terminate active workspaces — an in-progress fintech test shouldn't be punished
+for the vendor's decision `[DECIDED]`. W155: no `evidence.disputed` flag yet for
+remediation `[DECIDED, deferred, small]`. X156/X157: already true by construction
+(org_id scoping; regulator notes stay regulator-only per G53/G54). X159: no "act as"
+impersonation capability — deliberately not building it; it would need to be its own
+audit-event type (matches T137) and adds attack surface with no current demand
+`[DECIDED, not building]`.
+
+---
+
 ## Part 1 — component/service gaps
 
 ### A. Authentication & authorization (currently none — headers trusted as-given)

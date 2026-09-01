@@ -28,6 +28,15 @@ function sha256(input: string): string {
   return createHash('sha256').update(input).digest('hex');
 }
 
+// A2/A8: fintech machine-to-machine credential type, distinct from human sessions
+// above — a bare secret token (no username/password exchange, no MFA), hashed the
+// same way as session tokens. `bs_` prefix + a visible key_prefix let a caller
+// recognize a leaked key in logs without ever storing the secret itself.
+function generateApiKey(): { token: string; prefix: string; hash: string } {
+  const token = `bs_${randomBytes(24).toString('base64url')}`;
+  return { token, prefix: token.slice(0, 10), hash: sha256(token) };
+}
+
 @Controller()
 class AppController {
   @Get('health')
@@ -98,6 +107,45 @@ class AppController {
       [userId],
     );
     return { org_id: orgId || null, user_id: userId, memberships: rows, mfa_required_roles: MFA_REQUIRED_ROLES };
+  }
+
+  /** T138 — offboarding export: a JSON dump of the org's own data this service
+   *  owns (org record, members, API keys metadata — never key secrets). Formal
+   *  closure is a separate step: transition the org to SUSPENDED/CLOSED via its
+   *  existing status log, same as any other status change (never a hard delete). */
+  @Get('orgs/:id/export')
+  async exportOrg(@Param('id') id: string) {
+    const pool = getPool();
+    const org = await pool.query(`SELECT * FROM organizations WHERE org_id = $1 AND deleted_at IS NULL`, [id]);
+    if (org.rowCount === 0) {
+      return { error: 'org_not_found' };
+    }
+    const [members, apiKeys, statusLog] = await Promise.all([
+      pool.query(
+        `SELECT om.user_id, om.member_role, u.display_name, u.email
+         FROM organization_members om JOIN users u ON u.id = om.user_id
+         WHERE om.org_id = $1 AND om.deleted_at IS NULL`,
+        [id],
+      ),
+      pool.query(
+        `SELECT id, label, key_prefix, status, last_used_at, created_at FROM api_keys
+         WHERE org_id = $1 AND deleted_at IS NULL ORDER BY created_at`,
+        [id],
+      ),
+      pool.query(
+        `SELECT old_status, new_status, reason, changed_at FROM organization_status_log
+         WHERE org_id = $1 ORDER BY changed_at`,
+        [id],
+      ),
+    ]);
+    return {
+      exported_at: new Date().toISOString(),
+      organization: org.rows[0],
+      members: members.rows,
+      api_keys: apiKeys.rows,
+      status_history: statusLog.rows,
+      note: 'Identity-service data only — application/regulatory/workspace data lives in their owning services and is not included here.',
+    };
   }
 
   @Post('mfa/challenge')
@@ -175,6 +223,84 @@ class AppController {
       role: rows[0].role,
       memberships: memberships.rows,
     };
+  }
+
+  /** A2/A8 — M2M credential issuance. The raw token is returned exactly once. */
+  @Post('api-keys')
+  async createApiKey(
+    @Body() body: { label: string; expires_at?: string },
+    @Headers('x-org-id') orgId?: string,
+    @Headers('x-user-id') userId?: string,
+  ) {
+    if (!body.label) {
+      return { error: 'label_required' };
+    }
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const { token, prefix, hash } = generateApiKey();
+    const id = randomUUID();
+    await pool.query(
+      `INSERT INTO api_keys (id, org_id, label, key_hash, key_prefix, created_by_user_id, status, expires_at)
+       VALUES ($1, $2, $3, $4, $5, $6, 'ACTIVE', $7)`,
+      [id, org, body.label, hash, prefix, userId || null, body.expires_at || null],
+    );
+    await pool.query(
+      `INSERT INTO api_key_status_log (status_log_id, org_id, api_key_id, old_status, new_status, reason, changed_by_user_id)
+       VALUES ($1, $2, $3, NULL, 'ACTIVE', 'created', $4)`,
+      [randomUUID(), org, id, userId || null],
+    );
+    return { id, org_id: org, label: body.label, key_prefix: prefix, token, note: 'Store this now — it is not shown again' };
+  }
+
+  @Get('api-keys')
+  async listApiKeys(@Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT id, label, key_prefix, status, last_used_at, expires_at, created_at
+       FROM api_keys WHERE org_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC`,
+      [orgId || PLATFORM_OPERATOR_ORG_ID],
+    );
+    return { api_keys: rows };
+  }
+
+  @Post('api-keys/:id/revoke')
+  async revokeApiKey(@Param('id') id: string, @Headers('x-user-id') userId?: string) {
+    const pool = getPool();
+    const current = await pool.query(`SELECT org_id, status FROM api_keys WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    if (current.rowCount === 0) {
+      return { error: 'api_key_not_found' };
+    }
+    if (current.rows[0].status !== 'ACTIVE') {
+      return { error: 'invalid_state', expected: 'ACTIVE', current: current.rows[0].status };
+    }
+    await pool.query(
+      `INSERT INTO api_key_status_log (status_log_id, org_id, api_key_id, old_status, new_status, reason, changed_by_user_id)
+       VALUES ($1, $2, $3, 'ACTIVE', 'REVOKED', 'revoked', $4)`,
+      [randomUUID(), current.rows[0].org_id, id, userId || null],
+    );
+    await pool.query(`UPDATE api_keys SET status = 'REVOKED', revoked_at = now() WHERE id = $1`, [id]);
+    return { id, status: 'REVOKED' };
+  }
+
+  /** Verifies a raw API key the same way sessions/verify verifies a session token —
+   *  called by the gateway/services for M2M calls instead of a bearer session. */
+  @Get('api-keys/verify')
+  async verifyApiKey(@Headers('x-api-key') apiKey?: string) {
+    if (!apiKey) {
+      return { error: 'unauthorized' };
+    }
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT id, org_id, label FROM api_keys
+       WHERE key_hash = $1 AND status = 'ACTIVE' AND deleted_at IS NULL
+         AND (expires_at IS NULL OR expires_at > now())`,
+      [sha256(apiKey)],
+    );
+    if (rows.length === 0) {
+      return { error: 'invalid_or_revoked_api_key' };
+    }
+    await pool.query(`UPDATE api_keys SET last_used_at = now() WHERE id = $1`, [rows[0].id]);
+    return { api_key_id: rows[0].id, org_id: rows[0].org_id, label: rows[0].label, auth_method: 'api_key' };
   }
 
   @Post('sessions/revoke')

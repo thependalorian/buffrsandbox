@@ -223,25 +223,50 @@ in the top-level build plan, not a new roadmap):
 3. **Vendor scorecards / bank-procurement marketplace has no African precedent** — every
    peer sandbox is regulator↔fintech only. `marketplace-service` (real, DB-backed) covers
    listing CRUD, status transitions, scorecards, and a working `test-in-sandbox` call
-   into `workspace-service` — a genuine differentiator. Still missing: OpenAPI
-   rendering/validation and any cross-vendor interoperability/conformance testing, which
-   is what "encourage greater interoperability" actually requires beyond a listing.
+   into `workspace-service` — a genuine differentiator. **Closed (2026-09-01, schema
+   `0059`):** `POST /listings/:id/openapi/validate` fetches and structurally validates
+   a listing's `openapi_uri` (parses, confirms an `openapi`/`swagger` version field and
+   at least one declared path; results logged to `listing_openapi_validations`) and
+   `POST /listings/:id/conformance-tests` checks the declared spec's paths against a
+   per-category required-path baseline (`type_definition` domain
+   `marketplace_conformance_baseline` — config, not code, so a new interoperable
+   category is an INSERT) logged to `listing_conformance_results`. This is structural
+   conformance (declared paths present), not live request/response protocol testing
+   against a running vendor endpoint — that remains open if deeper interoperability
+   assurance is needed later.
 4. **Hackathon-to-sandbox pipeline now has a real collaboration layer, not just judging.**
-   The 4-service hackathon split (`hackathon-event-service`/`hackathon-team-service`/
-   `hackathon-submission-service`/`hackathon-judging-service` — see
-   `docs/service-boundaries.md`) covers event→team→submission→automated screening→judge
-   scorecards (conflict-of-interest guard)→leaderboard→outcome, plus (schema `0016`):
-   team join-requests (`POST /teams/:teamId/join-requests` +
-   `POST /join-requests/:id/decide`), mentor assignment (`POST /events/:id/mentors`),
-   asynchronous submission comments (`POST/GET /submissions/:id/comments` — the
-   achievable subset of "messaging" without a websocket infrastructure decision),
-   organizer announcements, and post-event surveys with per-respondent-role responses
-   (`POST /events/:id/surveys` → `transition` → `POST/GET /surveys/:id/responses`).
-   **Still not covered:** real-time chat/messaging (needs a websocket or event-bus
-   pattern this codebase doesn't have anywhere yet — a genuine new infrastructure
-   decision, not a schema extension), and cross-team submission visibility ("diversity
-   of thinking"/inspiration sharing — currently every submission is only visible to its
-   own team plus judges/organizers). See `docs/hackathon-service-design.md`.
+  The 4-service hackathon split (`hackathon-event-service`/`hackathon-team-service`/
+  `hackathon-submission-service`/`hackathon-judging-service` — see
+  `docs/service-boundaries.md`) covers event→team→submission→automated screening→judge
+  scorecards (conflict-of-interest guard)→leaderboard→outcome, plus (schema `0016`):
+  team join-requests (`POST /teams/:teamId/join-requests` +
+  `POST /join-requests/:id/decide`), mentor assignment (`POST /events/:id/mentors`),
+  asynchronous submission comments (`POST/GET /submissions/:id/comments` — the
+  achievable subset of "messaging" without a websocket infrastructure decision),
+  organizer announcements, and post-event surveys with per-respondent-role responses
+  (`POST /events/:id/surveys` → `transition` → `POST/GET /surveys/:id/responses`).
+  **Still not covered:** real-time chat/messaging (needs a websocket or event-bus
+  pattern this codebase doesn't have anywhere yet — a genuine new infrastructure
+  decision, not a schema extension), and cross-team submission visibility ("diversity
+  of thinking"/inspiration sharing — currently every submission is only visible to its
+  own team plus judges/organizers). See `docs/hackathon-service-design.md`.
+
+  **Buffr HQ vision (2026-08-31):** The hackathon is no longer just a 4-service
+  judging pipeline — it is **Buffr HQ**, a full spatial venue experience with a
+  tiled-compatible map, interactive objects (schedule boards, megaphones, gallery
+  walls, whiteboards, stages, mentor desks, portals, sponsor booths, team rooms),
+  real-time avatar presence, proximity-based audio/video chat (SFU-mediated), and a
+  complete gamification engine (coverage grid, badge logic, leaderboard snapshots,
+  venue engagement tracking). The definitive execution blueprint lives in
+  `docs/hackathon-service-design.md` — 12 comprehensive sections covering event
+  creation API, registration/team formation, submission pipeline (draft/validate/
+  submit/resubmit), multi-panel judging with scoped tokens and anonymous scoring,
+  spatial venue map configuration, interactive object behaviours, gamification tables
+  and triggers, authentication/authorisation matrix, frontend component library,
+  backend orchestration sequence diagrams, infrastructure scaling (stateful compute,
+  media SFU, CDN), and launch/monitoring/post-event analytics. This is the production-
+  ready spec for the best-ever digital sandbox hackathon — the kind you'd hand to a
+  team of 20 engineers and say "build this."
 5. **Multi-vertical eligibility** is the regional norm (Ghana/Uganda/Zambia/Mauritius/Egypt
    all run parallel vertical tracks) — confirm `eligibility_rubric_configs` stays
    config-driven (per the `type_definition` rule) so a BoN-payments, NAMFISA-NBFI, CRAN
@@ -261,9 +286,15 @@ in the top-level build plan, not a new roadmap):
 8. **Publish transparency metrics nobody else does** — BoN's admitted-firms list,
    NAMFISA's guidance-note PDF, and CRAN’s public ICT-sandbox commentary are the regional
    process-layer norm; no Namibian supervisor publishes live
-   cohort/graduate metrics from a shared digital Deck. A regulator-gated leaderboard on `sandbox_exit_certificates` +
-   `hackathon_submission_outcomes` would be unique in the region — both tables now exist
-   and are populated; the aggregate leaderboard view itself is not yet built.
+   cohort/graduate metrics from a shared digital Deck. **Closed (2026-09-01):**
+   `GET /deck/leaderboard` on `observation-deck-service` fans out (no shared SQL) to
+   two new list endpoints — `sandbox-lifecycle-service`'s `GET /exit-certificates` and
+   `hackathon-judging-service`'s `GET /submission-outcomes` — and aggregates exit
+   counts by status/onward-path, average time-to-exit for issued certificates, and
+   hackathon outcome counts including the `grants_sandbox_access` rate. Cap-breach
+   frequency across the full cohort is not yet in this view (the existing
+   `GET /applications/:id/breach-status` is still per-application) — a reasonable next
+   increment, not a blocker.
 
 **Already ahead of every African peer, no action needed:** multi-supervisor review
 (`application_regulators`, Phase 2, shipped and verified — default BoN + NAMFISA; CRAN
@@ -296,9 +327,16 @@ meaningfully predictive of behaviour against a real bank's API later.
   `GET /:institution/accounts/:accountId/transactions` (returns the matching HTTP
   status/body instead of data). This is real, substantive evidence for an exit pack
   ("which failure modes did the fintech handle correctly"), not cosmetic.
-  **Not yet done:** duplicate idempotency-key replay and per-request (vs. per-account)
-  scenario selection — still Phase 4 scope. Insufficient-funds on PIS is now exercised
-  via `pis-service` → `bank-simulator-service` `POST /:institution/payments` (422).
+  **Closed (2026-09-01, schema `0058`):** duplicate idempotency-key replay
+  (`bank_payment_idempotency`; a retry with the same `idempotency_key` on
+  `POST /:institution/payments` returns the original cached response instead of
+  re-debiting, including the concurrent-race path) and per-request (vs. per-account)
+  fault-injection scenario selection (`x-fault-scenario` header, validated against
+  `type_definition` domain `fault_scenario_code`, applied on the account-detail,
+  transactions, balances, payee-check, and payments endpoints — never touches the
+  account's persisted `metadata.error_behavior`). Insufficient-funds on PIS is now
+  exercised via `pis-service` → `bank-simulator-service` `POST /:institution/payments`
+  (422).
 - **CoF (Confirmation of Funds)** — owned by `cof-service` (`POST /cof/confirmations`):
   validates Bearer scope `banking:payments.read` via `open-banking-service` introspect,
   calls `bank-simulator-service` for balance, writes `cof_audit_logs`. Snapshot only —

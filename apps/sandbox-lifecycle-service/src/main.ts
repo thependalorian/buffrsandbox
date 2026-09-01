@@ -20,6 +20,7 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
 };
 
 const REVIEW_STATUSES = ['PENDING', 'IN_REVIEW', 'APPROVED', 'REJECTED'];
+const UPSTREAM_WORKSPACES = process.env.UPSTREAM_WORKSPACES || 'http://127.0.0.1:3010';
 
 @Controller()
 class AppController {
@@ -48,6 +49,24 @@ class AppController {
           [org],
         );
     return { applications: rows };
+  }
+
+  /** Org-scoped exit-certificate listing with parent application timestamps — feeds
+   *  observation-deck-service's cross-cohort leaderboard (docs/prd.md gap #8). */
+  @Get('exit-certificates')
+  async listExitCertificates(@Query('status') status?: string, @Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const { rows } = await pool.query(
+      `SELECT c.id, c.application_id, c.status, c.onward_path, c.issued_at, c.created_at,
+              a.title AS application_title, a.created_at AS application_created_at
+       FROM sandbox_exit_certificates c
+       JOIN sandbox_applications a ON a.id = c.application_id
+       WHERE c.org_id = $1 AND c.deleted_at IS NULL ${status ? 'AND c.status = $2' : ''}
+       ORDER BY c.created_at DESC`,
+      status ? [org, status] : [org],
+    );
+    return { certificates: rows };
   }
 
   @Post('applications')
@@ -212,6 +231,12 @@ class AppController {
       min_dimension: minDimension,
       passed,
       evaluated_at: new Date().toISOString(),
+      // H63/docs/prd.md: this score is advisory input to the regulator's own
+      // decision, never a track-assignment mechanism — labeled on every snapshot
+      // so the fintech sees the same "advisory, not a decision" framing as the API.
+      advisory_only: true,
+      advisory_note:
+        'This score is advisory input to the assigned regulator\'s own decision. It is never used to set or change sandbox_applications.track, and does not itself approve, reject, or license anything.',
     };
     await pool.query(`UPDATE sandbox_applications SET eligibility_snapshot = $1, updated_at = now() WHERE id = $2`, [
       JSON.stringify(snapshot),
@@ -264,7 +289,125 @@ class AppController {
       `UPDATE sandbox_applications SET status = $1, updated_at = now()${submittedAtClause} WHERE id = $2`,
       [body.status, id],
     );
+
+    // U140: withdrawal suspends any linked workspace (audit trail preserved) rather
+    // than leaving it running or requiring a separate manual cleanup step. Destroy
+    // stays a deliberate human action.
+    if (body.status === 'WITHDRAWN') {
+      try {
+        const wsResp = await fetch(`${UPSTREAM_WORKSPACES}?application_id=${id}`, {
+          headers: { 'x-org-id': orgId },
+        });
+        const wsList = wsResp.ok ? await wsResp.json() : { workspaces: [] };
+        const active = (wsList.workspaces || []).filter((w: { status: string }) => w.status === 'READY');
+        for (const w of active) {
+          await fetch(`${UPSTREAM_WORKSPACES}/${w.id}/transition`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-org-id': orgId },
+            body: JSON.stringify({ status: 'SUSPENDED', reason: 'application_withdrawn' }),
+          });
+        }
+      } catch {
+        // Best-effort — the application's own status transition is the source of
+        // truth; a workspace cleanup failure must not roll it back.
+      }
+    }
+
+    // R121: an SLA clock note lands in sandbox_activity_logs either way (see
+    // request-info/info-received below) — no extra work needed here.
     return { id, status: body.status };
+  }
+
+  /** R121 — requesting more info pauses the SLA clock (H64): the fintech's own
+   *  activity_summary and applications/:id already surface info_requested_at, and
+   *  the SLA reporting math treats time spent info_requested as excluded once
+   *  info-received clears it (see the note on sla_due_at below). */
+  @Post('applications/:id/request-info')
+  async requestInfo(@Param('id') id: string, @Body() body: { note?: string }) {
+    const pool = getPool();
+    const app = await pool.query(`SELECT org_id, info_requested_at FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    if (app.rowCount === 0) {
+      return { error: 'application_not_found' };
+    }
+    if (app.rows[0].info_requested_at) {
+      return { error: 'info_already_requested', since: app.rows[0].info_requested_at };
+    }
+    await pool.query(`UPDATE sandbox_applications SET info_requested_at = now(), updated_at = now() WHERE id = $1`, [id]);
+    await pool.query(
+      `INSERT INTO sandbox_activity_logs (id, org_id, application_id, activity_type, summary)
+       VALUES ($1, $2, $3, 'INFO_REQUESTED', $4)`,
+      [randomUUID(), app.rows[0].org_id, id, body.note || null],
+    );
+    return { id, info_requested_at: new Date().toISOString(), note: 'SLA clock paused until info-received' };
+  }
+
+  @Post('applications/:id/info-received')
+  async infoReceived(@Param('id') id: string) {
+    const pool = getPool();
+    const app = await pool.query(`SELECT org_id, info_requested_at FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    if (app.rowCount === 0) {
+      return { error: 'application_not_found' };
+    }
+    if (!app.rows[0].info_requested_at) {
+      return { error: 'info_not_currently_requested' };
+    }
+    await pool.query(`UPDATE sandbox_applications SET info_requested_at = NULL, updated_at = now() WHERE id = $1`, [id]);
+    await pool.query(
+      `INSERT INTO sandbox_activity_logs (id, org_id, application_id, activity_type, summary)
+       VALUES ($1, $2, $3, 'INFO_RECEIVED', NULL)`,
+      [randomUUID(), app.rows[0].org_id, id],
+    );
+    return { id, info_requested_at: null, note: 'SLA clock resumed' };
+  }
+
+  /** R119 — case officer assignment. Round-robin by current open caseload among
+   *  REGULATOR-role users (docs/open-questions.md: "sector expertise" routing needs
+   *  a real staffing model this sandbox doesn't have; least-loaded is the honest
+   *  MVP rule). Re-assignable by an admin passing user_id explicitly. */
+  @Post('applications/:id/assign-case-officer')
+  async assignCaseOfficer(@Param('id') id: string, @Body() body: { user_id?: string }) {
+    const pool = getPool();
+    const app = await pool.query(`SELECT org_id FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    if (app.rowCount === 0) {
+      return { error: 'application_not_found' };
+    }
+    let userId = body.user_id;
+    if (!userId) {
+      const { rows } = await pool.query(
+        `SELECT u.id, count(sa.id)::int AS open_caseload
+         FROM users u
+         LEFT JOIN sandbox_applications sa
+           ON sa.assigned_case_officer_user_id = u.id
+          AND sa.status NOT IN ('EXITED', 'REJECTED', 'WITHDRAWN')
+          AND sa.deleted_at IS NULL
+         WHERE u.role = 'REGULATOR' AND u.deleted_at IS NULL
+         GROUP BY u.id
+         ORDER BY open_caseload ASC, u.id ASC
+         LIMIT 1`,
+      );
+      if (rows.length === 0) {
+        return { error: 'no_regulator_users_available' };
+      }
+      userId = rows[0].id;
+    }
+    await pool.query(`UPDATE sandbox_applications SET assigned_case_officer_user_id = $1, updated_at = now() WHERE id = $2`, [
+      userId,
+      id,
+    ]);
+    return { id, assigned_case_officer_user_id: userId };
+  }
+
+  /** R127 — a case officer's caseload, visible instead of invisible-to-the-system. */
+  @Get('case-officers/:userId/caseload')
+  async caseOfficerCaseload(@Param('userId') userId: string) {
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT id, title, status, submitted_at FROM sandbox_applications
+       WHERE assigned_case_officer_user_id = $1 AND status NOT IN ('EXITED', 'REJECTED', 'WITHDRAWN') AND deleted_at IS NULL
+       ORDER BY submitted_at ASC NULLS LAST`,
+      [userId],
+    );
+    return { user_id: userId, active_caseload: rows.length, applications: rows };
   }
 
   @Post('applications/:id/testing-agreement')

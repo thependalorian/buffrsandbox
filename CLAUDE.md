@@ -33,7 +33,10 @@ seven-stage NBFI guidance note; CRAN planned ICT sandbox under ISBP 2026–2030
   `ledger-service`, `card-service`, `emoney-service`, `channel-service`, `economics-service`,
   `nps-roadmap-service`, `risk-service`, `dispute-service`, `policy-service`; bank read-path
   unbundle (`bank-simulator-service` sole writer; synthetic catalog via `GET /stats`; NAMQR
-  debit via HTTP). Canon: `docs/service-boundaries.md`; prefixes: `docs/naming-conventions.md`
+  debit via HTTP); DigiNam PKI simulation → `pki-service` + `certificate-service` +
+  `esignature-service` (three, deliberately not consolidated); TPP regulatory-status
+  simulation → `regulatory-status-service`; `atm-service`; `infrastructure-service` (USF).
+  Canon: `docs/service-boundaries.md`; prefixes: `docs/naming-conventions.md`
   §1.4; FMI: `docs/nps-fmi.md` + `docs/regulatory-nps.md`. CI: `npm run guard:naming`.
 - Brand: `brand/logo-buffr-sandbox.png` (canonical) + `brand/tokens.css`; JPEG archived.
 - Stack: NestJS + TypeScript microservices (including **Buffr RegLens**); Next.js frontends.
@@ -43,7 +46,10 @@ seven-stage NBFI guidance note; CRAN planned ICT sandbox under ISBP 2026–2030
 - No emojis; parameterized SQL; `org_id` on every operational query.
 - Marketing IA/copy: `docs/marketing.md` (approve before large UI redesign).
 - Product UI primitives: `apps/web/components/ui.tsx` + `brand/tokens.css`.
-- Extended sludge / MoU tables: `docs/regulator-model.md`.
+- Extended sludge / MoU tables: `regulator_mou` (`0048`) — real table, not narrative;
+  see `docs/regulator-model.md`.
+- CRAN sitemap-to-capability mapping (docs only, no live cran.na integration):
+  `docs/cran-service-map.md`.
 - Product pillars / gaps: `docs/prd.md`.
 - Service ownership / splits: `docs/service-boundaries.md`.
 - Institution BIAN landscapes (fidelity vs real bank): `docs/institutions/` (NamPost

@@ -85,6 +85,28 @@ const PREFIX_MAP: Record<string, { env: string; fallback: string }> = {
     env: "UPSTREAM_BUFFR_REGLENS",
     fallback: "http://127.0.0.1:3021",
   },
+  "regulatory-status": {
+    env: "UPSTREAM_REGULATORY_STATUS",
+    fallback: "http://127.0.0.1:3040",
+  },
+  pki: { env: "UPSTREAM_PKI", fallback: "http://127.0.0.1:3041" },
+  certificates: {
+    env: "UPSTREAM_CERTIFICATES",
+    fallback: "http://127.0.0.1:3042",
+  },
+  esignatures: {
+    env: "UPSTREAM_ESIGNATURES",
+    fallback: "http://127.0.0.1:3043",
+  },
+  atm: { env: "UPSTREAM_ATM", fallback: "http://127.0.0.1:3044" },
+  infrastructure: {
+    env: "UPSTREAM_INFRASTRUCTURE",
+    fallback: "http://127.0.0.1:3045",
+  },
+  "venue-websocket": {
+    env: "UPSTREAM_VENUE_WEBSOCKET",
+    fallback: "http://127.0.0.1:3046",
+  },
 };
 
 const UPSTREAM_IDENTITY =
@@ -178,6 +200,13 @@ async function proxy(
         "x-user-id": boundUser,
         "x-auth-trust-mode": trustMode,
         authorization: authHeader,
+        ...(req.headers["x-simulate-regulatory-status"]
+          ? {
+              "x-simulate-regulatory-status": String(
+                req.headers["x-simulate-regulatory-status"],
+              ),
+            }
+          : {}),
       },
       body: ["GET", "HEAD"].includes(req.method || "")
         ? undefined

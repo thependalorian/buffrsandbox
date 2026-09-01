@@ -337,13 +337,37 @@ a {
   margin-bottom: 0.5rem;
 }
 
+.faq-item {
+  border: 1px solid var(--buffr-border);
+  border-radius: var(--buffr-radius-panel);
+  padding: var(--buffr-space-3) var(--buffr-space-4);
+  margin-bottom: 0.75rem;
+}
+
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--buffr-black);
+  list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item p {
+  margin: 0.5rem 0 0;
+  color: var(--buffr-muted);
+  max-width: none;
+}
+
 .link-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 1.25rem;
 }
 
-.link-row a {
+.link-row a:not(.btn) {
   color: var(--buffr-sandbox-blue);
   font-weight: 500;
   font-size: var(--buffr-text-sm);
@@ -389,31 +413,35 @@ a {
   pointer-events: none;
 }
 
-/* Product-atmosphere strip: suggests Deck / workspace UI without a card soup */
-.hero-plane::after {
-  content: "";
+/* Product-atmosphere visual: a real console screenshot, faded at the edges so it
+   reads as atmosphere behind the headline rather than an inset card. */
+.hero-visual {
   position: absolute;
   right: -4%;
-  top: 18%;
-  width: min(42vw, 420px);
-  height: min(58vh, 460px);
+  top: 16%;
+  width: min(46vw, 640px);
+  height: auto;
   border: 1px solid var(--buffr-border);
   border-radius: var(--buffr-radius-panel);
-  background:
-    linear-gradient(
-      180deg,
-      var(--buffr-sidebar) 0%,
-      var(--buffr-sidebar) 18%,
-      var(--buffr-surface) 18%,
-      var(--buffr-surface) 100%
-    );
   box-shadow: var(--buffr-shadow-md);
-  opacity: 0.7;
+  opacity: 0.9;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    120deg,
+    transparent 0%,
+    var(--buffr-black) 22%,
+    var(--buffr-black) 100%
+  );
+  mask-image: linear-gradient(
+    120deg,
+    transparent 0%,
+    var(--buffr-black) 22%,
+    var(--buffr-black) 100%
+  );
 }
 
 @media (max-width: 860px) {
-  .hero-plane::after {
+  .hero-visual {
     display: none;
   }
 }
@@ -439,7 +467,7 @@ a {
   font-size: var(--buffr-text-2xl);
   line-height: 1.1;
   letter-spacing: -0.03em;
-  max-width: 14ch;
+  max-width: 20ch;
   margin: 1.75rem 0 0.85rem;
   animation: rise 0.7s ease 0.08s both;
 }
@@ -942,6 +970,15 @@ a {
   min-width: 0;
 }
 
+.section-screenshot {
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  border: 1px solid var(--buffr-border);
+  border-radius: var(--buffr-radius-panel);
+  box-shadow: var(--buffr-shadow-md);
+}
+
 .section-body p {
   color: var(--buffr-muted);
   max-width: 40rem;
@@ -950,4 +987,90 @@ a {
 
 .page-hero-schematic {
   margin: var(--buffr-space-5) 0 var(--buffr-space-6);
+}
+
+/* --- venue map (Buffr HQ tiled floorplan) --- */
+.venue-map {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-areas:
+    "lobby lobby stage"
+    "common common judges"
+    "mentor sponsor judges"
+    "teams teams teams";
+  gap: var(--buffr-space-2);
+  padding: var(--buffr-space-3);
+  border: 1px solid var(--buffr-border);
+  border-radius: var(--buffr-radius-panel);
+  background: var(--buffr-surface-muted);
+}
+
+.venue-room {
+  position: relative;
+  min-height: 92px;
+  padding: 0.65rem 0.8rem 1.6rem;
+  border: 1px solid var(--buffr-border);
+  border-radius: var(--buffr-radius);
+  background: var(--buffr-white);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.venue-room-restricted {
+  border-style: dashed;
+  background: var(--buffr-surface-muted);
+}
+
+.venue-room-label {
+  font-size: var(--buffr-text-xs);
+  font-weight: 600;
+  color: var(--buffr-black);
+}
+
+.venue-room-sub {
+  font-size: 0.7rem;
+  color: var(--buffr-muted);
+}
+
+.venue-avatars {
+  position: absolute;
+  bottom: 0.55rem;
+  right: 0.65rem;
+  display: flex;
+  gap: 0.2rem;
+}
+
+.venue-avatar-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--buffr-sandbox-blue);
+  opacity: 0.75;
+}
+
+.venue-avatar-dot:nth-child(2) {
+  opacity: 0.55;
+}
+
+.venue-avatar-dot:nth-child(3) {
+  opacity: 0.4;
+}
+
+.venue-avatar-dot:nth-child(4) {
+  opacity: 0.25;
+}
+
+@media (max-width: 640px) {
+  .venue-map {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "lobby"
+      "common"
+      "stage"
+      "judges"
+      "mentor"
+      "sponsor"
+      "teams";
+  }
 }

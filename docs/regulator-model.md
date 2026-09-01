@@ -13,7 +13,9 @@ CRAN ICT sandbox *policy* planned under ISBP 2026–2030 (Communications Act 8 o
 **no** “sandbox” section). Buffr ships **now** — do not wait for any supervisor’s digital
 programme or CRAN ICT pilot. Default dual on applications = BoN + NAMFISA; CRAN =
 first-class seed `0021` + REGULATOR orgs `0022`, rail-/MoU-sludge assignment. Sludge
-MoUs: **BoN↔CRAN 6 Dec 2024**; **NAMFISA↔CRAN 27 Nov 2023**. Exit certificates never
+MoUs are now a real table, not prose: `regulator_mou` (`0048_regulator_mou.sql`,
+owned by `regulator-workflow-service`, `GET /mous`/`GET /mous/:id`) — **BoN↔CRAN
+6 Dec 2024**; **NAMFISA↔CRAN 27 Nov 2023** — see "MoUs as data" below. Exit certificates never
 imply licence grant. **Buffr RegLens** finds text-level policy sludge with HITL +
 citations on the Deck; workspace `../reglens` is port-source only.
 
@@ -118,7 +120,8 @@ require it; do **not** hardcode onto every pure AIS banking PoC):
 - SIM registration / KYC-at-SIM for fintech onboarding tests (s.77 Communications Act;
   CRAN SIM regs from 2021, operationalised from 2023)
 - ETA 2019 / PKI / e-signatures / eID accreditation (expanded CRAN digital mandate —
-  New Era / CEO commentary on PKI and Home Affairs eID)
+  New Era / CEO commentary on PKI and Home Affairs eID) — **now implemented**, not
+  just a future rail-trigger; see "CRAN as Root CA" below
 - Cybersecurity / NamCIR-adjacent product tests (CRAN hosts Namibia Cyber Incident
   Response Team — expanded mandate)
 - **ICT-sector sandbox cohorts** (IoT, AI, flexible spectrum) — platform + Deck support
@@ -182,6 +185,39 @@ for one Deck / one workspace / one exit pack, not three digital sandboxes.
 Observation Deck**, not by merging supervisors or waiting for each to build a stack.
 Independence of decisions is preserved; evidence pack is shared.
 
+### MoUs as data (`regulator_mou`, `0048_regulator_mou.sql`)
+
+The BoN↔CRAN and NAMFISA↔CRAN MoUs below used to be prose-only in this file. They are
+now first-class rows owned by `regulator-workflow-service`: `regulator_mou` (`id`,
+`regulator_a_code`, `regulator_b_code`, `title`, `signed_date`, `scope_summary`,
+`join_when JSONB`, `status`, `source_reference`) + `regulator_mou_status_log`, exposed
+via `GET /mous` / `GET /mous/:id`. `join_when` is config (a hint object like
+`{"rails": ["mobile_money", "ussd", ...]}`), not a hard-coded routing kernel — it
+documents *why* a pairing exists, it does not itself drive `application_regulators`
+assignment (that stays lifecycle-service logic). `application_regulators.mou_id`
+(`0049_application_regulator_mou_link.sql`, soft reference) records which MoU
+justified a given multi-regulator row on an application.
+`regulatory-status-service` (port 3040, sandbox-only simulated TPP status check —
+see "TPP regulatory-status simulation" below) calls `GET /mous/:id` best-effort to
+hydrate a fixture's regulator pair when one isn't explicitly configured.
+
+### TPP regulatory-status simulation (`regulatory-status-service`, `0050`)
+
+Closes a gap that existed since the open-banking build: `POST /ob/register` in
+`open-banking-service` created an OAuth client with **zero** validation against any
+regulator status. `regulatory-status-service` (port 3040, gateway `/regulatory-status`)
+is a **sandbox-only simulation** — not a Konsentus integration, not a live registry
+lookup, no third-party dependency of any kind. It holds a per-`tpp_ref` configurable
+fixture (`regulatory_status_fixtures`: `AUTHORISED`/`UNAUTHORISED`/`PENDING`/
+`REVOKED`/`NOT_REGISTERED`) and supports a one-shot `X-Simulate-Regulatory-Status`
+header override for ad hoc testing, so a fintech can prove it handles every outcome,
+not just the happy path. `open-banking-service`'s `GET /authorize` and `pis-service`'s
+`POST /payments` both call it before proceeding and reject with `403
+TPP_NOT_AUTHORISED` on anything other than `AUTHORISED` — the first real non-200 HTTP
+status this codebase returns (every other error path here is `200` with an
+`{error: "..."}` body). Every check is logged to `regulatory_status_checks` and to
+`audit_events` (`REGULATORY_STATUS_CHECK` event type).
+
 ### CRAN's planned ICT regulatory sandbox (validated 2026-08-28; sources refreshed)
 
 **Status:** announced / framework-in-development — **not** a live technical testing
@@ -239,6 +275,36 @@ cybersecurity, **SIM registration**, electronic transactions and communications 
 autonomy of both authorities preserved. CRAN has co-appeared at NAMFISA FinTech Square
 (e.g. 2024). Reinforces NAMFISA+CRAN (and often BoN) assignment on NBFI-over-mobile
 products — see sludge table above.
+
+## CRAN as Root CA — ETA 2019 Chapter 5 (DigiNam PKI simulation)
+
+Namibia's National Public Key Infrastructure (DigiNam) launched 31 Aug 2026, with CRAN
+as Root Certification Authority under the Electronic Transactions Act 4 of 2019
+Chapter 5, ss.41-48 ("Accreditation of Security Services or Products"). This is now
+**implemented as a sandbox-only simulation** — no live cran.na integration, no real
+CA trust chain, no production liability. Three separate services, split deliberately
+by legal basis and lifecycle (see `docs/service-boundaries.md`'s "Executed:
+regulatory-status simulation, DigiNam PKI cluster..." section for the full cost/benefit
+of not consolidating them):
+
+| Service | Port | Gateway | ETA 2019 basis |
+|---|---|---|---|
+| `pki-service` | 3041 | `/pki` | ss.41-48: CRAN accredits security products/services/providers/renderers by class; issues a certificate of accreditation (s.42(4)); maintains a **publicly accessible** database of accreditations and revocations (s.43(2)); may suspend immediately for up to 90 days pending remedy (s.46(3)); revocation requires notice and opportunity to respond (s.46(1)-(2)) |
+| `certificate-service` | 3042 | `/certificates` | s.1: "digital certificate" = data/device enabling verification that a data message was sent/created by a specific person, issued by a third party |
+| `esignature-service` | 3043 | `/esignatures` | s.1/s.20: three-tier signature hierarchy — ordinary electronic signature; advanced electronic signature (unique to signer, sole control, detects subsequent change); "recognised electronic signature" (an advanced signature meeting s.20(3) requirements — the highest legal tier) |
+
+`csp_accreditations` (`0051_csp_accreditation.sql`) is seeded with CRAN's own Root CA
+accreditation (`certificate_number = 'CRAN-ROOT-CA-0001'`) so `certificate-service` has
+a real accreditation to validate issuance against. `certificate-service` requires
+`ACCREDITED` status before issuing a certificate against a given `csp_accreditation_id`;
+`esignature-service` requires a currently-`ISSUED` certificate before accepting an
+ADVANCED or RECOGNISED signature (`ORDINARY` needs none). Revoking a certificate
+retroactively invalidates any signature verification that depends on it. SQL: `0051`
+(pki-service), `0052` (certificate-service), `0053` (esignature-service).
+
+CRAN's public sitemap-section → sandbox-capability mapping lives in
+`docs/cran-service-map.md` (documentation only — no separate `cran-integration-service`,
+since that mapping has no distinct write path of its own).
 
 ## Regulatory sandbox design (source: CGAP "How to Build a Regulatory Sandbox," read in full)
 

@@ -22,9 +22,16 @@ class AppController {
       payload?: Record<string, unknown>;
     },
     @Headers('x-org-id') orgId?: string,
+    @Headers('x-auth-trust-mode') authTrustMode?: string,
   ) {
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    // A9/N96: which credential type authenticated the actor whose action this audit
+    // row records — set by @buffrsandbox/auth's createTenantMiddleware on money-path
+    // services ("session" | "header" | "operator_fallback"); NULL means this event
+    // came from a service that doesn't run that middleware (pre-auth by omission,
+    // same honest default used everywhere else in this sandbox).
+    const authMethod = authTrustMode || null;
     const last = await pool.query(
       `SELECT immutable_signature FROM audit_events WHERE org_id = $1 ORDER BY created_at DESC LIMIT 1`,
       [org],
@@ -45,8 +52,8 @@ class AppController {
 
     await pool.query(
       `INSERT INTO audit_events
-         (id, org_id, event_type, actor_user_id, resource_type, resource_id, payload, previous_signature, immutable_signature)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+         (id, org_id, event_type, actor_user_id, resource_type, resource_id, payload, previous_signature, immutable_signature, auth_method)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
       [
         id,
         org,
@@ -57,9 +64,17 @@ class AppController {
         JSON.stringify(payload),
         previousSignature,
         immutableSignature,
+        authMethod,
       ],
     );
-    return { id, org_id: org, event_type: body.event_type, immutable_signature: immutableSignature, previous_signature: previousSignature };
+    return {
+      id,
+      org_id: org,
+      event_type: body.event_type,
+      immutable_signature: immutableSignature,
+      previous_signature: previousSignature,
+      auth_method: authMethod,
+    };
   }
 
   @Get('events')
@@ -69,13 +84,13 @@ class AppController {
     const { rows } = eventType
       ? await pool.query(
           `SELECT id, event_type, actor_user_id, resource_type, resource_id, payload,
-                  previous_signature, immutable_signature, created_at
+                  previous_signature, immutable_signature, auth_method, created_at
            FROM audit_events WHERE org_id = $1 AND event_type = $2 ORDER BY created_at DESC LIMIT 200`,
           [org, eventType],
         )
       : await pool.query(
           `SELECT id, event_type, actor_user_id, resource_type, resource_id, payload,
-                  previous_signature, immutable_signature, created_at
+                  previous_signature, immutable_signature, auth_method, created_at
            FROM audit_events WHERE org_id = $1 ORDER BY created_at DESC LIMIT 200`,
           [org],
         );

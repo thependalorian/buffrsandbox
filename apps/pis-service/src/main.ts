@@ -1,6 +1,16 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Headers,
+  Module,
+  HttpException,
+  HttpStatus,
+} from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
@@ -25,6 +35,9 @@ const UPSTREAM_CARD = process.env.UPSTREAM_CARD || 'http://127.0.0.1:3034';
 const UPSTREAM_CHANNEL = process.env.UPSTREAM_CHANNEL || 'http://127.0.0.1:3036';
 const UPSTREAM_POLICY = process.env.UPSTREAM_POLICY || 'http://127.0.0.1:3033';
 const UPSTREAM_ECONOMICS = process.env.UPSTREAM_ECONOMICS || 'http://127.0.0.1:3038';
+const UPSTREAM_REGULATORY_STATUS =
+  process.env.UPSTREAM_REGULATORY_STATUS || 'http://127.0.0.1:3040';
+const UPSTREAM_AUDIT = process.env.UPSTREAM_AUDIT || 'http://127.0.0.1:3012';
 const POLICY_FAIL_CLOSED = process.env.POLICY_FAIL_CLOSED === 'true';
 const ECONOMICS_FAIL_CLOSED = process.env.ECONOMICS_FAIL_CLOSED === 'true';
 const DEFAULT_POLICY_VERSION = 'sandbox.default.limits/2026.08.1';
@@ -36,6 +49,7 @@ type TokenCtx = {
   scope?: string;
   institution_code?: string;
   org_id?: string;
+  oauth_client_id?: string;
   error?: string;
 };
 
@@ -125,6 +139,40 @@ async function recordPolicyEvaluation(input: {
   } catch {
     return POLICY_FAIL_CLOSED ? 'unavailable' : 'ok';
   }
+}
+
+async function checkRegulatoryStatus(
+  tppRef: string,
+  simulateHeader?: string,
+): Promise<{ status: string; [key: string]: unknown }> {
+  const headers: Record<string, string> = {};
+  if (simulateHeader) headers['x-simulate-regulatory-status'] = simulateHeader;
+  const r = await fetch(
+    `${UPSTREAM_REGULATORY_STATUS}/checks/${tppRef}?requested_by_service=${SERVICE_NAME}`,
+    { headers },
+  );
+  return (await r.json()) as { status: string };
+}
+
+function logRegulatoryStatusCheck(
+  orgId: string,
+  tppRef: string,
+  result: Record<string, unknown>,
+  denied: boolean,
+  simulated: boolean,
+) {
+  fetch(`${UPSTREAM_AUDIT}/events`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-org-id': orgId },
+    body: JSON.stringify({
+      event_type: 'REGULATORY_STATUS_CHECK',
+      resource_type: 'oauth_client',
+      resource_id: tppRef,
+      payload: { ...result, denied, simulated_via_header: simulated },
+    }),
+  }).catch(() => {
+    // audit-service optional during rollout
+  });
 }
 
 function economicsServiceCode(paymentType: string): string | null {
@@ -394,11 +442,29 @@ class AppController {
       description?: string;
     },
     @Headers('authorization') auth?: string,
+    @Headers('x-simulate-regulatory-status') simulateHeader?: string,
   ) {
     const token = await introspect(auth);
     if (!token.active) return { error: token.error || 'unauthorized' };
     if (!hasScope(token.scope, SCOPE_PIS)) {
       return { error: 'insufficient_scope', required_scope: SCOPE_PIS };
+    }
+    const orgForCheck = token.org_id || PLATFORM_OPERATOR_ORG_ID;
+    if (token.oauth_client_id) {
+      let regStatus: Record<string, unknown>;
+      try {
+        regStatus = await checkRegulatoryStatus(token.oauth_client_id, simulateHeader);
+      } catch {
+        regStatus = { status: 'NOT_REGISTERED', simulation_hint: 'regulatory-status-service unavailable' };
+      }
+      if (regStatus.status !== 'AUTHORISED') {
+        logRegulatoryStatusCheck(orgForCheck, token.oauth_client_id, regStatus, true, Boolean(simulateHeader));
+        throw new HttpException(
+          { error: 'TPP_NOT_AUTHORISED', status: regStatus.status, tpp_ref: token.oauth_client_id },
+          HttpStatus.FORBIDDEN,
+        );
+      }
+      logRegulatoryStatusCheck(orgForCheck, token.oauth_client_id, regStatus, false, Boolean(simulateHeader));
     }
     if (!body.quote_id) {
       return {

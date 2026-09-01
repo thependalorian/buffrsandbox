@@ -30,11 +30,11 @@ export default function EligibilityPage() {
       <div className="section-block">
         <h2>Tracks</h2>
         <p>
-          <strong>Notification</strong> — lighter caps when your regulator picks
+          <strong>Notification.</strong> Lighter caps when your regulator picks
           this path. Consumer and duration limits sit in the Testing Agreement.
         </p>
         <p>
-          <strong>Full sandbox</strong> — formal Testing Agreement, SLA clocks,
+          <strong>Full sandbox.</strong> Formal Testing Agreement, SLA clocks,
           progress reporting, and an exit evidence pack. The track is set at
           creation or by regulator action.
         </p>
@@ -47,10 +47,10 @@ export default function EligibilityPage() {
       <div className="section-block">
         <h2>External criteria (we do not invent these)</h2>
         <ul className="prose-list">
-          <li>NAMFISA — seven-stage guidance-note sandbox for non-bank financial institution cohorts</li>
-          <li>Bank of Namibia — FinTech Innovations Framework and admitted-firms posture</li>
+          <li>NAMFISA, seven-stage guidance-note sandbox for non-bank financial institution cohorts</li>
+          <li>Bank of Namibia, FinTech Innovations Framework and admitted-firms posture</li>
           <li>
-            Communications Regulatory Authority — Communications Act mandate and
+            Communications Regulatory Authority, Communications Act mandate and
             planned information and communications technology sandbox policy
           </li>
         </ul>

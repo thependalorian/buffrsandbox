@@ -26,7 +26,30 @@ export default function SandboxHubPage() {
         <a href="#reglens">Buffr RegLens</a>
         <a href="#hackathons">Hackathons</a>
         <a href="#open-banking">Open banking</a>
+        <a href="#trust">Digital trust</a>
       </nav>
+
+      <section className="section-block split-section">
+        <div className="split-section-copy">
+          <h2>Inside the console</h2>
+          <p className="section-kicker">A real screenshot, not a mockup.</p>
+          <p>
+            Each persona lands on a home screen scoped to their role, with
+            gateway health and the primary actions for that role up front.
+            Everything below is the same console your team logs into.
+          </p>
+          <div className="link-row">
+            <a href={`${APP_URL}`}>Open the console</a>
+          </div>
+        </div>
+        <img
+          className="section-screenshot"
+          src="/screenshots/console-home.jpg"
+          alt="Buffr Sandbox console home screen showing gateway health and primary paths for the fintech persona"
+          width={1483}
+          height={829}
+        />
+      </section>
 
       <section id="digital-sandbox" className="section-block split-section">
         <div className="split-section-copy">
@@ -105,15 +128,17 @@ export default function SandboxHubPage() {
       </section>
 
       <section id="hackathons" className="section-block">
-        <h2>Hackathons</h2>
-        <p className="section-kicker">Events, teams, judging on the same rails.</p>
+        <h2>Buffr HQ</h2>
+        <p className="section-kicker">A separate hackathon platform, hosted your own way.</p>
         <p>
-          Bank-hosted programmes with teams, submissions, criteria, and
-          outcomes. Same synthetic data and open-banking stack as workspaces.
+          Any host bank, fintech, vendor, or independent organiser can run an
+          event in a tiled virtual venue with proximity video and voice, team
+          formation, submissions, and judging. Buffr HQ is its own platform —
+          the hosting organisation sets the theme, criteria, and prizes.
         </p>
         <div className="link-row">
-          <Link href="/sandbox/hackathons">Depth</Link>
-          <a href={`${APP_URL}/hackathons`}>Open hackathons</a>
+          <Link href="/hackathons">Buffr HQ overview</Link>
+          <a href={`${APP_URL}/hackathons`}>Open Buffr HQ</a>
         </div>
       </section>
 
@@ -145,6 +170,42 @@ export default function SandboxHubPage() {
         <div className="link-row">
           <a href={`${APP_URL}/namqr`}>Open NAMQR console</a>
           <Link href="/open-banking">Open banking depth</Link>
+        </div>
+      </section>
+
+      <section id="trust" className="section-block">
+        <h2>Digital trust and network sandboxes</h2>
+        <p className="section-kicker">
+          A third-party provider check plus Namibia&apos;s Electronic
+          Transactions Act trust chain, an ATM and Video Teller Machine
+          network, and Communications Regulatory Authority Universal Service
+          Fund tracking.
+        </p>
+        <p>
+          Before a third-party provider calls open banking or payment
+          initiation, a regulatory-status check confirms the provider is
+          authorised. An unauthorised call gets a real rejection, not a
+          quiet warning. Alongside that, a certificate service provider
+          accreditation, digital certificate, and electronic signature chain
+          mirrors Chapter 5 of the Electronic Transactions Act: accreditation
+          first, then certificate issuance, then signature verification.
+          Separately, an ATM, Video Teller Machine, and blockchain-ATM network
+          sandbox exercises cash withdrawal and deposit legs against synthetic
+          accounts, and a Universal Service Fund console tracks tower rollout,
+          subsidy disbursement, and coverage gaps the way the Communications
+          Regulatory Authority would.
+        </p>
+        <TrustPills
+          items={[
+            "Third-party provider status gate",
+            "Certificate service provider accreditation",
+            "Digital certificates and electronic signatures",
+            "ATM and Universal Service Fund sandboxes",
+          ]}
+        />
+        <div className="link-row">
+          <Link href="/for/regulators">For regulators</Link>
+          <Link href="/open-banking">Open banking</Link>
         </div>
       </section>
 

@@ -1,0 +1,89 @@
+{
+  "compressionlevel": -1,
+  "width": 14,
+  "height": 12,
+  "tilewidth": 32,
+  "tileheight": 32,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "note": "Team Room template (2026-09-01, docs/hackathon-service-design.md \"Venue Sizing\" section's own recommended direction, executed rather than deferred). One shared template map, mapped at runtime by venue-websocket-service to a private per-team socket.io room keyed `team-room:{team_id}` (see TEAM_ROOM_SENTINEL/teamRoomKeyFor in apps/venue-websocket-service/src/main.ts) so every team gets a real, access-controlled room instead of one of 4 fixed unlocked rooms shared by anyone who walked in. 14x12 = 168 tiles, inside the 20-40-tiles-per-occupant band for a 5-6 person team (hackathon_teams caps team size well under that), per Gather.town's own published density guidance already used for quiet-corner.json. Hand-authored directly rather than via scripts/assets/generate-venue-room-maps.mjs (that generator's source has drifted from the real on-disk maps — see quiet-corner.json's note for the same caveat).",
+  "layers": [
+    {
+      "name": "ground",
+      "type": "tilelayer",
+      "width": 14,
+      "height": 12,
+      "data": [
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "name": "objects",
+      "type": "objectgroup",
+      "objects": [
+        {
+          "id": 1,
+          "name": "Portal — Independence Avenue",
+          "type": "portal",
+          "x": 6,
+          "y": 10,
+          "width": 2,
+          "height": 1,
+          "properties": {
+            "target_room": "lobby"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Whiteboard",
+          "type": "interactable",
+          "x": 6,
+          "y": 1,
+          "width": 2,
+          "height": 1,
+          "properties": {
+            "action": "open_chat"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Decoration",
+          "type": "decoration",
+          "x": 1,
+          "y": 1,
+          "width": 1,
+          "height": 1,
+          "properties": {
+            "sprite": "deco-bush-simple"
+          }
+        },
+        {
+          "id": 4,
+          "name": "Decoration",
+          "type": "decoration",
+          "x": 12,
+          "y": 1,
+          "width": 1,
+          "height": 1,
+          "properties": {
+            "sprite": "deco-bush-simple"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -15,27 +15,131 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
   STOPPED: [],
 };
 
+// Fixed labeled calibration set (credit-risk-basic notebook) — a small, deterministic
+// stand-in "test set" so a session run can report real supervised-evaluation metrics
+// (confusion matrix, accuracy, precision, recall, AUC) instead of only scoring the
+// single live input vector. This is the evaluation-stage gap closed against
+// "Data Science for Business" (Provost & Fawcett) chapters 5, 7, and 8: a model's
+// quality is judged on held-out labeled data, not on how it scores one unlabeled
+// instance — see docs/ai-ml-sandbox-reference.md "Source 3".
+const CREDIT_RISK_CALIBRATION_SET: Array<{ features: number[]; label: 0 | 1 }> = [
+  { features: [0.82, 0.75, 0.9, 0.68], label: 1 },
+  { features: [0.71, 0.65, 0.6, 0.72], label: 1 },
+  { features: [0.6, 0.58, 0.55, 0.5], label: 1 },
+  { features: [0.55, 0.52, 0.48, 0.6], label: 1 },
+  { features: [0.51, 0.49, 0.53, 0.47], label: 1 },
+  { features: [0.5, 0.5, 0.5, 0.5], label: 0 },
+  { features: [0.48, 0.46, 0.44, 0.5], label: 1 },
+  { features: [0.45, 0.4, 0.42, 0.38], label: 0 },
+  { features: [0.4, 0.35, 0.3, 0.33], label: 0 },
+  { features: [0.35, 0.3, 0.28, 0.32], label: 0 },
+  { features: [0.3, 0.25, 0.2, 0.22], label: 0 },
+  { features: [0.22, 0.18, 0.15, 0.2], label: 0 },
+];
+
+function scoreInstance(features: number[]): number {
+  return features.length ? features.reduce((a, b) => a + b, 0) / features.length : 0;
+}
+
+// AUC via the Mann-Whitney rank-sum identity: rank every instance by score, sum the
+// ranks held by the positive class, subtract the minimum possible sum. Standard
+// closed-form estimator — see "Data Science for Business" ch. 8, "The Area Under the
+// ROC Curve (AUC)".
+function computeAuc(scored: Array<{ score: number; label: 0 | 1 }>): number | null {
+  const positives = scored.filter((s) => s.label === 1).length;
+  const negatives = scored.length - positives;
+  if (positives === 0 || negatives === 0) return null;
+  const ranked = [...scored].sort((a, b) => a.score - b.score);
+  let rank = 1;
+  let rankSumPositive = 0;
+  for (const item of ranked) {
+    if (item.label === 1) rankSumPositive += rank;
+    rank += 1;
+  }
+  return (rankSumPositive - (positives * (positives + 1)) / 2) / (positives * negatives);
+}
+
+function evaluateOnCalibrationSet(threshold: number) {
+  const scored = CREDIT_RISK_CALIBRATION_SET.map((row) => ({
+    score: scoreInstance(row.features),
+    label: row.label,
+  }));
+  let truePositive = 0;
+  let falsePositive = 0;
+  let trueNegative = 0;
+  let falseNegative = 0;
+  for (const { score, label } of scored) {
+    const predicted = score >= threshold ? 1 : 0;
+    if (predicted === 1 && label === 1) truePositive += 1;
+    else if (predicted === 1 && label === 0) falsePositive += 1;
+    else if (predicted === 0 && label === 0) trueNegative += 1;
+    else falseNegative += 1;
+  }
+  const total = scored.length;
+  const accuracy = (truePositive + trueNegative) / total;
+  const precision = truePositive + falsePositive > 0 ? truePositive / (truePositive + falsePositive) : null;
+  const recall = truePositive + falseNegative > 0 ? truePositive / (truePositive + falseNegative) : null;
+  return {
+    confusion_matrix: { true_positive: truePositive, false_positive: falsePositive, true_negative: trueNegative, false_negative: falseNegative },
+    accuracy,
+    precision,
+    recall,
+    auc: computeAuc(scored),
+    n: total,
+  };
+}
+
+/**
+ * Leakage check (docs/ai-ml-sandbox-reference.md §3.3): the credit-scoring notebook
+ * accepts optional `named_features` alongside the anonymous `features` array; any
+ * named feature tagged `available_at_underwriting: false` in the `ml_feature_manifest`
+ * type_definition domain (0060) is a leakage feature — a value only knowable after
+ * loan disbursement/maturity, the exact analogue to "total webpages visited in the
+ * session" (Provost & Fawcett ch. 2). Unknown feature names (not in the manifest) are
+ * passed through unflagged — the manifest only covers the credit-risk-basic profile.
+ */
+async function checkFeatureLeakage(
+  notebookProfile: string,
+  namedFeatures: Record<string, number>,
+): Promise<{ status: 'PASS' | 'FAIL' | 'NOT_APPLICABLE'; leakageFeatures: string[]; uncatalogedFeatures: string[] }> {
+  const names = Object.keys(namedFeatures);
+  if (names.length === 0) {
+    return { status: 'NOT_APPLICABLE', leakageFeatures: [], uncatalogedFeatures: [] };
+  }
+  const pool = getPool();
+  const { rows } = await pool.query(
+    `SELECT code, metadata->>'available_at_underwriting' AS available_at_underwriting
+     FROM type_definition
+     WHERE domain = 'ml_feature_manifest' AND metadata->>'notebook_profile' = $1 AND active = true`,
+    [notebookProfile],
+  );
+  const manifest = new Map(rows.map((r) => [r.code as string, r.available_at_underwriting === 'true']));
+  const leakageFeatures = names.filter((n) => manifest.has(n) && manifest.get(n) === false);
+  const uncatalogedFeatures = names.filter((n) => !manifest.has(n));
+  return { status: leakageFeatures.length > 0 ? 'FAIL' : 'PASS', leakageFeatures, uncatalogedFeatures };
+}
+
 function runSandboxNotebook(notebookName: string, input: Record<string, unknown>) {
   const features = Array.isArray(input.features)
     ? (input.features as number[]).map((v) => Number(v)).filter((v) => Number.isFinite(v))
     : [];
-  const mean = features.length ? features.reduce((a, b) => a + b, 0) / features.length : 0;
-  const variance = features.length
-    ? features.reduce((a, b) => a + (b - mean) ** 2, 0) / features.length
-    : 0;
-  const scores = {
-    explainability: Math.min(0.99, 0.7 + mean * 0.1),
-    robustness: Math.min(0.99, 0.65 + (1 - variance) * 0.2),
-    privacy: 0.9,
-    fairness: Math.min(0.99, 0.75 + (features.length > 3 ? 0.05 : 0)),
-  };
+  const mean = scoreInstance(features);
+  const threshold = 0.5;
   return {
     notebook: notebookName,
     model_version: 'sandbox-mlflow-stand-in-v1',
-    scores,
-    prediction: mean >= 0.5 ? 'approve' : 'review',
-    feature_summary: { count: features.length, mean, variance },
-    note: 'Structured sandbox pipeline — not arbitrary remote code execution',
+    prediction: mean >= threshold ? 'approve' : 'review',
+    prediction_score: mean,
+    // Quantitative evaluation against the fixed calibration set above — real
+    // classifier metrics (Ch. 7-8), not a heuristic. Deliberately named
+    // `evaluation`, distinct from `ml_sandbox_scorecards`' reviewer-entered
+    // explainability/robustness/privacy/fairness dimensions: those are a human
+    // judgment call captured via POST /sessions/:id/scorecard, not measured
+    // against ground truth, and must never be confused with this.
+    evaluation: evaluateOnCalibrationSet(threshold),
+    note:
+      'Structured sandbox pipeline over a fixed labeled calibration set — not arbitrary ' +
+      'remote code execution, and not a claim of production model quality.',
   };
 }
 
@@ -120,7 +224,13 @@ class AppController {
   @Post('sessions/:id/notebooks/run')
   async runNotebook(
     @Param('id') id: string,
-    @Body() body: { notebook_name?: string; input?: Record<string, unknown> },
+    @Body()
+    body: {
+      notebook_name?: string;
+      input?: Record<string, unknown>;
+      named_features?: Record<string, number>;
+      override_leakage_check?: boolean;
+    },
     @Headers('x-org-id') orgId?: string,
   ) {
     const pool = getPool();
@@ -135,12 +245,39 @@ class AppController {
     }
     const notebookName = body.notebook_name || session.rows[0].notebook_profile || 'credit-risk-basic';
     const input = body.input || { features: [0.4, 0.55, 0.62, 0.48] };
-    const output = runSandboxNotebook(notebookName, input);
+    const namedFeatures = body.named_features || {};
+    const leakageCheck = await checkFeatureLeakage(notebookName, namedFeatures);
+
+    if (leakageCheck.status === 'FAIL' && !body.override_leakage_check) {
+      const runId = randomUUID();
+      await pool.query(
+        `INSERT INTO ml_notebook_runs (id, org_id, session_id, notebook_name, status, input_payload, output_payload)
+         VALUES ($1, $2, $3, $4, 'LEAKAGE_REJECTED', $5, $6)`,
+        [
+          runId,
+          org,
+          id,
+          notebookName,
+          JSON.stringify({ ...input, named_features: namedFeatures }),
+          JSON.stringify({ leakage_check: leakageCheck }),
+        ],
+      );
+      return {
+        id: runId,
+        session_id: id,
+        status: 'LEAKAGE_REJECTED',
+        error: 'feature_leakage_detected',
+        leakage_check: leakageCheck,
+        note: 'Rejected: these features would not be known at underwriting time and would make the sandbox model look better than it could ever perform in production. Pass override_leakage_check: true to run anyway (recorded as an override).',
+      };
+    }
+
+    const output = { ...runSandboxNotebook(notebookName, input), leakage_check: leakageCheck };
     const runId = randomUUID();
     await pool.query(
       `INSERT INTO ml_notebook_runs (id, org_id, session_id, notebook_name, status, input_payload, output_payload)
        VALUES ($1, $2, $3, $4, 'COMPLETED', $5, $6)`,
-      [runId, org, id, notebookName, JSON.stringify(input), JSON.stringify(output)],
+      [runId, org, id, notebookName, JSON.stringify({ ...input, named_features: namedFeatures }), JSON.stringify(output)],
     );
     return { id: runId, session_id: id, status: 'COMPLETED', output };
   }

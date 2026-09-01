@@ -53,6 +53,15 @@ export default function RegLensPage() {
         lead="Policy research built into the Observation Deck. Case officers ask regulatory questions, get citation-backed findings, and sign off before anything enters a supervisory file."
       />
 
+      <img
+        className="section-screenshot"
+        src="/screenshots/observation-deck.png"
+        alt="The Observation Deck showing live KPIs, a by-status breakdown, the case queue, and the Buffr RegLens tab alongside Sandbox observation"
+        width={1440}
+        height={1038}
+        style={{ marginBottom: "1rem" }}
+      />
+
       <SplitSection
         title="What RegLens is for"
         kicker="The Deck watches technical behaviour. RegLens handles the policy lane."

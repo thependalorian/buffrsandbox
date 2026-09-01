@@ -36,7 +36,9 @@ Supervisor naming rule: always name Bank of Namibia (BoN), NAMFISA, and CRAN in 
 
 ## 1. What is live today
 
-Shipped against this brief on 2026-08-28: Home below the fold, How it works, Eligibility, Partners, nested `/sandbox/*`, full `/for/*` (including `/for/regulators`), `/open-banking`, Resources without localhost, Apply / News / Success empty states, Audiences in nav, supervisors line in the footer. Refero-inspired token and layout polish landed next (pill CTAs, 12px controls, 16px panels, product shell first). Photography and motion remain free to iterate. Copy contracts in section 6 still bind the pages.
+Shipped against this brief on 2026-08-28: Home below the fold, How it works, Eligibility, Partners, nested `/sandbox/*`, full `/for/*` (including `/for/regulators`), `/open-banking`, Resources without localhost, Apply / News / Success empty states, Audiences in nav, supervisors line in the footer. Refero-inspired token and layout polish landed next (pill CTAs, 12px controls, 16px panels, product shell first). Copy contracts in section 6 still bind the pages.
+
+**Photography (2026-09-01):** Home hero and `/sandbox` now carry a real screenshot of the product console (`apps/marketing/public/screenshots/console-home.jpg`, sourced from a live capture of `apps/web`'s persona home screen, not a mockup or stock asset). Hero uses it as a faded atmosphere layer (`.hero-visual` in `globals.css`, replacing the old empty-panel `::after` decoration); `/sandbox` uses it full-frame in the new "Inside the console" section. Remaining gap: no screenshot yet of the Observation Deck (current seed data renders an empty state, not marketing-usable) or the Buffr HQ spatial venue (its backend services — `hackathon-event-service`, `hackathon-team-service`, `hackathon-submission-service`, `hackathon-judging-service`, `venue-websocket-service`, `gateway` — are not running locally and a full `docker compose up` build failed on an unrelated service, `niss-service`, before reaching them). Capture those two once the backend stack is up and seeded with representative demo data.
 
 ## 2. Positioning
 
@@ -140,11 +142,13 @@ Depth (live):
 /sandbox/data
 /sandbox/marketplace
 /sandbox/observation
-/sandbox/hackathons
+/hackathons        Buffr HQ — top-level, own navbar entry, not nested under /sandbox
 /open-banking
 ```
 
-IA call A (locked): nested `/sandbox/*` plus hub.
+IA call A (locked): nested `/sandbox/*` plus hub, except Buffr HQ (`/hackathons`),
+which is a separate platform and lives at the top level with its own navbar link.
+There is no `/sandbox/hackathons` route — deleted, not redirected.
 IA call B (locked): `/partners` = logos and short roles. `/for/*` = full narratives.
 
 ## 6. Page contracts and design
@@ -225,7 +229,7 @@ Hub `/sandbox`: long-scroll sections for Digital Sandbox, Synthetic data, Market
 
 `/sandbox/observation`: live KPIs, caps, breach alerts, multi-regulator rows for BoN, NAMFISA, and CRAN when assigned, exit packs. Never a licence grant. Buffr RegLens policy mode (HITL sludge / pre-rulemaking / MoU reports) is the supervisor differentiator in the same Deck shell. Do not claim full agent UI until marketing approves.
 
-`/sandbox/hackathons`: programme framing tied to `docs/hackathon-service-design.md`.
+`/hackathons`: programme framing tied to `docs/hackathon-service-design.md`. This is **Buffr HQ** — a separate hackathon platform with its own navbar entry, not nested under `/sandbox`, not a Buffr Sandbox feature, and not described as running on Sandbox infrastructure. Copy must convey: a full spatial venue experience where each hosting organisation (host bank, fintech, vendor, or independent organiser) sets its own theme, dates, judging criteria, and prizes. Venue: a tiled virtual space (Independence Avenue lobby, Etosha Pan common area, Dune 45 stage, Brandberg judges' chamber, Welwitschia mentor office, Trans-Kalahari sponsor booths, private team rooms) with proximity-based video/voice and gamification badges for completing the host's own challenge objectives. Judging: multi-round with a conflict-of-interest guard, scored against the host's own published criteria. Prizes and theme are entirely host-decided — do not present any fixed example (dollar amount, theme, regulator observation) as platform policy. Do not imply Buffr Sandbox provides the venue, data, or reference bank underneath Buffr HQ, and do not link to `/for/regulators` from this page. No emoji. No phase-number labels.
 
 ### 6.5 For regulators `/for/regulators` (critical)
 
@@ -327,6 +331,8 @@ When you change scope or copy, update this brief in the same change.
 3. Keep verbatim must-keep lines only when you mark them as must-keep in chat.
 4. Innovation sandbox copy owners: **NAMQR** (`/namqr`) — NAMQR sandbox integration path with signed payload option; not live Bank of Namibia operator. **Distributed ledger** (`/dlt`). **Machine learning** (`/ml`). **Tokenisation** (`/tokenisation`). **Global Financial Innovation Network share records** on regulator-workflow-service. All are sandbox stand-ins. Ban phase-number labels and teaser-flag language. Spell out terms in customer copy; apply humanizer skill.
 5. When unbundle, National Payment System sandbox rails, or economics copy changes, update this brief in the same change.
+6. Humanizer punctuation pass (2026-09-01): all em dashes and semicolons removed from marketing page copy (Eligibility, Open banking, Partners, Buffr HQ, `/sandbox`), replaced with periods, commas, or parentheses per `.claude/skills/humanizer/SKILL.md`. No facts, headline, or IA changed. Keep new glossary-style copy ("Term. Definition.") to this pattern rather than reintroducing em dashes.
+7. Gamification stays scoped to Buffr HQ (`gamification` schema, `0056_gamification_engine.sql`). Extending badges/points/leaderboards to the core sandbox product (workspaces, marketplace, Apply, Observation Deck) is a new schema surface and is out of scope for an executing model to design per the workspace `CLAUDE.md` §2 standing rule ("Core schema... designed by a human or Fable — never by the executing model"). Needs a human-scoped design pass before any build work starts.
 
 ## 12. Traceability
 

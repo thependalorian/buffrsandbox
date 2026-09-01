@@ -23,28 +23,28 @@ export default function OpenBankingPage() {
         body={
           <ul className="prose-list">
             <li>
-              <strong>Payment service user</strong> — synthetic customer in your workspace
+              <strong>Payment service user.</strong> Synthetic customer in your workspace
             </li>
             <li>
-              <strong>Account provider</strong> — First National Bank, Standard Bank,
+              <strong>Account provider.</strong> First National Bank, Standard Bank,
               Bank Windhoek, Nedbank, and NamPost packs
             </li>
             <li>
-              <strong>Account information</strong> — accounts, balances, transactions
+              <strong>Account information.</strong> Accounts, balances, transactions
             </li>
             <li>
-              <strong>Payment initiation</strong> — on-us, Namclear enhanced debit orders,
+              <strong>Payment initiation.</strong> On-us, Namclear enhanced debit orders,
               and instant payments through sandbox settlement and clearing stand-ins
             </li>
             <li>
-              <strong>Confirmation of funds</strong> — funds available on a balance snapshot
+              <strong>Confirmation of funds.</strong> Funds available on a balance snapshot
             </li>
             <li>
-              <strong>Confirmation of payee</strong> — payee name match. Different risk
+              <strong>Confirmation of payee.</strong> Payee name match. Different risk
               from confirmation of funds.
             </li>
             <li>
-              <strong>Consent</strong> — OAuth with proof key for code exchange before
+              <strong>Consent.</strong> OAuth with proof key for code exchange before
               data or payment calls
             </li>
           </ul>
@@ -59,6 +59,17 @@ export default function OpenBankingPage() {
           confirmation of payee, and payment initiation each have their own service.
           You walk the full path a third party provider would take in production,
           without folding everything into one monolith.
+        </p>
+      </div>
+
+      <div className="section-block">
+        <h2>Registration is checked, not assumed</h2>
+        <p>
+          A third-party provider registering for consent and calling payment
+          initiation is checked against a regulatory-status gate before the
+          call proceeds. An unauthorised provider gets a rejection, the same
+          way it would against a real supervised open-banking stack, rather
+          than a silent warning field.
         </p>
       </div>
 

@@ -81,6 +81,27 @@ Endpoints: `POST /assets`, `POST /assets/:id/activate`, `POST /mints`,
 `gfin_share_records` CRUD: `GET/POST /regulators/gfin/shares`, `POST .../:id/share`
 (DRAFT → SHARED). Cross-border evidence export — not live GFIN operator membership.
 
+### ATM network (atm-service)
+
+Simulated Namibian ATM/VTM/blockchain-ATM landscape: NamPost ATMs, generic bank ATMs,
+Video Teller Machines, blockchain cash-to-crypto machines, virtual-asset ATMs. No real
+cash movement; crypto legs are fully local/simulated (no third-party rail). Cash
+withdrawal/deposit optionally debits/credits a synthetic account via `bank-simulator-service`.
+
+Endpoints: `GET/POST /terminals`, `POST /terminals/:id/status`, `POST /transactions`,
+`GET /transactions/:id`. Gateway prefix `/atm`. SQL: `0054_atm_network.sql`.
+
+### USF infrastructure (infrastructure-service)
+
+Reference/test data for CRAN's Universal Service Fund tower rollout, subsidy
+disbursement, and coverage-gap analytics (RAN towers, population coverage, region-level
+gap tracking) — modeled on the real Phase 1/2 USF rollout described in
+`docs/regulator-model.md`, but this data is entirely sandbox seed data, not a live feed
+from CRAN.
+
+Endpoints: `GET/POST /towers`, `POST /towers/:id/status`, `GET/POST /subsidies`,
+`GET /coverage-gaps`. Gateway prefix `/infrastructure`. SQL: `0055_usf_infrastructure.sql`.
+
 | Service | Port | Gateway | What it does |
 |---|---|---|---|
 | namibia-qr-service | 3014 | `/namqr` | NAMQR sandbox: TLV, CRC, Annex I signature, trust, orchestrated bank debit |
@@ -88,6 +109,8 @@ Endpoints: `POST /assets`, `POST /assets/:id/activate`, `POST /mints`,
 | ml-sandbox-service | 3017 | `/ml` | Notebook stand-in runs + reviewer scorecards |
 | tokenisation-sandbox-service | 3039 | `/tokenisation` | Asset mint sandbox |
 | regulator-workflow-service | 3003 | `/regulators` | GFIN share API on `gfin_share_records` |
+| atm-service | 3044 | `/atm` | ATM/VTM/blockchain-ATM network sandbox |
+| infrastructure-service | 3045 | `/infrastructure` | CRAN USF tower/subsidy/coverage-gap sandbox |
 
 All are sandbox stand-ins — not live national operators, Besu mainnet, JupyterHub clusters,
-or securities registries.
+securities registries, live NamPost/bank ATM networks, or live CRAN USF disbursement records.

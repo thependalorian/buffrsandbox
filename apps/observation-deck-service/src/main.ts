@@ -15,6 +15,27 @@ const UPSTREAM_CHANNEL = process.env.UPSTREAM_CHANNEL || 'http://127.0.0.1:3036'
 const UPSTREAM_NPS_ROADMAP = process.env.UPSTREAM_NPS_ROADMAP || 'http://127.0.0.1:3037';
 const UPSTREAM_ECONOMICS = process.env.UPSTREAM_ECONOMICS || 'http://127.0.0.1:3038';
 const UPSTREAM_REGULATORS = process.env.UPSTREAM_REGULATORS || 'http://127.0.0.1:3003';
+const UPSTREAM_HACKATHON_JUDGING = process.env.UPSTREAM_HACKATHON_JUDGING || 'http://127.0.0.1:3020';
+const UPSTREAM_NOTIFICATIONS = process.env.UPSTREAM_NOTIFICATIONS || 'http://127.0.0.1:3013';
+
+/** G59 — push the case officer the moment a cap breach is actually observed,
+ *  instead of leaving cap-breach detection pull-only. Best-effort. */
+async function notifyBreach(orgId: string | undefined, applicationId: string, consumerCount: number, cap: number) {
+  try {
+    await fetch(`${UPSTREAM_NOTIFICATIONS}/send`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-org-id': orgId || '' },
+      body: JSON.stringify({
+        channel: 'EMAIL',
+        template: 'breach_alert',
+        to: applicationId,
+        payload: { application_id: applicationId, consumer_count: consumerCount, consumer_cap: cap },
+      }),
+    });
+  } catch {
+    // best-effort
+  }
+}
 
 async function fetchJson(url: string, orgId?: string): Promise<any> {
   try {
@@ -130,6 +151,65 @@ class AppController {
     };
   }
 
+  /** Cross-cohort analytics view (docs/prd.md gap #8): "no Namibian supervisor
+   *  publishes live cohort/graduate metrics from a shared digital Deck." Fans out to
+   *  sandbox-lifecycle-service's exit certificates and hackathon-judging-service's
+   *  outcomes — no shared SQL, same HTTP-fan-out pattern as deck/nps above. */
+  @Get('deck/leaderboard')
+  async deckLeaderboard(@Headers('x-org-id') orgId?: string) {
+    const [certResp, outcomeResp] = await Promise.all([
+      fetchJson(`${UPSTREAM_LIFECYCLE}/exit-certificates`, orgId),
+      fetchJson(`${UPSTREAM_HACKATHON_JUDGING}/submission-outcomes`, orgId),
+    ]);
+    const certificates: Array<{
+      status: string;
+      onward_path: string | null;
+      issued_at: string | null;
+      created_at: string;
+      application_created_at: string;
+    }> = certResp.certificates || [];
+    const outcomes: Array<{ outcome: string; grants_sandbox_access: boolean }> = outcomeResp.outcomes || [];
+
+    const byStatus: Record<string, number> = {};
+    const byOnwardPath: Record<string, number> = {};
+    const timeToExitDays: number[] = [];
+    for (const c of certificates) {
+      byStatus[c.status] = (byStatus[c.status] || 0) + 1;
+      if (c.onward_path) byOnwardPath[c.onward_path] = (byOnwardPath[c.onward_path] || 0) + 1;
+      if (c.status === 'ISSUED' && c.issued_at && c.application_created_at) {
+        const days = (new Date(c.issued_at).getTime() - new Date(c.application_created_at).getTime()) / 86_400_000;
+        if (Number.isFinite(days) && days >= 0) timeToExitDays.push(days);
+      }
+    }
+    const avgTimeToExitDays =
+      timeToExitDays.length > 0
+        ? Math.round((timeToExitDays.reduce((a, b) => a + b, 0) / timeToExitDays.length) * 10) / 10
+        : null;
+
+    const byOutcome: Record<string, number> = {};
+    let grantsSandboxAccessCount = 0;
+    for (const o of outcomes) {
+      byOutcome[o.outcome] = (byOutcome[o.outcome] || 0) + 1;
+      if (o.grants_sandbox_access) grantsSandboxAccessCount += 1;
+    }
+
+    return {
+      org_id: orgId || null,
+      sandbox_exits: {
+        total: certificates.length,
+        by_status: byStatus,
+        by_onward_path: byOnwardPath,
+        avg_time_to_exit_days: avgTimeToExitDays,
+      },
+      hackathon_outcomes: {
+        total: outcomes.length,
+        by_outcome: byOutcome,
+        grants_sandbox_access_count: grantsSandboxAccessCount,
+      },
+      note: 'Regulator-gated cross-cohort view — sandbox exit evidence, never a licensing signal',
+    };
+  }
+
   @Get('applications/:id/breach-status')
   async breachStatus(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const [detail, summary] = await Promise.all([
@@ -142,6 +222,9 @@ class AppController {
     const cap = detail.testing_agreement?.consumer_cap ?? null;
     const consumerCount = summary.consumer_count ?? 0;
     const breached = cap != null && consumerCount > cap;
+    if (breached) {
+      await notifyBreach(orgId, id, consumerCount, cap);
+    }
     return {
       application_id: id,
       consumer_cap: cap,

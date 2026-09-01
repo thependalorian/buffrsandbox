@@ -17,8 +17,9 @@ services:
 
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
+    # No host port publish: only in-network services (bank-simulator-service,
+    # hackathon-team-service) reach it via the "redis" hostname on 6379. A
+    # sibling umbrella project already binds host port 6379 to its own redis.
 
   migrate:
     image: node:22-alpine
@@ -76,6 +77,13 @@ services:
       UPSTREAM_ML: http://ml-sandbox-service:3017
       UPSTREAM_TOKENISATION: http://tokenisation-sandbox-service:3039
       UPSTREAM_BUFFR_REGLENS: http://buffr-reglens-service:3021
+      UPSTREAM_REGULATORY_STATUS: http://regulatory-status-service:3040
+      UPSTREAM_PKI: http://pki-service:3041
+      UPSTREAM_CERTIFICATES: http://certificate-service:3042
+      UPSTREAM_ESIGNATURES: http://esignature-service:3043
+      UPSTREAM_ATM: http://atm-service:3044
+      UPSTREAM_INFRASTRUCTURE: http://infrastructure-service:3045
+      UPSTREAM_VENUE_WEBSOCKET: http://venue-websocket-service:3046
     depends_on:
       - identity-service
       - open-banking-service
@@ -98,6 +106,13 @@ services:
       - economics-service
       - sandbox-lifecycle-service
       - buffr-reglens-service
+      - regulatory-status-service
+      - pki-service
+      - certificate-service
+      - esignature-service
+      - atm-service
+      - infrastructure-service
+      - venue-websocket-service
 
   identity-service:
     build:
@@ -145,11 +160,15 @@ services:
     ports: ["3004:3004"]
     environment:
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_REGULATORY_STATUS: http://regulatory-status-service:3040
+      UPSTREAM_AUDIT: http://audit-service:3012
     depends_on:
       postgres:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      regulatory-status-service:
+        condition: service_started
 
   ais-service:
     build:
@@ -186,6 +205,8 @@ services:
       UPSTREAM_CARD: http://card-service:3034
       UPSTREAM_CHANNEL: http://channel-service:3036
       UPSTREAM_ECONOMICS: http://economics-service:3038
+      UPSTREAM_REGULATORY_STATUS: http://regulatory-status-service:3040
+      UPSTREAM_AUDIT: http://audit-service:3012
     depends_on:
       postgres:
         condition: service_healthy
@@ -208,6 +229,8 @@ services:
       card-service:
         condition: service_started
       channel-service:
+        condition: service_started
+      regulatory-status-service:
         condition: service_started
 
   cof-service:
@@ -456,11 +479,14 @@ services:
     ports: ["3005:3005"]
     environment:
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      REDIS_URL: redis://redis:6379
     depends_on:
       postgres:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      redis:
+        condition: service_started
 
   sandbox-lifecycle-service:
     build:
@@ -564,6 +590,7 @@ services:
     ports: ["3018:3018"]
     environment:
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      REDIS_URL: redis://redis:6379
       UPSTREAM_HACKATHON_EVENTS: http://hackathon-event-service:3011
       UPSTREAM_IDENTITY: http://identity-service:3001
     depends_on:
@@ -572,6 +599,8 @@ services:
       migrate:
         condition: service_completed_successfully
       hackathon-event-service:
+        condition: service_started
+      redis:
         condition: service_started
 
   hackathon-submission-service:
@@ -703,6 +732,113 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+
+  regulatory-status-service:
+    build:
+      context: .
+      dockerfile: apps/regulatory-status-service/Dockerfile
+    ports: ["3040:3040"]
+    environment:
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_REGULATORS: http://regulator-workflow-service:3003
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      regulator-workflow-service:
+        condition: service_started
+
+  pki-service:
+    build:
+      context: .
+      dockerfile: apps/pki-service/Dockerfile
+    ports: ["3041:3041"]
+    environment:
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_AUDIT: http://audit-service:3012
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  certificate-service:
+    build:
+      context: .
+      dockerfile: apps/certificate-service/Dockerfile
+    ports: ["3042:3042"]
+    environment:
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_PKI: http://pki-service:3041
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      pki-service:
+        condition: service_started
+
+  esignature-service:
+    build:
+      context: .
+      dockerfile: apps/esignature-service/Dockerfile
+    ports: ["3043:3043"]
+    environment:
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_CERTIFICATES: http://certificate-service:3042
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      certificate-service:
+        condition: service_started
+
+  atm-service:
+    build:
+      context: .
+      dockerfile: apps/atm-service/Dockerfile
+    ports: ["3044:3044"]
+    environment:
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_BANK: http://bank-simulator-service:3005
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      bank-simulator-service:
+        condition: service_started
+
+  infrastructure-service:
+    build:
+      context: .
+      dockerfile: apps/infrastructure-service/Dockerfile
+    ports: ["3045:3045"]
+    environment:
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  venue-websocket-service:
+    build:
+      context: .
+      dockerfile: apps/venue-websocket-service/Dockerfile
+    ports: ["3046:3046"]
+    environment:
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_HACKATHON_EVENTS: http://hackathon-event-service:3011
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      hackathon-event-service:
+        condition: service_started
 
   data-api:
     image: postgrest/postgrest:v12.2.3

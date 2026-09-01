@@ -1,6 +1,17 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Headers,
+  Query,
+  Module,
+  HttpException,
+  HttpStatus,
+} from '@nestjs/common';
 import { randomUUID, randomBytes, scryptSync, createHash } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
@@ -21,6 +32,44 @@ const SCOPE_COP = 'banking:payee.verify';
 const DEFAULT_SCOPE = SCOPE_AIS;
 const ALL_SANDBOX_SCOPES = `${SCOPE_AIS} ${SCOPE_COF} ${SCOPE_PIS} ${SCOPE_COP}`;
 const SERVICE_NAME = 'open-banking-service';
+const UPSTREAM_REGULATORY_STATUS =
+  process.env.UPSTREAM_REGULATORY_STATUS || 'http://127.0.0.1:3040';
+const UPSTREAM_AUDIT = process.env.UPSTREAM_AUDIT || 'http://127.0.0.1:3012';
+
+async function checkRegulatoryStatus(
+  tppRef: string,
+  orgId: string,
+  simulateHeader?: string,
+): Promise<{ status: string; [key: string]: unknown }> {
+  const headers: Record<string, string> = {};
+  if (simulateHeader) headers['x-simulate-regulatory-status'] = simulateHeader;
+  const r = await fetch(
+    `${UPSTREAM_REGULATORY_STATUS}/checks/${tppRef}?requested_by_service=${SERVICE_NAME}`,
+    { headers },
+  );
+  return (await r.json()) as { status: string };
+}
+
+function logRegulatoryStatusCheck(
+  orgId: string,
+  tppRef: string,
+  result: Record<string, unknown>,
+  denied: boolean,
+  simulated: boolean,
+) {
+  fetch(`${UPSTREAM_AUDIT}/events`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-org-id': orgId },
+    body: JSON.stringify({
+      event_type: 'REGULATORY_STATUS_CHECK',
+      resource_type: 'oauth_client',
+      resource_id: tppRef,
+      payload: { ...result, denied, simulated_via_header: simulated },
+    }),
+  }).catch(() => {
+    // audit-service optional during rollout
+  });
+}
 
 
 function hashSecret(secret: string): string {
@@ -210,6 +259,8 @@ class AppController {
   async authorize(
     @Query('request_uri') requestUri: string,
     @Query('institution_code') institutionCode: string,
+    @Headers('x-org-id') orgId?: string,
+    @Headers('x-simulate-regulatory-status') simulateHeader?: string,
   ) {
     if (!KNOWN_INSTITUTIONS.includes(institutionCode)) {
       return { error: 'invalid_institution_code', known_institutions: KNOWN_INSTITUTIONS };
@@ -228,6 +279,22 @@ class AppController {
     await pool.query(`UPDATE oauth_pushed_authorization_requests SET consumed_at = now() WHERE id = $1`, [
       row.id,
     ]);
+
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    let regStatus: Record<string, unknown>;
+    try {
+      regStatus = await checkRegulatoryStatus(row.oauth_client_id, org, simulateHeader);
+    } catch {
+      regStatus = { status: 'NOT_REGISTERED', simulation_hint: 'regulatory-status-service unavailable' };
+    }
+    if (regStatus.status !== 'AUTHORISED') {
+      logRegulatoryStatusCheck(org, row.oauth_client_id, regStatus, true, Boolean(simulateHeader));
+      throw new HttpException(
+        { error: 'TPP_NOT_AUTHORISED', status: regStatus.status, tpp_ref: row.oauth_client_id },
+        HttpStatus.FORBIDDEN,
+      );
+    }
+    logRegulatoryStatusCheck(org, row.oauth_client_id, regStatus, false, Boolean(simulateHeader));
 
     const consentId = randomUUID();
     await pool.query(

@@ -25,6 +25,32 @@ class AppController {
     return { regulators: rows };
   }
 
+  @Get('mous')
+  async listMous(@Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT id, regulator_a_code, regulator_b_code, title, signed_date, status, join_when
+       FROM regulator_mou
+       WHERE org_id = $1 AND deleted_at IS NULL
+       ORDER BY signed_date`,
+      [orgId || PLATFORM_OPERATOR_ORG_ID],
+    );
+    return { mous: rows };
+  }
+
+  @Get('mous/:id')
+  async getMou(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT id, regulator_a_code, regulator_b_code, title, signed_date, scope_summary, join_when, status, source_reference
+       FROM regulator_mou
+       WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      [id, orgId || PLATFORM_OPERATOR_ORG_ID],
+    );
+    if (rows.length === 0) return { error: 'mou_not_found' };
+    return rows[0];
+  }
+
   @Get('directives')
   async directives(@Query('status') status?: string, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();

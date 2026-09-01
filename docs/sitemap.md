@@ -26,8 +26,12 @@ rails. Exit = evidence, never a licence. Marketing contract: `docs/marketing.md`
 /sandbox/data
 /sandbox/marketplace
 /sandbox/observation   Deck + Buffr RegLens
-/sandbox/hackathons
-/hackathons            Redirect → /sandbox/hackathons
+/hackathons            Buffr HQ marketing teaser only — static content, no
+                        sub-routes, links out to the real product at
+                        apps/web's /hackathons (see below). Corrected
+                        2026-09-01: this used to list a fictional
+                        /hackathons/events/:id/... sub-route shape that was
+                        never real anywhere, in either app.
 /open-banking          Roles (AIS / PISP / CoF) + consent + MoU note (Resources menu)
 /for/banks             Audiences menu
 /for/fintechs
@@ -58,7 +62,23 @@ Primary marketing nav: How it works · The Sandbox · Audiences · Resources · 
 /marketplace      Listings + scorecards + challenges + Test in Sandbox
 /workspaces       List / provision / READY / SUSPEND / DESTROY
 /observation      Deck + Buffr RegLens HITL + directives / meetings + deck/nps fan-out
-/hackathons       Events + teams + submissions + leaderboard
+/hackathons                                Buffr HQ Events Index (real product,
+                                           corrected 2026-09-01 — see
+                                           docs/hackathon-service-design.md §3
+                                           for the authoritative route map)
+/hackathons/create                        Host Wizard
+/hackathons/[slug]                        Event overview
+/hackathons/[slug]/register               Registration + team formation
+/hackathons/[slug]/team/[teamId]          Team dashboard
+/hackathons/[slug]/team/[teamId]/submission  Submission workspace
+/hackathons/[slug]/venue                  Spatial venue (WebSocket avatar presence)
+/hackathons/[slug]/venue/brandberg        Judges-only room (gated)
+/hackathons/[slug]/judge                  Judge dashboard (scoped token required)
+/hackathons/[slug]/leaderboard            Public leaderboard
+/hackathons/[slug]/gallery                Public submission gallery + Community Choice voting
+/hackathons/[slug]/organizer              Organizer console
+/hackathons/[slug]/spectate               Read-only spectator view
+/hackathons/[slug]/survey                 Post-event survey
 /institutions     Bank packs + rails (BIAN landscapes: docs/institutions/)
 /audit            audit_events list
 /notifications    Queue + send demo
