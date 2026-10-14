@@ -1,9 +1,9 @@
 -- 0012_host_bank_organizations.sql (Phase 2 follow-up)
 -- The Namibia institution pack (0004) seeded five banks into `institutions`, but no
 -- corresponding `organizations` rows existed — so "any HOST_BANK org can own an
--- application/event" was true in schema only, with a single-tenant reality (everything
+-- application" was true in schema only, with a single-tenant reality (everything
 -- ran under PLATFORM_OPERATOR_ORG_ID). This seeds a real organization per bank so
--- multi-tenant ownership (hackathon events, sandbox applications, marketplace listings)
+-- multi-tenant ownership (sandbox applications, marketplace listings, and other org-owned records)
 -- is actually exercised, not just theoretically supported.
 
 INSERT INTO organizations (org_id, name, slug, org_type, status, is_operator, metadata) VALUES

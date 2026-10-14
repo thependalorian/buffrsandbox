@@ -1,10 +1,13 @@
+import { headerTrustAllowed } from "./boot-guard.js";
+export * from "./boot-guard.js";
+
 export const PLATFORM_OPERATOR_ORG_ID =
   "a0000000-0000-4000-8000-000000000001";
 
 export type OrgType =
   | "PLATFORM_OPERATOR"
-  | "HOST_BANK"
-  | "FINTECH"
+  | "HOST"
+  | "INNOVATOR"
   | "REGULATOR"
   | "VENDOR";
 
@@ -21,16 +24,16 @@ export type TenantError = { error: string; detail?: string };
  * Resolve tenant org for money-path services.
  *
  * - Bearer session (identity /sessions/verify + memberships): preferred.
- * - Client x-org-id allowed only when SANDBOX_ALLOW_HEADER_TRUST is not "false"
- *   (default true for local curl / migration window — docs/open-questions.md A7).
- * - When SANDBOX_ALLOW_HEADER_TRUST=false, Bearer + membership binding is required.
+ * - Client x-org-id allowed only when SANDBOX_ALLOW_HEADER_TRUST is "true"
+ *   (default false; set to "true" for local curl only).
+ * - Unless SANDBOX_ALLOW_HEADER_TRUST=true, Bearer + membership binding is required.
  */
 export async function resolveTenantContext(opts: {
   authorization?: string;
   orgIdHeader?: string;
   upstreamIdentity?: string;
 }): Promise<TenantContext | TenantError> {
-  const allowHeader = process.env.SANDBOX_ALLOW_HEADER_TRUST !== "false";
+  const allowHeader = headerTrustAllowed();
   const identity =
     opts.upstreamIdentity ||
     process.env.UPSTREAM_IDENTITY ||
@@ -47,10 +50,19 @@ export async function resolveTenantContext(opts: {
         const data = (await r.json()) as {
           error?: string;
           user_id?: string;
+          role?: string;
           memberships?: Array<{ org_id: string; member_role?: string }>;
         };
         if (!data.error && data.user_id) {
           const memberships = data.memberships || [];
+          // Admin/MFA checks (requirePlatformAdmin, mfaRequiredForRole) test
+          // against the user_role domain (PLATFORM_ADMIN/HOST_OPS/...), which
+          // only /sessions/verify's top-level `role` field carries — never
+          // membership.member_role (a different domain: OWNER/MEMBER/ADMIN,
+          // an org-membership tier, not a platform-wide role). Passing the
+          // wrong one here previously meant a real PLATFORM_ADMIN user would
+          // fail requirePlatformAdmin() once session verification is in use.
+          const userRole = data.role || null;
           if (headerOrg) {
             const m = memberships.find((x) => x.org_id === headerOrg);
             if (m) {
@@ -58,7 +70,7 @@ export async function resolveTenantContext(opts: {
                 orgId: headerOrg,
                 userId: data.user_id,
                 trustMode: "session",
-                memberRole: m.member_role || null,
+                memberRole: userRole,
               };
             }
             if (!allowHeader) {
@@ -73,7 +85,7 @@ export async function resolveTenantContext(opts: {
               orgId: memberships[0].org_id,
               userId: data.user_id,
               trustMode: "session",
-              memberRole: memberships[0].member_role || null,
+              memberRole: userRole,
             };
           }
           if (allowHeader && headerOrg) {
@@ -156,11 +168,34 @@ export function createTenantMiddleware() {
       req.headers["x-org-id"] = ctx.orgId;
       req.headers["x-auth-trust-mode"] = ctx.trustMode;
       if (ctx.userId) req.headers["x-user-id"] = ctx.userId;
+      // Role is a privilege claim, not a tenant-scoping value like x-org-id —
+      // it must never pass through unverified. Only a real Bearer session
+      // (trustMode === "session") ever produces a resolved role; outside that,
+      // clear whatever the client sent so requirePlatformAdmin()/
+      // mfaRequiredForRole() can never be satisfied by a spoofed header, even
+      // though x-org-id itself is deliberately still client-trustable in
+      // header-trust mode (A7's own accepted, trigger-gated sandbox model).
+      if (ctx.trustMode === "session" && ctx.memberRole) {
+        req.headers["x-member-role"] = ctx.memberRole;
+      } else {
+        delete req.headers["x-member-role"];
+      }
       next();
     } catch (e) {
       next(e);
     }
   };
+}
+
+/**
+ * T137/X160 — role check for the platform's highest-privilege actions
+ * (emergency-stop, case-officer reassignment, org export). The audit trail for
+ * these already existed before this check; this is the actual access gate.
+ * `role` is read from the `x-member-role` header createTenantMiddleware sets.
+ */
+export function requirePlatformAdmin(role?: string | string[]): boolean {
+  const value = Array.isArray(role) ? role[0] : role;
+  return value === "PLATFORM_ADMIN";
 }
 
 /** @deprecated Prefer resolveTenantContext — header-only trust is sandbox escape hatch. */
@@ -174,6 +209,62 @@ export function requireOrgId(
   return orgId;
 }
 
-export function mfaRequiredForRole(role: string): boolean {
-  return ["PLATFORM_ADMIN", "BANK_OPS", "REGULATOR"].includes(role);
+export type RestrictedAccess = {
+  allowed: boolean;
+  basis: "session_role" | "header_trust_demo" | "denied";
+  detail: string;
+};
+
+/**
+ * Access gate for restricted supervisory records (e.g. suspicious transaction report drafts,
+ * where disclosure to the subject would be tipping-off). A verified Bearer session must carry
+ * one of `allowedRoles`. In header-trust mode (local demo, SANDBOX_ALLOW_HEADER_TRUST=true) the role cannot be verified — createTenantMiddleware strips x-member-role — so access
+ * is allowed but labelled `header_trust_demo` rather than claiming a protection that is absent.
+ */
+export function restrictedAccess(
+  headers: Record<string, string | string[] | undefined>,
+  allowedRoles: string[],
+): RestrictedAccess {
+  const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || "";
+  const trustMode = first(headers["x-auth-trust-mode"]);
+  const role = first(headers["x-member-role"]);
+  if (trustMode === "session") {
+    return allowedRoles.includes(role)
+      ? { allowed: true, basis: "session_role", detail: `role ${role}` }
+      : { allowed: false, basis: "denied", detail: `role ${role || "none"} is not permitted` };
+  }
+  if (headerTrustAllowed()) {
+    return {
+      allowed: true,
+      basis: "header_trust_demo",
+      detail: "Header-trust demo mode: role not verified. Use a Bearer session to enforce role-based access.",
+    };
+  }
+  return { allowed: false, basis: "denied", detail: "bearer session required" };
 }
+
+export function mfaRequiredForRole(role: string): boolean {
+  return ["PLATFORM_ADMIN", "HOST_OPS", "REGULATOR"].includes(role);
+}
+
+export * from "./api-key-policy.js";
+
+export * from "./quota-policy.js";
+
+export * from "./break-glass-policy.js";
+
+export * from "./egress-policy.js";
+
+/**
+ * Role gate for service routes. Returns null when the caller may proceed, or a 403 body.
+ * Reads the verified role that createTenantMiddleware sets; a header-trust request has no
+ * verified role (see restrictedAccess), so this only passes there when header trust is enabled.
+ */
+export function roleViolation(
+  headers: Record<string, string | string[] | undefined>,
+  allowedRoles: string[],
+): { error: string; detail: string } | null {
+  const r = restrictedAccess(headers, allowedRoles);
+  return r.allowed ? null : { error: "role_not_permitted", detail: r.detail };
+}
+export * from "./service-token.js";

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { loadRepoEnvFile } from "./env-file.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const migrationsDir = path.join(__dirname, "migrations");
@@ -20,6 +21,7 @@ async function main() {
     process.exit(0);
   }
 
+  loadRepoEnvFile();
   const databaseUrl =
     process.env.DATABASE_URL ??
     "postgres://buffr:buffr@localhost:5432/buffrsandbox";

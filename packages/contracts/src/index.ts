@@ -1,10 +1,10 @@
 export const HOSTS = {
-  marketing: "https://buffrsandbox.com",
-  app: "https://app.buffrsandbox.com",
-  api: "https://api.buffrsandbox.com",
-  ais: "https://ais.buffrsandbox.com",
-  data: "https://data.buffrsandbox.com",
-  docs: "https://docs.buffrsandbox.com",
+  marketing: "https://sandbox.buffr.ai",
+  app: "https://app.sandbox.buffr.ai",
+  api: "https://api.sandbox.buffr.ai",
+  ais: "https://ais.sandbox.buffr.ai",
+  data: "https://data.sandbox.buffr.ai",
+  docs: "https://docs.sandbox.buffr.ai",
 } as const;
 
 /** Use BUFFR_AIS_URL — never buffr-connect's BUFFR_SANDBOX_URL. */

@@ -6,13 +6,16 @@
   "main": "./src/index.ts",
   "scripts": {
     "migrate": "tsx src/migrate.ts",
-    "migrate:check": "tsx src/migrate.ts --check"
+    "migrate:check": "tsx src/migrate.ts --check",
+    "pretest": "bash ../../scripts/provision-test-db.sh",
+    "test": "vitest run --exclude '**/{dist,build,.next,out,coverage,node_modules}/**'"
   },
   "dependencies": {
     "pg": "8.13.1"
   },
   "devDependencies": {
     "@types/pg": "8.11.10",
+    "vitest": "4.1.11",
     "tsx": "4.23.12",
     "typescript": "5.7.2"
   }

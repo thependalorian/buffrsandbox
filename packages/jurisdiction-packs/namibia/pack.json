@@ -21,6 +21,56 @@
         "nbfi",
         "microlending_sandbox_process",
         "insurance_pensions_markets"
+      ],
+      "instruments": [
+        {
+          "code": "MLA-2018",
+          "title": "Microlending Act, 2018 (Act 7 of 2018)",
+          "in_force_from": "2018-10-15"
+        },
+        {
+          "code": "GN-571-2018",
+          "title": "Usury Act s2C determination: maximum finance charges for microlending (30% of principal debt within five months; 2x prime per year beyond)"
+        },
+        {
+          "code": "GN-572-2018",
+          "title": "Usury Act determination: money lending, credit and leasing transactions (1.6x prime per year)"
+        },
+        {
+          "code": "GN-263-2018",
+          "title": "Maximum penalty interest on default (5% per month on the arrear instalment, at most three months)"
+        },
+        {
+          "code": "ML-S-6-2023",
+          "title": "Standard ML.S.6: renewal of microlender registration (N$500, NAMFISA ERS)"
+        },
+        {
+          "code": "FIMA-2021",
+          "title": "Financial Institutions and Markets Act, 2021 (draft outsourcing standard GEN.S.10.10, not in force)"
+        }
+      ],
+      "sandbox_process": {
+        "source": "NAMFISA-SANDBOX-GN",
+        "stages": [
+          "APPLICATION",
+          "SELECTION",
+          "TESTING_AGREEMENT",
+          "TESTING_AND_MONITORING",
+          "PROGRESS_REPORTS",
+          "FINAL_PROGRESS_REPORT",
+          "EXIT"
+        ],
+        "application_fee_nad": 500,
+        "max_testing_months": 24,
+        "exit_outcomes": [
+          "REGISTRATION_APPLICATION",
+          "LEGISLATIVE_REVIEW",
+          "WIND_DOWN"
+        ],
+        "config": "sandbox_process_parameters + type_definition (0077)"
+      },
+      "supervisory_tooling": [
+        "microlending_conduct_check (policy-service /microlending/product-checks)"
       ]
     },
     {
@@ -83,12 +133,37 @@
           ]
         }
       ],
-      "sandbox_status": "planned_framework_not_live",
-      "notes": "First-class REGULATOR tenant now (SQL 0021 + this pack). Rail-/sludge-triggered application_regulators — not deferred. ICT sandbox (ISBP 2026-2030 / Eita Economist commentary) is CRAN policy clock, not Buffr wait gate. Act has no sandbox section. See docs/regulator-model.md domain + sludge map."
+      "sandbox_status": "not_in_isbp_2023_2026_unverified_elsewhere",
+      "notes": "First-class REGULATOR tenant (SQL 0021 + this pack). Rail-/sludge-triggered application_regulators. CRAN's Integrated Strategic Business Plan 2023-2026 (read in full) does not mention a regulatory or ICT sandbox; the planned ICT sandbox is from press commentary and stays unverified until a CRAN document is sourced. The plan's measurable hooks are MoU implementation (regulator_mou_commitments, 0080), NSCIRT phase zero, and regulatory impact assessments. Act 8 of 2009 has no sandbox section.",
+      "strategic_plan": {
+        "code": "CRAN-ISBP-2023-2026",
+        "period": "2023-04-01 to 2026-03-31",
+        "kpis": [
+          "MoU implementation per MoU: baseline 30%, target 100%",
+          "National MoUs: baseline 9, target 15",
+          "NSCIRT phase zero completion: baseline 50%, target 100%",
+          "Regulatory impact assessments: target 2"
+        ]
+      }
     }
   ],
-  "rails": ["AIS", "PIS", "COF", "NAMQR"],
+  "rails": [
+    "AIS",
+    "PIS",
+    "COF",
+    "NAMQR"
+  ],
   "currency": "NAD",
   "lifecycle_stages": 7,
-  "notes": "Namibia jurisdiction pack — not hardcoded kernel. Default dual BON+NAMFISA; CRAN first-class seed (0021), rail-/sludge-triggered on applications. None of BON/NAMFISA/CRAN operate digital sandbox infra; Buffr is the shared technical layer where mandates overlap (BoN↔CRAN MoU 2024-12-06; NAMFISA↔CRAN MoU 2023-11-27). Build does not wait for any supervisor process/policy clock."
+  "notes": "Namibia jurisdiction pack — not hardcoded kernel. Default dual BON+NAMFISA; CRAN first-class seed (0021), rail-/sludge-triggered on applications. None of BON/NAMFISA/CRAN operate digital sandbox infra; Buffr is the shared technical layer where mandates overlap (BoN↔CRAN MoU 2024-12-06; NAMFISA↔CRAN MoU 2023-11-27). Build does not wait for any supervisor process/policy clock.",
+  "reporting_authorities": [
+    {
+      "code": "FIC",
+      "name": "Financial Intelligence Centre",
+      "role": "aml_cft_reporting",
+      "assignable_reviewer": false,
+      "sandbox_tooling": "financial-intelligence-service (synthetic sanctions list, STR drafts with human review, simulated submission only)",
+      "note": "Not a sandbox supervisor and never an application reviewer. Nothing in the sandbox files with the FIC."
+    }
+  ]
 }

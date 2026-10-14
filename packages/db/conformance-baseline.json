@@ -1,0 +1,13 @@
+{
+  "conformance_cascade_deletes": 0,
+  "conformance_check_constraints": 0,
+  "conformance_class_prefixed_criteria": 0,
+  "conformance_float_money_columns": 0,
+  "conformance_missing_deleted_at": 6,
+  "conformance_missing_org_id": 2,
+  "conformance_missing_status_log": 17,
+  "conformance_mutable_logs": 0,
+  "conformance_provenance_named_codes": 0,
+  "conformance_triggers": 0,
+  "conformance_unconstrained_reference_columns": 192
+}
