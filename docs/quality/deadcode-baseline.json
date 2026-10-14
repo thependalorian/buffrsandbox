@@ -11,8 +11,6 @@
     "apps/audit-service/package.json|devDependencies|@types/pg",
     "apps/bank-simulator-service/package.json|dependencies|pg",
     "apps/bank-simulator-service/package.json|devDependencies|@types/pg",
-    "apps/buffr-reglens-service/package.json|dependencies|pg",
-    "apps/buffr-reglens-service/package.json|devDependencies|@types/pg",
     "apps/card-service/package.json|dependencies|pg",
     "apps/card-service/package.json|devDependencies|@types/express",
     "apps/card-service/package.json|devDependencies|@types/pg",

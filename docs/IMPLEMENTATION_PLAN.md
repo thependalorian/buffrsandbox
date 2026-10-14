@@ -1,0 +1,29 @@
+---
+status: canonical
+owner: Platform lead
+last_reviewed: 2026-10-14
+supersedes: one-off phase prompts kept in docs
+superseded_by:
+---
+
+# IMPLEMENTATION_PLAN
+
+The active phase plan. A phase starts when its entry gate is met and ends when its exit check passes; "done" without the check is not done. Gap ids refer to `docs/gaps/gap-register.md`.
+
+| Phase | Content | State (2026-10-14) | Exit check |
+|---|---|---|---|
+| 0 Inventory | Read and inventory the repository: services, routes, tables, columns, indexes, dependencies, secrets, dead code, duplication, naming | Done: `docs/audits/` holds the code audit, service, schema, dependency, secret, dead-code, duplication, naming inventories and the route inventory | Each audit file has command, timestamp, tool version, scope, count, owner, gap |
+| 1 Target database | Target schema, domains, conformance, map, composition, sign-off pack | Drafted and verified (`DATABASE.md`); **unsigned** (G-024) | `npm run db:target:verify` all zero; `db:table-map:check` 217 of 217; Database owner signs |
+| 2 Target structure | Target tree, service and package boundaries, dependency direction | Drafted (`ARCHITECTURE.md`); layout move unapproved (G-025) | Owner decisions DEC-05 to DEC-08 recorded |
+| 3 Current-to-target migration plan | Per-table map and phases M0 to M6 | Drafted (`DATABASE.md` sections 11, 12) | Plan approved with the sign-off |
+| 4 Exposure close | Header trust off, boot guard, MFA, service auth, audit write protection, scans | Mostly done: G-006, G-007, G-016, G-019 closed; MFA rejection test (G-017) and identity-service classification (G-021) open; secret entropy scan (G-028) | `ci:static`, `sweep:routes` 696 of 696, MFA rejection test passing |
+| 5 Naming and unbundling | Rename by capability, one capability per commit | Not started (G-026) | `guard:naming` plus rename list in `docs/audits/naming-audit.md` empty |
+| 6 Dead code and duplication | Remove findings, extract third duplicates | Baselines set: 128 dead-code findings, 14 clones at 0.85 percent (G-010, G-022) | Baselines only shrink |
+| 7 Service implementation | Per service: target tables, OpenAPI, real logic, auth, tenant checks, validation, audit, status logs, tests, docstrings, smoke probe | Not started for target tables; existing services built | Per service: contract entry for every route, refusal tests, smoke probe |
+| 8 National simulation | Seven executable end-to-end scenarios | Not started (G-018) | Seven scenarios pass under compose |
+| 9 UX and design | Wireframes, journeys, component register, screen inventory | `UX_FLOWS.md` and `DESIGN_SYSTEM.md` drafted; wireframes missing (G-009, G-012) | 27 of 27 primitives in use; every journey's acceptance criteria pass |
+| 10 Governance and readiness | Charter, withdrawal and cut-over rules, registers, runbook, restore drill, evidence calendar | Not started (G-013) | Documents signed; restore drill time recorded |
+
+Rules: Phases 1 to 3 gate everything after them. NPRS and NSA porting (G-023) and layout moves wait for sign-off. No feature work starts on a table the target schema redesigns until its migration phase has run.
+
+Next: Database owner answers the 11 questions in `docs/signoff/database-owner-pack.md`; then M0 to M2 (additive tables, integrity), then Phase 7 begins service by service.
