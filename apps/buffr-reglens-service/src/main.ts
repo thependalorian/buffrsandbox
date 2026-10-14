@@ -1,41 +1,164 @@
-import { corsOptions, createTenantMiddleware, enforceBootGuard, roleViolation } from '@buffrsandbox/auth';
+import { corsOptions, createTenantMiddleware, enforceBootGuard, isServiceCall, roleViolation } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { Controller, ForbiddenException, Get, Post, Body, Param, Headers, Module, Query } from '@nestjs/common';
+import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, Post, Body, Param, Headers, Module, NotFoundException, Query } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import type pg from 'pg';
 import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 
-// Buffr RegLens — Nest/TS scaffold matching other buffrsandbox services.
-// Full agent/corpus port from ../reglens is follow-on. Findings never publish without HITL.
+/**
+ * Buffr RegLens finding lifecycle. A finding moves DETECTED, MECHANICALLY_VALIDATED, HITL_PENDING,
+ * then a named human decides APPROVED, REJECTED or REFINEMENT_REQUESTED, and only an APPROVED finding
+ * can be PUBLISHED. The allowed moves and who may make them are configuration rows
+ * (`reglens_finding_status`, migration 0094). Every move writes a status log row in the same
+ * transaction, so a restart loses nothing. The detection engine itself is not built: findings arrive
+ * from an analysis service (service token) or are recorded by a reviewer role.
+ */
 
-/** Reading runs needs a decision role. */
-function requireReviewerRole(headers: Record<string, string | string[] | undefined>): void {
+type Headers_ = Record<string, string | string[] | undefined>;
+type ActorClass = 'SUBMITTER' | 'REVIEWER';
+type Citation = { citation_code?: string; verbatim_quote?: string };
+
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+/** Read access: a decision role. */
+function requireReviewerRole(headers: Headers_): void {
   const v = roleViolation(headers, ['REGULATOR', 'PLATFORM_ADMIN']);
   if (v) throw new ForbiddenException(v);
 }
 
-/** Only a regulator or platform admin with recently verified MFA starts runs or decides findings. */
-async function requireReviewer(headers: Record<string, string | string[] | undefined>): Promise<void> {
-  const v = await decisionGate(getPool(), headers);
-  if (v) throw new ForbiddenException(v);
+/** Submitting or revising a finding: an analysis service, or a reviewer role. Never a decision. */
+function requireSubmitter(headers: Headers_): void {
+  if (isServiceCall(headers)) return;
+  requireReviewerRole(headers);
 }
 
-const HITL_ACTIONS: Record<string, string> = {
-  APPROVE: 'APPROVED',
-  REFINE: 'REFINED',
-  REJECT: 'REJECTED',
-};
+/** A decision: a named human with a decision role and fresh MFA. A service account never qualifies,
+ *  even when it also presents a session. Header-trust demo identities are not named people. */
+async function requireNamedReviewer(headers: Headers_): Promise<string> {
+  if (isServiceCall(headers)) {
+    throw new ForbiddenException({ error: 'service_account_cannot_decide', detail: 'approval and publication need a named human reviewer' });
+  }
+  const v = await decisionGate(getPool(), headers);
+  if (v) throw new ForbiddenException(v);
+  const userId = first(headers['x-user-id']);
+  if (first(headers['x-auth-trust-mode']) !== 'session' || !userId) {
+    throw new ForbiddenException({ error: 'named_reviewer_required', detail: 'a verified session is required' });
+  }
+  return userId;
+}
+
+const normalise = (t: string) => t.replace(/\s+/g, ' ').trim().toLowerCase();
+
+/** Check each citation against the corpus: the provision exists and contains the quoted text. */
+async function validateCitations(pool: pg.Pool, citations: Citation[]) {
+  const results: Array<{ citation_code: string | null; ok: boolean; reason?: string; instrument_in_force?: boolean }> = [];
+  for (const c of citations) {
+    const code = c?.citation_code?.trim();
+    const quote = c?.verbatim_quote?.trim();
+    if (!code || !quote) {
+      results.push({ citation_code: code ?? null, ok: false, reason: 'citation_code_and_verbatim_quote_required' });
+      continue;
+    }
+    const { rows } = await pool.query(
+      `SELECT p.verbatim_excerpt, i.in_force FROM buffr_reglens_provisions p
+       JOIN buffr_reglens_instruments i ON i.id = p.instrument_id
+       WHERE p.org_id = $1 AND p.citation_code = $2 AND p.deleted_at IS NULL`,
+      [PLATFORM_OPERATOR_ORG_ID, code],
+    );
+    if (rows.length === 0) {
+      results.push({ citation_code: code, ok: false, reason: 'provision_not_in_corpus' });
+    } else if (!rows[0].verbatim_excerpt || !normalise(rows[0].verbatim_excerpt).includes(normalise(quote))) {
+      results.push({ citation_code: code, ok: false, reason: 'quote_not_found_in_provision' });
+    } else {
+      results.push({ citation_code: code, ok: true, instrument_in_force: rows[0].in_force });
+    }
+  }
+  return { ok: results.length > 0 && results.every((r) => r.ok), results };
+}
+
+type Move = { to: string; by: ActorClass };
+async function allowedMoves(client: pg.PoolClient, from: string): Promise<Move[]> {
+  const { rows } = await client.query(
+    `SELECT metadata->'next' AS next FROM type_definition WHERE domain = 'reglens_finding_status' AND code = $1 AND active = true`,
+    [from],
+  );
+  return Array.isArray(rows[0]?.next) ? rows[0].next : [];
+}
+
+/** Keep the run's status in step with its findings, logging a change. */
+async function syncRunStatus(client: pg.PoolClient, org: string, runId: string, userId: string | null) {
+  const { rows } = await client.query(
+    `SELECT count(*)::int AS total,
+            count(*) FILTER (WHERE status IN ('DETECTED', 'MECHANICALLY_VALIDATED', 'HITL_PENDING', 'REFINEMENT_REQUESTED'))::int AS open
+     FROM buffr_reglens_findings WHERE run_id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+    [runId, org],
+  );
+  const next = rows[0].total === 0 ? 'PENDING' : rows[0].open > 0 ? 'AWAITING_HITL' : 'COMPLETED';
+  const cur = await client.query(`SELECT status FROM buffr_reglens_runs WHERE id = $1 AND org_id = $2 FOR UPDATE`, [runId, org]);
+  if (cur.rows[0] && cur.rows[0].status !== next) {
+    await client.query(`UPDATE buffr_reglens_runs SET status = $3, updated_at = now() WHERE id = $1 AND org_id = $2`, [runId, org, next]);
+    await client.query(
+      `INSERT INTO buffr_reglens_run_status_log (status_log_id, org_id, run_id, old_status, new_status, reason, changed_by_user_id)
+       VALUES ($1, $2, $3, $4, $5, 'findings changed', $6)`,
+      [randomUUID(), org, runId, cur.rows[0].status, next, userId],
+    );
+  }
+}
+
+/**
+ * Move one finding to a new state, atomically. The move must be listed in configuration for the
+ * current state and for this kind of actor. The status log row is written in the same transaction.
+ */
+async function moveFinding(
+  org: string, findingId: string, to: string, actor: ActorClass, userId: string | null, reason: string,
+  extra: { set?: Record<string, unknown> } = {},
+) {
+  const client = await getPool().connect();
+  try {
+    await client.query('BEGIN');
+    const cur = await client.query(
+      `SELECT status, run_id FROM buffr_reglens_findings WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL FOR UPDATE`,
+      [findingId, org],
+    );
+    if (cur.rowCount === 0) throw new NotFoundException({ error: 'finding_not_found' });
+    const from: string = cur.rows[0].status;
+    const moves = await allowedMoves(client, from);
+    const move = moves.find((m) => m.to === to);
+    if (!move) throw new ConflictException({ error: 'invalid_transition', from, to, allowed: moves.map((m) => m.to) });
+    if (move.by === 'REVIEWER' && actor !== 'REVIEWER') {
+      throw new ForbiddenException({ error: 'reviewer_required', from, to });
+    }
+    const sets = ['status = $3', 'updated_at = now()'];
+    const params: unknown[] = [findingId, org, to];
+    for (const [col, val] of Object.entries(extra.set ?? {})) {
+      params.push(val);
+      sets.push(`${col} = $${params.length}`);
+    }
+    await client.query(`UPDATE buffr_reglens_findings SET ${sets.join(', ')} WHERE id = $1 AND org_id = $2`, params);
+    await client.query(
+      `INSERT INTO buffr_reglens_finding_status_log (status_log_id, org_id, finding_id, old_status, new_status, reason, changed_by_user_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [randomUUID(), org, findingId, from, to, reason, userId],
+    );
+    await syncRunStatus(client, org, cur.rows[0].run_id, userId);
+    await client.query('COMMIT');
+    return { id: findingId, run_id: cur.rows[0].run_id as string, from, to };
+  } catch (e) {
+    await client.query('ROLLBACK');
+    throw e;
+  } finally {
+    client.release();
+  }
+}
+
+const HITL_ACTIONS: Record<string, string> = { APPROVE: 'APPROVED', REJECT: 'REJECTED', REFINE: 'REFINEMENT_REQUESTED' };
 
 @Controller()
 class AppController {
   @Get('health')
   health() {
-    return {
-      status: 'ok',
-      service: 'buffr-reglens-service',
-      product: 'Buffr RegLens',
-      port: 3021,
-    };
+    return { status: 'ok', service: 'buffr-reglens-service', product: 'Buffr RegLens', port: 3021 };
   }
 
   @Get('port-map')
@@ -44,198 +167,211 @@ class AppController {
       product: 'Buffr RegLens',
       stack: 'NestJS + TypeScript (same as other buffrsandbox services)',
       upstream_reference: '../reglens/reglens',
-      port: {
-        workflow: 'triage → discover → retrieve → detect → validate → HITL → report',
-        citation_verify: 'verbatim_quote substring check before publish (follow-on)',
-        corpus: 'reglens/reglens/data → Buffr-managed corpus path (follow-on)',
-        api_align: {
-          'POST /runs': 'start analysis (stub)',
-          'GET /runs/:id': 'status + findings',
-          'POST /findings/:id/hitl': 'approve | refine | reject',
-        },
+      built: {
+        lifecycle: 'DETECTED, MECHANICALLY_VALIDATED, HITL_PENDING, APPROVED, REJECTED, REFINEMENT_REQUESTED, PUBLISHED, ARCHIVED',
+        citation_check: 'every citation must exist in the corpus and contain the quoted text',
+        human_decision: 'approve, reject or refine needs a named reviewer with fresh MFA; a service cannot decide or publish',
       },
-      non_goals: [
-        'auto-licence',
-        'publish findings without HITL',
-        'gate Test-in-Sandbox on Buffr RegLens',
-      ],
+      not_built: {
+        detection_engine: 'triage, retrieval and detection from the upstream project. Findings are submitted with POST /runs/:id/findings by an analysis service or a reviewer role.',
+        corpus_ingestion: 'the corpus holds only the documents seeded in migration 0080',
+      },
+      non_goals: ['auto-licence', 'publish findings without a human decision', 'gate Test-in-Sandbox on Buffr RegLens'],
     };
   }
 
+  /** Opens a run. It creates no findings: the detection engine is not built. */
   @Post('runs')
   async startRun(
     @Body() body: { query_text: string; mode?: string; regulator_code?: string },
-    @Headers() headers: Record<string, string | string[] | undefined> = {},
+    @Headers() headers: Headers_ = {},
     @Headers('x-org-id') orgId?: string,
     @Headers('x-user-id') userId?: string,
   ) {
-    await requireReviewer(headers);
-    if (!body?.query_text?.trim()) {
-      return { error: 'query_text_required' };
-    }
+    requireSubmitter(headers);
+    if (!body?.query_text?.trim()) throw new BadRequestException({ error: 'query_text_required' });
     const mode = body.mode === 'EXHAUSTIVE' ? 'EXHAUSTIVE' : 'FAST';
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const runId = randomUUID();
-    const findingId = randomUUID();
     await pool.query(
-      `INSERT INTO buffr_reglens_runs
-         (id, org_id, regulator_code, mode, status, query_text, coverage, created_by_user_id)
-       VALUES ($1, $2, $3, $4, 'AWAITING_HITL', $5, $6::jsonb, $7)`,
-      [
-        runId,
-        org,
-        body.regulator_code || null,
-        mode,
-        body.query_text.trim(),
-        JSON.stringify({
-          scaffold: true,
-          documents_examined: 0,
-          note: 'full agent port follow-on',
-        }),
-        userId || null,
-      ],
+      `INSERT INTO buffr_reglens_runs (id, org_id, regulator_code, mode, status, query_text, coverage, created_by_user_id)
+       VALUES ($1, $2, $3, $4, 'PENDING', $5, $6::jsonb, $7)`,
+      [runId, org, body.regulator_code || null, mode, body.query_text.trim(),
+       JSON.stringify({ detection_engine: 'not built', findings_source: 'submitted' }),
+       isServiceCall(headers) ? null : userId || null],
     );
     await pool.query(
-      `INSERT INTO buffr_reglens_run_status_log
-         (status_log_id, org_id, run_id, old_status, new_status, reason, changed_by_user_id)
-       VALUES ($1, $2, $3, NULL, 'AWAITING_HITL', $4, $5)`,
-      [
-        randomUUID(),
-        org,
-        runId,
-        'scaffold: stub run. Human review required before anything publishes.',
-        userId || null,
-      ],
+      `INSERT INTO buffr_reglens_run_status_log (status_log_id, org_id, run_id, old_status, new_status, reason, changed_by_user_id)
+       VALUES ($1, $2, $3, NULL, 'PENDING', 'run opened; no findings until one is submitted', $4)`,
+      [randomUUID(), org, runId, isServiceCall(headers) ? null : userId || null],
     );
-    await pool.query(
-      `INSERT INTO buffr_reglens_findings
-         (id, org_id, run_id, finding_class, title, summary, citations, hitl_status)
-       VALUES ($1, $2, $3, 'HORIZONTAL', $4, $5, '[]'::jsonb, 'PENDING')`,
-      [
-        findingId,
-        org,
-        runId,
-        'Scaffold finding. Replace with agent output.',
-        'Buffr RegLens scaffold: no corpus analysis yet. Approve/reject via HITL only after real port.',
-      ],
+    return { id: runId, status: 'PENDING', mode, finding_ids: [] };
+  }
+
+  /** Records a finding against a run. It starts DETECTED. */
+  @Post('runs/:id/findings')
+  async submitFinding(
+    @Param('id') runId: string,
+    @Body() body: { finding_class?: string; title?: string; summary?: string; confidence?: number; citations?: Citation[] },
+    @Headers() headers: Headers_ = {},
+    @Headers('x-org-id') orgId?: string,
+    @Headers('x-user-id') userId?: string,
+  ) {
+    requireSubmitter(headers);
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const pool = getPool();
+    if (!body?.title?.trim()) throw new BadRequestException({ error: 'title_required' });
+    const cls = body.finding_class || 'HORIZONTAL';
+    const known = await pool.query(`SELECT 1 FROM type_definition WHERE domain = 'buffr_reglens_finding_class' AND code = $1 AND active = true`, [cls]);
+    if (known.rowCount === 0) throw new BadRequestException({ error: 'invalid_finding_class', code: cls });
+    const run = await pool.query(`SELECT 1 FROM buffr_reglens_runs WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [runId, org]);
+    if (run.rowCount === 0) throw new NotFoundException({ error: 'run_not_found' });
+    const actorId = isServiceCall(headers) ? null : userId || null;
+    const id = randomUUID();
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(
+        `INSERT INTO buffr_reglens_findings (id, org_id, run_id, finding_class, title, summary, confidence, citations, status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, 'DETECTED')`,
+        [id, org, runId, cls, body.title.trim(), body.summary ?? null, body.confidence ?? null, JSON.stringify(body.citations ?? [])],
+      );
+      await client.query(
+        `INSERT INTO buffr_reglens_finding_status_log (status_log_id, org_id, finding_id, old_status, new_status, reason, changed_by_user_id)
+         VALUES ($1, $2, $3, NULL, 'DETECTED', $4, $5)`,
+        [randomUUID(), org, id, isServiceCall(headers) ? 'submitted by an analysis service' : 'recorded by a reviewer role', actorId],
+      );
+      await syncRunStatus(client, org, runId, actorId);
+      await client.query('COMMIT');
+    } catch (e) {
+      await client.query('ROLLBACK');
+      throw e;
+    } finally {
+      client.release();
+    }
+    return { id, run_id: runId, status: 'DETECTED' };
+  }
+
+  /** Checks the citations against the corpus. A pass queues the finding for human review. */
+  @Post('findings/:id/validate')
+  async validate(@Param('id') id: string, @Headers() headers: Headers_ = {}, @Headers('x-org-id') orgId?: string, @Headers('x-user-id') userId?: string) {
+    requireSubmitter(headers);
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const actorId = isServiceCall(headers) ? null : userId || null;
+    const row = await getPool().query(`SELECT status, citations FROM buffr_reglens_findings WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, org]);
+    if (row.rowCount === 0) throw new NotFoundException({ error: 'finding_not_found' });
+    const result = await validateCitations(getPool(), row.rows[0].citations as Citation[]);
+    const validation = { checked_at: new Date().toISOString(), ok: result.ok, results: result.results };
+    if (!result.ok) {
+      const reason = result.results.length === 0 ? 'no citations' : 'citation check failed';
+      await moveFinding(org, id, 'REFINEMENT_REQUESTED', 'SUBMITTER', actorId, reason, { set: { validation: JSON.stringify(validation) } });
+      return { id, status: 'REFINEMENT_REQUESTED', validation };
+    }
+    await moveFinding(org, id, 'MECHANICALLY_VALIDATED', 'SUBMITTER', actorId, 'citations verified against the corpus', { set: { validation: JSON.stringify(validation) } });
+    await moveFinding(org, id, 'HITL_PENDING', 'SUBMITTER', actorId, 'queued for human review');
+    return { id, status: 'HITL_PENDING', validation };
+  }
+
+  /** Replaces the content of a finding that needs changes. It returns to DETECTED and must be validated again. */
+  @Post('findings/:id/revise')
+  async revise(
+    @Param('id') id: string,
+    @Body() body: { title?: string; summary?: string; citations?: Citation[] },
+    @Headers() headers: Headers_ = {},
+    @Headers('x-org-id') orgId?: string,
+    @Headers('x-user-id') userId?: string,
+  ) {
+    requireSubmitter(headers);
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const actorId = isServiceCall(headers) ? null : userId || null;
+    const set: Record<string, unknown> = { validation: '{}' };
+    if (body?.title?.trim()) set.title = body.title.trim();
+    if (body?.summary !== undefined) set.summary = body.summary;
+    if (body?.citations) set.citations = JSON.stringify(body.citations);
+    const moved = await moveFinding(org, id, 'DETECTED', 'SUBMITTER', actorId, 'revised after a refinement request', { set });
+    return { id, status: moved.to };
+  }
+
+  /** The human decision. Only HITL_PENDING can be decided, only by a named reviewer. */
+  @Post('findings/:id/hitl')
+  async hitl(
+    @Param('id') findingId: string,
+    @Body() body: { action: string; notes?: string },
+    @Headers() headers: Headers_ = {},
+    @Headers('x-org-id') orgId?: string,
+  ) {
+    const reviewer = await requireNamedReviewer(headers);
+    const to = HITL_ACTIONS[body?.action];
+    if (!to) throw new BadRequestException({ error: 'invalid_action', valid: Object.keys(HITL_ACTIONS) });
+    if (to !== 'APPROVED' && !body.notes?.trim()) throw new BadRequestException({ error: 'notes_required', detail: 'a rejection or refinement request states its reasons' });
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const moved = await moveFinding(org, findingId, to, 'REVIEWER', reviewer, body.notes?.trim() || 'approved', {
+      set: { hitl_notes: body.notes ?? null, hitl_by_user_id: reviewer, hitl_at: new Date() },
+    });
+    return { finding_id: moved.id, run_id: moved.run_id, status: moved.to, action: body.action };
+  }
+
+  /** Publishes an APPROVED finding. A named reviewer with fresh MFA, never a service. */
+  @Post('findings/:id/publish')
+  async publish(@Param('id') findingId: string, @Headers() headers: Headers_ = {}, @Headers('x-org-id') orgId?: string) {
+    const reviewer = await requireNamedReviewer(headers);
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const moved = await moveFinding(org, findingId, 'PUBLISHED', 'REVIEWER', reviewer, 'published after human approval', {
+      set: { published_at: new Date(), published_by_user_id: reviewer },
+    });
+    return { id: moved.id, status: moved.to };
+  }
+
+  @Post('findings/:id/archive')
+  async archive(@Param('id') findingId: string, @Body() body: { reason?: string }, @Headers() headers: Headers_ = {}, @Headers('x-org-id') orgId?: string) {
+    const reviewer = await requireNamedReviewer(headers);
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const moved = await moveFinding(org, findingId, 'ARCHIVED', 'REVIEWER', reviewer, body?.reason?.trim() || 'archived');
+    return { id: moved.id, status: moved.to };
+  }
+
+  /** Published findings are the only ones any signed-in user of the organisation can read. */
+  @Get('findings/published')
+  async published(@Headers('x-org-id') orgId?: string) {
+    const { rows } = await getPool().query(
+      `SELECT id, run_id, finding_class, title, summary, citations, published_at
+       FROM buffr_reglens_findings WHERE org_id = $1 AND status = 'PUBLISHED' AND deleted_at IS NULL
+       ORDER BY published_at DESC LIMIT 100`,
+      [orgId || PLATFORM_OPERATOR_ORG_ID],
     );
-    return {
-      id: runId,
-      status: 'AWAITING_HITL',
-      mode,
-      scaffold: true,
-      finding_ids: [findingId],
-    };
+    return { findings: rows };
   }
 
   @Get('runs')
-  async listRuns(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+  async listRuns(@Headers('x-org-id') orgId?: string, @Headers() headers: Headers_ = {}) {
     requireReviewerRole(headers);
-    const pool = getPool();
-    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
-    const { rows } = await pool.query(
+    const { rows } = await getPool().query(
       `SELECT id, regulator_code, mode, status, query_text, coverage, created_at
-       FROM buffr_reglens_runs
-       WHERE org_id = $1 AND deleted_at IS NULL
-       ORDER BY created_at DESC
-       LIMIT 50`,
-      [org],
+       FROM buffr_reglens_runs WHERE org_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 50`,
+      [orgId || PLATFORM_OPERATOR_ORG_ID],
     );
     return { runs: rows };
   }
 
   @Get('runs/:id')
-  async getRun(@Param('id') id: string, @Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+  async getRun(@Param('id') id: string, @Headers('x-org-id') orgId?: string, @Headers() headers: Headers_ = {}) {
     requireReviewerRole(headers);
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const run = await pool.query(
       `SELECT id, org_id, regulator_code, mode, status, query_text, coverage, metadata, created_at, updated_at
-       FROM buffr_reglens_runs
-       WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+       FROM buffr_reglens_runs WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
       [id, org],
     );
-    if (run.rowCount === 0) {
-      return { error: 'run_not_found' };
-    }
+    if (run.rowCount === 0) throw new NotFoundException({ error: 'run_not_found' });
     const findings = await pool.query(
-      `SELECT id, finding_class, title, summary, confidence, citations,
-              hitl_status, hitl_notes, hitl_at, created_at
-       FROM buffr_reglens_findings
-       WHERE run_id = $1 AND org_id = $2 AND deleted_at IS NULL
-       ORDER BY created_at`,
+      `SELECT id, finding_class, title, summary, confidence, citations, status, validation,
+              hitl_notes, hitl_by_user_id, hitl_at, published_at, created_at
+       FROM buffr_reglens_findings WHERE run_id = $1 AND org_id = $2 AND deleted_at IS NULL ORDER BY created_at`,
       [id, org],
     );
     return { ...run.rows[0], findings: findings.rows };
-  }
-
-  @Post('findings/:id/hitl')
-  async hitl(
-    @Param('id') findingId: string,
-    @Body() body: { action: string; notes?: string },
-    @Headers() headers: Record<string, string | string[] | undefined> = {},
-    @Headers('x-org-id') orgId?: string,
-    @Headers('x-user-id') userId?: string,
-  ) {
-    await requireReviewer(headers);
-    const hitlStatus = HITL_ACTIONS[body?.action];
-    if (!hitlStatus) {
-      return { error: 'invalid_action', valid: Object.keys(HITL_ACTIONS) };
-    }
-    const pool = getPool();
-    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
-    const before = await pool.query(
-      `SELECT hitl_status FROM buffr_reglens_findings WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
-      [findingId, org],
-    );
-    if (before.rowCount === 0) {
-      return { error: 'finding_not_found' };
-    }
-    // Wiebe: every HITL decision is logged immutably (0080), not only the latest overwrite.
-    await pool.query(
-      `INSERT INTO buffr_reglens_finding_status_log
-         (status_log_id, org_id, finding_id, old_status, new_status, reason, changed_by_user_id)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [randomUUID(), org, findingId, before.rows[0].hitl_status, hitlStatus, body.notes || null, userId || null],
-    );
-    const updated = await pool.query(
-      `UPDATE buffr_reglens_findings
-       SET hitl_status = $1, hitl_notes = $2, hitl_by_user_id = $3,
-           hitl_at = now(), updated_at = now()
-       WHERE id = $4 AND org_id = $5 AND deleted_at IS NULL
-       RETURNING id, run_id, hitl_status`,
-      [hitlStatus, body.notes || null, userId || null, findingId, org],
-    );
-    if (updated.rowCount === 0) {
-      return { error: 'finding_not_found' };
-    }
-    const { id: findingIdOut, run_id: runId, hitl_status: statusOut } = updated.rows[0];
-    const pending = await pool.query(
-      `SELECT COUNT(*)::int AS pending
-       FROM buffr_reglens_findings
-       WHERE run_id = $1 AND hitl_status = 'PENDING' AND deleted_at IS NULL`,
-      [runId],
-    );
-    if (pending.rows[0].pending === 0) {
-      await pool.query(
-        `UPDATE buffr_reglens_runs SET status = 'COMPLETED', updated_at = now()
-         WHERE id = $1 AND deleted_at IS NULL`,
-        [runId],
-      );
-      await pool.query(
-        `INSERT INTO buffr_reglens_run_status_log
-           (status_log_id, org_id, run_id, old_status, new_status, reason, changed_by_user_id)
-         VALUES ($1, $2, $3, 'AWAITING_HITL', 'COMPLETED', $4, $5)`,
-        [randomUUID(), org, runId, 'all findings HITL-decided', userId || null],
-      );
-    }
-    return {
-      finding_id: findingIdOut,
-      run_id: runId,
-      hitl_status: statusOut,
-      action: body.action,
-    };
   }
 }
 
@@ -284,10 +420,12 @@ class CorpusController {
 class AppModule {}
 
 async function bootstrap() {
-  enforceBootGuard('buffr-reglens-service');
+  enforceBootGuard('buffr-reglens-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
+  const tenant = createTenantMiddleware();
+  // The analysis service carries the service token. Everyone else needs a tenant session.
+  app.use((req: any, res: any, next: any) => (isServiceCall(req.headers) ? next() : tenant(req, res, next)));
   const port = Number(process.env.PORT) || 3021;
   await app.listen(port, '0.0.0.0');
   console.log(`buffr-reglens-service listening on ${port}`);

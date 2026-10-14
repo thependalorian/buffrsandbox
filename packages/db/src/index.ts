@@ -85,4 +85,5 @@ export const MIGRATION_FILES = [
   "0091_conformance_reference_columns_exclude_keys.sql",
   "0092_conformance_classification.sql",
   "0093_niss_queue_no_transitions.sql",
+  "0094_reglens_finding_lifecycle.sql",
 ] as const;
