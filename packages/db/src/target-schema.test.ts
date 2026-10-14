@@ -84,8 +84,8 @@ describe("M1 and M2 target schema integrity", () => {
     await inTx(async (c) => {
       const f = await fixtures(c);
       const run = randomUUID(), finding = randomUUID();
-      await c.query(`INSERT INTO buffr_reglens_runs (id, org_id, query_text) VALUES ($1, $2, 'test')`, [run, f.regOrg]);
-      await c.query(`INSERT INTO buffr_reglens_findings (id, org_id, run_id, title) VALUES ($1, $2, $3, 'test')`, [finding, f.regOrg, run]);
+      await c.query(`INSERT INTO reglens_runs (id, org_id, query_text) VALUES ($1, $2, 'test')`, [run, f.regOrg]);
+      await c.query(`INSERT INTO reglens_findings (id, org_id, run_id, title) VALUES ($1, $2, $3, 'test')`, [finding, f.regOrg, run]);
       const pub = () => c.query(`INSERT INTO reglens_publication_events (id, org_id, finding_id, approved_by_user_id, publication_ref) VALUES ($1, $2, $3, $4, 'ref')`, [randomUUID(), f.regOrg, finding, f.user]);
       await pub();
       expect(await count(c, "conformance_unapproved_reglens_publications")).toBe(1);

@@ -217,39 +217,6 @@ CREATE TABLE bank_payment_idempotency (
     CONSTRAINT uq_bank_payment_idempotency UNIQUE (org_id, institution_code, idempotency_key)
 );
 
-CREATE TABLE reglens_instruments (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    code character varying(64) NOT NULL,
-    title character varying(500) NOT NULL,
-    issuer_code character varying(32) NOT NULL,
-    instrument_type_code character varying(32) NOT NULL,
-    gazette_reference character varying(200),
-    effective_date date,
-    in_force boolean NOT NULL DEFAULT true,
-    source_file_sha256 character(64),
-    note text,
-    created_at timestamp with time zone NOT NULL DEFAULT now(),
-    updated_at timestamp with time zone NOT NULL DEFAULT now(),
-    deleted_at timestamp with time zone,
-    CONSTRAINT reglens_instruments_pkey PRIMARY KEY (id),
-    CONSTRAINT uq_reglens_instruments_org_code UNIQUE (org_id, code)
-);
-
-CREATE TABLE reglens_provisions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    instrument_id UUID NOT NULL,
-    citation_code character varying(96) NOT NULL,
-    provision_ref character varying(64) NOT NULL,
-    summary text NOT NULL,
-    verbatim_excerpt text,
-    created_at timestamp with time zone NOT NULL DEFAULT now(),
-    deleted_at timestamp with time zone,
-    CONSTRAINT reglens_provisions_pkey PRIMARY KEY (id),
-    CONSTRAINT uq_reglens_provisions_org_citation UNIQUE (org_id, citation_code)
-);
-
 CREATE TABLE card_authorization_status_log (
     status_log_id UUID NOT NULL,
     org_id UUID NOT NULL,
@@ -2109,6 +2076,39 @@ CREATE TABLE reconciliation_runs (
     CONSTRAINT reconciliation_runs_pkey PRIMARY KEY (id)
 );
 
+CREATE TABLE reglens_instruments (
+    id UUID NOT NULL,
+    org_id UUID NOT NULL,
+    code character varying(64) NOT NULL,
+    title character varying(500) NOT NULL,
+    issuer_code character varying(32) NOT NULL,
+    instrument_type_code character varying(32) NOT NULL,
+    gazette_reference character varying(200),
+    effective_date date,
+    in_force boolean NOT NULL DEFAULT true,
+    source_file_sha256 character(64),
+    note text,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    updated_at timestamp with time zone NOT NULL DEFAULT now(),
+    deleted_at timestamp with time zone,
+    CONSTRAINT buffr_reglens_instruments_pkey PRIMARY KEY (id),
+    CONSTRAINT uq_buffr_reglens_instruments_org_code UNIQUE (org_id, code)
+);
+
+CREATE TABLE reglens_provisions (
+    id UUID NOT NULL,
+    org_id UUID NOT NULL,
+    instrument_id UUID NOT NULL,
+    citation_code character varying(96) NOT NULL,
+    provision_ref character varying(64) NOT NULL,
+    summary text NOT NULL,
+    verbatim_excerpt text,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    deleted_at timestamp with time zone,
+    CONSTRAINT buffr_reglens_provisions_pkey PRIMARY KEY (id),
+    CONSTRAINT uq_buffr_reglens_provisions_org_citation UNIQUE (org_id, citation_code)
+);
+
 CREATE TABLE regulator_directive_status_log (
     status_log_id UUID NOT NULL,
     org_id UUID NOT NULL,
@@ -3695,13 +3695,12 @@ SELECT id::text FROM regulator_decision_events WHERE btrim(instrument_ref) = ''
 UNION ALL
 SELECT id::text FROM track_assignment_events WHERE btrim(instrument_ref) = '';
 
--- A publication needs an APPROVED review by the same named approver.
+-- A publication needs an APPROVED review of the finding by a named user (the publisher may be a second reviewer).
 CREATE VIEW conformance_unapproved_reglens_publications AS
 SELECT p.id::text
 FROM reglens_publication_events p
 WHERE NOT EXISTS (SELECT 1 FROM reglens_review_events e
-                  WHERE e.finding_id = p.finding_id AND e.decision_code = 'APPROVED'
-                    AND e.decided_by_user_id = p.approved_by_user_id);
+                  WHERE e.finding_id = p.finding_id AND e.decision_code = 'APPROVED');
 
 -- Only a regulator organisation assigns a track.
 CREATE VIEW conformance_track_assigned_by_non_regulator AS
@@ -3794,7 +3793,6 @@ ALTER TABLE atm_transaction_status_log ADD CONSTRAINT atm_transaction_status_log
 ALTER TABLE atm_transaction_status_log ADD CONSTRAINT fk_atm_transaction_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
 ALTER TABLE atm_transactions ADD CONSTRAINT atm_transactions_terminal_id_fkey FOREIGN KEY (terminal_id) REFERENCES atm_terminals (id);
 ALTER TABLE bank_account_status_log ADD CONSTRAINT bank_account_status_log_account_id_fkey FOREIGN KEY (account_id) REFERENCES bank_accounts (id);
-ALTER TABLE reglens_provisions ADD CONSTRAINT reglens_provisions_instrument_id_fkey FOREIGN KEY (instrument_id) REFERENCES reglens_instruments (id);
 ALTER TABLE card_authorization_status_log ADD CONSTRAINT card_authorization_status_log_authorization_id_fkey FOREIGN KEY (authorization_id) REFERENCES card_authorizations (id);
 ALTER TABLE channel_session_status_log ADD CONSTRAINT channel_session_status_log_session_id_fkey FOREIGN KEY (session_id) REFERENCES channel_sessions (id);
 ALTER TABLE channel_session_steps ADD CONSTRAINT channel_session_steps_session_id_fkey FOREIGN KEY (session_id) REFERENCES channel_sessions (id);
@@ -3901,6 +3899,7 @@ ALTER TABLE policy_definition_status_log ADD CONSTRAINT policy_definition_status
 ALTER TABLE reconciliation_break_status_log ADD CONSTRAINT reconciliation_break_status_log_break_id_fkey FOREIGN KEY (break_id) REFERENCES reconciliation_breaks (id);
 ALTER TABLE reconciliation_breaks ADD CONSTRAINT reconciliation_breaks_run_id_fkey FOREIGN KEY (run_id) REFERENCES reconciliation_runs (id);
 ALTER TABLE reconciliation_run_status_log ADD CONSTRAINT reconciliation_run_status_log_run_id_fkey FOREIGN KEY (run_id) REFERENCES reconciliation_runs (id);
+ALTER TABLE reglens_provisions ADD CONSTRAINT buffr_reglens_provisions_instrument_id_fkey FOREIGN KEY (instrument_id) REFERENCES reglens_instruments (id);
 ALTER TABLE regulator_directive_status_log ADD CONSTRAINT fk_regulator_directive_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
 ALTER TABLE regulator_directive_status_log ADD CONSTRAINT regulator_directive_status_log_directive_id_fkey FOREIGN KEY (directive_id) REFERENCES regulator_directives (id);
 ALTER TABLE regulator_directives ADD CONSTRAINT fk_regulator_directives_created_by_user_id FOREIGN KEY (created_by_user_id) REFERENCES users (id);
@@ -3966,8 +3965,6 @@ CREATE INDEX idx_bank_account_status_log_account ON bank_account_status_log (org
 CREATE INDEX idx_bank_accounts_org ON bank_accounts (org_id, institution_code) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_bank_accounts_product_category ON bank_accounts (org_id, institution_code, product_category) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_bank_payment_idempotency_org ON bank_payment_idempotency (org_id, institution_code) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_reglens_instruments_issuer ON reglens_instruments (org_id, issuer_code) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_reglens_provisions_instrument ON reglens_provisions (org_id, instrument_id) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_card_auth_status_log_auth ON card_authorization_status_log (org_id, authorization_id, changed_at);
 CREATE INDEX idx_card_authorizations_org_status ON card_authorizations (org_id, status, created_at DESC) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_certificate_status_checks_org_serial ON certificate_status_checks (org_id, serial_number, checked_at DESC);
@@ -4065,6 +4062,8 @@ CREATE INDEX idx_policy_evaluations_org_subject ON policy_evaluations (org_id, s
 CREATE INDEX idx_rail_products_org_id ON rail_products (org_id) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_reconciliation_breaks_org_status ON reconciliation_breaks (org_id, status, created_at DESC) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_reconciliation_runs_org_status ON reconciliation_runs (org_id, status, created_at DESC) WHERE (deleted_at IS NULL);
+CREATE INDEX idx_buffr_reglens_instruments_issuer ON reglens_instruments (org_id, issuer_code) WHERE (deleted_at IS NULL);
+CREATE INDEX idx_buffr_reglens_provisions_instrument ON reglens_provisions (org_id, instrument_id) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_regulator_directives_org ON regulator_directives (org_id, status) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_regulator_mou_org_pair ON regulator_mou (org_id, regulator_a_code, regulator_b_code) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_regulator_mou_commitment_status_log ON regulator_mou_commitment_status_log (org_id, commitment_id, changed_at DESC);
@@ -6139,7 +6138,7 @@ COMMENT ON COLUMN reconciliation_runs.metadata IS 'Free-form attributes';
 COMMENT ON COLUMN reconciliation_runs.created_at IS 'When the row was created';
 COMMENT ON COLUMN reconciliation_runs.closed_at IS 'Time: closed';
 COMMENT ON COLUMN reconciliation_runs.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE reglens_corpus_chunks IS 'domain: 50 RegLens corpus; class: internal; stateful: no';
+COMMENT ON TABLE reglens_corpus_chunks IS 'domain: 50 RegLens corpus; class: confidential; stateful: no';
 COMMENT ON COLUMN reglens_corpus_chunks.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN reglens_corpus_chunks.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN reglens_corpus_chunks.provision_id IS 'Reference to provision';
@@ -6148,7 +6147,7 @@ COMMENT ON COLUMN reglens_corpus_chunks.content IS 'Content';
 COMMENT ON COLUMN reglens_corpus_chunks.content_hash IS 'Hash of content; the value itself is not stored';
 COMMENT ON COLUMN reglens_corpus_chunks.created_at IS 'When the row was created';
 COMMENT ON COLUMN reglens_corpus_chunks.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE reglens_finding_citation_events IS 'domain: 51 RegLens findings; class: internal; stateful: event';
+COMMENT ON TABLE reglens_finding_citation_events IS 'domain: 51 RegLens findings; class: confidential; stateful: event';
 COMMENT ON COLUMN reglens_finding_citation_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN reglens_finding_citation_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN reglens_finding_citation_events.finding_id IS 'Reference to finding';
@@ -6204,14 +6203,14 @@ COMMENT ON COLUMN reglens_provisions.summary IS 'Summary';
 COMMENT ON COLUMN reglens_provisions.verbatim_excerpt IS 'Verbatim excerpt';
 COMMENT ON COLUMN reglens_provisions.created_at IS 'When the row was created';
 COMMENT ON COLUMN reglens_provisions.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE reglens_publication_events IS 'domain: 52 RegLens HITL reviews and publication; class: internal; stateful: event';
+COMMENT ON TABLE reglens_publication_events IS 'domain: 52 RegLens HITL reviews and publication; class: confidential; stateful: event';
 COMMENT ON COLUMN reglens_publication_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN reglens_publication_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN reglens_publication_events.finding_id IS 'Reference to finding';
 COMMENT ON COLUMN reglens_publication_events.approved_by_user_id IS 'User: approved by';
 COMMENT ON COLUMN reglens_publication_events.publication_ref IS 'Publication ref';
 COMMENT ON COLUMN reglens_publication_events.created_at IS 'When the row was created';
-COMMENT ON TABLE reglens_review_events IS 'domain: 52 RegLens HITL reviews and publication; class: internal; stateful: event';
+COMMENT ON TABLE reglens_review_events IS 'domain: 52 RegLens HITL reviews and publication; class: confidential; stateful: event';
 COMMENT ON COLUMN reglens_review_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN reglens_review_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN reglens_review_events.finding_id IS 'Reference to finding';

@@ -7,7 +7,7 @@ import type pg from 'pg';
 import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 
 /**
- * Buffr RegLens finding lifecycle. A finding moves DETECTED, MECHANICALLY_VALIDATED, HITL_PENDING,
+ * RegLens finding lifecycle (tables reglens_*, renamed from buffr_reglens_* by 0109). A finding moves DETECTED, MECHANICALLY_VALIDATED, HITL_PENDING,
  * then a named human decides APPROVED, REJECTED or REFINEMENT_REQUESTED, and only an APPROVED finding
  * can be PUBLISHED. The allowed moves and who may make them are configuration rows
  * (`reglens_finding_status`, migration 0094). Every move writes a status log row in the same
@@ -61,8 +61,8 @@ async function validateCitations(pool: pg.Pool, citations: Citation[]) {
       continue;
     }
     const { rows } = await pool.query(
-      `SELECT p.verbatim_excerpt, i.in_force FROM buffr_reglens_provisions p
-       JOIN buffr_reglens_instruments i ON i.id = p.instrument_id
+      `SELECT p.verbatim_excerpt, i.in_force FROM reglens_provisions p
+       JOIN reglens_instruments i ON i.id = p.instrument_id
        WHERE p.org_id = $1 AND p.citation_code = $2 AND p.deleted_at IS NULL`,
       [PLATFORM_OPERATOR_ORG_ID, code],
     );
@@ -91,15 +91,15 @@ async function syncRunStatus(client: pg.PoolClient, org: string, runId: string, 
   const { rows } = await client.query(
     `SELECT count(*)::int AS total,
             count(*) FILTER (WHERE status IN ('DETECTED', 'MECHANICALLY_VALIDATED', 'HITL_PENDING', 'REFINEMENT_REQUESTED'))::int AS open
-     FROM buffr_reglens_findings WHERE run_id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+     FROM reglens_findings WHERE run_id = $1 AND org_id = $2 AND deleted_at IS NULL`,
     [runId, org],
   );
   const next = rows[0].total === 0 ? 'PENDING' : rows[0].open > 0 ? 'AWAITING_HITL' : 'COMPLETED';
-  const cur = await client.query(`SELECT status FROM buffr_reglens_runs WHERE id = $1 AND org_id = $2 FOR UPDATE`, [runId, org]);
+  const cur = await client.query(`SELECT status FROM reglens_runs WHERE id = $1 AND org_id = $2 FOR UPDATE`, [runId, org]);
   if (cur.rows[0] && cur.rows[0].status !== next) {
-    await client.query(`UPDATE buffr_reglens_runs SET status = $3, updated_at = now() WHERE id = $1 AND org_id = $2`, [runId, org, next]);
+    await client.query(`UPDATE reglens_runs SET status = $3, updated_at = now() WHERE id = $1 AND org_id = $2`, [runId, org, next]);
     await client.query(
-      `INSERT INTO buffr_reglens_run_status_log (status_log_id, org_id, run_id, old_status, new_status, reason, changed_by_user_id)
+      `INSERT INTO reglens_run_status_log (status_log_id, org_id, run_id, old_status, new_status, reason, changed_by_user_id)
        VALUES ($1, $2, $3, $4, $5, 'findings changed', $6)`,
       [randomUUID(), org, runId, cur.rows[0].status, next, userId],
     );
@@ -112,13 +112,13 @@ async function syncRunStatus(client: pg.PoolClient, org: string, runId: string, 
  */
 async function moveFinding(
   org: string, findingId: string, to: string, actor: ActorClass, userId: string | null, reason: string,
-  extra: { set?: Record<string, unknown> } = {},
+  extra: { set?: Record<string, unknown>; after?: (client: pg.PoolClient) => Promise<void> } = {},
 ) {
   const client = await getPool().connect();
   try {
     await client.query('BEGIN');
     const cur = await client.query(
-      `SELECT status, run_id FROM buffr_reglens_findings WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL FOR UPDATE`,
+      `SELECT status, run_id FROM reglens_findings WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL FOR UPDATE`,
       [findingId, org],
     );
     if (cur.rowCount === 0) throw new NotFoundException({ error: 'finding_not_found' });
@@ -135,13 +135,14 @@ async function moveFinding(
       params.push(val);
       sets.push(`${col} = $${params.length}`);
     }
-    await client.query(`UPDATE buffr_reglens_findings SET ${sets.join(', ')} WHERE id = $1 AND org_id = $2`, params);
+    await client.query(`UPDATE reglens_findings SET ${sets.join(', ')} WHERE id = $1 AND org_id = $2`, params);
     await client.query(
-      `INSERT INTO buffr_reglens_finding_status_log (status_log_id, org_id, finding_id, old_status, new_status, reason, changed_by_user_id)
+      `INSERT INTO reglens_finding_status_log (status_log_id, org_id, finding_id, old_status, new_status, reason, changed_by_user_id)
        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [randomUUID(), org, findingId, from, to, reason, userId],
     );
     await syncRunStatus(client, org, cur.rows[0].run_id, userId);
+    await extra.after?.(client);
     await client.query('COMMIT');
     return { id: findingId, run_id: cur.rows[0].run_id as string, from, to };
   } catch (e) {
@@ -195,14 +196,14 @@ class AppController {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const runId = randomUUID();
     await pool.query(
-      `INSERT INTO buffr_reglens_runs (id, org_id, regulator_code, mode, status, query_text, coverage, created_by_user_id)
+      `INSERT INTO reglens_runs (id, org_id, regulator_code, mode, status, query_text, coverage, created_by_user_id)
        VALUES ($1, $2, $3, $4, 'PENDING', $5, $6::jsonb, $7)`,
       [runId, org, body.regulator_code || null, mode, body.query_text.trim(),
        JSON.stringify({ detection_engine: 'not built', findings_source: 'submitted' }),
        isServiceCall(headers) ? null : userId || null],
     );
     await pool.query(
-      `INSERT INTO buffr_reglens_run_status_log (status_log_id, org_id, run_id, old_status, new_status, reason, changed_by_user_id)
+      `INSERT INTO reglens_run_status_log (status_log_id, org_id, run_id, old_status, new_status, reason, changed_by_user_id)
        VALUES ($1, $2, $3, NULL, 'PENDING', 'run opened; no findings until one is submitted', $4)`,
       [randomUUID(), org, runId, isServiceCall(headers) ? null : userId || null],
     );
@@ -223,9 +224,9 @@ class AppController {
     const pool = getPool();
     if (!body?.title?.trim()) throw new BadRequestException({ error: 'title_required' });
     const cls = body.finding_class || 'HORIZONTAL';
-    const known = await pool.query(`SELECT 1 FROM type_definition WHERE domain = 'buffr_reglens_finding_class' AND code = $1 AND active = true`, [cls]);
+    const known = await pool.query(`SELECT 1 FROM type_definition WHERE domain = 'reglens_finding_type' AND code = $1 AND active = true`, [cls]);
     if (known.rowCount === 0) throw new BadRequestException({ error: 'invalid_finding_class', code: cls });
-    const run = await pool.query(`SELECT 1 FROM buffr_reglens_runs WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [runId, org]);
+    const run = await pool.query(`SELECT 1 FROM reglens_runs WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [runId, org]);
     if (run.rowCount === 0) throw new NotFoundException({ error: 'run_not_found' });
     const actorId = isServiceCall(headers) ? null : userId || null;
     const id = randomUUID();
@@ -233,12 +234,12 @@ class AppController {
     try {
       await client.query('BEGIN');
       await client.query(
-        `INSERT INTO buffr_reglens_findings (id, org_id, run_id, finding_class, title, summary, confidence, citations, status)
+        `INSERT INTO reglens_findings (id, org_id, run_id, finding_class, title, summary, confidence, citations, status)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, 'DETECTED')`,
         [id, org, runId, cls, body.title.trim(), body.summary ?? null, body.confidence ?? null, JSON.stringify(body.citations ?? [])],
       );
       await client.query(
-        `INSERT INTO buffr_reglens_finding_status_log (status_log_id, org_id, finding_id, old_status, new_status, reason, changed_by_user_id)
+        `INSERT INTO reglens_finding_status_log (status_log_id, org_id, finding_id, old_status, new_status, reason, changed_by_user_id)
          VALUES ($1, $2, $3, NULL, 'DETECTED', $4, $5)`,
         [randomUUID(), org, id, isServiceCall(headers) ? 'submitted by an analysis service' : 'recorded by a reviewer role', actorId],
       );
@@ -259,7 +260,7 @@ class AppController {
     requireSubmitter(headers);
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const actorId = isServiceCall(headers) ? null : userId || null;
-    const row = await getPool().query(`SELECT status, citations FROM buffr_reglens_findings WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, org]);
+    const row = await getPool().query(`SELECT status, citations FROM reglens_findings WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, org]);
     if (row.rowCount === 0) throw new NotFoundException({ error: 'finding_not_found' });
     const result = await validateCitations(getPool(), row.rows[0].citations as Citation[]);
     const validation = { checked_at: new Date().toISOString(), ok: result.ok, results: result.results };
@@ -306,8 +307,15 @@ class AppController {
     if (!to) throw new BadRequestException({ error: 'invalid_action', valid: Object.keys(HITL_ACTIONS) });
     if (to !== 'APPROVED' && !body.notes?.trim()) throw new BadRequestException({ error: 'notes_required', detail: 'a rejection or refinement request states its reasons' });
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const mfaAt = first(headers['x-mfa-verified-at']);
+    if (!mfaAt) throw new ForbiddenException({ error: 'mfa_time_missing', detail: 'a decision records when MFA was verified' });
     const moved = await moveFinding(org, findingId, to, 'REVIEWER', reviewer, body.notes?.trim() || 'approved', {
       set: { hitl_notes: body.notes ?? null, hitl_by_user_id: reviewer, hitl_at: new Date() },
+      after: (client) => client.query(
+        `INSERT INTO reglens_review_events (id, org_id, finding_id, decision_code, reason, decided_by_user_id, mfa_verified_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [randomUUID(), org, findingId, to, body.notes?.trim() || 'approved', reviewer, mfaAt],
+      ).then(() => undefined),
     });
     return { finding_id: moved.id, run_id: moved.run_id, status: moved.to, action: body.action };
   }
@@ -319,6 +327,11 @@ class AppController {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const moved = await moveFinding(org, findingId, 'PUBLISHED', 'REVIEWER', reviewer, 'published after human approval', {
       set: { published_at: new Date(), published_by_user_id: reviewer },
+      after: (client) => client.query(
+        `INSERT INTO reglens_publication_events (id, org_id, finding_id, approved_by_user_id, publication_ref)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [randomUUID(), org, findingId, reviewer, `published ${new Date().toISOString()}`],
+      ).then(() => undefined),
     });
     return { id: moved.id, status: moved.to };
   }
@@ -341,7 +354,7 @@ class AppController {
   async published(@Headers('x-org-id') orgId?: string) {
     const { rows } = await getPool().query(
       `SELECT id, run_id, finding_class, title, summary, citations, published_at
-       FROM buffr_reglens_findings WHERE org_id IN ($1, $2) AND status = 'PUBLISHED' AND deleted_at IS NULL
+       FROM reglens_findings WHERE org_id IN ($1, $2) AND status = 'PUBLISHED' AND deleted_at IS NULL
        ORDER BY published_at DESC LIMIT 100`,
       [orgId || PLATFORM_OPERATOR_ORG_ID, PLATFORM_OPERATOR_ORG_ID],
     );
@@ -353,7 +366,7 @@ class AppController {
     requireReviewerRole(headers);
     const { rows } = await getPool().query(
       `SELECT id, regulator_code, mode, status, query_text, coverage, created_at
-       FROM buffr_reglens_runs WHERE org_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 50`,
+       FROM reglens_runs WHERE org_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 50`,
       [orgId || PLATFORM_OPERATOR_ORG_ID],
     );
     return { runs: rows };
@@ -366,14 +379,14 @@ class AppController {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const run = await pool.query(
       `SELECT id, org_id, regulator_code, mode, status, query_text, coverage, metadata, created_at, updated_at
-       FROM buffr_reglens_runs WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+       FROM reglens_runs WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
       [id, org],
     );
     if (run.rowCount === 0) throw new NotFoundException({ error: 'run_not_found' });
     const findings = await pool.query(
       `SELECT id, finding_class, title, summary, confidence, citations, status, validation,
               hitl_notes, hitl_by_user_id, hitl_at, published_at, created_at
-       FROM buffr_reglens_findings WHERE run_id = $1 AND org_id = $2 AND deleted_at IS NULL ORDER BY created_at`,
+       FROM reglens_findings WHERE run_id = $1 AND org_id = $2 AND deleted_at IS NULL ORDER BY created_at`,
       [id, org],
     );
     return { ...run.rows[0], findings: findings.rows };
@@ -389,7 +402,7 @@ class CorpusController {
     const { rows } = await getPool().query(
       `SELECT id, code, title, issuer_code, instrument_type_code, gazette_reference, effective_date,
               in_force, source_file_sha256, note
-       FROM buffr_reglens_instruments
+       FROM reglens_instruments
        WHERE org_id = $1 AND deleted_at IS NULL ${issuer ? 'AND issuer_code = $2' : ''}
        ORDER BY effective_date NULLS LAST, code`,
       issuer ? [PLATFORM_OPERATOR_ORG_ID, issuer] : [PLATFORM_OPERATOR_ORG_ID],
@@ -412,7 +425,7 @@ class CorpusController {
     const { rows } = await getPool().query(
       `SELECT p.citation_code, p.provision_ref, p.summary, p.verbatim_excerpt,
               i.code AS instrument_code, i.title AS instrument_title, i.in_force
-       FROM buffr_reglens_provisions p JOIN buffr_reglens_instruments i ON i.id = p.instrument_id
+       FROM reglens_provisions p JOIN reglens_instruments i ON i.id = p.instrument_id
        WHERE ${clauses.join(' AND ')}
        ORDER BY i.code, p.citation_code`,
       params,

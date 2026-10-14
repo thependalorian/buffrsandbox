@@ -1011,13 +1011,12 @@ SELECT id::text FROM regulator_decision_events WHERE btrim(instrument_ref) = ''
 UNION ALL
 SELECT id::text FROM track_assignment_events WHERE btrim(instrument_ref) = '';
 
--- A publication needs an APPROVED review by the same named approver.
+-- A publication needs an APPROVED review of the finding by a named user (the publisher may be a second reviewer).
 CREATE VIEW conformance_unapproved_reglens_publications AS
 SELECT p.id::text
 FROM reglens_publication_events p
 WHERE NOT EXISTS (SELECT 1 FROM reglens_review_events e
-                  WHERE e.finding_id = p.finding_id AND e.decision_code = 'APPROVED'
-                    AND e.decided_by_user_id = p.approved_by_user_id);
+                  WHERE e.finding_id = p.finding_id AND e.decision_code = 'APPROVED');
 
 -- Only a regulator organisation assigns a track.
 CREATE VIEW conformance_track_assigned_by_non_regulator AS

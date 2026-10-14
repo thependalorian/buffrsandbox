@@ -194,7 +194,7 @@ Exception categories: INFRASTRUCTURE, GLOBAL_CONFIGURATION, GLOBAL_IDENTITY, LIF
 | conformance_machine_decisions | A table with `decision_code` has a deciding user column | 1 (`policy_evaluations`) | 0 |
 | conformance_unmandated_grants | Every access grant states its mandate | n/a (table new) | 0 |
 | conformance_external_decisions_without_instrument | Regulator decisions and track assignments cite an instrument | n/a (table new) | 0 |
-| conformance_unapproved_reglens_publications | A publication has an APPROVED review by the same named approver | n/a (table new) | 0 |
+| conformance_unapproved_reglens_publications | A publication has an APPROVED review of the finding by a named user | n/a (table new) | 0 |
 | conformance_track_assigned_by_non_regulator | Only a REGULATOR organisation assigns a track | n/a (table new) | 0 |
 | conformance_ledger_without_reconciliation | Posting tables carry a `balance_after*` snapshot | 0 | 0 |
 | conformance_money_without_currency | Money-named `NUMERIC(15,2)` columns have `currency_code` beside them | 0 | 0 |

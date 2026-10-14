@@ -32,15 +32,15 @@ beforeAll(async () => {
   outsider = await fx.user('innovator', 'INNOVATOR_USER', own);
   for (const u of [reviewer, second]) { await fx.login(u); await fx.enrolAndVerify(u); }
   await fx.login(outsider);
-  const prov = await pool.query(`SELECT citation_code, verbatim_excerpt FROM buffr_reglens_provisions WHERE org_id = $1 AND verbatim_excerpt IS NOT NULL AND length(verbatim_excerpt) > 40 AND deleted_at IS NULL LIMIT 1`, [PLATFORM_OPERATOR_ORG_ID]);
+  const prov = await pool.query(`SELECT citation_code, verbatim_excerpt FROM reglens_provisions WHERE org_id = $1 AND verbatim_excerpt IS NOT NULL AND length(verbatim_excerpt) > 40 AND deleted_at IS NULL LIMIT 1`, [PLATFORM_OPERATOR_ORG_ID]);
   const excerpt: string = prov.rows[0].verbatim_excerpt;
   corpusCitation = { citation_code: prov.rows[0].citation_code, quote: excerpt.slice(0, 40) };
 }, 300_000);
 
 afterAll(async () => {
   stack.stop();
-  await pool.query(`UPDATE buffr_reglens_findings SET deleted_at = now() WHERE title LIKE $1 AND deleted_at IS NULL`, [`lifecycle-test ${fx.runId}%`]);
-  await pool.query(`UPDATE buffr_reglens_runs SET deleted_at = now() WHERE query_text LIKE $1 AND deleted_at IS NULL`, [`lifecycle-test ${fx.runId}%`]);
+  await pool.query(`UPDATE reglens_findings SET deleted_at = now() WHERE title LIKE $1 AND deleted_at IS NULL`, [`lifecycle-test ${fx.runId}%`]);
+  await pool.query(`UPDATE reglens_runs SET deleted_at = now() WHERE query_text LIKE $1 AND deleted_at IS NULL`, [`lifecycle-test ${fx.runId}%`]);
   await fx.retire();
   await pool.end();
 }, 60_000);
@@ -61,8 +61,8 @@ async function pendingFinding(n: string): Promise<{ run: string; id: string }> {
   expect(v.json.status).toBe('HITL_PENDING');
   return { run, id: f.json.id };
 }
-const statusOf = async (id: string) => (await pool.query(`SELECT status FROM buffr_reglens_findings WHERE id = $1`, [id])).rows[0].status as string;
-const logOf = async (id: string) => (await pool.query(`SELECT old_status, new_status FROM buffr_reglens_finding_status_log WHERE finding_id = $1 ORDER BY changed_at, status_log_id`, [id])).rows;
+const statusOf = async (id: string) => (await pool.query(`SELECT status FROM reglens_findings WHERE id = $1`, [id])).rows[0].status as string;
+const logOf = async (id: string) => (await pool.query(`SELECT old_status, new_status FROM reglens_finding_status_log WHERE finding_id = $1 ORDER BY changed_at, status_log_id`, [id])).rows;
 
 describe('run and detection', () => {
   it('a run creates no findings, because the detection engine is not built', async () => {
@@ -162,15 +162,26 @@ describe('the human decision', () => {
     const ok = await stack.call(R, 'POST', `/findings/${id}/hitl`, { token: reviewer.token, body: { action: 'APPROVE', notes: 'citations and reading confirmed' } });
     expect(ok.status).toBe(201);
     expect(ok.json.status).toBe('APPROVED');
-    const row = (await pool.query(`SELECT hitl_by_user_id, hitl_at, hitl_notes FROM buffr_reglens_findings WHERE id = $1`, [id])).rows[0];
+    const row = (await pool.query(`SELECT hitl_by_user_id, hitl_at, hitl_notes FROM reglens_findings WHERE id = $1`, [id])).rows[0];
     expect(row.hitl_by_user_id).toBe(reviewer.id);
     expect(row.hitl_at).not.toBeNull();
     const log = await logOf(id);
     expect(log[log.length - 1]).toEqual({ old_status: 'HITL_PENDING', new_status: 'APPROVED' });
+    const review = (await pool.query(`SELECT decision_code, decided_by_user_id, mfa_verified_at FROM reglens_review_events WHERE finding_id = $1`, [id])).rows;
+    expect(review).toHaveLength(1);
+    expect(review[0].decision_code).toBe('APPROVED');
+    expect(review[0].decided_by_user_id).toBe(reviewer.id);
+    expect(review[0].mfa_verified_at).not.toBeNull();
+    expect((await pool.query(`SELECT count(*)::int AS n FROM reglens_publication_events WHERE finding_id = $1`, [id])).rows[0].n).toBe(0);
     const pub = await stack.call(R, 'POST', `/findings/${id}/publish`, { token: second.token });
     expect(pub.status).toBe(201);
     expect(pub.json.status).toBe('PUBLISHED');
-    const published = (await pool.query(`SELECT published_by_user_id, published_at FROM buffr_reglens_findings WHERE id = $1`, [id])).rows[0];
+    const pubEvents = (await pool.query(`SELECT approved_by_user_id FROM reglens_publication_events WHERE finding_id = $1`, [id])).rows;
+    expect(pubEvents).toEqual([{ approved_by_user_id: second.id }]);
+    expect((await pool.query(`SELECT count(*)::int AS n FROM conformance_unapproved_reglens_publications p JOIN reglens_publication_events e ON e.id::text = p.id WHERE e.finding_id = $1`, [id])).rows[0].n).toBe(0);
+    // the old table name still answers, as a view
+    expect((await pool.query(`SELECT status FROM buffr_reglens_findings WHERE id = $1`, [id])).rows[0].status).toBe('PUBLISHED');
+    const published = (await pool.query(`SELECT published_by_user_id, published_at FROM reglens_findings WHERE id = $1`, [id])).rows[0];
     expect(published.published_by_user_id).toBe(second.id);
     expect(published.published_at).not.toBeNull();
     const visible = await stack.call(R, 'GET', '/findings/published', { token: outsider.token });
@@ -183,6 +194,7 @@ describe('the human decision', () => {
     expect(r.status).toBe(409);
     expect(r.json.error).toBe('invalid_transition');
     expect(await statusOf(id)).toBe('HITL_PENDING');
+    expect((await pool.query(`SELECT count(*)::int AS n FROM reglens_publication_events WHERE finding_id = $1`, [id])).rows[0].n).toBe(0);
     const visible = await stack.call(R, 'GET', '/findings/published', { token: outsider.token });
     expect(visible.json.findings.some((f: { id: string }) => f.id === id)).toBe(false);
   });

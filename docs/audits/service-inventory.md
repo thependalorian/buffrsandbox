@@ -18,7 +18,7 @@ Services: 48. Routes: 399. Tables with more than one writer: 1. Cross-service re
 | atm-service | 6 | 0 | atm_terminals, atm_transactions | UPSTREAM_BANK | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | audit-service | 3 | 0 | audit_events | - | @buffrsandbox/auth, @buffrsandbox/db |
 | bank-simulator-service | 13 | 0 | bank_accounts, bank_payment_idempotency, transactions | UPSTREAM_NOTIFICATIONS | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
-| buffr-reglens-service | 14 | 0 | buffr_reglens_findings, buffr_reglens_runs | - | @buffrsandbox/auth, @buffrsandbox/db |
+| buffr-reglens-service | 14 | 0 | reglens_findings, reglens_publication_events, reglens_review_events, reglens_runs | - | @buffrsandbox/auth, @buffrsandbox/db |
 | card-service | 6 | 0 | card_authorizations | UPSTREAM_POLICY, UPSTREAM_RISK | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | certificate-service | 9 | 0 | certificate_status_checks, digital_certificates | UPSTREAM_PKI | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | channel-service | 7 | 0 | channel_session_steps, channel_sessions | UPSTREAM_POLICY, UPSTREAM_RISK | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |

@@ -24,8 +24,13 @@ const explicit = {
   ob_payment_order_status_log: { target: "payment_order_status_log", action: "rename", why: "Follows payment_orders", phase: "M3" },
   ob_payment_quotes: { target: "payment_quotes", action: "rename", why: "Drop the source prefix", phase: "M3" },
   ob_payment_quote_status_log: { target: "payment_quote_status_log", action: "rename", why: "Follows payment_quotes", phase: "M3" },
+  reglens_runs: { target: "reglens_runs", action: "rename", why: "Renamed from buffr_reglens_runs in 0109 (M3-2); old name is a view until M5", phase: "M3 done; M5 drop view" },
+  reglens_run_status_log: { target: "reglens_run_status_log", action: "rename", why: "Renamed from buffr_reglens_run_status_log in 0109 (M3-2)", phase: "M3 done; M5 drop view" },
+  reglens_finding_status_log: { target: "reglens_finding_status_log", action: "rename", why: "Renamed from buffr_reglens_finding_status_log in 0109 (M3-2)", phase: "M3 done; M5 drop view" },
+  reglens_instruments: { target: "reglens_instruments", action: "rename", why: "Renamed from buffr_reglens_instruments in 0109 (M3-2)", phase: "M3 done; M5 drop view" },
+  reglens_provisions: { target: "reglens_provisions", action: "rename", why: "Renamed from buffr_reglens_provisions in 0109 (M3-2)", phase: "M3 done; M5 drop view" },
+  reglens_findings: { target: "reglens_findings; reglens_review_events; reglens_publication_events", action: "split", why: "Renamed in 0109 (M3-2); decisions and publications are also written as immutable events; hitl_* and published_* columns drop in M5", phase: "M3 done; M5 drop columns", decision: "D-02" },
   sandbox_applications: { target: "sandbox_applications", action: "split", why: "track moves to track_assignment_events; eligibility_snapshot moves to eligibility_snapshot_events", phase: "M1 add, M3 move, M5 drop columns", decision: "D-02" },
-  buffr_reglens_findings: { target: "reglens_findings; reglens_review_events; reglens_publication_events", action: "split", why: "Rename; hitl_* and published_* columns become immutable review and publication events", phase: "M3, M5 drop columns", decision: "D-02" },
   testing_agreements: { target: "testing_agreements", action: "keep", why: "Gains a status column and testing_agreement_status_log (defined in schema.sql); rows keep their ids", phase: "M1" },
   policy_evaluations: { target: "policy_evaluations", action: "exempt", exempt: "immutable audit/event table", why: "Machine policy evaluation event, not a regulator decision (MACHINE_EVALUATION)", phase: "M2" },
   schema_migrations: { target: "schema_migrations", action: "exempt", exempt: "schema migration table", why: "Migration ledger of the database itself", phase: "none" },
@@ -60,7 +65,7 @@ const domainRules = [
   [/^(data_request|data_requests|data_request_status_log|disposition_task|disposition_tasks|disposition_task_status_log|deletion_tombstone_events)$/, "65 Data requests and deletion workflow"],
   [/^vendor_register_entr/, "66 Vendor register (also 65 Processor register)"],
   [/^capability_register_entr/, "68 Capability register"],
-  [/^reglens_corpus_chunks$/, "50 RegLens corpus"],
+  [/^reglens_(corpus_chunks|instruments|provisions)$/, "50 RegLens corpus"],
   [/^reglens_(review_events|publication_events)$/, "52 RegLens HITL reviews and publication"],
   [/^reglens_(finding_citation_events|runs|run_status_log|findings|finding_status_log)$/, "51 RegLens findings"],
   [/^audit_chain_anchor_events$/, "62 Audit events"],
@@ -127,7 +132,7 @@ export function classOf(t) {
   if (isLog(t) || /^audit_|_audit_logs$|_use_log$|egress_decision_log/.test(t)) return "audit";
   if (/^(users|sessions|api_keys|api_key_dataset|oauth_|user_mfa|managed_key|id_verification|pii_|synthetic_customers|digital_certificates|electronic_signatures|break_glass)/.test(t)) return "restricted";
   if (/^(marketplace_listings|rail_products|type_definition|marketplace_fee_schedule)$/.test(t)) return "public";
-  if (/^(sandbox_|application|testing_agreements|evidence_pack|exit_pack|regulator_|committee_|fmi_|buffr_reglens|fi_|risk_|dispute_|consent_|open_banking_consent|org_export|organization|vendor_scorecards|evaluation_|corporate_|csp_|gfin_)/.test(t)) return "confidential";
+  if (/^(sandbox_|application|testing_agreements|evidence_pack|exit_pack|regulator_|committee_|fmi_|buffr_reglens|reglens_|fi_|risk_|dispute_|consent_|open_banking_consent|org_export|organization|vendor_scorecards|evaluation_|corporate_|csp_|gfin_)/.test(t)) return "confidential";
   return "internal";
 }
 
