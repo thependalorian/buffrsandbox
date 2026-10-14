@@ -1,6 +1,11 @@
 :root {
   --buffr-black: #0a0a0a;
-  --buffr-sandbox-blue: #1e6fff;
+  /* #1a63e6, not the original #1e6fff: white-on-blue and blue-on-blue-soft
+     (nav-link.active, stack-chip) both measured under the WCAG AA 4.5:1
+     text-contrast floor at the old value (4.4:1 / 3.8:1) -- see the
+     impeccable critique dated 2026-09-07. This darkening clears both pairs
+     (5.3:1 white-on-blue, 4.6:1 blue-on-blue-soft) at the same hue. */
+  --buffr-sandbox-blue: #1a63e6;
   --buffr-blue-soft: #e8f0ff;
   --buffr-white: #ffffff;
   --buffr-surface: #f5f7fb;
@@ -34,12 +39,18 @@
   --buffr-shadow-md: 0 8px 24px rgba(10, 10, 10, 0.08);
   --buffr-sidebar-width: 248px;
   --buffr-panel-pad: 1.15rem 1.35rem;
-  --buffr-radius: 12px;
-  --buffr-radius-panel: 16px;
-  --buffr-radius-pill: 9999px;
+  /* Refero uplift (2026-09-16): sharp 2px everywhere -- supersedes the
+     2026-08-28 rounded pass (12px controls / 16px panels / pill nav+CTAs).
+     One flat radius scale, no separate pill shape for nav/badges/CTAs. */
+  --buffr-radius: 2px;
+  --buffr-radius-panel: 2px;
+  --buffr-radius-pill: 2px;
   --buffr-font-display: "DM Sans", system-ui, sans-serif;
   --buffr-font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --buffr-focus: 0 0 0 3px rgba(30, 111, 255, 0.35);
+  /* Focus ring recolored to match --buffr-sandbox-blue (#1a63e6, see the
+     comment above) -- was still rgba(30,111,255,...), the retired #1e6fff
+     value, an orphaned reference to a color this file no longer defines. */
+  --buffr-focus: 0 0 0 3px rgba(26, 99, 230, 0.35);
   --buffr-space-1: 0.25rem;
   --buffr-space-2: 0.5rem;
   --buffr-space-3: 0.75rem;
@@ -56,6 +67,231 @@
   --buffr-logo-aspect: 875 / 459;
   --buffr-touch: 44px;
   --buffr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Workspace compute shell (IDE / Notebook / Console) -- a deliberate, scoped
+     exception to console's light/border-forward register (docs/design-system.md
+     Section 1.7). Dev-tool surfaces read as credible to engineers specifically
+     because they match VS Code / Jupyter / iTerm's dark, monospace convention --
+     forcing them into console's institutional light chrome would read as a toy,
+     not a real testing environment. Contained to apps/web workspace panes only;
+     never bleeds into any other console page, and is not a second brand accent
+     (still --buffr-sandbox-blue for the one hierarchy device that ties these
+     panes back to console -- see the accent-stripe rule below). */
+  --workspace-void: #14171c;
+  --workspace-void-raised: #1b1f26;
+  --workspace-border: rgba(255, 255, 255, 0.10);
+  --workspace-text: #e6e9ef;
+  --workspace-text-muted: #8b93a1;
+  --workspace-accent-stripe: rgba(26, 99, 230, 0.55);
+  /* Syntax palette -- fixed 4-role set, named, not left to per-file guessing */
+  --workspace-syntax-keyword: #7aa2f7;
+  --workspace-syntax-string: #9ece6a;
+  --workspace-syntax-comment: #6b7280;
+  --workspace-syntax-function: #e0af68;
+
+  /* Identity-card artifact preview (apps/web IdentityCardPreview, docs/design-system.md
+     Section 1.7-style scoped exception): the printed-card FACE is allowed its own
+     pastel "physical document" look because it is a framed specimen artifact, not
+     console chrome -- see the comment in IdentityCardPreview.tsx. Contained to that
+     component's card-face classes only; never used for real console panels/badges. */
+  --idcard-gradient-blue-a: #dbe7fb;
+  --idcard-gradient-blue-b: #f3e9f7;
+  --idcard-gradient-pink-a: #fbe3ea;
+  --idcard-gradient-pink-b: #fdf1e4;
+  --idcard-gradient-green-a: #e1f3ea;
+  --idcard-gradient-green-b: #eef7e0;
+  --idcard-ink: #1c2430;
+  --idcard-ink-muted: #5c6570;
+  --idcard-hairline: rgba(28, 36, 48, 0.18);
+  --idcard-chip-gold-a: #f4dfa0;
+  --idcard-chip-gold-b: #c9a444;
+  --idcard-flag-blue: #003580;
+  --idcard-flag-green: #009543;
+  --idcard-flag-red: #d21034;
+  --idcard-flag-gold: #ffce00;
+  --idcard-specimen-band: rgba(198, 40, 40, 0.14);
+  --idcard-specimen-text: rgba(140, 20, 20, 0.55);
+}
+
+/* IdentityCardPreview specimen face — scoped physical-document look (console chrome stays light). */
+.idcard-shell {
+  max-width: 22rem;
+  margin: 0 auto;
+  perspective: 800px;
+}
+.idcard-face {
+  position: relative;
+  aspect-ratio: 85.6 / 54;
+  border-radius: 0.65rem;
+  overflow: hidden;
+  border: 1px solid var(--idcard-hairline);
+  box-shadow: 0 8px 24px rgba(28, 36, 48, 0.12);
+  color: var(--idcard-ink);
+}
+.idcard-variant-blue {
+  background: linear-gradient(135deg, var(--idcard-gradient-blue-a), var(--idcard-gradient-blue-b));
+}
+.idcard-variant-pink {
+  background: linear-gradient(135deg, var(--idcard-gradient-pink-a), var(--idcard-gradient-pink-b));
+}
+.idcard-variant-green {
+  background: linear-gradient(135deg, var(--idcard-gradient-green-a), var(--idcard-gradient-green-b));
+}
+.idcard-specimen-band {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 4;
+  background: repeating-linear-gradient(
+    -28deg,
+    transparent,
+    transparent 18px,
+    var(--idcard-specimen-band) 18px,
+    var(--idcard-specimen-band) 36px
+  );
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  color: var(--idcard-specimen-text);
+  text-transform: uppercase;
+}
+.idcard-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.55rem 0.65rem;
+  gap: 0.35rem;
+}
+.idcard-content-back {
+  gap: 0.5rem;
+}
+.idcard-header {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.idcard-header-text {
+  font-size: 0.55rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.idcard-body {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  gap: 0.45rem;
+  flex: 1;
+  min-height: 0;
+}
+.idcard-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.58rem;
+}
+.idcard-fields-compact {
+  gap: 0.15rem;
+}
+.idcard-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+.idcard-field span:first-child {
+  color: var(--idcard-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.48rem;
+}
+.idcard-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.06em;
+}
+.idcard-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-size: 0.5rem;
+  color: var(--idcard-ink-muted);
+}
+.idcard-chip {
+  width: 1.6rem;
+  height: 1.2rem;
+  border-radius: 0.2rem;
+  background: linear-gradient(145deg, var(--idcard-chip-gold-a), var(--idcard-chip-gold-b));
+  border: 1px solid rgba(120, 90, 20, 0.35);
+  flex-shrink: 0;
+}
+.idcard-chip-grid {
+  width: 100%;
+  height: 100%;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+.idcard-flag-stripe {
+  height: 0.28rem;
+  background: linear-gradient(
+    90deg,
+    var(--idcard-flag-blue) 0 28%,
+    var(--idcard-flag-red) 28% 36%,
+    var(--idcard-flag-gold) 36% 44%,
+    var(--idcard-flag-green) 44% 100%
+  );
+  border-radius: 999px;
+}
+.idcard-portrait,
+.idcard-signature,
+.idcard-namibia-watermark {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.idcard-portrait {
+  border: 1px solid var(--idcard-hairline);
+  background: rgba(255, 255, 255, 0.55);
+}
+.idcard-back-top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+}
+.idcard-qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+.idcard-qr {
+  width: 3.4rem;
+  height: 3.4rem;
+  background: #fff;
+  padding: 0.15rem;
+  border: 1px solid var(--idcard-hairline);
+}
+.idcard-qr-caption {
+  font-size: 0.45rem;
+  color: var(--idcard-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.idcard-mrz {
+  margin-top: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.48rem;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-all;
+  border-top: 1px dashed var(--idcard-hairline);
+  padding-top: 0.25rem;
+  color: var(--idcard-ink);
 }
 
 *:focus-visible {
