@@ -1,3 +1,4 @@
+import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module, Query } from '@nestjs/common';
@@ -428,8 +429,9 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('namclear-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  app.enableCors();
+  app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(3026, '0.0.0.0');

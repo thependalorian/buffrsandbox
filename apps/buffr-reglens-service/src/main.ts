@@ -1,11 +1,20 @@
+import { corsOptions, createTenantMiddleware, enforceBootGuard, roleViolation } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
+import { Controller, ForbiddenException, Get, Post, Body, Param, Headers, Module, Query } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 
 // Buffr RegLens — Nest/TS scaffold matching other buffrsandbox services.
 // Full agent/corpus port from ../reglens is follow-on. Findings never publish without HITL.
+
+/** Only regulators and platform admins start runs or decide findings. */
+const REVIEW_ROLES = ['REGULATOR', 'PLATFORM_ADMIN'];
+
+function requireReviewer(headers: Record<string, string | string[] | undefined>): void {
+  const v = roleViolation(headers, REVIEW_ROLES);
+  if (v) throw new ForbiddenException(v);
+}
 
 const HITL_ACTIONS: Record<string, string> = {
   APPROVE: 'APPROVED',
@@ -52,9 +61,11 @@ class AppController {
   @Post('runs')
   async startRun(
     @Body() body: { query_text: string; mode?: string; regulator_code?: string },
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
     @Headers('x-org-id') orgId?: string,
     @Headers('x-user-id') userId?: string,
   ) {
+    requireReviewer(headers);
     if (!body?.query_text?.trim()) {
       return { error: 'query_text_required' };
     }
@@ -89,7 +100,7 @@ class AppController {
         randomUUID(),
         org,
         runId,
-        'scaffold: stub run — HITL required before any publish',
+        'scaffold: stub run. Human review required before anything publishes.',
         userId || null,
       ],
     );
@@ -101,7 +112,7 @@ class AppController {
         findingId,
         org,
         runId,
-        'Scaffold finding — replace with agent output',
+        'Scaffold finding. Replace with agent output.',
         'Buffr RegLens scaffold: no corpus analysis yet. Approve/reject via HITL only after real port.',
       ],
     );
@@ -115,7 +126,8 @@ class AppController {
   }
 
   @Get('runs')
-  async listRuns(@Headers('x-org-id') orgId?: string) {
+  async listRuns(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    requireReviewer(headers);
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const { rows } = await pool.query(
@@ -130,7 +142,8 @@ class AppController {
   }
 
   @Get('runs/:id')
-  async getRun(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+  async getRun(@Param('id') id: string, @Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    requireReviewer(headers);
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const run = await pool.query(
@@ -157,15 +170,31 @@ class AppController {
   async hitl(
     @Param('id') findingId: string,
     @Body() body: { action: string; notes?: string },
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
     @Headers('x-org-id') orgId?: string,
     @Headers('x-user-id') userId?: string,
   ) {
+    requireReviewer(headers);
     const hitlStatus = HITL_ACTIONS[body?.action];
     if (!hitlStatus) {
       return { error: 'invalid_action', valid: Object.keys(HITL_ACTIONS) };
     }
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const before = await pool.query(
+      `SELECT hitl_status FROM buffr_reglens_findings WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      [findingId, org],
+    );
+    if (before.rowCount === 0) {
+      return { error: 'finding_not_found' };
+    }
+    // Wiebe: every HITL decision is logged immutably (0080), not only the latest overwrite.
+    await pool.query(
+      `INSERT INTO buffr_reglens_finding_status_log
+         (status_log_id, org_id, finding_id, old_status, new_status, reason, changed_by_user_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [randomUUID(), org, findingId, before.rows[0].hitl_status, hitlStatus, body.notes || null, userId || null],
+    );
     const updated = await pool.query(
       `UPDATE buffr_reglens_findings
        SET hitl_status = $1, hitl_notes = $2, hitl_by_user_id = $3,
@@ -206,13 +235,57 @@ class AppController {
   }
 }
 
-@Module({ controllers: [AppController] })
+/** Citable regulatory corpus (0080). Seeded only with documents read in full; each row
+ *  records the sha256 of the source file. Short excerpts, not full text. */
+@Controller('corpus')
+class CorpusController {
+  @Get('instruments')
+  async instruments(@Query('issuer') issuer?: string) {
+    const { rows } = await getPool().query(
+      `SELECT id, code, title, issuer_code, instrument_type_code, gazette_reference, effective_date,
+              in_force, source_file_sha256, note
+       FROM buffr_reglens_instruments
+       WHERE org_id = $1 AND deleted_at IS NULL ${issuer ? 'AND issuer_code = $2' : ''}
+       ORDER BY effective_date NULLS LAST, code`,
+      issuer ? [PLATFORM_OPERATOR_ORG_ID, issuer] : [PLATFORM_OPERATOR_ORG_ID],
+    );
+    return { instruments: rows };
+  }
+
+  @Get('provisions')
+  async provisions(@Query('instrument') instrument?: string, @Query('citation') citation?: string) {
+    const params: string[] = [PLATFORM_OPERATOR_ORG_ID];
+    const clauses = ['p.org_id = $1', 'p.deleted_at IS NULL'];
+    if (instrument) {
+      params.push(instrument);
+      clauses.push(`i.code = $${params.length}`);
+    }
+    if (citation) {
+      params.push(citation);
+      clauses.push(`p.citation_code = $${params.length}`);
+    }
+    const { rows } = await getPool().query(
+      `SELECT p.citation_code, p.provision_ref, p.summary, p.verbatim_excerpt,
+              i.code AS instrument_code, i.title AS instrument_title, i.in_force
+       FROM buffr_reglens_provisions p JOIN buffr_reglens_instruments i ON i.id = p.instrument_id
+       WHERE ${clauses.join(' AND ')}
+       ORDER BY i.code, p.citation_code`,
+      params,
+    );
+    return { provisions: rows };
+  }
+}
+
+@Module({ controllers: [AppController, CorpusController] })
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('buffr-reglens-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  app.enableCors();
-  await app.listen(3021, '0.0.0.0');
-  console.log('buffr-reglens-service listening on 3021');
+  app.enableCors(corsOptions());
+  app.use(createTenantMiddleware());
+  const port = Number(process.env.PORT) || 3021;
+  await app.listen(port, '0.0.0.0');
+  console.log(`buffr-reglens-service listening on ${port}`);
 }
 bootstrap();

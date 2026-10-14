@@ -9,7 +9,7 @@ NestJS + TypeScript — same stack as other `buffrsandbox` services.
 - Schema: `0024_buffr_reglens.sql`
 - Upstream reference: `../../reglens` (corpus + agent patterns — port follow-on)
 - Related (not this service): NPS FMI PSD artefacts live on `regulator-workflow-service`
-  `/fmi/*` — see `docs/regulatory-nps.md`. RegLens never auto-publishes; FMI never auto-licences.
+  `/fmi/*` — see `docs/design-system.md` §4b. RegLens never auto-publishes; FMI never auto-licences.
 
 ## Local
 

@@ -1,26 +1,105 @@
+import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module, Res } from '@nestjs/common';
 import { randomUUID, createHash } from 'node:crypto';
 import type { Response } from 'express';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
-import { createTenantMiddleware } from '@buffrsandbox/auth';
+import { createTenantMiddleware, requirePlatformAdmin } from '@buffrsandbox/auth';
 
-const VALID_TRANSITIONS: Record<string, string[]> = {
-  DRAFT: ['SUBMITTED', 'WITHDRAWN'],
-  SUBMITTED: ['UNDER_REVIEW', 'WITHDRAWN'],
-  UNDER_REVIEW: ['SELECTED', 'REJECTED', 'WITHDRAWN'],
-  SELECTED: ['AGREEMENT', 'WITHDRAWN'],
-  AGREEMENT: ['TESTING', 'WITHDRAWN'],
-  TESTING: ['REPORTING'],
-  REPORTING: ['EXITED'],
-  EXITED: [],
-  REJECTED: [],
-  WITHDRAWN: [],
-};
-
-const REVIEW_STATUSES = ['PENDING', 'IN_REVIEW', 'APPROVED', 'REJECTED'];
 const UPSTREAM_WORKSPACES = process.env.UPSTREAM_WORKSPACES || 'http://127.0.0.1:3010';
+
+type Queryable = { query: (sql: string, params?: unknown[]) => Promise<{ rows: any[]; rowCount: number | null }> };
+
+/** Active codes for a type_definition domain (Wiebe: fixed lists are config rows, not code). */
+async function domainCodes(pool: Queryable, domain: string): Promise<string[]> {
+  const { rows } = await pool.query(
+    `SELECT code FROM type_definition WHERE domain = $1 AND active = true ORDER BY sort_order`,
+    [domain],
+  );
+  return rows.map((r) => r.code as string);
+}
+
+/** Allowed next statuses, from sandbox_application_status metadata.next (0077). */
+async function allowedTransitions(pool: Queryable, fromStatus: string): Promise<string[]> {
+  const { rows } = await pool.query(
+    `SELECT metadata->'next' AS next FROM type_definition
+     WHERE domain = 'sandbox_application_status' AND code = $1 AND active = true`,
+    [fromStatus],
+  );
+  const next = rows[0]?.next;
+  return Array.isArray(next) ? next.map(String) : [];
+}
+
+/** Codes of the regulators assigned to an application. */
+async function assignedRegulatorCodes(pool: Queryable, applicationId: string): Promise<string[]> {
+  const { rows } = await pool.query(
+    `SELECT r.code FROM application_regulators ar JOIN regulators r ON r.id = ar.regulator_id
+     WHERE ar.application_id = $1 AND ar.deleted_at IS NULL`,
+    [applicationId],
+  );
+  return rows.map((r) => r.code as string);
+}
+
+/** Required Stage 1 items for the assigned regulators that have no accepted/provided evidence. */
+async function missingRequirements(pool: Queryable, applicationId: string, regulatorCodes: string[]) {
+  if (regulatorCodes.length === 0) return [];
+  const { rows } = await pool.query(
+    `SELECT td.code, td.label, td.metadata->>'regulator_code' AS regulator_code
+     FROM type_definition td
+     WHERE td.domain = 'sandbox_application_requirement' AND td.active = true
+       AND (td.metadata->>'required')::boolean = true
+       AND td.metadata->>'regulator_code' = ANY($2::text[])
+       AND NOT EXISTS (
+         SELECT 1 FROM sandbox_application_items i
+         WHERE i.application_id = $1 AND i.requirement_code = td.code
+           AND i.status IN ('PROVIDED', 'ACCEPTED') AND i.deleted_at IS NULL)
+     ORDER BY td.sort_order`,
+    [applicationId, regulatorCodes],
+  );
+  return rows;
+}
+
+/** Latest effective parameter for a regulator's sandbox process (0077 sandbox_process_parameters). */
+async function processParameter(pool: Queryable, regulatorCode: string, key: string): Promise<number | null> {
+  const { rows } = await pool.query(
+    `SELECT value_numeric FROM sandbox_process_parameters
+     WHERE org_id = $1 AND regulator_code = $2 AND param_key = $3
+       AND effective_from <= current_date AND (effective_to IS NULL OR effective_to > current_date)
+     ORDER BY effective_from DESC LIMIT 1`,
+    [PLATFORM_OPERATOR_ORG_ID, regulatorCode, key],
+  );
+  return rows[0]?.value_numeric != null ? Number(rows[0].value_numeric) : null;
+}
+
+/** Regulators whose process requires progress reports before exit (config-driven). */
+async function reportingRegulators(pool: Queryable, regulatorCodes: string[]): Promise<string[]> {
+  if (regulatorCodes.length === 0) return [];
+  const { rows } = await pool.query(
+    `SELECT DISTINCT metadata->>'regulator_code' AS code FROM type_definition
+     WHERE domain = 'progress_report_section' AND active = true
+       AND metadata->>'regulator_code' = ANY($1::text[])`,
+    [regulatorCodes],
+  );
+  return rows.map((r) => r.code as string);
+}
+
+/** A DUE report past its due date becomes LATE (logged), computed on read. */
+async function markLateReports(pool: Queryable, applicationId: string) {
+  const { rows } = await pool.query(
+    `SELECT id, org_id FROM sandbox_progress_reports
+     WHERE application_id = $1 AND status = 'DUE' AND due_at < now() AND deleted_at IS NULL`,
+    [applicationId],
+  );
+  for (const r of rows) {
+    await pool.query(
+      `INSERT INTO sandbox_progress_report_status_log (status_log_id, org_id, report_id, old_status, new_status, reason)
+       VALUES ($1, $2, $3, 'DUE', 'LATE', 'past_due_not_submitted')`,
+      [randomUUID(), r.org_id, r.id],
+    );
+    await pool.query(`UPDATE sandbox_progress_reports SET status = 'LATE', updated_at = now() WHERE id = $1`, [r.id]);
+  }
+}
 
 @Controller()
 class AppController {
@@ -111,7 +190,9 @@ class AppController {
         [id],
       ),
       pool.query(
-        `SELECT consumer_cap, max_txn_value, currency_code, starts_at, ends_at, signed_at
+        `SELECT consumer_cap, max_txn_value, currency_code, starts_at, ends_at, signed_at,
+                regulator_code, total_value_cap, txn_volume_cap, report_frequency_days, kpis,
+                capital_safeguard_amount, disclosure_confirmed_at, participant_consent_count
          FROM testing_agreements WHERE application_id = $1 AND deleted_at IS NULL
          ORDER BY created_at DESC LIMIT 1`,
         [id],
@@ -123,6 +204,119 @@ class AppController {
       rail_products: railProducts.rows,
       testing_agreement: testingAgreement.rows[0] || null,
     };
+  }
+
+  /** Stage 1 checklist: every requirement for the assigned regulators, with evidence status. */
+  @Get('applications/:id/requirements')
+  async requirements(@Param('id') id: string) {
+    const pool = getPool();
+    const app = await pool.query(`SELECT org_id FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    if (app.rowCount === 0) return { error: 'application_not_found' };
+    const regulatorCodes = await assignedRegulatorCodes(pool, id);
+    const { rows } = await pool.query(
+      `SELECT td.code, td.label, td.sort_order, td.metadata->>'regulator_code' AS regulator_code,
+              COALESCE((td.metadata->>'required')::boolean, false) AS required,
+              i.id AS item_id, i.status, i.storage_uri, i.content_sha256, i.note, i.provided_at
+       FROM type_definition td
+       LEFT JOIN sandbox_application_items i
+         ON i.requirement_code = td.code AND i.application_id = $1 AND i.deleted_at IS NULL
+       WHERE td.domain = 'sandbox_application_requirement' AND td.active = true
+         AND td.metadata->>'regulator_code' = ANY($2::text[])
+       ORDER BY td.sort_order`,
+      [id, regulatorCodes],
+    );
+    const missing = rows.filter((r) => r.required && !['PROVIDED', 'ACCEPTED'].includes(r.status));
+    return {
+      application_id: id,
+      regulators: regulatorCodes,
+      requirements: rows,
+      missing_required: missing.map((r) => r.code),
+      complete: missing.length === 0,
+      note:
+        regulatorCodes.length === 0
+          ? 'No regulator assigned yet; requirements appear once a regulator with a Stage 1 catalogue is assigned.'
+          : 'Evidence checklist only. Completeness does not admit, approve, or license anything.',
+    };
+  }
+
+  @Post('applications/:id/requirements')
+  async provideRequirement(
+    @Param('id') id: string,
+    @Body() body: { requirement_code: string; storage_uri?: string; content_sha256?: string; note?: string },
+    @Headers('x-user-id') userId?: string,
+  ) {
+    if (!body?.requirement_code) return { error: 'requirement_code_required' };
+    const pool = getPool();
+    const app = await pool.query(`SELECT org_id FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    if (app.rowCount === 0) return { error: 'application_not_found' };
+    const valid = await domainCodes(pool, 'sandbox_application_requirement');
+    if (!valid.includes(body.requirement_code)) {
+      return { error: 'unknown_requirement_code', valid };
+    }
+    if (body.content_sha256 && !/^[0-9a-f]{64}$/.test(body.content_sha256)) {
+      return { error: 'content_sha256_must_be_64_hex_chars' };
+    }
+    const org = app.rows[0].org_id;
+    const existing = await pool.query(
+      `SELECT id, status FROM sandbox_application_items
+       WHERE application_id = $1 AND requirement_code = $2 AND deleted_at IS NULL`,
+      [id, body.requirement_code],
+    );
+    let itemId: string;
+    let oldStatus: string | null = null;
+    if (existing.rowCount && existing.rowCount > 0) {
+      itemId = existing.rows[0].id;
+      oldStatus = existing.rows[0].status;
+      await pool.query(
+        `UPDATE sandbox_application_items
+         SET status = 'PROVIDED', storage_uri = $2, content_sha256 = $3, note = $4, provided_at = now(), updated_at = now()
+         WHERE id = $1`,
+        [itemId, body.storage_uri || null, body.content_sha256 || null, body.note || null],
+      );
+    } else {
+      itemId = randomUUID();
+      await pool.query(
+        `INSERT INTO sandbox_application_items
+           (id, org_id, application_id, requirement_code, status, storage_uri, content_sha256, note)
+         VALUES ($1, $2, $3, $4, 'PROVIDED', $5, $6, $7)`,
+        [itemId, org, id, body.requirement_code, body.storage_uri || null, body.content_sha256 || null, body.note || null],
+      );
+    }
+    await pool.query(
+      `INSERT INTO sandbox_application_item_status_log
+         (status_log_id, org_id, item_id, old_status, new_status, reason, changed_by_user_id)
+       VALUES ($1, $2, $3, $4, 'PROVIDED', 'evidence_provided', $5)`,
+      [randomUUID(), org, itemId, oldStatus, userId || null],
+    );
+    return { id: itemId, application_id: id, requirement_code: body.requirement_code, status: 'PROVIDED' };
+  }
+
+  /** Case officer accepts or returns a Stage 1 item. */
+  @Post('application-items/:itemId/review')
+  async reviewRequirement(
+    @Param('itemId') itemId: string,
+    @Body() body: { status: string; reason?: string },
+    @Headers('x-user-id') userId?: string,
+  ) {
+    const pool = getPool();
+    const valid = (await domainCodes(pool, 'sandbox_application_item_status')).filter((c) => c !== 'PROVIDED');
+    if (!valid.includes(body?.status)) return { error: 'invalid_status', valid };
+    const item = await pool.query(
+      `SELECT org_id, status FROM sandbox_application_items WHERE id = $1 AND deleted_at IS NULL`,
+      [itemId],
+    );
+    if (item.rowCount === 0) return { error: 'item_not_found' };
+    await pool.query(
+      `INSERT INTO sandbox_application_item_status_log
+         (status_log_id, org_id, item_id, old_status, new_status, reason, changed_by_user_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [randomUUID(), item.rows[0].org_id, itemId, item.rows[0].status, body.status, body.reason || null, userId || null],
+    );
+    await pool.query(`UPDATE sandbox_application_items SET status = $1, updated_at = now() WHERE id = $2`, [
+      body.status,
+      itemId,
+    ]);
+    return { id: itemId, status: body.status };
   }
 
   @Post('applications/:id/regulators')
@@ -155,22 +349,56 @@ class AppController {
   async reviewRegulator(
     @Param('id') id: string,
     @Param('regulatorId') regulatorId: string,
-    @Body() body: { review_status: string },
+    @Body() body: { review_status: string; reason?: string },
+    @Headers('x-user-id') userId?: string,
   ) {
-    if (!REVIEW_STATUSES.includes(body.review_status)) {
-      return { error: 'invalid_review_status', valid: REVIEW_STATUSES };
-    }
     const pool = getPool();
-    const result = await pool.query(
-      `UPDATE application_regulators SET review_status = $1, reviewed_at = now(), updated_at = now()
-       WHERE application_id = $2 AND regulator_id = $3 AND deleted_at IS NULL
-       RETURNING id`,
-      [body.review_status, id, regulatorId],
+    const reviewStatuses = await domainCodes(pool, 'application_regulator_review_status');
+    if (!reviewStatuses.includes(body.review_status)) {
+      return { error: 'invalid_review_status', valid: reviewStatuses };
+    }
+    const current = await pool.query(
+      `SELECT id, org_id, review_status FROM application_regulators
+       WHERE application_id = $1 AND regulator_id = $2 AND deleted_at IS NULL`,
+      [id, regulatorId],
     );
-    if (result.rowCount === 0) {
+    if (current.rowCount === 0) {
       return { error: 'assignment_not_found' };
     }
+    const assignment = current.rows[0];
+    await pool.query(
+      `INSERT INTO application_regulator_review_log
+         (status_log_id, org_id, application_regulator_id, old_status, new_status, reason, changed_by_user_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [randomUUID(), assignment.org_id, assignment.id, assignment.review_status, body.review_status, body.reason || null, userId || null],
+    );
+    await pool.query(
+      `UPDATE application_regulators SET review_status = $1, reviewed_at = now(), updated_at = now() WHERE id = $2`,
+      [body.review_status, assignment.id],
+    );
     return { application_id: id, regulator_id: regulatorId, review_status: body.review_status };
+  }
+
+  /** Each assigned supervisor's own position on one application, with the latest recorded
+   *  reason. Two supervisors who disagree are shown side by side. The platform computes no
+   *  combined verdict and names no lead. */
+  @Get('applications/:id/supervisor-positions')
+  async supervisorPositions(@Param('id') id: string) {
+    const pool = getPool();
+    const app = await pool.query(`SELECT 1 FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    if (app.rowCount === 0) {
+      return { error: 'application_not_found' };
+    }
+    const { rows } = await pool.query(
+      `SELECT r.code AS regulator_code, r.name AS regulator_name, ar.review_status, ar.reviewed_at,
+              (SELECT l.reason FROM application_regulator_review_log l
+                WHERE l.application_regulator_id = ar.id ORDER BY l.changed_at DESC LIMIT 1) AS latest_reason
+       FROM application_regulators ar JOIN regulators r ON r.id = ar.regulator_id
+       WHERE ar.application_id = $1 AND ar.deleted_at IS NULL ORDER BY r.code`,
+      [id],
+    );
+    const decided = new Set(rows.map((r) => r.review_status).filter((x) => x === 'APPROVED' || x === 'REJECTED'));
+    return { application_id: id, positions: rows, disagreement: decided.size > 1, note: 'Each supervisor decides independently. No combined verdict is computed.' };
   }
 
   @Post('applications/:id/rail-products')
@@ -197,22 +425,73 @@ class AppController {
     return { application_id: id, rail_code: body.rail_code };
   }
 
+  /** Exit paths from config, so the console never hardcodes the list. */
+  @Get('application-rejection-reasons')
+  async applicationRejectionReasons() {
+    const { rows } = await getPool().query(
+      `SELECT code, label FROM type_definition WHERE domain = 'application_rejection_reason' AND active = true ORDER BY sort_order`,
+    );
+    return { reasons: rows };
+  }
+
+  @Get('exit-onward-paths')
+  async exitOnwardPaths() {
+    const { rows } = await getPool().query(
+      `SELECT code, label, metadata->>'regulator_code' AS regulator_code FROM type_definition
+       WHERE domain = 'exit_onward_path' AND active = true ORDER BY sort_order`,
+    );
+    return { onward_paths: rows };
+  }
+
+  /** Rubric catalogue: the generic default plus regulator-specific rubrics (0077). */
+  @Get('eligibility-rubrics')
+  async listRubrics() {
+    const { rows } = await getPool().query(
+      `SELECT id, name, regulator_code, weights, pass_threshold, min_dimension, metadata
+       FROM eligibility_rubric_configs WHERE org_id = $1 AND deleted_at IS NULL
+       ORDER BY regulator_code NULLS FIRST, created_at`,
+      [PLATFORM_OPERATOR_ORG_ID],
+    );
+    return { rubrics: rows, note: 'Advisory scoring only. The regulator decides admission.' };
+  }
+
   @Post('applications/:id/eligibility-check')
-  async eligibilityCheck(@Param('id') id: string, @Body() body: { scores: Record<string, number> }) {
+  async eligibilityCheck(
+    @Param('id') id: string,
+    @Body() body: { scores: Record<string, number>; regulator_code?: string },
+    @Query('regulator_code') regulatorQuery?: string,
+  ) {
     const pool = getPool();
     const app = await pool.query(`SELECT org_id FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
     if (app.rowCount === 0) {
       return { error: 'application_not_found' };
     }
-    const rubric = await pool.query(
-      `SELECT weights, pass_threshold, min_dimension FROM eligibility_rubric_configs
-       WHERE org_id = $1 AND deleted_at IS NULL ORDER BY created_at LIMIT 1`,
-      [PLATFORM_OPERATOR_ORG_ID],
-    );
+    // Regulator-specific rubric when requested; otherwise the generic default (regulator_code NULL).
+    // Previously this always took the oldest rubric row regardless of which supervisor was reviewing.
+    const regulatorCode = (regulatorQuery || body?.regulator_code || '').trim() || null;
+    const rubric = regulatorCode
+      ? await pool.query(
+          `SELECT name, regulator_code, weights, pass_threshold, min_dimension, metadata FROM eligibility_rubric_configs
+           WHERE org_id = $1 AND regulator_code = $2 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1`,
+          [PLATFORM_OPERATOR_ORG_ID, regulatorCode],
+        )
+      : await pool.query(
+          `SELECT name, regulator_code, weights, pass_threshold, min_dimension, metadata FROM eligibility_rubric_configs
+           WHERE org_id = $1 AND regulator_code IS NULL AND deleted_at IS NULL ORDER BY created_at LIMIT 1`,
+          [PLATFORM_OPERATOR_ORG_ID],
+        );
     if (rubric.rowCount === 0) {
-      return { error: 'no_rubric_configured' };
+      return { error: 'no_rubric_configured', regulator_code: regulatorCode };
     }
     const weights: Record<string, number> = rubric.rows[0].weights;
+    const unknownDimensions = Object.keys(body?.scores || {}).filter((d) => !(d in weights));
+    if (unknownDimensions.length > 0) {
+      return { error: 'unknown_rubric_dimensions', unknown: unknownDimensions, expected: Object.keys(weights) };
+    }
+    const outOfRange = Object.entries(body?.scores || {}).filter(([, v]) => typeof v !== 'number' || v < 0 || v > 100);
+    if (outOfRange.length > 0) {
+      return { error: 'scores_must_be_numbers_0_to_100', invalid: outOfRange.map(([k]) => k) };
+    }
     const passThreshold = Number(rubric.rows[0].pass_threshold);
     const minDimension = Number(rubric.rows[0].min_dimension);
     let weighted = 0;
@@ -224,6 +503,9 @@ class AppController {
     }
     const passed = weighted >= passThreshold && minScore >= minDimension;
     const snapshot = {
+      rubric_name: rubric.rows[0].name,
+      regulator_code: rubric.rows[0].regulator_code || null,
+      dimensions: rubric.rows[0].metadata?.dimensions || null,
       scores: body.scores,
       weighted_score: Math.round(weighted * 100) / 100,
       min_dimension_score: minScore,
@@ -246,7 +528,7 @@ class AppController {
   }
 
   @Post('applications/:id/transition')
-  async transition(@Param('id') id: string, @Body() body: { status: string; reason?: string }) {
+  async transition(@Param('id') id: string, @Body() body: { status: string; reason?: string; reason_code?: string }) {
     const pool = getPool();
     const current = await pool.query(
       `SELECT org_id, status FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`,
@@ -257,9 +539,47 @@ class AppController {
     }
     const orgId = current.rows[0].org_id;
     const fromStatus = current.rows[0].status;
-    const allowed = VALID_TRANSITIONS[fromStatus] || [];
+    const allowed = await allowedTransitions(pool, fromStatus);
     if (!allowed.includes(body.status)) {
       return { error: 'invalid_transition', from: fromStatus, to: body.status, allowed };
+    }
+    // A refusal states its reasons: a code from the catalogue and written reasons.
+    if (body.status === 'REJECTED') {
+      const codes = await domainCodes(pool, 'application_rejection_reason');
+      if (!body.reason_code || !codes.includes(body.reason_code)) {
+        return { error: 'rejection_reason_code_required', allowed: codes };
+      }
+      if (!body.reason || !body.reason.trim()) {
+        return { error: 'rejection_written_reasons_required' };
+      }
+    }
+    // Stage 1 gate: a regulator with a requirements catalogue (e.g. NAMFISA) must have every
+    // required item evidenced before submission, and again before selection (a regulator can
+    // be assigned after submission).
+    if (body.status === 'SUBMITTED' || (fromStatus === 'UNDER_REVIEW' && body.status === 'SELECTED')) {
+      const missing = await missingRequirements(pool, id, await assignedRegulatorCodes(pool, id));
+      if (missing.length > 0) {
+        return {
+          error: 'application_requirements_incomplete',
+          missing: missing.map((m) => ({ code: m.code, label: m.label, regulator_code: m.regulator_code })),
+        };
+      }
+    }
+    // Stage 6 gate: regulators whose process has progress reports require an ACCEPTED final
+    // report before exit.
+    if (fromStatus === 'REPORTING' && body.status === 'EXITED') {
+      const reporting = await reportingRegulators(pool, await assignedRegulatorCodes(pool, id));
+      if (reporting.length > 0) {
+        const finalReport = await pool.query(
+          `SELECT 1 FROM sandbox_progress_reports
+           WHERE application_id = $1 AND report_type_code = 'FINAL' AND status = 'ACCEPTED' AND deleted_at IS NULL
+           LIMIT 1`,
+          [id],
+        );
+        if (finalReport.rowCount === 0) {
+          return { error: 'final_progress_report_not_accepted', regulators: reporting };
+        }
+      }
     }
     if (fromStatus === 'UNDER_REVIEW' && body.status === 'SELECTED') {
       const regs = await pool.query(
@@ -280,9 +600,9 @@ class AppController {
       }
     }
     await pool.query(
-      `INSERT INTO sandbox_application_status_log (status_log_id, org_id, application_id, old_status, new_status, reason)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [randomUUID(), orgId, id, fromStatus, body.status, body.reason || null],
+      `INSERT INTO sandbox_application_status_log (status_log_id, org_id, application_id, old_status, new_status, reason, reason_code)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [randomUUID(), orgId, id, fromStatus, body.status, body.reason || null, body.status === 'REJECTED' ? body.reason_code : null],
     );
     const submittedAtClause = body.status === 'SUBMITTED' ? ', submitted_at = now()' : '';
     await pool.query(
@@ -365,9 +685,16 @@ class AppController {
    *  a real staffing model this sandbox doesn't have; least-loaded is the honest
    *  MVP rule). Re-assignable by an admin passing user_id explicitly. */
   @Post('applications/:id/assign-case-officer')
-  async assignCaseOfficer(@Param('id') id: string, @Body() body: { user_id?: string }) {
+  async assignCaseOfficer(
+    @Param('id') id: string,
+    @Body() body: { user_id?: string },
+    @Headers('x-member-role') memberRole?: string,
+  ) {
+    if (!requirePlatformAdmin(memberRole)) {
+      return { error: 'forbidden', detail: 'PLATFORM_ADMIN role required' };
+    }
     const pool = getPool();
-    const app = await pool.query(`SELECT org_id FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const app = await pool.query(`SELECT org_id, status FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
     if (app.rowCount === 0) {
       return { error: 'application_not_found' };
     }
@@ -394,6 +721,11 @@ class AppController {
       userId,
       id,
     ]);
+    await pool.query(
+      `INSERT INTO sandbox_application_status_log (status_log_id, org_id, application_id, old_status, new_status, reason, changed_by_user_id)
+       VALUES ($1, $2, $3, $4, $4, $5, $6)`,
+      [randomUUID(), app.rows[0].org_id, id, app.rows[0].status, `case_officer_reassigned:${memberRole}:${userId}`, userId],
+    );
     return { id, assigned_case_officer_user_id: userId };
   }
 
@@ -413,7 +745,21 @@ class AppController {
   @Post('applications/:id/testing-agreement')
   async createTestingAgreement(
     @Param('id') id: string,
-    @Body() body: { consumer_cap?: number; max_txn_value?: number; starts_at?: string; ends_at?: string },
+    @Body()
+    body: {
+      consumer_cap?: number;
+      max_txn_value?: number;
+      starts_at?: string;
+      ends_at?: string;
+      regulator_code?: string;
+      total_value_cap?: number;
+      txn_volume_cap?: number;
+      report_frequency_days?: number;
+      kpis?: Array<{ code: string; target: string }>;
+      capital_safeguard_amount?: number;
+      disclosure_confirmed?: boolean;
+      participant_consent_count?: number;
+    },
   ) {
     const pool = getPool();
     const app = await pool.query(
@@ -426,26 +772,228 @@ class AppController {
     if (app.rows[0].status !== 'AGREEMENT') {
       return { error: 'invalid_state', expected: 'AGREEMENT', current: app.rows[0].status };
     }
+    const assigned = await assignedRegulatorCodes(pool, id);
+    const regulatorCode = body.regulator_code || (assigned.includes('NAMFISA') ? 'NAMFISA' : assigned[0] || null);
+    if (regulatorCode && !assigned.includes(regulatorCode)) {
+      return { error: 'regulator_not_assigned', regulator_code: regulatorCode, assigned };
+    }
+    for (const [field, value] of Object.entries({
+      total_value_cap: body.total_value_cap,
+      txn_volume_cap: body.txn_volume_cap,
+      report_frequency_days: body.report_frequency_days,
+      capital_safeguard_amount: body.capital_safeguard_amount,
+      participant_consent_count: body.participant_consent_count,
+    })) {
+      if (value != null && (typeof value !== 'number' || !Number.isFinite(value) || value < 0)) {
+        return { error: 'invalid_safeguard_value', field };
+      }
+    }
+    // Testing period limit from the regulator's process parameters (NAMFISA: 24 months).
+    if (regulatorCode && body.starts_at && body.ends_at) {
+      const maxMonths = await processParameter(pool, regulatorCode, 'max_testing_months');
+      const start = new Date(body.starts_at);
+      const end = new Date(body.ends_at);
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
+        return { error: 'invalid_testing_period', detail: 'ends_at must be after starts_at' };
+      }
+      if (maxMonths != null) {
+        const limit = new Date(start);
+        limit.setMonth(limit.getMonth() + maxMonths);
+        if (end > limit) {
+          return {
+            error: 'testing_period_exceeds_regulator_maximum',
+            regulator_code: regulatorCode,
+            max_testing_months: maxMonths,
+            latest_allowed_end: limit.toISOString(),
+          };
+        }
+      }
+    }
+    const reportFrequency =
+      body.report_frequency_days ??
+      (regulatorCode ? await processParameter(pool, regulatorCode, 'default_report_frequency_days') : null);
+    const consumerCap = body.consumer_cap ?? 100;
+    const limit = await pool.query(
+      `SELECT metadata->>'value' AS v FROM type_definition
+       WHERE domain = 'testing_agreement_limit' AND code = 'CONSUMER_CAP_MAX' AND active = true`,
+    );
+    const capMax = Number(limit.rows[0]?.v);
+    if (!Number.isFinite(capMax)) {
+      return { error: 'consumer_cap_limit_not_configured' };
+    }
+    if (!Number.isInteger(consumerCap) || consumerCap < 1 || consumerCap > capMax) {
+      return { error: 'consumer_cap_out_of_range', min: 1, max: capMax };
+    }
     const taId = randomUUID();
     try {
       await pool.query(
-        `INSERT INTO testing_agreements (id, org_id, application_id, consumer_cap, max_txn_value, starts_at, ends_at, signed_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, now())`,
+        `INSERT INTO testing_agreements
+           (id, org_id, application_id, consumer_cap, max_txn_value, starts_at, ends_at, signed_at,
+            regulator_code, total_value_cap, txn_volume_cap, report_frequency_days, kpis,
+            capital_safeguard_amount, disclosure_confirmed_at, participant_consent_count)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, now(), $8, $9, $10, $11, $12, $13, $14, $15)`,
         [
           taId,
           app.rows[0].org_id,
           id,
-          body.consumer_cap ?? 100,
+          consumerCap,
           body.max_txn_value ?? null,
           body.starts_at ?? null,
           body.ends_at ?? null,
+          regulatorCode,
+          body.total_value_cap ?? null,
+          body.txn_volume_cap ?? null,
+          reportFrequency,
+          JSON.stringify(body.kpis || []),
+          body.capital_safeguard_amount ?? null,
+          body.disclosure_confirmed ? new Date().toISOString() : null,
+          body.participant_consent_count ?? 0,
         ],
       );
     } catch (e: unknown) {
       const detail = e instanceof Error ? e.message : String(e);
       return { error: 'testing_agreement_invalid', detail };
     }
-    return { id: taId, application_id: id, status: 'SIGNED' };
+    return {
+      id: taId,
+      application_id: id,
+      status: 'SIGNED',
+      regulator_code: regulatorCode,
+      report_frequency_days: reportFrequency,
+      note: 'Records the safeguards the regulator set. Buffr enforces them; it does not set them.',
+    };
+  }
+
+  /** Stage 5/6: schedule a periodic or final progress report. */
+  @Post('applications/:id/progress-reports')
+  async createProgressReport(
+    @Param('id') id: string,
+    @Body() body: { report_type_code?: string; due_at?: string; period_start?: string; period_end?: string; regulator_code?: string },
+  ) {
+    const pool = getPool();
+    const app = await pool.query(`SELECT org_id, status FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    if (app.rowCount === 0) return { error: 'application_not_found' };
+    if (!['TESTING', 'REPORTING'].includes(app.rows[0].status)) {
+      return { error: 'invalid_state', expected: ['TESTING', 'REPORTING'], current: app.rows[0].status };
+    }
+    const type = body.report_type_code || 'PERIODIC';
+    const types = await domainCodes(pool, 'progress_report_type');
+    if (!types.includes(type)) return { error: 'invalid_report_type', valid: types };
+    const due = body.due_at ? new Date(body.due_at) : null;
+    if (!due || Number.isNaN(due.getTime())) return { error: 'due_at_required' };
+    const reportId = randomUUID();
+    const org = app.rows[0].org_id;
+    await pool.query(
+      `INSERT INTO sandbox_progress_reports
+         (id, org_id, application_id, regulator_code, report_type_code, status, period_start, period_end, due_at)
+       VALUES ($1, $2, $3, $4, $5, 'DUE', $6, $7, $8)`,
+      [reportId, org, id, body.regulator_code || null, type, body.period_start || null, body.period_end || null, due.toISOString()],
+    );
+    await pool.query(
+      `INSERT INTO sandbox_progress_report_status_log (status_log_id, org_id, report_id, old_status, new_status, reason)
+       VALUES ($1, $2, $3, NULL, 'DUE', 'scheduled')`,
+      [randomUUID(), org, reportId],
+    );
+    return { id: reportId, application_id: id, report_type_code: type, status: 'DUE', due_at: due.toISOString() };
+  }
+
+  @Get('applications/:id/progress-reports')
+  async listProgressReports(@Param('id') id: string) {
+    const pool = getPool();
+    await markLateReports(pool, id);
+    const { rows } = await pool.query(
+      `SELECT id, regulator_code, report_type_code, status, period_start, period_end, due_at, submitted_at,
+              sections, kpi_results, complaints_count, reviewer_note, created_at
+       FROM sandbox_progress_reports WHERE application_id = $1 AND deleted_at IS NULL
+       ORDER BY due_at`,
+      [id],
+    );
+    const sections = await pool.query(
+      `SELECT code, label, COALESCE((metadata->>'required')::boolean, false) AS required
+       FROM type_definition WHERE domain = 'progress_report_section' AND active = true ORDER BY sort_order`,
+    );
+    return {
+      application_id: id,
+      reports: rows,
+      required_sections: sections.rows,
+      late_count: rows.filter((r) => r.status === 'LATE').length,
+    };
+  }
+
+  /** Participant submits the report; every required section must be present. */
+  @Post('progress-reports/:reportId/submit')
+  async submitProgressReport(
+    @Param('reportId') reportId: string,
+    @Body() body: { sections?: Record<string, string>; kpi_results?: unknown[]; complaints_count?: number },
+    @Headers('x-user-id') userId?: string,
+  ) {
+    const pool = getPool();
+    const report = await pool.query(
+      `SELECT org_id, application_id, status FROM sandbox_progress_reports WHERE id = $1 AND deleted_at IS NULL`,
+      [reportId],
+    );
+    if (report.rowCount === 0) return { error: 'report_not_found' };
+    const r = report.rows[0];
+    if (!['DUE', 'LATE', 'RETURNED'].includes(r.status)) {
+      return { error: 'invalid_state', expected: ['DUE', 'LATE', 'RETURNED'], current: r.status };
+    }
+    const required = await pool.query(
+      `SELECT code FROM type_definition WHERE domain = 'progress_report_section' AND active = true
+       AND COALESCE((metadata->>'required')::boolean, false) = true`,
+    );
+    const provided = body?.sections || {};
+    const missing = required.rows
+      .map((x) => x.code as string)
+      .filter((code) => !provided[code] || String(provided[code]).trim() === '');
+    if (missing.length > 0) return { error: 'progress_report_sections_missing', missing };
+    if (body.complaints_count != null && (!Number.isInteger(body.complaints_count) || body.complaints_count < 0)) {
+      return { error: 'complaints_count_must_be_non_negative_integer' };
+    }
+    await pool.query(
+      `INSERT INTO sandbox_progress_report_status_log
+         (status_log_id, org_id, report_id, old_status, new_status, reason, changed_by_user_id)
+       VALUES ($1, $2, $3, $4, 'SUBMITTED', $5, $6)`,
+      [randomUUID(), r.org_id, reportId, r.status, r.status === 'LATE' ? 'submitted_late' : 'submitted', userId || null],
+    );
+    await pool.query(
+      `UPDATE sandbox_progress_reports
+       SET status = 'SUBMITTED', submitted_at = now(), sections = $2, kpi_results = $3, complaints_count = $4, updated_at = now()
+       WHERE id = $1`,
+      [reportId, JSON.stringify(provided), JSON.stringify(body.kpi_results || []), body.complaints_count ?? null],
+    );
+    return { id: reportId, status: 'SUBMITTED', submitted_late: r.status === 'LATE' };
+  }
+
+  /** Regulator accepts or returns a submitted report. */
+  @Post('progress-reports/:reportId/review')
+  async reviewProgressReport(
+    @Param('reportId') reportId: string,
+    @Body() body: { status: string; reviewer_note?: string },
+    @Headers('x-user-id') userId?: string,
+  ) {
+    if (!['ACCEPTED', 'RETURNED'].includes(body?.status)) {
+      return { error: 'invalid_status', valid: ['ACCEPTED', 'RETURNED'] };
+    }
+    const pool = getPool();
+    const report = await pool.query(
+      `SELECT org_id, status FROM sandbox_progress_reports WHERE id = $1 AND deleted_at IS NULL`,
+      [reportId],
+    );
+    if (report.rowCount === 0) return { error: 'report_not_found' };
+    if (report.rows[0].status !== 'SUBMITTED') {
+      return { error: 'invalid_state', expected: 'SUBMITTED', current: report.rows[0].status };
+    }
+    await pool.query(
+      `INSERT INTO sandbox_progress_report_status_log
+         (status_log_id, org_id, report_id, old_status, new_status, reason, changed_by_user_id)
+       VALUES ($1, $2, $3, 'SUBMITTED', $4, $5, $6)`,
+      [randomUUID(), report.rows[0].org_id, reportId, body.status, body.reviewer_note || null, userId || null],
+    );
+    await pool.query(
+      `UPDATE sandbox_progress_reports SET status = $1, reviewer_note = $2, updated_at = now() WHERE id = $3`,
+      [body.status, body.reviewer_note || null, reportId],
+    );
+    return { id: reportId, status: body.status };
   }
 
   @Post('applications/:id/activity')
@@ -474,6 +1022,7 @@ class AppController {
       `SELECT
          COALESCE(SUM((metrics->>'consumer_count')::numeric), 0) AS consumer_count,
          COALESCE(SUM((metrics->>'txn_value')::numeric), 0) AS txn_value,
+         COALESCE(SUM((metrics->>'txn_count')::numeric), 0) AS txn_count,
          count(*) AS activity_count
        FROM sandbox_activity_logs
        WHERE application_id = $1`,
@@ -483,6 +1032,7 @@ class AppController {
       application_id: id,
       consumer_count: Number(rows[0].consumer_count),
       txn_value: Number(rows[0].txn_value),
+      txn_count: Number(rows[0].txn_count),
       activity_count: Number(rows[0].activity_count),
     };
   }
@@ -492,14 +1042,15 @@ class AppController {
     @Param('id') id: string,
     @Body() body: { onward_path: string; evidence?: Record<string, unknown> },
   ) {
-    if (!body.onward_path) {
+    const pool = getPool();
+    const onwardPaths = await domainCodes(pool, 'exit_onward_path');
+    if (!body.onward_path || !onwardPaths.includes(body.onward_path)) {
       return {
         error: 'onward_path_required',
-        allowed: ['PILOT', 'STATUTORY', 'WIND_DOWN', 'REJECT'],
-        note: 'Exit evidence only — never a licence',
+        allowed: onwardPaths,
+        note: 'Exit evidence only. Never a licence.',
       };
     }
-    const pool = getPool();
     const app = await pool.query(
       `SELECT org_id, status FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`,
       [id],
@@ -526,7 +1077,7 @@ class AppController {
       application_id: id,
       status: 'DRAFT',
       onward_path: body.onward_path,
-      note: 'Hand-assembled certificate — case officer supplies evidence; never auto-licence',
+      note: 'Hand-assembled certificate. The case officer supplies the evidence. Never an automatic licence.',
     };
   }
 
@@ -555,7 +1106,7 @@ class AppController {
     return {
       id,
       status: 'ISSUED',
-      note: 'Sandbox exit evidence ISSUED — not a BoN/NAMFISA/CRAN licence',
+      note: 'Sandbox exit evidence ISSUED. Not a BoN, NAMFISA or CRAN licence.',
     };
   }
 
@@ -584,7 +1135,7 @@ class AppController {
       `UPDATE sandbox_exit_certificates SET status = 'REVOKED', updated_at = now() WHERE id = $1`,
       [id],
     );
-    return { id, status: 'REVOKED', note: 'Certificate revoked after issue — sandbox evidence only' };
+    return { id, status: 'REVOKED', note: 'Certificate revoked after issue. Sandbox evidence only.' };
   }
 
   @Post('exit-certificates/:id/reject')
@@ -592,18 +1143,11 @@ class AppController {
     @Param('id') id: string,
     @Body() body: { reject_reason_code: string; reject_notes?: string },
   ) {
-    const allowed = [
-      'INCOMPLETE_EVIDENCE',
-      'CAP_BREACH',
-      'RISK_FINDING',
-      'SCOPE_MISMATCH',
-      'WITHDRAWN',
-      'OTHER',
-    ];
+    const pool = getPool();
+    const allowed = await domainCodes(pool, 'exit_reject_reason');
     if (!body.reject_reason_code || !allowed.includes(body.reject_reason_code)) {
       return { error: 'reject_reason_code_required', allowed };
     }
-    const pool = getPool();
     const cert = await pool.query(
       `SELECT org_id, status FROM sandbox_exit_certificates WHERE id = $1 AND deleted_at IS NULL`,
       [id],
@@ -636,7 +1180,7 @@ class AppController {
       id,
       status: 'REVOKED',
       reject_reason_code: body.reject_reason_code,
-      note: 'Reject uses exit_reject_reason catalogue — not a licence denial',
+      note: 'Rejected with a reason from the exit_reject_reason catalogue. Not a licence denial.',
     };
   }
 
@@ -648,7 +1192,8 @@ class AppController {
       res.status(404).json({ error: 'application_not_found' });
       return;
     }
-    const [regulators, railProducts, testingAgreement, activity, certificates] = await Promise.all([
+    await markLateReports(pool, id);
+    const [regulators, railProducts, testingAgreement, activity, certificates, items, reports] = await Promise.all([
       pool.query(
         `SELECT r.code, r.name, ar.review_status, ar.reviewed_at
          FROM application_regulators ar JOIN regulators r ON r.id = ar.regulator_id
@@ -662,7 +1207,9 @@ class AppController {
         [id],
       ),
       pool.query(
-        `SELECT consumer_cap, max_txn_value, currency_code, starts_at, ends_at, signed_at
+        `SELECT consumer_cap, max_txn_value, currency_code, starts_at, ends_at, signed_at,
+                regulator_code, total_value_cap, txn_volume_cap, report_frequency_days, kpis,
+                capital_safeguard_amount, disclosure_confirmed_at, participant_consent_count
          FROM testing_agreements WHERE application_id = $1 AND deleted_at IS NULL
          ORDER BY created_at DESC LIMIT 1`,
         [id],
@@ -678,12 +1225,26 @@ class AppController {
          ORDER BY created_at DESC`,
         [id],
       ),
+      pool.query(
+        `SELECT requirement_code, status, storage_uri, content_sha256, provided_at
+         FROM sandbox_application_items WHERE application_id = $1 AND deleted_at IS NULL
+         ORDER BY requirement_code`,
+        [id],
+      ),
+      pool.query(
+        `SELECT report_type_code, status, period_start, period_end, due_at, submitted_at, complaints_count
+         FROM sandbox_progress_reports WHERE application_id = $1 AND deleted_at IS NULL
+         ORDER BY due_at`,
+        [id],
+      ),
     ]);
     const pack = {
       application: app.rows[0],
       regulator_reviews: regulators.rows,
       rail_products: railProducts.rows,
+      application_requirements: items.rows,
       testing_agreement: testingAgreement.rows[0] || null,
+      progress_reports: reports.rows,
       activity_log: activity.rows,
       exit_certificates: certificates.rows,
       generated_at: new Date().toISOString(),
@@ -710,7 +1271,7 @@ class AppController {
        ORDER BY created_at DESC`,
       [orgId || PLATFORM_OPERATOR_ORG_ID],
     );
-    return { packs: rows, note: 'B10 evidence packs — never auto-licence' };
+    return { packs: rows, note: 'Evidence packs. Never an automatic licence.' };
   }
 
   @Post('evidence-packs')
@@ -804,7 +1365,7 @@ class AppController {
         [id, org],
       );
     }
-    return { ...result, note: 'Sandbox HITL only — not a BoN/NAMFISA/CRAN licence' };
+    return { ...result, note: 'Sandbox human review only. Not a BoN, NAMFISA or CRAN licence.' };
   }
 
   private async transitionEvidencePack(
@@ -841,10 +1402,12 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('sandbox-lifecycle-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  app.enableCors();
+  app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
-  await app.listen(3006, '0.0.0.0');
-  console.log('sandbox-lifecycle-service listening on 3006');
+  const port = Number(process.env.PORT) || 3006;
+  await app.listen(port, '0.0.0.0');
+  console.log(`sandbox-lifecycle-service listening on ${port}`);
 }
 bootstrap();

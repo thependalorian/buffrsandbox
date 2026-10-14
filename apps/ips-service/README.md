@@ -17,4 +17,4 @@ series yet — this is the pre-production rail.
 | POST | `/payments/:id/confirm` | Real-time confirmation artefact |
 
 Use cases: P2P / P2B minimum. Interchange stub aligned to **PSD-11**. See
-`docs/nps-fmi.md` and `docs/regulatory-nps.md`.
+`docs/design-system.md` §4b.

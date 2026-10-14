@@ -8,14 +8,14 @@ COPY packages/telemetry/package.json packages/telemetry/
 COPY packages/events/package.json packages/events/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/institution-packs/package.json packages/institution-packs/
-COPY apps/host-bank-service/package.json apps/host-bank-service/
+COPY apps/key-management-service/package.json apps/key-management-service/
 
-RUN npm ci --workspace=@buffrsandbox/host-bank-service --include-workspace-root
+RUN npm ci --workspace=@buffrsandbox/key-management-service --include-workspace-root
 
 COPY packages packages
-COPY apps/host-bank-service apps/host-bank-service
+COPY apps/key-management-service apps/key-management-service
 
-WORKDIR /app/apps/host-bank-service
+WORKDIR /app/apps/key-management-service
 RUN npx tsc -p tsconfig.json || true
-EXPOSE 3002
+EXPOSE 3050
 CMD ["npx", "tsx", "src/main.ts"]

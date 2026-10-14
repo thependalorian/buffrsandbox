@@ -1,0 +1,21 @@
+{
+  "name": "@buffrsandbox/egress-proxy-service",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@buffrsandbox/auth": "0.1.0",
+    "@buffrsandbox/db": "0.1.0",
+    "pg": "8.13.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "@types/pg": "8.11.10",
+    "tsx": "4.23.12",
+    "typescript": "5.7.2"
+  }
+}

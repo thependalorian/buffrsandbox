@@ -1,3 +1,4 @@
+import { corsOptions, enforceBootGuard, headerTrustAllowed } from '@buffrsandbox/auth';
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import {
@@ -25,6 +26,7 @@ const PREFIX_MAP: Record<string, { env: string; fallback: string }> = {
   cop: { env: "UPSTREAM_COP", fallback: "http://127.0.0.1:3025" },
   namclear: { env: "UPSTREAM_NAMCLEAR", fallback: "http://127.0.0.1:3026" },
   niss: { env: "UPSTREAM_NISS", fallback: "http://127.0.0.1:3027" },
+  keys: { env: "UPSTREAM_KEYS", fallback: "http://127.0.0.1:3050" },
   "sadc-rtgs": { env: "UPSTREAM_SADC_RTGS", fallback: "http://127.0.0.1:3028" },
   ips: { env: "UPSTREAM_IPS", fallback: "http://127.0.0.1:3029" },
   ledger: { env: "UPSTREAM_LEDGER", fallback: "http://127.0.0.1:3030" },
@@ -54,24 +56,6 @@ const PREFIX_MAP: Record<string, { env: string; fallback: string }> = {
     fallback: "http://127.0.0.1:3009",
   },
   workspaces: { env: "UPSTREAM_WORKSPACES", fallback: "http://127.0.0.1:3010" },
-  // hackathon-service split into 4 services (docs/service-boundaries.md) — one route
-  // prefix each, replacing the single "hackathons" prefix.
-  "hackathon-events": {
-    env: "UPSTREAM_HACKATHON_EVENTS",
-    fallback: "http://127.0.0.1:3011",
-  },
-  "hackathon-teams": {
-    env: "UPSTREAM_HACKATHON_TEAMS",
-    fallback: "http://127.0.0.1:3018",
-  },
-  "hackathon-submissions": {
-    env: "UPSTREAM_HACKATHON_SUBMISSIONS",
-    fallback: "http://127.0.0.1:3019",
-  },
-  "hackathon-judging": {
-    env: "UPSTREAM_HACKATHON_JUDGING",
-    fallback: "http://127.0.0.1:3020",
-  },
   audit: { env: "UPSTREAM_AUDIT", fallback: "http://127.0.0.1:3012" },
   notifications: {
     env: "UPSTREAM_NOTIFICATIONS",
@@ -103,9 +87,17 @@ const PREFIX_MAP: Record<string, { env: string; fallback: string }> = {
     env: "UPSTREAM_INFRASTRUCTURE",
     fallback: "http://127.0.0.1:3045",
   },
-  "venue-websocket": {
-    env: "UPSTREAM_VENUE_WEBSOCKET",
-    fallback: "http://127.0.0.1:3046",
+  "digital-id": {
+    env: "UPSTREAM_DIGITAL_ID",
+    fallback: "http://127.0.0.1:3047",
+  },
+  consents: {
+    env: "UPSTREAM_CONSENTS",
+    fallback: "http://127.0.0.1:3048",
+  },
+  "financial-intelligence": {
+    env: "UPSTREAM_FINANCIAL_INTELLIGENCE",
+    fallback: "http://127.0.0.1:3049",
   },
 };
 
@@ -121,7 +113,7 @@ type SessionBind = {
  * Verify bearer session and bind org from memberships.
  * When x-org-id is present and listed in memberships, use it; else first membership.
  * Client x-org-id is ignored when it is not a membership (closes header spoof gap).
- * SANDBOX_ALLOW_HEADER_TRUST!=false keeps unauthenticated header trust for local curl.
+ * SANDBOX_ALLOW_HEADER_TRUST=true allows unauthenticated header trust for local curl.
  */
 async function verifiedSession(
   auth: string | undefined,
@@ -168,7 +160,7 @@ async function proxy(
   const url = `${base}${targetPath}${qs}`;
   const authHeader = String(req.headers["authorization"] || "");
   const clientOrg = String(req.headers["x-org-id"] || "");
-  const allowHeaderTrust = process.env.SANDBOX_ALLOW_HEADER_TRUST !== "false";
+  const allowHeaderTrust = headerTrustAllowed();
   const session =
     prefix === "identity" ? null : await verifiedSession(authHeader, clientOrg);
   const boundOrg =
@@ -245,7 +237,7 @@ class AppController {
     return proxy(prefix, "", req, res);
   }
 
-  @All(":prefix/*")
+  @All(":prefix/*splat")
   async proxyRest(
     @Param("prefix") prefix: string,
     @Req() req: Request,
@@ -260,11 +252,12 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('gateway');
   const app = await NestFactory.create(AppModule, {
     logger: ["error", "warn", "log"],
   });
-  app.enableCors();
-  await app.listen(3000, "0.0.0.0");
-  console.log("gateway listening on 3000");
+  app.enableCors(corsOptions());
+  await app.listen(Number(process.env.PORT ?? 3000), "0.0.0.0");
+  console.log(`gateway listening on ${process.env.PORT ?? 3000}`);
 }
 bootstrap();

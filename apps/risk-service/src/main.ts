@@ -1,3 +1,4 @@
+import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
@@ -11,6 +12,8 @@ import { createTenantMiddleware } from '@buffrsandbox/auth';
  */
 const SERVICE_NAME = 'risk-service';
 const PORT = 3031;
+const UPSTREAM_FINANCIAL_INTELLIGENCE =
+  process.env.UPSTREAM_FINANCIAL_INTELLIGENCE || 'http://127.0.0.1:3049';
 
 
 @Controller()
@@ -39,6 +42,22 @@ class AppController {
   ) {
     if (!body.case_type_code || !['FRAUD', 'AML'].includes(body.case_type_code)) {
       return { error: 'case_type_code_must_be_FRAUD_or_AML' };
+    }
+    // risk_alerts.risk_score is NUMERIC(5,4) -- a normalized 0-1 probability,
+    // the same convention card-service uses (default 0.35, decision
+    // threshold 0.5), not a 0-100 scale. The schema is correct as designed;
+    // this is the missing application-layer guard that was letting an
+    // out-of-range caller value (e.g. 85 instead of 0.85) fall through to a
+    // raw Postgres "numeric field overflow" 500 instead of a clear error
+    // (found live 2026-09-08, see docs/design-system.md Section 6).
+    if (
+      body.risk_score != null &&
+      (typeof body.risk_score !== 'number' ||
+        Number.isNaN(body.risk_score) ||
+        body.risk_score < 0 ||
+        body.risk_score > 1)
+    ) {
+      return { error: 'risk_score_must_be_a_number_between_0_and_1' };
     }
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const alertId = randomUUID();
@@ -93,6 +112,16 @@ class AppController {
     return { alert_id: alertId, action_code: action, case_id: caseId };
   }
 
+  /** Allowed next statuses per case status, from config (0078), so the console shows only valid actions. */
+  @Get('case-statuses')
+  async caseStatuses() {
+    const { rows } = await getPool().query(
+      `SELECT code, label, COALESCE(metadata->'next', '[]'::jsonb) AS next
+       FROM type_definition WHERE domain = 'risk_case_status' AND active = true ORDER BY sort_order`,
+    );
+    return { statuses: rows };
+  }
+
   @Get('cases')
   async listCases(
     @Query('status') status?: string,
@@ -132,7 +161,20 @@ class AppController {
        FROM risk_case_status_log WHERE case_id = $1 AND org_id = $2 ORDER BY changed_at`,
       [id, org],
     );
-    return { case: rows[0], status_log: log.rows };
+    // Explainability (docs/design-system.md Appendix A3): a case officer must
+    // be able to see *why* a case was raised, not just that it was. The
+    // originating alert (vector_code, risk_score, rule_hits) previously had
+    // no way to be looked up again after creation -- this closes that gap.
+    let alert: unknown = null;
+    if (rows[0].source_alert_id) {
+      const alertRows = await getPool().query(
+        `SELECT id, vector_code, action_code, risk_score, rule_hits, transaction_ref, account_id, created_at
+         FROM risk_alerts WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+        [rows[0].source_alert_id, org],
+      );
+      alert = alertRows.rows[0] || null;
+    }
+    return { case: rows[0], status_log: log.rows, source_alert: alert };
   }
 
   @Post('cases/:id/transition')
@@ -141,10 +183,6 @@ class AppController {
     @Body() body: { status: string; reason?: string; disposition_code?: string; disposition_rationale?: string },
     @Headers('x-org-id') orgId?: string,
   ) {
-    const allowed = ['OPEN', 'IN_REVIEW', 'ESCALATED', 'CLOSED', 'FALSE_POSITIVE'];
-    if (!body.status || !allowed.includes(body.status)) {
-      return { error: 'invalid_status', allowed };
-    }
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const pool = getPool();
     const current = await pool.query(
@@ -153,6 +191,17 @@ class AppController {
     );
     if (current.rowCount === 0) return { error: 'case_not_found' };
     const from = current.rows[0].status;
+    // Allowed transitions are config (type_definition risk_case_status metadata.next, 0078);
+    // previously any status could jump to any other, including reopening a CLOSED case.
+    const next = await pool.query(
+      `SELECT metadata->'next' AS next FROM type_definition
+       WHERE domain = 'risk_case_status' AND code = $1 AND active = true`,
+      [from],
+    );
+    const allowed: string[] = Array.isArray(next.rows[0]?.next) ? next.rows[0].next : [];
+    if (!body.status || !allowed.includes(body.status)) {
+      return { error: 'invalid_transition', from, to: body.status || null, allowed };
+    }
     await pool.query(
       `INSERT INTO risk_case_status_log
          (status_log_id, org_id, case_id, old_status, new_status, reason)
@@ -171,16 +220,56 @@ class AppController {
     );
     return { id, status: body.status };
   }
+
+  /** Escalated AML case -> suspicious transaction report draft in financial-intelligence-service
+   *  (owns fi_*; HTTP, no shared SQL). The draft still needs human review before any simulated
+   *  submission. */
+  @Post('cases/:id/str-draft')
+  async createStrDraft(
+    @Param('id') id: string,
+    @Body() body: { ground_codes?: string[]; narrative?: string },
+    @Headers('x-org-id') orgId?: string,
+    @Headers('authorization') authorization?: string,
+  ) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const { rows } = await getPool().query(
+      `SELECT case_type_code, status FROM risk_cases WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      [id, org],
+    );
+    if (rows.length === 0) return { error: 'case_not_found' };
+    if (rows[0].case_type_code !== 'AML' || rows[0].status !== 'ESCALATED') {
+      return { error: 'case_must_be_escalated_aml', case_type_code: rows[0].case_type_code, status: rows[0].status };
+    }
+    try {
+      const r = await fetch(`${UPSTREAM_FINANCIAL_INTELLIGENCE}/str-reports`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-org-id': org,
+          ...(authorization ? { authorization } : {}),
+        },
+        body: JSON.stringify({
+          risk_case_id: id,
+          ground_codes: body?.ground_codes?.length ? body.ground_codes : ['OTHER'],
+          narrative: body?.narrative || null,
+        }),
+      });
+      return await r.json();
+    } catch {
+      return { error: 'financial_intelligence_service_unavailable' };
+    }
+  }
 }
 
 @Module({ controllers: [AppController] })
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('risk-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  app.enableCors();
+  app.enableCors(corsOptions());
   await app.listen(PORT, '0.0.0.0');
   console.log(`${SERVICE_NAME} listening on ${PORT}`);
 }

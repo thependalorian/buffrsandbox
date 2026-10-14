@@ -1,3 +1,4 @@
+import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module, Query } from '@nestjs/common';
@@ -6,6 +7,7 @@ import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 import type { PoolClient } from 'pg';
+import { compare, GRIDLOCK_DEMO, simulate, validateScenario, type Config, type Participant, type SimPayment } from './liquidity';
 
 /**
  * NISS — RTGS final settlement. Owns niss_* tables.
@@ -196,6 +198,30 @@ async function applyPositions(
 
 @Controller()
 class AppController {
+  /** The built-in gridlock scenario, so a supervisor can run the simulation with no setup. Amounts are in cents. */
+  @Get('liquidity/scenario')
+  liquidityScenario() {
+    return { ...GRIDLOCK_DEMO, currency_code: 'NAD', note: 'Simulation. Not connected to any operator.' };
+  }
+
+  /** Runs a scenario under one configuration, or under all four when none is given. Stateless: nothing is stored. */
+  @Post('liquidity/simulate')
+  liquiditySimulate(@Body() body: { participants?: Participant[]; payments?: SimPayment[]; algorithm?: Config['algorithm']; offset?: boolean }) {
+    const participants = body.participants ?? GRIDLOCK_DEMO.participants;
+    const payments = body.payments ?? GRIDLOCK_DEMO.payments;
+    const err = validateScenario(participants, payments);
+    if (err) {
+      return { error: err };
+    }
+    if (body.algorithm) {
+      if (!['FIFO', 'BYPASS'].includes(body.algorithm)) {
+        return { error: 'algorithm_must_be_FIFO_or_BYPASS' };
+      }
+      return { currency_code: 'NAD', results: [simulate(participants, payments, { algorithm: body.algorithm, offset: !!body.offset })] };
+    }
+    return { currency_code: 'NAD', results: compare(participants, payments) };
+  }
+
   @Get('health')
   health() {
     return { status: 'ok', service: SERVICE_NAME, port: 3027, role: 'RTGS' };
@@ -510,11 +536,12 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('niss-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  app.enableCors();
+  app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(3027, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3027, '0.0.0.0');
   console.log('niss-service listening on 3027');
 }
 bootstrap();

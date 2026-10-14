@@ -1,3 +1,4 @@
+import { corsOptions, enforceBootGuard, serviceAuthHeaders } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import {
@@ -38,6 +39,10 @@ const UPSTREAM_ECONOMICS = process.env.UPSTREAM_ECONOMICS || 'http://127.0.0.1:3
 const UPSTREAM_REGULATORY_STATUS =
   process.env.UPSTREAM_REGULATORY_STATUS || 'http://127.0.0.1:3040';
 const UPSTREAM_AUDIT = process.env.UPSTREAM_AUDIT || 'http://127.0.0.1:3012';
+const UPSTREAM_ESIGNATURES = process.env.UPSTREAM_ESIGNATURES || 'http://127.0.0.1:3043';
+const UPSTREAM_CERTIFICATES = process.env.UPSTREAM_CERTIFICATES || 'http://127.0.0.1:3042';
+/** When true, POST /payments requires DigiNam ADVANCED/RECOGNISED signature evidence. */
+const DIGINAM_EVIDENCE_REQUIRED = process.env.DIGINAM_EVIDENCE_REQUIRED === '1';
 const POLICY_FAIL_CLOSED = process.env.POLICY_FAIL_CLOSED === 'true';
 const ECONOMICS_FAIL_CLOSED = process.env.ECONOMICS_FAIL_CLOSED === 'true';
 const DEFAULT_POLICY_VERSION = 'sandbox.default.limits/2026.08.1';
@@ -98,6 +103,83 @@ async function writeQuoteStatusLog(
      VALUES ($1, $2, $3, $4, $5, $6)`,
     [randomUUID(), orgId, quoteId, oldStatus, newStatus, reason],
   );
+}
+
+/**
+ * DigiNam evidence via owning services only (unbundle):
+ * - signatures → GET {UPSTREAM_ESIGNATURES}/signatures/:id/evidence-check
+ * - certificates → GET {UPSTREAM_CERTIFICATES}/certificates/:serial/evidence-check
+ * Consumers must not re-implement ADVANCED/RECOGNISED or ISSUED rules.
+ */
+async function resolveDiginamEvidence(input: {
+  orgId: string;
+  electronic_signature_id?: string;
+  certificate_serial?: string;
+  requesterRef?: string;
+}): Promise<{ ok: true; evidence: Record<string, unknown> } | { ok: false; error: Record<string, unknown> }> {
+  const headers: Record<string, string> = {
+    'x-org-id': input.orgId,
+    'x-requester-ref': input.requesterRef || 'pis-service',
+  };
+  if (input.electronic_signature_id) {
+    try {
+      const r = await fetch(
+        `${UPSTREAM_ESIGNATURES}/signatures/${input.electronic_signature_id}/evidence-check`,
+        { headers },
+      );
+      const data = (await r.json()) as {
+        ok?: boolean;
+        evidence?: Record<string, unknown>;
+        error?: string;
+        [k: string]: unknown;
+      };
+      if (!r.ok || data.ok === false || data.error) {
+        return { ok: false, error: data.error ? data : { error: 'diginam_signature_not_found' } };
+      }
+      return { ok: true, evidence: data.evidence || { electronic_signature_id: input.electronic_signature_id } };
+    } catch (e: unknown) {
+      return {
+        ok: false,
+        error: {
+          error: 'diginam_esignature_upstream_unavailable',
+          detail: e instanceof Error ? e.message : String(e),
+        },
+      };
+    }
+  }
+  if (input.certificate_serial) {
+    try {
+      const r = await fetch(
+        `${UPSTREAM_CERTIFICATES}/certificates/${input.certificate_serial}/evidence-check`,
+        { headers },
+      );
+      const data = (await r.json()) as {
+        ok?: boolean;
+        evidence?: Record<string, unknown>;
+        error?: string;
+        [k: string]: unknown;
+      };
+      if (!r.ok || data.ok === false || data.error) {
+        return { ok: false, error: data.error ? data : { error: 'diginam_certificate_not_found' } };
+      }
+      return { ok: true, evidence: data.evidence || { certificate_serial: input.certificate_serial } };
+    } catch (e: unknown) {
+      return {
+        ok: false,
+        error: {
+          error: 'diginam_certificate_upstream_unavailable',
+          detail: e instanceof Error ? e.message : String(e),
+        },
+      };
+    }
+  }
+  return {
+    ok: false,
+    error: {
+      error: 'diginam_evidence_required',
+      note: 'Set electronic_signature_id or certificate_serial when DIGINAM_EVIDENCE_REQUIRED=1',
+    },
+  };
 }
 
 function feeForPaymentType(paymentType: string): number {
@@ -163,7 +245,7 @@ function logRegulatoryStatusCheck(
 ) {
   fetch(`${UPSTREAM_AUDIT}/events`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-org-id': orgId },
+    headers: { 'content-type': 'application/json', 'x-org-id': orgId, ...serviceAuthHeaders() },
     body: JSON.stringify({
       event_type: 'REGULATORY_STATUS_CHECK',
       resource_type: 'oauth_client',
@@ -440,6 +522,8 @@ class AppController {
       creditor_account?: string;
       payment_type?: string;
       description?: string;
+      electronic_signature_id?: string;
+      certificate_serial?: string;
     },
     @Headers('authorization') auth?: string,
     @Headers('x-simulate-regulatory-status') simulateHeader?: string,
@@ -474,6 +558,23 @@ class AppController {
     }
 
     const orgId = token.org_id || PLATFORM_OPERATOR_ORG_ID;
+
+    let diginamEvidence: Record<string, unknown> | null = null;
+    if (DIGINAM_EVIDENCE_REQUIRED || body.electronic_signature_id || body.certificate_serial) {
+      const resolved = await resolveDiginamEvidence({
+        orgId,
+        electronic_signature_id: body.electronic_signature_id,
+        certificate_serial: body.certificate_serial,
+      });
+      if (!resolved.ok) {
+        if (DIGINAM_EVIDENCE_REQUIRED) {
+          throw new HttpException(resolved.error, HttpStatus.FORBIDDEN);
+        }
+        return resolved.error;
+      }
+      diginamEvidence = resolved.evidence;
+    }
+
     const pool = getPool();
     const quoteRes = await pool.query(
       `SELECT id, account_id, payment_type, amount, fee_amount, currency_code, policy_version,
@@ -548,6 +649,7 @@ class AppController {
               fee_amount: quote.fee_amount,
               policy_version: quote.policy_version,
               card,
+              diginam_evidence: diginamEvidence,
             }),
           ],
         );
@@ -573,6 +675,7 @@ class AppController {
           card_authorization_id: card.id,
           card_status: cardStatus,
           card,
+          diginam_evidence: diginamEvidence,
           note: 'Card rail via card-service — not Namclear/IPS',
         };
       } catch (e: unknown) {
@@ -728,6 +831,7 @@ class AppController {
             policy_version: quote.policy_version,
             clearing,
             ips,
+            diginam_evidence: diginamEvidence,
           }),
         ],
       );
@@ -762,6 +866,7 @@ class AppController {
         balance_after: upstream.balance_after,
         clearing,
         ips,
+        diginam_evidence: diginamEvidence,
       };
     } catch (e: unknown) {
       return {
@@ -811,8 +916,9 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('pis-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  app.enableCors();
+  app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(3023, '0.0.0.0');

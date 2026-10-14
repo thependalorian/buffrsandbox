@@ -8,14 +8,15 @@
     "start": "node dist/main.js"
   },
   "dependencies": {
+    "@buffrsandbox/auth": "0.1.0",
     "@buffrsandbox/db": "0.1.0",
-    "@nestjs/common": "10.4.22",
-    "@nestjs/core": "10.4.22",
-    "@nestjs/platform-express": "10.4.22",
+    "@buffrsandbox/telemetry": "0.1.0",
+    "@nestjs/common": "11.2.7",
+    "@nestjs/core": "11.2.7",
+    "@nestjs/platform-express": "11.2.7",
     "pg": "8.13.1",
     "reflect-metadata": "0.2.2",
-    "rxjs": "7.8.1",
-    "@buffrsandbox/auth": "0.1.0"
+    "rxjs": "7.8.1"
   },
   "devDependencies": {
     "@types/express": "5.0.0",

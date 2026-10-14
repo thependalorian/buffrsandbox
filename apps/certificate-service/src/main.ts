@@ -1,3 +1,4 @@
+import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
@@ -44,27 +45,35 @@ class AppController {
     body: {
       subject_name: string;
       subject_org_id?: string;
-      csp_accreditation_id?: string;
+      csp_accreditation_id: string;
       not_after?: string;
     },
     @Headers('x-org-id') orgId?: string,
   ) {
     if (!body?.subject_name) return { error: 'subject_name_required' };
+    if (!body?.csp_accreditation_id) {
+      return {
+        error: 'csp_accreditation_id_required',
+        note: 'DigiNam sandbox: certificates may only be issued under an ACCREDITED CSP (ETA 2019 Ch.5)',
+      };
+    }
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
 
-    if (body.csp_accreditation_id) {
-      try {
-        const r = await fetch(`${UPSTREAM_PKI}/accreditations/${body.csp_accreditation_id}`);
-        const data = (await r.json()) as { status?: string; error?: string };
-        if (!r.ok || data.error) {
-          return { error: 'accreditation_not_found', csp_accreditation_id: body.csp_accreditation_id };
-        }
-        if (data.status !== 'ACCREDITED') {
-          return { error: 'accreditation_not_active', status: data.status, csp_accreditation_id: body.csp_accreditation_id };
-        }
-      } catch (e: unknown) {
-        return { error: 'pki_upstream_unavailable', detail: e instanceof Error ? e.message : String(e) };
+    try {
+      const r = await fetch(`${UPSTREAM_PKI}/accreditations/${body.csp_accreditation_id}`);
+      const data = (await r.json()) as { status?: string; error?: string };
+      if (!r.ok || data.error) {
+        return { error: 'accreditation_not_found', csp_accreditation_id: body.csp_accreditation_id };
       }
+      if (data.status !== 'ACCREDITED') {
+        return {
+          error: 'accreditation_not_active',
+          status: data.status,
+          csp_accreditation_id: body.csp_accreditation_id,
+        };
+      }
+    } catch (e: unknown) {
+      return { error: 'pki_upstream_unavailable', detail: e instanceof Error ? e.message : String(e) };
     }
 
     const id = randomUUID();
@@ -82,14 +91,21 @@ class AppController {
         org,
         body.subject_name,
         body.subject_org_id || null,
-        body.csp_accreditation_id || null,
+        body.csp_accreditation_id,
         serialNumber,
         fingerprint,
         notAfter,
       ],
     );
     await writeStatusLog(org, id, null, 'ISSUED', 'certificate_issued');
-    return { id, serial_number: serialNumber, status: 'ISSUED', not_after: notAfter };
+    return {
+      id,
+      serial_number: serialNumber,
+      status: 'ISSUED',
+      not_after: notAfter,
+      csp_accreditation_id: body.csp_accreditation_id,
+      note: 'Sandbox simulation — not a real DigiNam / CRAN CA trust chain',
+    };
   }
 
   @Get('certificates')
@@ -125,9 +141,78 @@ class AppController {
     return rows[0];
   }
 
+  /**
+   * Relying-party DigiNam certificate evidence gate (PIS / OB).
+   * Owns the ISSUED requirement — consumers call this instead of interpreting status ad hoc.
+   */
+  @Get('certificates/:serial/evidence-check')
+  async evidenceCheck(
+    @Param('serial') serial: string,
+    @Headers('x-org-id') orgId?: string,
+    @Headers('x-requester-ref') requesterRef?: string,
+  ) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const { rows } = await getPool().query(
+      `SELECT id, serial_number, status, subject_name
+       FROM digital_certificates
+       WHERE serial_number = $1 AND deleted_at IS NULL`,
+      [serial],
+    );
+    await getPool().query(
+      `INSERT INTO certificate_status_checks (id, org_id, serial_number, status_returned, requester_ref)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [randomUUID(), org, serial, rows.length === 0 ? 'UNKNOWN' : rows[0].status, requesterRef || orgId || null],
+    );
+    if (rows.length === 0) {
+      return { ok: false, error: 'diginam_certificate_not_found', certificate_serial: serial };
+    }
+    if (rows[0].status !== 'ISSUED') {
+      return {
+        ok: false,
+        error: 'diginam_certificate_not_issued',
+        status: rows[0].status,
+        certificate_serial: serial,
+      };
+    }
+    return {
+      ok: true,
+      evidence: {
+        certificate_serial: rows[0].serial_number,
+        certificate_status: rows[0].status,
+        certificate_id: rows[0].id,
+      },
+      note: 'Sandbox DigiNam simulation evidence — not a real CRAN trust assertion',
+    };
+  }
+
   @Post('certificates/:serial/suspend')
   async suspend(@Param('serial') serial: string, @Headers('x-org-id') orgId?: string) {
     return this.transition(serial, 'ISSUED', 'SUSPENDED', orgId, 'suspended');
+  }
+
+  @Post('certificates/:serial/unsuspend')
+  async unsuspend(@Param('serial') serial: string, @Headers('x-org-id') orgId?: string) {
+    return this.transition(serial, 'SUSPENDED', 'ISSUED', orgId, 'unsuspended');
+  }
+
+  @Post('certificates/:serial/expire')
+  async expire(@Param('serial') serial: string, @Headers('x-org-id') orgId?: string) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const current = await getPool().query(
+      `SELECT id, status FROM digital_certificates WHERE serial_number = $1 AND deleted_at IS NULL`,
+      [serial],
+    );
+    if (current.rowCount === 0) return { error: 'certificate_not_found' };
+    if (!['ISSUED', 'SUSPENDED'].includes(current.rows[0].status)) {
+      return { error: 'invalid_transition', current_status: current.rows[0].status };
+    }
+    const from = current.rows[0].status;
+    await getPool().query(
+      `UPDATE digital_certificates SET status = 'EXPIRED', updated_at = now() WHERE id = $1`,
+      [current.rows[0].id],
+    );
+    await writeStatusLog(org, current.rows[0].id, from, 'EXPIRED', 'expired');
+    return { serial_number: serial, status: 'EXPIRED' };
   }
 
   @Post('certificates/:serial/revoke')
@@ -184,8 +269,9 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('certificate-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  app.enableCors();
+  app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(3042, '0.0.0.0');

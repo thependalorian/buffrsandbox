@@ -1,3 +1,4 @@
+import { corsOptions, enforceBootGuard, serviceAuthHeaders } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import {
@@ -35,6 +36,13 @@ const SERVICE_NAME = 'open-banking-service';
 const UPSTREAM_REGULATORY_STATUS =
   process.env.UPSTREAM_REGULATORY_STATUS || 'http://127.0.0.1:3040';
 const UPSTREAM_AUDIT = process.env.UPSTREAM_AUDIT || 'http://127.0.0.1:3012';
+const UPSTREAM_ESIGNATURES = process.env.UPSTREAM_ESIGNATURES || 'http://127.0.0.1:3043';
+const UPSTREAM_CERTIFICATES = process.env.UPSTREAM_CERTIFICATES || 'http://127.0.0.1:3042';
+const UPSTREAM_DIGITAL_ID = process.env.UPSTREAM_DIGITAL_ID || 'http://127.0.0.1:3047';
+/** When true, POST /consents/:id/authorize requires DigiNam ADVANCED/RECOGNISED evidence. */
+const DIGINAM_EVIDENCE_REQUIRED = process.env.DIGINAM_EVIDENCE_REQUIRED === '1';
+/** When true, POST /register requires a VERIFIED id_verification_id. */
+const DIGITAL_ID_REQUIRED = process.env.DIGITAL_ID_REQUIRED === '1';
 
 async function checkRegulatoryStatus(
   tppRef: string,
@@ -59,7 +67,7 @@ function logRegulatoryStatusCheck(
 ) {
   fetch(`${UPSTREAM_AUDIT}/events`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-org-id': orgId },
+    headers: { 'content-type': 'application/json', 'x-org-id': orgId, ...serviceAuthHeaders() },
     body: JSON.stringify({
       event_type: 'REGULATORY_STATUS_CHECK',
       resource_type: 'oauth_client',
@@ -183,9 +191,44 @@ class AppController {
 
   @Post('register')
   async register(
-    @Body() body: { tpp_name: string; redirect_uris: string[]; scope?: string },
+    @Body()
+    body: {
+      tpp_name: string;
+      redirect_uris: string[];
+      scope?: string;
+      id_verification_id?: string;
+    },
     @Headers('x-org-id') orgId?: string,
   ) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    let digitalIdCheck: Record<string, unknown> | null = null;
+    if (DIGITAL_ID_REQUIRED || body.id_verification_id) {
+      if (!body.id_verification_id) {
+        return {
+          error: 'id_verification_id_required',
+          note: 'TPP register requires a VERIFIED digital-id verification when DIGITAL_ID_REQUIRED=1',
+        };
+      }
+      try {
+        const r = await fetch(`${UPSTREAM_DIGITAL_ID}/verifications/${body.id_verification_id}/check`, {
+          headers: { 'x-org-id': org, 'x-requester-ref': 'tpp-register' },
+        });
+        const data = (await r.json()) as { status?: string; error?: string };
+        if (!r.ok || data.error) {
+          return { error: 'digital_id_verification_not_found', id_verification_id: body.id_verification_id };
+        }
+        if (data.status !== 'VERIFIED') {
+          return { error: 'digital_id_not_verified', status: data.status, id_verification_id: body.id_verification_id };
+        }
+        digitalIdCheck = data;
+      } catch (e: unknown) {
+        return {
+          error: 'digital_id_upstream_unavailable',
+          detail: e instanceof Error ? e.message : String(e),
+        };
+      }
+    }
+
     const pool = getPool();
     const clientId = `tpp_${randomUUID().slice(0, 8)}`;
     const clientSecret = randomUUID();
@@ -194,7 +237,7 @@ class AppController {
        VALUES ($1, $2, $3, $4, $5, $6, $7, 'PENDING')`,
       [
         randomUUID(),
-        orgId || PLATFORM_OPERATOR_ORG_ID,
+        org,
         clientId,
         hashSecret(clientSecret),
         body.tpp_name,
@@ -208,6 +251,8 @@ class AppController {
       status: 'PENDING',
       pkce_required: true,
       scope: body.scope || ALL_SANDBOX_SCOPES,
+      digital_id_check: digitalIdCheck,
+      id_verification_id: body.id_verification_id || null,
     };
   }
 
@@ -319,7 +364,14 @@ class AppController {
   }
 
   @Post('consents/:id/authorize')
-  async authorizeConsent(@Param('id') id: string) {
+  async authorizeConsent(
+    @Param('id') id: string,
+    @Body()
+    body?: {
+      electronic_signature_id?: string;
+      certificate_serial?: string;
+    },
+  ) {
     const pool = getPool();
     const consent = await pool.query(
       `SELECT id, oauth_client_id, institution_code, metadata, status, scopes FROM open_banking_consents WHERE id = $1`,
@@ -331,9 +383,84 @@ class AppController {
     if (consent.rows[0].status !== 'AWAITING_AUTHORIZATION') {
       return { error: 'consent_not_awaiting_authorization', status: consent.rows[0].status };
     }
+
+    let diginamEvidence: Record<string, unknown> | null = null;
+    if (DIGINAM_EVIDENCE_REQUIRED || body?.electronic_signature_id || body?.certificate_serial) {
+      if (!body?.electronic_signature_id && !body?.certificate_serial) {
+        throw new HttpException(
+          {
+            error: 'diginam_evidence_required',
+            note: 'High-assurance OB authorize requires electronic_signature_id or certificate_serial',
+          },
+          HttpStatus.FORBIDDEN,
+        );
+      }
+      // DigiNam rules live on owning services (unbundle) — evidence-check endpoints.
+      try {
+        if (body.electronic_signature_id) {
+          const r = await fetch(
+            `${UPSTREAM_ESIGNATURES}/signatures/${body.electronic_signature_id}/evidence-check`,
+            {
+              headers: {
+                'x-org-id': PLATFORM_OPERATOR_ORG_ID,
+                'x-requester-ref': 'open-banking-authorize',
+              },
+            },
+          );
+          const data = (await r.json()) as {
+            ok?: boolean;
+            evidence?: Record<string, unknown>;
+            error?: string;
+            [k: string]: unknown;
+          };
+          if (!r.ok || data.ok === false || data.error) {
+            throw new HttpException(data.error ? data : { error: 'diginam_signature_not_found' }, HttpStatus.FORBIDDEN);
+          }
+          diginamEvidence = data.evidence || { electronic_signature_id: body.electronic_signature_id };
+        } else if (body.certificate_serial) {
+          const r = await fetch(
+            `${UPSTREAM_CERTIFICATES}/certificates/${body.certificate_serial}/evidence-check`,
+            {
+              headers: {
+                'x-org-id': PLATFORM_OPERATOR_ORG_ID,
+                'x-requester-ref': 'open-banking-authorize',
+              },
+            },
+          );
+          const data = (await r.json()) as {
+            ok?: boolean;
+            evidence?: Record<string, unknown>;
+            error?: string;
+            [k: string]: unknown;
+          };
+          if (!r.ok || data.ok === false || data.error) {
+            throw new HttpException(data.error ? data : { error: 'diginam_certificate_not_found' }, HttpStatus.FORBIDDEN);
+          }
+          diginamEvidence = data.evidence || { certificate_serial: body.certificate_serial };
+        }
+      } catch (e: unknown) {
+        if (e instanceof HttpException) throw e;
+        throw new HttpException(
+          {
+            error: 'diginam_upstream_unavailable',
+            detail: e instanceof Error ? e.message : String(e),
+          },
+          HttpStatus.BAD_GATEWAY,
+        );
+      }
+    }
+
+    const prevMeta =
+      consent.rows[0].metadata && typeof consent.rows[0].metadata === 'object'
+        ? (consent.rows[0].metadata as Record<string, unknown>)
+        : {};
+    const nextMeta = diginamEvidence ? { ...prevMeta, diginam_evidence: diginamEvidence } : prevMeta;
+
     await pool.query(
-      `UPDATE open_banking_consents SET status = 'AUTHORIZED', authorized_at = now(), updated_at = now() WHERE id = $1`,
-      [id],
+      `UPDATE open_banking_consents
+       SET status = 'AUTHORIZED', authorized_at = now(), updated_at = now(), metadata = $2
+       WHERE id = $1`,
+      [id, JSON.stringify(nextMeta)],
     );
     await pool.query(
       `INSERT INTO open_banking_consent_status_log (status_log_id, org_id, consent_id, old_status, new_status, reason)
@@ -341,7 +468,7 @@ class AppController {
       [randomUUID(), PLATFORM_OPERATOR_ORG_ID, id],
     );
 
-    const meta = consent.rows[0].metadata || {};
+    const meta = nextMeta;
     const code = randomUUID();
     await pool.query(
       `INSERT INTO oauth_authorization_codes
@@ -366,6 +493,7 @@ class AppController {
       code,
       redirect_uri: meta.redirect_uri,
       state: meta.state || null,
+      diginam_evidence: diginamEvidence,
     };
   }
 
@@ -430,8 +558,9 @@ class AppModule {}
 
 async function bootstrap() {
   await seedDemoClient();
+  enforceBootGuard('open-banking-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  app.enableCors();
+  app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(3004, '0.0.0.0');

@@ -1,10 +1,12 @@
+import { corsOptions, createTenantMiddleware, enforceBootGuard, roleViolation } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Param, Headers, Module } from '@nestjs/common';
+import { Controller, Get, Param, Headers, Module, ForbiddenException } from '@nestjs/common';
 
 const UPSTREAM_LIFECYCLE = process.env.UPSTREAM_LIFECYCLE || 'http://127.0.0.1:3006';
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
 const UPSTREAM_OB = process.env.UPSTREAM_OB || 'http://127.0.0.1:3004';
+const UPSTREAM_MARKETPLACE = process.env.UPSTREAM_MARKETPLACE || 'http://127.0.0.1:3009';
 const UPSTREAM_NAMCLEAR = process.env.UPSTREAM_NAMCLEAR || 'http://127.0.0.1:3026';
 const UPSTREAM_NISS = process.env.UPSTREAM_NISS || 'http://127.0.0.1:3027';
 const UPSTREAM_IPS = process.env.UPSTREAM_IPS || 'http://127.0.0.1:3029';
@@ -15,7 +17,6 @@ const UPSTREAM_CHANNEL = process.env.UPSTREAM_CHANNEL || 'http://127.0.0.1:3036'
 const UPSTREAM_NPS_ROADMAP = process.env.UPSTREAM_NPS_ROADMAP || 'http://127.0.0.1:3037';
 const UPSTREAM_ECONOMICS = process.env.UPSTREAM_ECONOMICS || 'http://127.0.0.1:3038';
 const UPSTREAM_REGULATORS = process.env.UPSTREAM_REGULATORS || 'http://127.0.0.1:3003';
-const UPSTREAM_HACKATHON_JUDGING = process.env.UPSTREAM_HACKATHON_JUDGING || 'http://127.0.0.1:3020';
 const UPSTREAM_NOTIFICATIONS = process.env.UPSTREAM_NOTIFICATIONS || 'http://127.0.0.1:3013';
 
 /** G59 — push the case officer the moment a cap breach is actually observed,
@@ -46,6 +47,14 @@ async function fetchJson(url: string, orgId?: string): Promise<any> {
   }
 }
 
+/** The Deck is a supervisor and operator view. Innovators do not see it. */
+const DECK_ROLES = ['REGULATOR', 'PLATFORM_ADMIN', 'BANK_OPS'];
+
+function requireDeckRole(headers: Record<string, string | string[] | undefined>): void {
+  const v = roleViolation(headers, DECK_ROLES);
+  if (v) throw new ForbiddenException(v);
+}
+
 @Controller()
 class AppController {
   @Get('health')
@@ -54,7 +63,8 @@ class AppController {
   }
 
   @Get('deck')
-  async deck(@Headers('x-org-id') orgId?: string) {
+  async deck(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    requireDeckRole(headers);
     const list = await fetchJson(`${UPSTREAM_LIFECYCLE}/applications`, orgId);
     const applications: Array<{ id: string; status: string }> = list.applications || [];
     const byStatus: Record<string, number> = {};
@@ -75,7 +85,8 @@ class AppController {
   }
 
   @Get('applications')
-  async applications(@Headers('x-org-id') orgId?: string) {
+  async applications(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    requireDeckRole(headers);
     const list = await fetchJson(`${UPSTREAM_LIFECYCLE}/applications`, orgId);
     const applications: Array<{ id: string }> = list.applications || [];
     const detailed = await Promise.all(
@@ -98,21 +109,25 @@ class AppController {
    *  open-banking-service (each owns and filters its own api_request_traces rows)
    *  rather than this service reading that table directly. */
   @Get('deck/telemetry')
-  async deckTelemetry(@Headers('x-org-id') orgId?: string) {
-    const [bank, ob] = await Promise.all([
+  async deckTelemetry(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    requireDeckRole(headers);
+    const [bank, ob, market] = await Promise.all([
       fetchJson(`${UPSTREAM_BANK}/telemetry?limit=50`, orgId),
       fetchJson(`${UPSTREAM_OB}/telemetry?limit=50`, orgId),
+      fetchJson(`${UPSTREAM_MARKETPLACE}/telemetry?limit=50`, orgId),
     ]);
     const traces = [
       ...(bank.traces || []).map((t: Record<string, unknown>) => ({ ...t, service: 'bank-simulator-service' })),
       ...(ob.traces || []).map((t: Record<string, unknown>) => ({ ...t, service: 'open-banking-service' })),
+      ...(market.traces || []).map((t: Record<string, unknown>) => ({ ...t, service: 'marketplace-service' })),
     ].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
-    return { org_id: orgId || null, traces };
+    return { org_id: orgId || null, traces, marketplace_summary: market.summary || [] };
   }
 
   /** FMI + rail health fan-out — HTTP only; no shared SQL across owners. */
   @Get('deck/nps')
-  async deckNps(@Headers('x-org-id') orgId?: string) {
+  async deckNps(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    requireDeckRole(headers);
     const [namclear, niss, ips, sadc, card, emoney, channel, npsRoadmap, economics, fmi] = await Promise.all([
       fetchJson(`${UPSTREAM_NAMCLEAR}/health`, orgId),
       fetchJson(`${UPSTREAM_NISS}/health`, orgId),
@@ -151,16 +166,12 @@ class AppController {
     };
   }
 
-  /** Cross-cohort analytics view (docs/prd.md gap #8): "no Namibian supervisor
-   *  publishes live cohort/graduate metrics from a shared digital Deck." Fans out to
-   *  sandbox-lifecycle-service's exit certificates and hackathon-judging-service's
-   *  outcomes — no shared SQL, same HTTP-fan-out pattern as deck/nps above. */
+  /** Cross-cohort analytics view (docs/prd.md gap #8): fans out to
+   *  sandbox-lifecycle-service exit certificates — no shared SQL. */
   @Get('deck/leaderboard')
-  async deckLeaderboard(@Headers('x-org-id') orgId?: string) {
-    const [certResp, outcomeResp] = await Promise.all([
-      fetchJson(`${UPSTREAM_LIFECYCLE}/exit-certificates`, orgId),
-      fetchJson(`${UPSTREAM_HACKATHON_JUDGING}/submission-outcomes`, orgId),
-    ]);
+  async deckLeaderboard(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    requireDeckRole(headers);
+    const certResp = await fetchJson(`${UPSTREAM_LIFECYCLE}/exit-certificates`, orgId);
     const certificates: Array<{
       status: string;
       onward_path: string | null;
@@ -168,7 +179,6 @@ class AppController {
       created_at: string;
       application_created_at: string;
     }> = certResp.certificates || [];
-    const outcomes: Array<{ outcome: string; grants_sandbox_access: boolean }> = outcomeResp.outcomes || [];
 
     const byStatus: Record<string, number> = {};
     const byOnwardPath: Record<string, number> = {};
@@ -186,13 +196,6 @@ class AppController {
         ? Math.round((timeToExitDays.reduce((a, b) => a + b, 0) / timeToExitDays.length) * 10) / 10
         : null;
 
-    const byOutcome: Record<string, number> = {};
-    let grantsSandboxAccessCount = 0;
-    for (const o of outcomes) {
-      byOutcome[o.outcome] = (byOutcome[o.outcome] || 0) + 1;
-      if (o.grants_sandbox_access) grantsSandboxAccessCount += 1;
-    }
-
     return {
       org_id: orgId || null,
       sandbox_exits: {
@@ -201,17 +204,13 @@ class AppController {
         by_onward_path: byOnwardPath,
         avg_time_to_exit_days: avgTimeToExitDays,
       },
-      hackathon_outcomes: {
-        total: outcomes.length,
-        by_outcome: byOutcome,
-        grants_sandbox_access_count: grantsSandboxAccessCount,
-      },
-      note: 'Regulator-gated cross-cohort view — sandbox exit evidence, never a licensing signal',
+      note: 'Regulator-gated cross-cohort view. Sandbox exit evidence, never a licensing signal.',
     };
   }
 
   @Get('applications/:id/breach-status')
-  async breachStatus(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+  async breachStatus(@Param('id') id: string, @Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    requireDeckRole(headers);
     const [detail, summary] = await Promise.all([
       fetchJson(`${UPSTREAM_LIFECYCLE}/applications/${id}`, orgId),
       fetchJson(`${UPSTREAM_LIFECYCLE}/applications/${id}/activity-summary`, orgId),
@@ -219,16 +218,32 @@ class AppController {
     if (detail.error) {
       return detail;
     }
-    const cap = detail.testing_agreement?.consumer_cap ?? null;
+    const ta = detail.testing_agreement || {};
+    const cap = ta.consumer_cap ?? null;
     const consumerCount = summary.consumer_count ?? 0;
-    const breached = cap != null && consumerCount > cap;
+    const valueCap = ta.total_value_cap != null ? Number(ta.total_value_cap) : null;
+    const volumeCap = ta.txn_volume_cap != null ? Number(ta.txn_volume_cap) : null;
+    const txnValue = Number(summary.txn_value ?? 0);
+    const txnCount = Number(summary.txn_count ?? 0);
+    // Testing-agreement safeguards (NAMFISA Guidance Note Stage 3): consumer, value and volume caps.
+    const breaches = [
+      cap != null && consumerCount > cap ? 'CONSUMER_CAP' : null,
+      valueCap != null && txnValue > valueCap ? 'TOTAL_VALUE_CAP' : null,
+      volumeCap != null && txnCount > volumeCap ? 'TXN_VOLUME_CAP' : null,
+    ].filter((b): b is string => b !== null);
+    const breached = breaches.length > 0;
     if (breached) {
-      await notifyBreach(orgId, id, consumerCount, cap);
+      await notifyBreach(orgId, id, consumerCount, cap ?? 0);
     }
     return {
       application_id: id,
       consumer_cap: cap,
       consumer_count: consumerCount,
+      total_value_cap: valueCap,
+      txn_value: txnValue,
+      txn_volume_cap: volumeCap,
+      txn_count: txnCount,
+      breaches,
       breached,
     };
   }
@@ -238,9 +253,12 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('observation-deck-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  app.enableCors();
-  await app.listen(3007, '0.0.0.0');
-  console.log('observation-deck-service listening on 3007');
+  app.enableCors(corsOptions());
+  app.use(createTenantMiddleware());
+  const port = Number(process.env.PORT) || 3007;
+  await app.listen(port, '0.0.0.0');
+  console.log(`observation-deck-service listening on ${port}`);
 }
 bootstrap();

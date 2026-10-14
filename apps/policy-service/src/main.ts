@@ -1,3 +1,4 @@
+import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
@@ -5,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
+import { evaluateMicrolending, type MicrolendingRules, type ProductTerms } from './microlending';
 
 /**
  * Policy-as-code evaluations — B11. Owns policy_*.
@@ -106,6 +108,51 @@ class AppController {
     };
   }
 
+  /** Microlending conduct check (RegTech, advisory). Rules and citations come from the
+   *  policy_definitions row (0079); the evaluator is pure (src/microlending.ts). */
+  @Post('microlending/product-checks')
+  async microlendingCheck(
+    @Body() body: ProductTerms & { subject_ref?: string; policy_version?: string },
+    @Headers('x-org-id') orgId?: string,
+  ) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const pool = getPool();
+    const policyName = 'namfisa.microlending.conduct';
+    const def = await pool.query(
+      `SELECT policy_version, rules FROM policy_definitions
+       WHERE org_id = $1 AND policy_name = $2 AND status = 'ACTIVE' AND deleted_at IS NULL
+         ${body?.policy_version ? 'AND policy_version = $3' : ''}
+       ORDER BY created_at DESC LIMIT 1`,
+      body?.policy_version ? [PLATFORM_OPERATOR_ORG_ID, policyName, body.policy_version] : [PLATFORM_OPERATOR_ORG_ID, policyName],
+    );
+    if (def.rows.length === 0) return { error: 'microlending_policy_not_configured' };
+    const { results, decision } = evaluateMicrolending(body || {}, def.rows[0].rules as MicrolendingRules);
+    const id = randomUUID();
+    await pool.query(
+      `INSERT INTO policy_evaluations
+         (id, org_id, policy_name, policy_version, decision_code, reason_codes, subject_ref, metadata)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+      [
+        id,
+        org,
+        policyName,
+        def.rows[0].policy_version,
+        decision,
+        JSON.stringify(results.filter((r) => r.outcome !== 'PASS').map((r) => `${r.rule}:${r.outcome}`)),
+        body?.subject_ref || 'microlending-product-check',
+        JSON.stringify({ terms: body, results }),
+      ],
+    );
+    return {
+      id,
+      policy_name: policyName,
+      policy_version: def.rows[0].policy_version,
+      decision_code: decision,
+      results,
+      note: 'Advisory conduct check against the Microlending Act 2018, GN 571 and GN 263 of 2018. Not legal advice, not a NAMFISA determination, and never a licence.',
+    };
+  }
+
   @Get('evaluations/:id')
   async getEvaluation(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const { rows } = await getPool().query(
@@ -121,10 +168,11 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('policy-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  app.enableCors();
+  app.enableCors(corsOptions());
   await app.listen(PORT, '0.0.0.0');
   console.log(`${SERVICE_NAME} listening on ${PORT}`);
 }

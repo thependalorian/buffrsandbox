@@ -1,3 +1,4 @@
+import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
@@ -105,6 +106,24 @@ class AppController {
     return { id, status: 'CREATED', signature_level: level };
   }
 
+  // Added for the console's Digital Trust page (docs/design-system.md
+  // Section 2.3/3.5) -- the other two DigiNam PKI cluster services already
+  // had a list endpoint (pki-service's public accreditations database,
+  // certificate-service's GET /certificates); this one didn't, so the
+  // console had no honest way to list signatures without one.
+  @Get('signatures')
+  async list(@Headers('x-org-id') orgId?: string) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const { rows } = await getPool().query(
+      `SELECT id, signer_name, document_reference, signature_level, certificate_id, status, created_at
+       FROM electronic_signatures
+       WHERE org_id = $1 AND deleted_at IS NULL
+       ORDER BY created_at DESC LIMIT 100`,
+      [org],
+    );
+    return { signatures: rows };
+  }
+
   @Get('signatures/:id')
   async get(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
@@ -116,6 +135,51 @@ class AppController {
     );
     if (rows.length === 0) return { error: 'signature_not_found' };
     return rows[0];
+  }
+
+  /**
+   * Relying-party DigiNam evidence gate (PIS / OB authorize / consent-manager).
+   * Owns the ADVANCED/RECOGNISED rule here — consumers must not re-implement level checks.
+   * Query: min_level=ADVANCED (default) | RECOGNISED | ORDINARY
+   */
+  @Get('signatures/:id/evidence-check')
+  async evidenceCheck(
+    @Param('id') id: string,
+    @Headers('x-org-id') orgId?: string,
+    @Headers('x-requester-ref') requesterRef?: string,
+  ) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const { rows } = await getPool().query(
+      `SELECT id, signature_level, status, certificate_id, metadata
+       FROM electronic_signatures
+       WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      [id, org],
+    );
+    if (rows.length === 0) {
+      return { ok: false, error: 'diginam_signature_not_found', electronic_signature_id: id };
+    }
+    const row = rows[0];
+    const level = String(row.signature_level || '');
+    if (!CERTIFICATE_REQUIRED_LEVELS.includes(level)) {
+      return {
+        ok: false,
+        error: 'diginam_signature_level_insufficient',
+        signature_level: level,
+        note: 'DigiNam payment/consent evidence requires ADVANCED or RECOGNISED',
+        requester_ref: requesterRef || null,
+      };
+    }
+    return {
+      ok: true,
+      evidence: {
+        electronic_signature_id: row.id,
+        signature_level: level,
+        signature_status: row.status,
+        certificate_id: row.certificate_id,
+      },
+      note: 'Sandbox DigiNam simulation evidence — not a real CRAN trust assertion',
+      requester_ref: requesterRef || null,
+    };
   }
 
   @Post('signatures/:id/verify')
@@ -175,8 +239,9 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('esignature-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  app.enableCors();
+  app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(3043, '0.0.0.0');

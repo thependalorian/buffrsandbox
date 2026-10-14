@@ -18,4 +18,4 @@ settlements. Liquidity facilities (ILF / repo / MRR) from migration `0029`.
 | GET | `/mrr` / `/collateral` | Facility views |
 | GET | `/compliance/summary` | Sandbox fidelity summary |
 
-Not live BoN NISS. See `docs/nps-fmi.md`.
+Not live BoN NISS. See `docs/design-system.md` §4b.

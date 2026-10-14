@@ -1,3 +1,4 @@
+import { corsOptions, createTenantMiddleware, enforceBootGuard } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Param, Module } from '@nestjs/common';
@@ -7,14 +8,14 @@ import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 class AppController {
   @Get('health')
   health() {
-    return { status: 'ok', service: 'host-bank-service', port: 3002 };
+    return { status: 'ok', service: 'institution-service', port: 3002 };
   }
 
   @Get()
   async list() {
     const pool = getPool();
     const { rows } = await pool.query(
-      `SELECT code, name, pack_slug, is_postal_bank, status
+      `SELECT code, name, pack_slug, institution_type, status
        FROM institutions
        WHERE org_id = $1 AND deleted_at IS NULL
        ORDER BY name`,
@@ -40,7 +41,7 @@ class AppController {
   async detail(@Param('code') code: string) {
     const pool = getPool();
     const { rows } = await pool.query(
-      `SELECT code, name, pack_slug, is_postal_bank, status, metadata
+      `SELECT code, name, pack_slug, institution_type, status, metadata
        FROM institutions
        WHERE org_id = $1 AND code = $2 AND deleted_at IS NULL`,
       [PLATFORM_OPERATOR_ORG_ID, code],
@@ -56,9 +57,11 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('institution-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  app.enableCors();
+  app.enableCors(corsOptions());
+  app.use(createTenantMiddleware());
   await app.listen(3002, '0.0.0.0');
-  console.log('host-bank-service listening on 3002');
+  console.log('institution-service listening on 3002');
 }
 bootstrap();

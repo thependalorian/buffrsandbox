@@ -1,3 +1,4 @@
+import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
@@ -271,10 +272,11 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('nps-roadmap-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  app.enableCors();
+  app.enableCors(corsOptions());
   await app.listen(PORT, '0.0.0.0');
   console.log(`${SERVICE_NAME} listening on ${PORT}`);
 }

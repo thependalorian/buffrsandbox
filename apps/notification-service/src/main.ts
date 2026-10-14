@@ -1,6 +1,7 @@
+import { corsOptions, createTenantMiddleware, enforceBootGuard, roleViolation } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Post, Body, Headers, Module } from '@nestjs/common';
+import { Controller, Get, Post, Body, Headers, Module, ForbiddenException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 
@@ -24,7 +25,11 @@ class AppController {
   async send(
     @Body() body: { channel: string; template: string; to: string; subject?: string; payload?: Record<string, unknown> },
     @Headers('x-org-id') orgId?: string,
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
   ) {
+    // Sending is a platform operator action, never open to a tenant session.
+    const denied = roleViolation(headers, ['PLATFORM_ADMIN']);
+    if (denied) throw new ForbiddenException(denied);
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
 
@@ -76,8 +81,10 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('notification-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  app.enableCors();
+  app.enableCors(corsOptions());
+  app.use(createTenantMiddleware());
   await app.listen(3013, '0.0.0.0');
   console.log('notification-service listening on 3013');
 }

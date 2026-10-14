@@ -1,3 +1,4 @@
+import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
@@ -49,6 +50,79 @@ class AppController {
     );
     if (rows.length === 0) return { error: 'mou_not_found' };
     return rows[0];
+  }
+
+  /** Commitments under one MoU with implementation measured per MoU (CRAN ISBP 2023-2026 KPI:
+   *  "Percentage implementation of MoUs in areas of collaboration - to be measured per MoU").
+   *  Statuses come from type_definition regulator_mou_commitment_status (0080). */
+  @Get('mous/:id/implementation')
+  async mouImplementation(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const mou = await pool.query(
+      `SELECT id, title, regulator_a_code, regulator_b_code FROM regulator_mou
+       WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      [id, org],
+    );
+    if (mou.rowCount === 0) return { error: 'mou_not_found' };
+    const { rows } = await pool.query(
+      `SELECT c.id, c.topic_code, c.description, c.lead_regulator_code, c.status, c.evidence_reference, c.updated_at,
+              COALESCE((td.metadata->>'counts_toward_total')::boolean, true) AS counts,
+              COALESCE((td.metadata->>'implemented')::boolean, false) AS implemented
+       FROM regulator_mou_commitments c
+       LEFT JOIN type_definition td ON td.domain = 'regulator_mou_commitment_status' AND td.code = c.status
+       WHERE c.mou_id = $1 AND c.org_id = $2 AND c.deleted_at IS NULL
+       ORDER BY c.topic_code`,
+      [id, org],
+    );
+    const counted = rows.filter((r) => r.counts);
+    const done = counted.filter((r) => r.implemented).length;
+    return {
+      mou: mou.rows[0],
+      commitments: rows.map(({ counts, implemented, ...r }) => r),
+      implementation_percent: counted.length > 0 ? Math.round((done / counted.length) * 1000) / 10 : null,
+      implemented_count: done,
+      counted_total: counted.length,
+      measure_source: 'CRAN Integrated Strategic Business Plan 2023-2026, strategic performance measures (MoU implementation, measured per MoU)',
+      note: 'Recorded status only. NOT_STARTED means not yet recorded here, not a statement about real-world progress.',
+    };
+  }
+
+  @Post('mou-commitments/:commitmentId/status')
+  async setCommitmentStatus(
+    @Param('commitmentId') commitmentId: string,
+    @Body() body: { status: string; reason?: string; evidence_reference?: string },
+    @Headers('x-org-id') orgId?: string,
+    @Headers('x-user-id') userId?: string,
+  ) {
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const valid = await pool.query(
+      `SELECT code FROM type_definition WHERE domain = 'regulator_mou_commitment_status' AND active = true ORDER BY sort_order`,
+    );
+    const codes = valid.rows.map((r) => r.code as string);
+    if (!codes.includes(body?.status)) return { error: 'invalid_status', valid: codes };
+    if (body.status === 'IMPLEMENTED' && !body.evidence_reference) {
+      return { error: 'evidence_reference_required_for_implemented' };
+    }
+    const current = await pool.query(
+      `SELECT status FROM regulator_mou_commitments WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      [commitmentId, org],
+    );
+    if (current.rowCount === 0) return { error: 'commitment_not_found' };
+    await pool.query(
+      `INSERT INTO regulator_mou_commitment_status_log
+         (status_log_id, org_id, commitment_id, old_status, new_status, reason, evidence_reference, changed_by_user_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [randomUUID(), org, commitmentId, current.rows[0].status, body.status, body.reason || null, body.evidence_reference || null, userId || null],
+    );
+    await pool.query(
+      `UPDATE regulator_mou_commitments
+       SET status = $1, evidence_reference = COALESCE($2, evidence_reference), updated_at = now()
+       WHERE id = $3`,
+      [body.status, body.evidence_reference || null, commitmentId],
+    );
+    return { id: commitmentId, status: body.status };
   }
 
   @Get('directives')
@@ -360,7 +434,7 @@ class AppController {
         JSON.stringify({ ...(body.metadata || {}), note: 'operational_stp_not_psd8' }),
       ],
     );
-    return { id, note: 'STP is operational attestation — not PSD-8' };
+    return { id, note: 'STP is an operational attestation, not PSD-8.' };
   }
 
   @Get('fmi/pfmi-assessments')
@@ -521,8 +595,9 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('regulator-workflow-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  app.enableCors();
+  app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   await app.listen(3003, '0.0.0.0');
   console.log('regulator-workflow-service listening on 3003');

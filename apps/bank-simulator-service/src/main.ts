@@ -1,3 +1,4 @@
+import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Query, Headers, Module, Res } from '@nestjs/common';
@@ -6,7 +7,6 @@ import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
-import { publishEvent } from '@buffrsandbox/events';
 
 const SERVICE_NAME = 'bank-simulator-service';
 
@@ -23,33 +23,6 @@ function normalizeName(value: string): string {
 type FaultScenario = { code: string; http_status: number; message: string };
 
 const UPSTREAM_NOTIFICATIONS = process.env.UPSTREAM_NOTIFICATIONS || 'http://127.0.0.1:3013';
-
-/**
- * Publishes to Redis instead of writing gamification tables directly — this
- * service does not own `gamification.hackathon_team_fault_coverage` or
- * `gamification.hackathon_badges` (hackathon-team-service does, since it
- * already owns `hackathon_teams`). An earlier version of this function wrote
- * those tables inline, a table-ownership violation of the standing
- * unbundle/decouple rule (docs/service-boundaries.md). Recorded only when the
- * caller identifies itself as a hackathon team via `x-hackathon-team-id`
- * (documented for hackathon participants integrating against the reference
- * bank) — this service has no other way to know a call belongs to a
- * hackathon team's integration test.
- *
- * "passed" here means the fault scenario was successfully triggered and its
- * response observed by the caller — the only signal bank-simulator-service can
- * actually attest to. It is NOT a claim that the caller's own error-handling code
- * is correct (this service cannot see the caller's code); that stronger claim
- * would need the caller to separately report a result, which doesn't exist yet.
- */
-async function recordHackathonFaultCoverage(teamId: string | undefined, institution: string, errorBehavior: string) {
-  if (!teamId) return;
-  await publishEvent('hackathon.fault_scenario.fired', {
-    team_id: teamId,
-    institution,
-    error_behavior: errorBehavior,
-  });
-}
 
 /** V146/docs/prd.md gap #2 — push the assigned case officer the moment a
  *  fault-injection scenario actually fires, instead of leaving it for a later Deck
@@ -114,7 +87,7 @@ function matchPayeeName(
 }
 
 @Controller()
-class AppController {
+export class AppController {
   @Get('health')
   health() {
     return { status: 'ok', service: 'bank-simulator-service', port: 3005 };
@@ -366,7 +339,6 @@ class AppController {
     @Param('accountId') accountId: string,
     @Headers('x-org-id') orgId?: string,
     @Headers('x-fault-scenario') faultScenarioHeader?: string,
-    @Headers('x-hackathon-team-id') hackathonTeamId?: string,
     @Res() res?: Response,
   ) {
     const pool = getPool();
@@ -374,7 +346,6 @@ class AppController {
     const requestFault = await resolveRequestFaultScenario(faultScenarioHeader);
     if (requestFault) {
       await notifyFaultFired(org, institution, accountId, requestFault.code);
-      await recordHackathonFaultCoverage(hackathonTeamId, institution, requestFault.code);
       res!.status(requestFault.http_status).json({ error: requestFault.code, message: requestFault.message, scope: 'per_request' });
       return;
     }
@@ -394,7 +365,6 @@ class AppController {
     const fault = account.rows[0];
     if (fault.error_behavior) {
       await notifyFaultFired(org, institution, accountId, fault.error_behavior);
-      await recordHackathonFaultCoverage(hackathonTeamId, institution, fault.error_behavior);
       res!.status(fault.error_http_status || 500).json({
         error: fault.error_behavior,
         message: fault.error_message,
@@ -544,7 +514,6 @@ class AppController {
     },
     @Headers('x-org-id') orgId?: string,
     @Headers('x-fault-scenario') faultScenarioHeader?: string,
-    @Headers('x-hackathon-team-id') hackathonTeamId?: string,
     @Res() res?: Response,
   ) {
     const pool = getPool();
@@ -565,7 +534,6 @@ class AppController {
     const requestFault = await resolveRequestFaultScenario(faultScenarioHeader);
     if (requestFault) {
       await notifyFaultFired(org, institution, body.account_id, requestFault.code);
-      await recordHackathonFaultCoverage(hackathonTeamId, institution, requestFault.code);
       res!.status(requestFault.http_status).json({ error: requestFault.code, message: requestFault.message, scope: 'per_request' });
       return;
     }
@@ -610,7 +578,6 @@ class AppController {
       if (row.error_behavior) {
         await client.query('ROLLBACK');
         await notifyFaultFired(org, institution, body.account_id, row.error_behavior);
-        await recordHackathonFaultCoverage(hackathonTeamId, institution, row.error_behavior);
         res!.status(row.error_http_status || 500).json({
           error: row.error_behavior,
           message: row.error_message,
@@ -712,11 +679,16 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
+  enforceBootGuard('bank-simulator-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  app.enableCors();
+  app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME, { institutionFromPath: true }));
   await app.listen(3005, '0.0.0.0');
   console.log('bank-simulator-service listening on 3005');
 }
-bootstrap();
+// Skip under the test runner — importing this module for unit tests must not
+// also start a live HTTP server.
+if (!process.env.VITEST) {
+  bootstrap();
+}
