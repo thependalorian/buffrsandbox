@@ -331,14 +331,19 @@ class AppController {
     return { id: moved.id, status: moved.to };
   }
 
-  /** Published findings are the only ones any signed-in user of the organisation can read. */
+  /**
+   * Published findings are the only ones a signed-in user can read. A published finding is public
+   * (docs/DATABASE.md data classification): the platform operator's published findings are visible
+   * to every signed-in organisation, and another organisation's published findings only to itself.
+   * Review notes and reviewer identity are never returned here.
+   */
   @Get('findings/published')
   async published(@Headers('x-org-id') orgId?: string) {
     const { rows } = await getPool().query(
       `SELECT id, run_id, finding_class, title, summary, citations, published_at
-       FROM buffr_reglens_findings WHERE org_id = $1 AND status = 'PUBLISHED' AND deleted_at IS NULL
+       FROM buffr_reglens_findings WHERE org_id IN ($1, $2) AND status = 'PUBLISHED' AND deleted_at IS NULL
        ORDER BY published_at DESC LIMIT 100`,
-      [orgId || PLATFORM_OPERATOR_ORG_ID],
+      [orgId || PLATFORM_OPERATOR_ORG_ID, PLATFORM_OPERATOR_ORG_ID],
     );
     return { findings: rows };
   }

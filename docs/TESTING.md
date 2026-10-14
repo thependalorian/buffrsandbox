@@ -14,7 +14,7 @@ A requirement is done only when a test, scan, query or probe proves it. "Looks g
 
 | Command | What it proves |
 |---|---|
-| `npm run test` (`turbo run test`) | Unit and integration tests in every workspace; `pretest` provisions the database (`scripts/provision-test-db.sh`) and applies pending migrations. Floor: the passing count only grows (89 on 2026-10-14, 0 skipped) |
+| `npm run test` (`turbo run test`) | Unit and integration tests in every workspace; `pretest` provisions the database (`scripts/provision-test-db.sh`) and applies pending migrations. Floor: the passing count only grows (143 on 2026-10-14 across 9 workspaces, 0 skipped) |
 | `npm run ci:static` | Static gates (see SECURITY.md section 4) |
 | `npm run sweep:routes` | Starts 44 services, sends every non-health route a no-credentials and a forged-role request, expects refusal |
 | `bash scripts/service-auth-smoke.sh` | Gateway, identity-service and audit-service refusal and token checks (48 of 48) |
@@ -25,7 +25,7 @@ A requirement is done only when a test, scan, query or probe proves it. "Looks g
 ## 2. Test layers
 
 1. **Unit** (vitest): pure logic (boot guard, MFA, policy rules, liquidity, key wrapping).
-2. **Integration**: services against a real Postgres (Neon dev project or Docker); no mocks of the database.
+2. **Integration**: services against a real Postgres (Neon dev project or Docker); no mocks of the database. Tests that start services use `Stack` from `@buffrsandbox/test-support`, which picks free ports and waits for health with a deadline (`waitForService`); no fixed ports, no sleeps.
 3. **Security-property**: wrong tenant, wrong role, correct role with a real session; MFA rejection for privileged sessions; audit immutability (application role cannot UPDATE or DELETE log tables); egress deny by default.
 4. **Conformance**: `packages/db/src/conformance.test.ts` ratchets the `conformance_*` view counts against `packages/db/conformance-baseline.json`; a count may fall, never rise.
 5. **Contract**: every route in the inventory has an OpenAPI entry and a test of its documented statuses (target; 0 of 399 today).

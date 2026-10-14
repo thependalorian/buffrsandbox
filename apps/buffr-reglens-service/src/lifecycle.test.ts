@@ -13,10 +13,10 @@ import { Fixtures, NIL, Stack, type TestUser } from '../../../packages/test-supp
 const ROOT = join(process.cwd(), '../..');
 const SERVICE_TOKEN = `test-${randomBytes(16).toString('hex')}`;
 const pool = getPool();
-const stack = new Stack(ROOT, [{ name: 'identity-service', port: 3001 }, { name: 'buffr-reglens-service', port: 3021 }], {
+const stack = new Stack(ROOT, [{ name: 'identity-service' }, { name: 'buffr-reglens-service' }], {
   MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
   SANDBOX_SERVICE_TOKEN: SERVICE_TOKEN,
-  UPSTREAM_IDENTITY: 'http://127.0.0.1:3001',
+  UPSTREAM_IDENTITY: 'http://127.0.0.1:{identity-service}',
 });
 const fx = new Fixtures(pool, stack);
 const R = 'buffr-reglens-service';

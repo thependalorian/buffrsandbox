@@ -33,7 +33,8 @@
     "db:target:measure-current": "node scripts/measure-target-views-on-current.mjs",
     "audit:architecture": "node scripts/architecture-inventory.mjs",
     "test": "turbo run test",
-    "docs:check": "node scripts/doc-canon-check.mjs"
+    "docs:check": "node scripts/doc-canon-check.mjs",
+    "pre:implementation": "node scripts/pre-implementation-gate.mjs"
   },
   "devDependencies": {
     "jscpd": "4.0.5",

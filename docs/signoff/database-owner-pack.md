@@ -143,22 +143,49 @@ Every stateful table has `<table>_status_log` created in the same change; logs a
 
 M0 sign-off; M1 additive (43 new tables, 14 views, domains); M2 integrity (exceptions, 30 index rebuilds, 54 actor foreign keys); M3 renames and merges; M4 UUID keys; M5 retire; M6 layout move. Gates and checks: `docs/DATABASE.md`.
 
-## 11. Sign-off questions
+## 11. Key numbers
+
+| Item | Value |
+|---|---:|
+| Target tables (`db/target/full-schema.sql`) | 251 |
+| Current tables (live, canonical for mapping) | 217 |
+| Mapped | 217 |
+| Unmapped | 0 |
+| Conformance views on the target | 25, all 0 |
+| Structural checks on the target | 7, all 0 |
+
+Open conformance deltas on the **current** schema (closed by phases M1 and M2, not by this sign-off): `missing_org_id` 2 (`users`, `sessions`), `unconstrained_reference_columns` 55, `machine_decisions` 1 (`policy_evaluations`), `operational_table_without_tenant_index` 40.
+
+Schema risks:
+- The data-dependent views are zero on an empty schema by construction; they prove structure, not data behaviour, until M1 tables hold rows.
+- Converting keys to UUID (M4) rewrites every key and foreign key; non-UUID text in polymorphic `*_id` columns would fail the conversion and must be checked first.
+- 54 new actor foreign keys (M2) can fail on orphan rows; each is preceded by a zero-orphan check.
+- Merges (access grants, consent records, rail participants) change the owning services' code; the old names stay as read-only views for one release.
+- Column comments and the table-domain register are derived by rule and unreviewed (G-027).
+- RegLens publication model: the `findings/published` read is visible to every signed-in organisation for the platform operator's published findings (DEC-16); confirm in question 6.
+
+## 12. Sign-off questions
 
 Answer Approve, Approve with change (state it) or Reject.
 
 | # | Question | Answer |
 |---|---|---|
-| 1 | Approve the one-table `geo_units` model (REGION and CONSTITUENCY as `unit_type_code`)? | |
-| 2 | Approve global identity and session tables without `org_id` (D-03)? | |
-| 3 | Approve UUID-only cross-service references in the named cases (`nprs_identity_records.synthetic_party_id`, `ais_access_events.consent_id`, `consent_records.oauth_client_id`, polymorphic `subject_id` columns)? | |
-| 4 | Approve track assignment as a regulator-only event model (`track_assignment_events`, only a REGULATOR organisation, instrument cited)? | |
-| 5 | Approve the RegLens publication event model (`reglens_review_events` then `reglens_publication_events`, same named approver, MFA recorded)? | |
-| 6 | Approve the proof-of-life simulation domain (template hash only)? | |
-| 7 | Approve the NPRS and NSA simulation domain (section 6)? | |
-| 8 | Approve the target layout move (phase M6, gap G-025), and the app and package renames in `docs/ARCHITECTURE.md`? | |
-| 9 | One `web` app (D-08, recommended) or split into three consoles? | |
-| 10 | Approve D-09 (rail participants), D-10 (synthetic parties) and D-11 (principals by type)? | |
-| 11 | Approve phase M4 (UUID keys) as a separate gated step? | |
+| 1 | Approve `db/target/full-schema.sql` as the target database baseline? | |
+| 2 | Confirm the target schema mode is full DDL composed from the current schema plus the designed tables, not only a spine? | |
+| 3 | Approve global `users` and `sessions` tables without `org_id`, with tenant resolution through access grants and organisation membership (D-03)? | |
+| 4 | Approve UUID cross-service references where the cross-service reference policy names them (`nprs_identity_records.synthetic_party_id`, `ais_access_events.consent_id`, `consent_records.oauth_client_id`, polymorphic `subject_id` columns)? | |
+| 5 | Approve the track assignment event model, where only a regulator organisation writes the track (`track_assignment_events`)? | |
+| 6 | Approve the RegLens finding lifecycle and publication model (`reglens_review_events`, `reglens_publication_events`, same named approver, MFA recorded, published findings readable per DEC-16)? | |
+| 7 | Approve the proof-of-life simulation domain (template hash only)? | |
+| 8 | Approve the NPRS simulator domain (identity states, match and death-signal events)? | |
+| 9 | Approve the NSA simulator and geography and census reference domain? | |
+| 10 | Approve the one-table `geo_units` model (REGION and CONSTITUENCY as `unit_type_code`)? | |
+| 11 | One `web` app (D-08, recommended) or split into participant, regulator and ops consoles? | |
+| 12 | Approve the `consent-service` name and migration away from `consent-manager-service`, with consents merged into `consent_records` (D-01)? | |
+| 13 | Approve the file name `full-schema.sql` (DEC-09)? | |
+| 14 | Approve migration phases M1 and M2 as the next step? | |
+| 15 | Name the Database owner who signs this pack. | |
+
+Also decide D-09 (rail participants), D-10 (synthetic parties), D-11 (principals by type) and D-05 (UUID keys as a separate gated phase M4).
 
 Signed: ______________________  Database owner   Date: ____________  Result recorded in G-024 evidence by: ____________

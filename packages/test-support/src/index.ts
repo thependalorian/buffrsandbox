@@ -1,9 +1,12 @@
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
-import { createConnection } from 'node:net';
+import { createConnection, createServer } from 'node:net';
 import { join } from 'node:path';
 import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
 import { totpCode, totpStep } from '@buffrsandbox/auth';
 import type { getPool } from '@buffrsandbox/db';
+import { waitForService } from './wait-for-service';
+
+export { waitForService };
 
 /**
  * Helpers for integration tests that run real services against the dev database.
@@ -12,7 +15,8 @@ import type { getPool } from '@buffrsandbox/db';
  * `retire`. Nothing here weakens a service: tests exercise the same code as production.
  */
 export const NIL = '00000000-0000-4000-8000-000000000000';
-export type ServiceSpec = { name: string; port: number };
+/** A service to start. Without a port, a free one is chosen when the stack starts. */
+export type ServiceSpec = { name: string; port?: number };
 export type Res = { status: number; json: any };
 type Pool = ReturnType<typeof getPool>;
 
@@ -30,35 +34,60 @@ function freePort(port: number): void {
   try { execFileSync('sh', ['-c', `lsof -ti tcp:${port} -sTCP:LISTEN | xargs kill 2>/dev/null; true`]); } catch { /* already free */ }
 }
 
+/** Ask the operating system for a free TCP port. */
+function freeEphemeralPort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const srv = createServer();
+    srv.once('error', reject);
+    srv.listen(0, '127.0.0.1', () => {
+      const addr = srv.address();
+      srv.close(() => (addr && typeof addr === 'object' ? resolve(addr.port) : reject(new Error('no port'))));
+    });
+  });
+}
+
 export class Stack {
   private children = new Map<string, ChildProcess>();
-  /** @param root repository root. @param env extra environment for every service. */
+  private ports = new Map<string, number>();
+  /**
+   * @param root repository root.
+   * @param env extra environment for every service. A value may contain `{service-name}`, replaced by that
+   *        service's port when the stack starts, so services find each other without fixed ports.
+   */
   constructor(private root: string, private specs: ServiceSpec[], private env: Record<string, string>) {}
 
   port(name: string): number {
-    const s = this.specs.find((x) => x.name === name);
-    if (!s) throw new Error(`unknown service ${name}`);
-    return s.port;
+    const p = this.ports.get(name);
+    if (p === undefined) throw new Error(`service ${name} has no port; call start() first or check the name`);
+    return p;
+  }
+
+  private resolvedEnv(): Record<string, string> {
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(this.env)) out[k] = v.replace(/\{([a-z0-9-]+)\}/g, (_m, n: string) => String(this.port(n)));
+    return out;
   }
 
   private spawnOne(spec: ServiceSpec): void {
-    const env: Record<string, string | undefined> = { ...process.env, ...this.env };
+    const env: Record<string, string | undefined> = { ...process.env, ...this.resolvedEnv(), PORT: String(this.port(spec.name)) };
     delete env.SANDBOX_ALLOW_HEADER_TRUST;
     delete env.NODE_ENV;
-    this.children.set(spec.name, spawn('npx', ['tsx', 'src/main.ts'], { cwd: join(this.root, 'apps', spec.name), env: env as NodeJS.ProcessEnv, stdio: 'ignore' }));
+    const child = spawn('npx', ['tsx', 'src/main.ts'], { cwd: join(this.root, 'apps', spec.name), env: env as NodeJS.ProcessEnv, stdio: 'ignore' });
+    this.children.set(spec.name, child);
   }
 
-  private async waitUp(spec: ServiceSpec): Promise<void> {
-    for (let i = 0; i < 90; i++) {
-      if (await fetch(`http://127.0.0.1:${spec.port}/health`).then(() => true, () => false)) return;
-      await sleep(1000);
-    }
-    throw new Error(`${spec.name} did not start on ${spec.port}`);
+  private waitUp(spec: ServiceSpec): Promise<void> {
+    const child = this.children.get(spec.name)!;
+    return waitForService(spec.name, `http://127.0.0.1:${this.port(spec.name)}/health`, {
+      exited: () => (child.exitCode !== null ? `exit code ${child.exitCode}` : child.signalCode ? `signal ${child.signalCode}` : null),
+    });
   }
 
   async start(): Promise<void> {
     for (const s of this.specs) {
-      if (await portBusy(s.port)) throw new Error(`port ${s.port} (${s.name}) is already in use; stop it and re-run`);
+      const port = s.port ?? (await freeEphemeralPort());
+      if (s.port && (await portBusy(s.port))) throw new Error(`port ${s.port} (${s.name}) is already in use; stop it and re-run`);
+      this.ports.set(s.name, port);
     }
     for (const s of this.specs) this.spawnOne(s);
     for (const s of this.specs) await this.waitUp(s);
@@ -68,15 +97,15 @@ export class Stack {
   async restart(name: string): Promise<void> {
     const spec = this.specs.find((x) => x.name === name)!;
     this.children.get(name)?.kill();
-    freePort(spec.port);
-    for (let i = 0; i < 30 && (await portBusy(spec.port)); i++) await sleep(500);
+    freePort(this.port(name));
+    for (let i = 0; i < 30 && (await portBusy(this.port(name))); i++) await sleep(500);
     this.spawnOne(spec);
     await this.waitUp(spec);
   }
 
   stop(): void {
     for (const c of this.children.values()) c.kill();
-    for (const s of this.specs) freePort(s.port);
+    for (const s of this.specs) if (this.ports.has(s.name)) freePort(this.port(s.name));
   }
 
   async call(service: string, method: string, path: string, opts: { token?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<Res> {
