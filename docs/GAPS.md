@@ -13,4 +13,4 @@ Index only. The gap state lives in one place: `docs/gaps/gap-register.md` (32 ro
 - Allowed status values: OPEN, IN_PROGRESS, BLOCKED_OWNER, BLOCKED_EXTERNAL, CLOSED_VERIFIED. A gap closes only with a dated passing check in its Evidence cell.
 - New findings take the next free id; ids are never renumbered.
 - Owner roles: `docs/owners.md`. Requirement-to-check map: `docs/requirement-check-map.md`.
-- Gaps most relevant to this documentation set: G-024 (target database sign-off), G-025 (layout move), G-023 (NPRS and NSA), G-026 (renames), G-027 (register review), G-029 (audit review), G-031 (audit-failure behaviour), G-032 (canon review).
+- Gaps most relevant to this documentation set: G-024 (target database sign-off), G-025 (layout move), G-023 (NPRS and NSA), G-026 (renames), G-027 (register review), G-029 (audit review), G-032 (canon review).

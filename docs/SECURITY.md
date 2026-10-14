@@ -19,11 +19,11 @@ State only what evidence supports. "Implemented" means a passing check exists an
 | Family | Buffr Sandbox application | State (2026-10-14) | Evidence |
 |---|---|---|---|
 | Authentication [4.1-4.3] | Opaque hashed session tokens, TOTP MFA, step-up for regulator decisions, API keys with expiry policy | MFA and decision gate built (commit fe04f31); rejection test still open | G-017 OPEN, `packages/auth` |
-| Authorisation and tenancy [4.4] | `org_id` on every operational table and query; role gates; per-route classification | Built; 696 of 696 route refusals | G-007, G-015, G-021 |
+| Authorisation and tenancy [4.4] | `org_id` on every operational table and query; role gates; per-route classification | Built; 698 of 698 route refusals; `guard:tenant-lookup` fails any id-only tenant lookup that is not allow-listed with a reason (`docs/security/tenant-lookup-allowlist.json`) and any bare service-to-service `fetch`; accreditation decisions need a named CRAN user | G-007, G-015, G-021 |
 | Header trust, CORS, boot [4.9] | Header trust only if `SANDBOX_ALLOW_HEADER_TRUST` is exactly `true`; `enforceBootGuard` in 46 services refuses insecure production boot (header trust, wildcard CORS, missing DB URL or `sslmode`, missing secrets) | Closed | G-006, G-016 |
-| Audit [4.5] | Append-only `audit_events` with signature chain; writes need `SANDBOX_SERVICE_TOKEN`; reads need a tenant session | Closed for writes; best-effort audit in some services | G-019, G-031 |
+| Audit [4.5] | Append-only `audit_events` with signature chain; writes need `SANDBOX_SERVICE_TOKEN`; reads need a tenant session | Closed: writes need the service token and a failed audit write fails the action (`packages/audit`) | G-019, G-031 |
 | Encryption and keys [4.6] | `key-management-service` wraps data keys and logs every use; TLS database URL required in production | Built | `managed_key*` tables |
-| Secrets [4.7] | No secret in code; `.env.local` gitignored; pattern scan in CI | Pattern scan clean; entropy scan missing | G-028 |
+| Secrets [4.7] | No secret in code; `.env.local` gitignored; pattern scan in CI | Pattern and entropy scans clean (`scripts/entropy-scan.mjs`, run by `guard:secrets`) | G-028 |
 | Abuse controls [4.8] | Gateway rate limits | Not built | API.md section 5 |
 | Money paths [4.10] | NUMERIC(15,2) with currency, double-entry ledger, reversal rows, reconciliation | Built in ledger and rails; target checks in DATABASE.md | DATABASE.md |
 | Delivery [4.11-4.12] | Exact pins, committed lockfile, 7-day cool-down, `ignore-scripts`, IOC hook, `guard:security` | Built | `docs/security-setup.md` |

@@ -14,7 +14,7 @@ A requirement is done only when a test, scan, query or probe proves it. "Looks g
 
 | Command | What it proves |
 |---|---|
-| `npm run test` (`turbo run test`) | Unit and integration tests in every workspace; `pretest` provisions the database (`scripts/provision-test-db.sh`) and applies pending migrations. Floor: the passing count only grows (166 on 2026-10-14 across 11 workspaces, 0 skipped) |
+| `npm run test` (`turbo run test`) | Unit and integration tests in every workspace; `pretest` provisions the database (`scripts/provision-test-db.sh`) and applies pending migrations. Floor: the passing count only grows (197 on 2026-10-14 across 15 workspaces, 0 skipped) |
 | `npm run ci:static` | Static gates (see SECURITY.md section 4) |
 | `npm run sweep:routes` | Starts 44 services, sends every non-health route a no-credentials and a forged-role request, expects refusal |
 | `bash scripts/service-auth-smoke.sh` | Gateway, identity-service and audit-service refusal and token checks (48 of 48) |
@@ -37,4 +37,4 @@ A change is done when: the matching canonical doc is updated; tests for the new 
 
 ## 4. Known gaps
 
-Live-session tests for tenant and role isolation on every service (G-015), MFA rejection test (G-017), audit-immutability grant test (needs the application role from `db/target/grants.sql`), egress probe, accessibility run (G-004), national simulation suite (G-018).
+Live-session tests for tenant and role isolation on every service (G-015), audit-immutability grant test (needs the application role from `db/target/grants.sql`), egress probe, accessibility run (G-004), national simulation suite (G-018).
