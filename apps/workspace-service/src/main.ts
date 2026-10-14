@@ -21,7 +21,7 @@ import { createTenantMiddleware, requirePlatformAdmin, metricFromRow, quotaState
 // Docker's port-publishing path entirely, which is incompatible with giving
 // each session a reachable endpoint_url — see the workspace-compute network
 // comment in docker-compose.yml). Multi-node/K8s-namespace orchestration is
-// a separate infrastructure decision, tracked in docs/design-system.md
+// a separate infrastructure decision, tracked in docs/DESIGN_SYSTEM.md
 // Section 8, not something this single-host Docker implementation needs to
 // solve to be a complete, working feature.
 const CODE_SERVER_IMAGE = 'codercom/code-server:4.136.2';

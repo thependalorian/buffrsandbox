@@ -31,7 +31,7 @@ export function Tabs({
   onChange,
 }: {
   // `notAvailable` renders a small dot next to the label so a user isn't
-  // surprised only after clicking in (docs/design-system.md Section 6
+  // surprised only after clicking in (docs/DESIGN_SYSTEM.md Section 6
   // reconciliation) -- used by WorkspaceShell's VDI/IDE/Notebook/Console
   // tabs, never by Playground since it's real.
   items: Array<{ id: string; label: string; notAvailable?: boolean }>;
@@ -350,12 +350,12 @@ export type KpiItem = {
   };
 };
 
-// --- Workspace compute shell (docs/design-system.md Section 2.2a) ---
+// --- Workspace compute shell (docs/DESIGN_SYSTEM.md Section 2.2a) ---
 // Four tab-switched modes inside one workspace: IDE, Notebook, Console,
 // Playground. Playground is the priority build -- it tests real, already-
 // shipped sandbox endpoints (AIS/PIS/CoF/CoP/NAMQR) without depending on the
 // unresolved workspace-service compute-provisioning gap (endpoint_url is
-// still a placeholder string -- see docs/prd.md). IDE/Notebook/Console render
+// still a placeholder string -- see docs/PRD.md). IDE/Notebook/Console render
 // an honest "not yet available" state until real per-workspace compute
 // exists; they are not faked as working.
 
@@ -393,8 +393,8 @@ export function WorkspaceShell({
   idleTimeoutMinutes?: number;
   lastActiveAt?: string;
 }) {
-  // Tab order is a deliberate decision (docs/design-system.md Section 2.2a):
-  // VDI first/default -- docs/prd.md frames the whole platform as "NayaOne-
+  // Tab order is a deliberate decision (docs/DESIGN_SYSTEM.md Section 2.2a):
+  // VDI first/default -- docs/PRD.md frames the whole platform as "NayaOne-
   // style VDI + regulator Observation Deck + bank open banking sandbox," so
   // the full provisioned test environment is the primary sandbox metaphor,
   // not an afterthought alongside the four more granular, task-specific modes.
@@ -439,7 +439,7 @@ function ComputeNotProvisioned({ mode }: { mode: string }) {
 // VDI: a streamed remote-desktop view of the sandbox's provisioned test
 // environment, inside a bordered "device frame" -- categorically different
 // from the other four modes (a streamed pixel surface, not a content pane).
-// UI-shell-only pending the backend VDI/compute dependency (docs/prd.md) --
+// UI-shell-only pending the backend VDI/compute dependency (docs/PRD.md) --
 // this component never fakes a live stream; it always shows a real
 // connection state.
 export type VdiConnectionState = "provisioning" | "connected" | "disconnected" | "ended";
@@ -516,7 +516,7 @@ export function VdiSessionPane({
 // IDE file tree + code sample below are illustrative only -- they represent
 // what a fintech's real integration code against this sandbox might look
 // like, not files that exist on any real filesystem (no per-workspace
-// compute is provisioned yet -- docs/prd.md). The layout itself is grounded
+// compute is provisioned yet -- docs/PRD.md). The layout itself is grounded
 // in the converging pattern across mainstream Python IDEs/editors (PyCharm,
 // VS Code, Spyder, Atom, Sublime -- see the survey at
 // https://www.netguru.com/blog/top-python-ides): a narrow fixed-width file
@@ -530,7 +530,7 @@ const CODE_EDITOR_FILES = ["client.py", "test_ais.py", "README.md"];
 
 // One realistic, illustrative snippet calling this platform's own AIS
 // endpoint (apps/ais-service's real `GET /accounts` route, reached through
-// the gateway at /ais/accounts -- docs/design-system.md Section 3.5). Each
+// the gateway at /ais/accounts -- docs/DESIGN_SYSTEM.md Section 3.5). Each
 // line is tokenized by hand against the four fixed syntax-role tokens
 // (Section 1.7) -- no syntax-highlighting library is introduced for one
 // static illustrative sample.
@@ -631,7 +631,7 @@ export type NotebookCell = {
   running?: boolean;
   runLabel?: string;
   onRun?: () => void;
-  // Jupyter-style execution count (docs/design-system.md Section 2.2a,
+  // Jupyter-style execution count (docs/DESIGN_SYSTEM.md Section 2.2a,
   // researched against real Jupyter Notebook UI conventions per
   // https://jupyter-notebook.readthedocs.io/en/stable/ui_components.html):
   // undefined = never run ("[ ]:"), a number = the nth successful execution
@@ -672,7 +672,7 @@ export function NotebookCellList({
   // disabled -- no backend anywhere in this stack (including the live /ml
   // usage) supports adding cells to a notebook; this is a structural-preview
   // affordance only, visible so the pane doesn't read as missing a feature,
-  // never a working one (docs/design-system.md Section 1.7/2.2a honesty rule).
+  // never a working one (docs/DESIGN_SYSTEM.md Section 1.7/2.2a honesty rule).
   showAddCell?: boolean;
 }) {
   if (!ready) return <ComputeNotProvisioned mode="Notebook" />;
@@ -775,7 +775,7 @@ const PLAYGROUND_ENDPOINT_GROUPS: Array<{ label: string; prefix: string }> = [
 ];
 
 // Method → semantic token mapping by meaning, not four arbitrary new hues
-// (docs/design-system.md Section 1.7): destructive methods lean
+// (docs/DESIGN_SYSTEM.md Section 1.7): destructive methods lean
 // --buffr-danger-adjacent, safe reads lean --buffr-info-adjacent, POST uses
 // the primary accent.
 function methodTone(method: string): "danger" | "info" | "accent" {
@@ -812,7 +812,7 @@ export function ApiPlaygroundPanel({
   sending?: boolean;
 }) {
   // In-memory last-5-requests strip -- no backend persistence needed
-  // (docs/design-system.md Section 6 reconciliation). Recorded once per
+  // (docs/DESIGN_SYSTEM.md Section 6 reconciliation). Recorded once per
   // completed response, newest first, capped at 5.
   const [history, setHistory] = useState<PlaygroundHistoryEntry[]>([]);
   const lastRecordedResponse = useRef<ApiPlaygroundResponse | undefined>(undefined);

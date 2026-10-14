@@ -1,3 +1,11 @@
+---
+status: reference
+owner: Product owner
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # NamPost — Service Landscape (BIAN-aligned, Buffr Sandbox canon)
 
 **Institution code:** `NAMPOST`  

@@ -69,7 +69,7 @@
   --buffr-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Workspace compute shell (IDE / Notebook / Console) -- a deliberate, scoped
-     exception to console's light/border-forward register (docs/design-system.md
+     exception to console's light/border-forward register (docs/DESIGN_SYSTEM.md
      Section 1.7). Dev-tool surfaces read as credible to engineers specifically
      because they match VS Code / Jupyter / iTerm's dark, monospace convention --
      forcing them into console's institutional light chrome would read as a toy,
@@ -89,7 +89,7 @@
   --workspace-syntax-comment: #6b7280;
   --workspace-syntax-function: #e0af68;
 
-  /* Identity-card artifact preview (apps/web IdentityCardPreview, docs/design-system.md
+  /* Identity-card artifact preview (apps/web IdentityCardPreview, docs/DESIGN_SYSTEM.md
      Section 1.7-style scoped exception): the printed-card FACE is allowed its own
      pastel "physical document" look because it is a framed specimen artifact, not
      console chrome -- see the comment in IdentityCardPreview.tsx. Contained to that

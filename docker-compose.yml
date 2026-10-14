@@ -896,7 +896,7 @@ networks:
   # port binding (endpoint_url) when tried. These containers therefore have
   # outbound internet access, same as the other sandbox services already do.
   # Network-egress isolation is a separate infrastructure decision tracked in
-  # docs/design-system.md Section 8.
+  # docs/DESIGN_SYSTEM.md Section 8.
   workspace-compute: {}
 
 volumes:

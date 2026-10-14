@@ -18,10 +18,10 @@ import {
 import { ResourceCardGrid } from "../../../components/layouts/ResourceCardGrid";
 
 // risk-service (docs/schema.md: risk_alerts, risk_cases) had no console route
-// until this page (docs/design-system.md Section 3.5's orphaned-services
+// until this page (docs/DESIGN_SYSTEM.md Section 3.5's orphaned-services
 // gap). Fraud/AML case queue -- a fleet of live, individually-actionable
 // cases, so this reuses the ResourceCardGrid pattern from /workspaces
-// (docs/design-system.md Section 5's "fleet of live things" row) rather than
+// (docs/DESIGN_SYSTEM.md Section 5's "fleet of live things" row) rather than
 // a bare table.
 
 type RiskCase = {
@@ -163,7 +163,7 @@ export default function RiskPage() {
     setError(null);
     setScreening(r.data as Screening);
   }
-  // Explainability (docs/design-system.md Appendix A3: "can the user tell why
+  // Explainability (docs/DESIGN_SYSTEM.md Appendix A3: "can the user tell why
   // the system flagged something, not just that it did"): risk_alerts carries
   // rule_hits/vector_code/risk_score, but nothing showed it after case
   // creation until this. Fetched on demand per case, not preloaded for every

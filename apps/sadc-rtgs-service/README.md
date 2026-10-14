@@ -14,4 +14,4 @@ simulated 2027-04-01.
 | GET | `/settlements/:id` | Settlement view |
 | GET | `/roadmap` | PSDIR-10 type_definition roadmap |
 
-Not live SADC-RTGS operator. See `docs/design-system.md` §4b.
+Not live SADC-RTGS operator. See `docs/DESIGN_SYSTEM.md` §4b.

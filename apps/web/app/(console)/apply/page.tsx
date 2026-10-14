@@ -83,7 +83,7 @@ export default function ApplyPage() {
             id: {String(result.id)} · track: {String(result.track)}{" "}
             <StatusBadge status={String(result.status || "DRAFT")} />
           </p>
-          {/* Journey handoff (docs/design-system.md Section 4.1): the next
+          {/* Journey handoff (docs/DESIGN_SYSTEM.md Section 4.1): the next
               real step after submitting is tracking this application through
               its stages, which lives on a separate page — send the user
               there directly instead of leaving them to navigate and re-find

@@ -1,3 +1,11 @@
+---
+status: reference
+owner: Product owner
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Bank Windhoek — Service Landscape (BIAN-aligned)
 
 **Institution code:** `BW`  

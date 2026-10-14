@@ -1,6 +1,16 @@
+---
+status: reference
+owner: Platform lead
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Buffr Sandbox
 
 Greenfield TypeScript microservices platform on **sandbox.buffr.ai**.
+
+**Documentation canon:** start with [`docs/AGENTS.md`](docs/AGENTS.md) (rules for contributors and AI agents). The canonical set is `docs/PRD.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API.md`, `UX_FLOWS.md`, `DESIGN_SYSTEM.md`, `SECURITY.md`, `CODE_STYLE.md`, `TESTING.md`, `OPERATIONS.md`, `GOVERNANCE.md`, `IMPLEMENTATION_PLAN.md`, `DECISIONS.md`, `GAPS.md` and `SOURCES.md`. Everything else under `docs/` is generated, audit, reference or history.
 
 
 ## Platform canon (self-contained)
@@ -38,17 +48,17 @@ independent decisions.
 MoU-topic reports; HITL before publish. Workspace `../reglens` is port-source reference
 only — not a separate customer product.
 
-Deeper write-ups: [`docs/prd.md`](docs/prd.md) (including the SupTech and RegTech section),
-[`docs/design-system.md`](docs/design-system.md) §4a for the regulator and tenancy model,
+Deeper write-ups: [`docs/PRD.md`](docs/PRD.md) (including the SupTech and RegTech section),
+[`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) §4a for the regulator and tenancy model,
 [`docs/marketing.md`](docs/marketing.md).
 
-- **Wiebe schema first** — [`docs/schema.md`](docs/schema.md)
+- **Wiebe schema first** — [`docs/DATABASE.md`](docs/DATABASE.md)
 - **Unbundle / decouple** — Distinct domains = separate services + HTTP boundaries +
-  additive SQL; standing rule in [`docs/service-boundaries.md`](docs/service-boundaries.md)
+  additive SQL; standing rule in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
   (open banking consent / AIS / PIS / CoF / CoP; NPS FMI Namclear / NISS /
   IPS / SADC; masterclass B1–B12 card / emoney / channel / economics / ledger / risk /
   dispute / policy / nps-roadmap)
-- FMI docs: [`docs/design-system.md`](docs/design-system.md) §4b (NPS FMI rail rules and the
+- FMI docs: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) §4b (NPS FMI rail rules and the
   B1–B12 backlog). The PSD index comes from `buffr-intelligence/docs/regulatory.md`.
 - **Financial intelligence** — `financial-intelligence-service` (`:3049`, gateway
   `/financial-intelligence`): synthetic sanctions list, suspicious transaction report drafts
@@ -57,7 +67,7 @@ Deeper write-ups: [`docs/prd.md`](docs/prd.md) (including the SupTech and RegTec
   [`docs/institutions/`](docs/institutions/) (not full CBS behaviour)
 - **Brand** — [`brand/logo-buffr-sandbox.png`](brand/logo-buffr-sandbox.png) (canonical; JPEG archived)
 - **Stack** — NestJS 11 microservices (Express 5), Next.js apps, Neon/Postgres, Redis, Docker Compose, PostgREST for `data.*`
-- **Frontend** — marketing `:3101`, product app `:3100`. Route map: [`docs/design-system.md`](docs/design-system.md) §3.5.
+- **Frontend** — marketing `:3101`, product app `:3100`. Route map: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) §3.5.
   Product shell: shared primitives in [`apps/web/components/ui.tsx`](apps/web/components/ui.tsx)
   (PageHeader, Panel, Callout, Steps, Field, FormRow, CodeBlock, Modal, …); tokens in
   [`brand/tokens.css`](brand/tokens.css). Key routes: `/data` (catalog + `/bank/transactions`),

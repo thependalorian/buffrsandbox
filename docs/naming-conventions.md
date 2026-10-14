@@ -1,3 +1,11 @@
+---
+status: reference
+owner: Platform lead
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Naming Conventions — Buffr Sandbox
 
 > This document covers Buffr Sandbox's actual stack as it exists today:
@@ -149,7 +157,7 @@ prefix — do not repeat this pattern without the same stated reasoning (a genui
 one-workflow, multi-service cluster), and never as a shortcut to avoid adding a real
 prefix for a single new service.
 
-Full route list with schema/owning-service annotations: `docs/design-system.md`
+Full route list with schema/owning-service annotations: `docs/DESIGN_SYSTEM.md`
 Section 3.5 (the sitemap-of-record; this file states the *naming rule*, that file
 states the *current route inventory* — don't let the two diverge silently).
 
@@ -233,7 +241,7 @@ reason for TS-side code to use a different casing than the wire format it produc
 |---|---|
 | Datastore connection | `DATABASE_URL` |
 | Inter-service upstream | `UPSTREAM_<SERVICE_SHORT_NAME>` | `UPSTREAM_BANK`, `UPSTREAM_IDENTITY` |
-| Public host (docs only, not yet wired to env) | `*.buffrsandbox.com` per `docs/design-system.md` Section 3.5 |
+| Public host (docs only, not yet wired to env) | `*.buffrsandbox.com` per `docs/DESIGN_SYSTEM.md` Section 3.5 |
 
 ---
 
@@ -245,7 +253,7 @@ reason for TS-side code to use a different casing than the wire format it produc
 | Styles | `apps/web/app/globals.css` imports `brand/tokens.css`; semantic classes (`callout-*`, `step-*`, `code-block`, `modal-*`) |
 | Copy | Persona strings in `apps/web/lib/copy.ts`; platform IDs in `apps/web/lib/platform.ts` |
 | API wire | `apps/web/lib/api.tsx` → gateway `NEXT_PUBLIC_API_URL`; unbundled paths match gateway prefixes (`/bank/*`, `/namqr/*`, `/synthetic/catalog`) |
-| Routes | Canon in `docs/design-system.md` Section 3.5 (formerly `docs/sitemap.md`); marketing lives in `apps/marketing`, not `apps/web` |
+| Routes | Canon in `docs/DESIGN_SYSTEM.md` Section 3.5 (formerly `docs/sitemap.md`); marketing lives in `apps/marketing`, not `apps/web` |
 
 ---
 

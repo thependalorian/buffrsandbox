@@ -5,7 +5,7 @@ import { useApi } from "../../../lib/api";
 import { copy } from "../../../lib/copy";
 import { CredentialsPanel, ErrorBanner, PageHeader, type ApiKeyRow } from "../../../components/ui";
 
-// CredentialsPanel (docs/design-system.md Section 2.3 gap closure) -- wired
+// CredentialsPanel (docs/DESIGN_SYSTEM.md Section 2.3 gap closure) -- wired
 // live against identity-service's real api_keys table via the gateway's
 // /identity prefix (apps/identity-service/src/main.ts's POST/GET /api-keys,
 // POST /api-keys/:id/revoke). No new backend work: those endpoints already

@@ -1,3 +1,11 @@
+---
+status: reference
+owner: Product owner
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Institution service landscapes (Buffr Sandbox)
 
 ## Honest answer
@@ -42,7 +50,7 @@ These landscapes are the **target map** (BIAN-aligned, NamPost-style) plus an ex
 - `GET /bank/:institution/products` — live product mix from seed
 - `GET /bank/:institution/accounts` (+ balances, transactions)
 - `POST /bank/:institution/payments` — synthetic PIS ledger debit (On-us / EnCR / EnDo / INSTANT/NRTC)
-- Clearing/settlement: EnCR/EnDo → `/namclear` → `/niss`; INSTANT → `/ips` → `/niss` (see `docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules))
+- Clearing/settlement: EnCR/EnDo → `/namclear` → `/niss`; INSTANT → `/ips` → `/niss` (see `docs/DESIGN_SYSTEM.md` Section 4b (NPS FMI Rail Representation Rules))
 - `POST /bank/:institution/payee-check` — CoP name match (used by `cop-service`)
 - Gateway `/ais` `/pis` `/cof` `/cop` `/ob` — Namibia OB v1.0 reference roles + sandbox CoP
 - Observation Deck — caps / activity, not CBS supervision

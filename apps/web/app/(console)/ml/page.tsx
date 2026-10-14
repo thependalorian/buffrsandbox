@@ -15,7 +15,7 @@ import {
   type NotebookCell,
 } from "../../../components/ui";
 
-// Rebuilt 2026-09-08 against the real notebook register (docs/design-system.md
+// Rebuilt 2026-09-08 against the real notebook register (docs/DESIGN_SYSTEM.md
 // Section 1.7 / 2.2a): this page previously looked like a plain step wizard
 // with a JSON dump per step -- "bare," not a notebook, even though
 // ml-sandbox-service is genuinely a notebook stand-in. Now it renders as
@@ -224,7 +224,7 @@ export default function MlPage() {
       />
       {error ? <ErrorBanner message={error} /> : null}
 
-      {/* Virtual/Python-environment viewport (docs/design-system.md Section
+      {/* Virtual/Python-environment viewport (docs/DESIGN_SYSTEM.md Section
           1.7): a real device-frame bezel, not a plain content panel -- this
           is meant to look and feel like an actual notebook environment
           window, matching real Jupyter Notebook UI conventions (toolbar +
@@ -245,7 +245,7 @@ export default function MlPage() {
 
       {run ? (
         <>
-          {/* Explainability (docs/design-system.md Appendix A3): the
+          {/* Explainability (docs/DESIGN_SYSTEM.md Appendix A3): the
               prediction alone is not an explanation. This panel is the
               quantitative "why trust this score" evidence, kept visually and
               structurally distinct from the reviewer's qualitative

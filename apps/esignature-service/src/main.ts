@@ -106,7 +106,7 @@ class AppController {
     return { id, status: 'CREATED', signature_level: level };
   }
 
-  // Added for the console's Digital Trust page (docs/design-system.md
+  // Added for the console's Digital Trust page (docs/DESIGN_SYSTEM.md
   // Section 2.3/3.5) -- the other two DigiNam PKI cluster services already
   // had a list endpoint (pki-service's public accreditations database,
   // certificate-service's GET /certificates); this one didn't, so the

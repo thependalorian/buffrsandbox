@@ -1,3 +1,11 @@
+---
+status: reference
+owner: Platform lead
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Component register
 
 Spec section 20.4 lists 27 required primitives. This register records which exist, where they live
@@ -50,6 +58,6 @@ idea today (found by keyword search, confirmed when the component is extracted).
 ## Rules for new components
 
 - One component per capability, named by what it shows, defined in `ui.tsx` or a sibling module.
-- Colours, spacing and type come from the design tokens in `docs/design-system.md`; no hardcoded values.
+- Colours, spacing and type come from the design tokens in `docs/DESIGN_SYSTEM.md`; no hardcoded values.
 - Each component has a loading state, an empty state and an error state where it shows fetched data.
 - A new component is used on at least one real screen in the same change.

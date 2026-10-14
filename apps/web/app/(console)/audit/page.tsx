@@ -16,7 +16,7 @@ import {
   Panel,
 } from "../../../components/ui";
 
-// Real date-range filter + offset pagination (docs/design-system.md Section 6
+// Real date-range filter + offset pagination (docs/DESIGN_SYSTEM.md Section 6
 // Phase 1, closed 2026-09-09) -- researched against common audit-log UI
 // convention (date-range filter alongside event/user/source filters, a
 // paginated table, page size capped at 100) before building. Backend now

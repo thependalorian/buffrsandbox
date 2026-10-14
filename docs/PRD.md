@@ -1,5 +1,38 @@
-# Buffr Sandbox PRD (distilled)
+---
+status: canonical
+owner: Product owner
+last_reviewed: 2026-10-14
+supersedes: docs/prd.md (renamed)
+superseded_by:
+---
 
+# Buffr Sandbox PRD
+
+## Canon summary
+
+**What it is.** One shared national digital sandbox for Namibia: synthetic bank and payment data, a reference open-banking stack, simulated national payment-system rails (Namclear, NISS, IPS, SADC-RTGS), simulated digital public infrastructure (identity, proof of life, population register, geography, consent, PKI, e-signature), governed innovator workspaces, an Observation Deck for supervisors, Buffr RegLens policy-sludge findings with human review, a vendor marketplace, evidence packs and exit evidence.
+
+**Who it serves.** Innovators (`INNOVATOR` organisations), the three supervisors (BoN, NAMFISA, CRAN), banks and institutions, vendors, and platform operators.
+
+**Why.** None of the three supervisors operates digital sandbox infrastructure today; each has process only. Products cross mandates (mobile money, NBFI over SIM, postal banking), so one platform with multi-supervisor review beats three separate builds. Build now; do not wait for any supervisor's digital programme.
+
+**Product pillars, personas, non-goals, dual tracks, MVP and national framework alignment** are the sections below (Personas, Pillars, Dual tracks, Non-goals, MVP scope check, National framework alignment).
+
+**Full target state.** The platform of `docs/ARCHITECTURE.md` on the schema of `docs/DATABASE.md`, with the twelve journeys of `docs/UX_FLOWS.md` passing and the seven national simulation scenarios of `docs/TESTING.md` green.
+
+**Hard constraints.** No auto-licensing (exit is evidence, never a licence). No platform regulator decisions. No RegLens publication without a named human approver. No real personal data (synthetic only). No hackathon features (they belong to Buffr HQ). Participants are innovators; there is no separate fintech persona.
+
+**Acceptance criteria (platform level).**
+1. Every journey in `docs/UX_FLOWS.md` meets its acceptance criteria in an automated test.
+2. Every route is in the OpenAPI inventory with a tested contract; `guard:openapi-coverage` at 100 percent.
+3. `npm run db:target:verify` and the ratcheted conformance counts are zero on the signed target schema.
+4. Tenant, role and session refusal tests pass for every service (`npm run sweep:routes` plus live-session tests).
+5. The seven national simulation scenarios pass under compose.
+6. No gap in HIGH or CRITICAL severity is open without a named owner role and a stated blocker.
+
+**Success metrics (proposed; owner to confirm in `docs/DECISIONS.md`).** Share of journeys with passing acceptance tests; route contract coverage; conformance view counts; test floor (passing count only grows); open CRITICAL and HIGH gaps; time for an innovator to reach a READY workspace and to complete a first AIS and PIS call; number of supervisors that have completed a review on the platform. Targets for the last two need pilot data and are not set here.
+
+---
 
 Product: **buffr sandbox** — NayaOne-style VDI + regulator Observation Deck + bank open banking sandbox.
 
@@ -14,11 +47,11 @@ Product: **buffr sandbox** — NayaOne-style VDI + regulator Observation Deck + 
   card / emoney; channel playbooks; NPS 2030 roadmap ritual).
   Standing rule: `docs/service-boundaries.md`.
   Do not re-merge those processes into a modular monolith.
-- **NPS FMI:** Sandbox rails only — `docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules) + `docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules).
+- **NPS FMI:** Sandbox rails only — `docs/DESIGN_SYSTEM.md` Section 4b (NPS FMI Rail Representation Rules) + `docs/DESIGN_SYSTEM.md` Section 4b (NPS FMI Rail Representation Rules).
   Regulatory SSOT remains `buffr-intelligence/docs/regulatory.md`. Platform doctrine
   companion: workspace `DIGITAL_BANKING_MASTERCLASS_FULL_GUIDE.md` (normative hierarchy,
   rail-aware orchestration, ledger/recon, evidence packs). Masterclass backlog B1–B12
-  status in `docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules) (B1–B12 wired including B9 economics).
+  status in `docs/DESIGN_SYSTEM.md` Section 4b (NPS FMI Rail Representation Rules) (B1–B12 wired including B9 economics).
 - **Supervisors:** **BoN** (payments / FinTech Innovations / PSDs — registry process, no
   digital infra), **NAMFISA** (NBFI seven-stage guidance note — no digital infra), **CRAN**
   (Communications Act 8 of 2009 telecom/broadcast/postal/spectrum; ICT sandbox *planned*
@@ -80,7 +113,7 @@ Platform build does **not** wait for any of the three to adopt Notification form
 Brand: `brand/logo-buffr-sandbox.png` (canonical; JPEG archived). Logo already
 includes `< sandbox >` — UI must not render a second tagline. Tokens in
 `brand/tokens.css` (info/code/skeleton/overlay extensions 2026-08-28). Route map:
-`docs/design-system.md` Section 3.5 (formerly `docs/sitemap.md`). Copy contract: `docs/marketing.md`.
+`docs/DESIGN_SYSTEM.md` Section 3.5 (formerly `docs/sitemap.md`). Copy contract: `docs/marketing.md`.
 
 **Product UI shell (2026-08-28):** Single primitive module
 `apps/web/components/ui.tsx` — PageHeader, Tabs, Panel, StatusBadge, Callout, Steps,
@@ -90,7 +123,7 @@ routes beyond home tiles: `/data` (unbundled catalog + bank txs), `/namqr`, `/dl
 `/ml`, `/tokenisation`, `/economics`, `/nps-roadmap`, `/nps`, `/tpp`.
 
 Auth on the product UI is a demo persona switcher (trusted headers) until
-identity-service IdP lands — see `docs/design-system.md` Section 8 (Group 1).
+identity-service IdP lands — see `docs/DESIGN_SYSTEM.md` Section 8 (Group 1).
 
 ---
 
@@ -321,7 +354,7 @@ in the top-level build plan, not a new roadmap):
    config-driven (per the `type_definition` rule) so a BoN-payments, NAMFISA-NBFI, CRAN
    ICT/postal, or future capital-markets rubric is a seed INSERT, not a schema change.
 6. **Cross-border/GFIN needs regulator-to-regulator tooling, not just schema** — already
-   correctly scoped in `docs/design-system.md` Section 4a (Regulator & Tenancy Model)'s cross-border section
+   correctly scoped in `docs/DESIGN_SYSTEM.md` Section 4a (Regulator & Tenancy Model)'s cross-border section
    (`partner_regulator_code`/`mou_reference` on `gfin_share_records`; API on
    regulator-workflow-service `/regulators/gfin/shares`);
    Africa's GFIN presence is thin (Tunisia's CBDC pilot with Banque de France is the only
@@ -402,7 +435,7 @@ meaningfully predictive of behaviour against a real bank's API later.
 - **NPS FMI** — `namclear-service`, `ips-service`, `niss-service`, `sadc-rtgs-service`,
   plus `card-service` / `emoney-service` / `channel-service` / `nps-roadmap-service`
   (masterclass B3/B4/B8/B12). Migrations `0027`–`0042`. Regulatory artefacts PSD-6/8/9/11/13
-  on regulator-workflow (`docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules)). B9 economics monitor:
+  on regulator-workflow (`docs/DESIGN_SYSTEM.md` Section 4b (NPS FMI Rail Representation Rules)). B9 economics monitor:
   `economics-service` `:3038` (Gazette 8816 / PSD-10 catalogue).
   Sandbox only — never auto-licence.
 - **Institution landscapes** — `docs/institutions/` (five packs + `STANDARDS_CROSSWALK.md`);
@@ -460,13 +493,13 @@ stub data remains. The open gaps are the ones named above: real IDE and VDI comp
 beyond the single-host Docker model, and deeper live telemetry on the Observation Deck.
 They are gaps in depth, not missing services. See `docs/service-boundaries.md` for the
 service splits already done, and
-`docs/design-system.md` Section 8 for the resolved 160-item gap/journey audit backlog (formerly `docs/open-questions.md`, now superseded and deleted).
+`docs/DESIGN_SYSTEM.md` Section 8 for the resolved 160-item gap/journey audit backlog (formerly `docs/open-questions.md`, now superseded and deleted).
 
 ## National framework alignment
 
 The regulator-facing proposal for this platform is `../reglens/reglens/docs/national-sandbox-framework.md` (section 3.1 states the mental model, section 16 is the case study of this platform). This PRD and that framework must agree. Where they differ, fix the one that is wrong against the primary source, not against each other.
 
-Mental model, in one place (detail and rail table: framework section 3.1; display rules: `docs/design-system.md` Section 4b):
+Mental model, in one place (detail and rail table: framework section 3.1; display rules: `docs/DESIGN_SYSTEM.md` Section 4b):
 
 - Five layers: actors; instruments and channels; clearing and switching; settlement and finality; oversight and obligations.
 - Four invariants: accepted is not settled; instant and RTGS settlement is irrevocable and a reversal is a new row; every money movement leaves a reconciliation artefact; cut-offs and cycles use real clock times (Africa/Windhoek).

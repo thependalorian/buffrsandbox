@@ -1,5 +1,5 @@
 {
-  "total": 393,
+  "total": 399,
   "documented": 0,
   "routes": [
     {
@@ -257,7 +257,52 @@
     {
       "service": "buffr-reglens-service",
       "method": "POST",
+      "path": "/findings/:id/archive",
+      "source": "apps/buffr-reglens-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "buffr-reglens-service",
+      "method": "POST",
       "path": "/findings/:id/hitl",
+      "source": "apps/buffr-reglens-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "buffr-reglens-service",
+      "method": "POST",
+      "path": "/findings/:id/publish",
+      "source": "apps/buffr-reglens-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "buffr-reglens-service",
+      "method": "POST",
+      "path": "/findings/:id/revise",
+      "source": "apps/buffr-reglens-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "buffr-reglens-service",
+      "method": "POST",
+      "path": "/findings/:id/validate",
+      "source": "apps/buffr-reglens-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "buffr-reglens-service",
+      "method": "GET",
+      "path": "/findings/published",
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
@@ -276,6 +321,15 @@
       "service": "buffr-reglens-service",
       "method": "GET",
       "path": "/port-map",
+      "source": "apps/buffr-reglens-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "buffr-reglens-service",
+      "method": "POST",
+      "path": "/runs/:id/findings",
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",

@@ -1,3 +1,11 @@
+---
+status: audit
+owner: Platform lead
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Phase 2 starting state (2026-10-14)
 
 Taken before any Phase 2 change. Source for every number: the command named in the row.

@@ -1,3 +1,11 @@
+---
+status: reference
+owner: Platform lead
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # identity-service route classification (gap G-021)
 
 Every identity-service route, what it touches, who may call it, and the test that proves it.

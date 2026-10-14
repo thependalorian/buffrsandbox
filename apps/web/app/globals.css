@@ -156,7 +156,7 @@ a {
   margin-bottom: 0.5rem;
 }
 
-/* Real breadcrumb (docs/design-system.md Section 3.1) -- orientation trail
+/* Real breadcrumb (docs/DESIGN_SYSTEM.md Section 3.1) -- orientation trail
    under the section eyebrow. The eyebrow answers "which group," this
    answers "which page, and how do I get back." */
 .breadcrumb {
@@ -473,7 +473,7 @@ a {
   white-space: pre-wrap;
 }
 
-/* CredentialsPanel (docs/design-system.md Section 2.3) -- the one-time
+/* CredentialsPanel (docs/DESIGN_SYSTEM.md Section 2.3) -- the one-time
    token reveal reuses .code-block's mono treatment plus a danger border to
    signal "this will not be shown again." */
 .credentials-token-reveal {

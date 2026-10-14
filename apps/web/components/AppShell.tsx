@@ -228,7 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const currentGroup = NAV_GROUPS.find((g) =>
     g.links.some((l) => isActive(pathname, l.href)),
   );
-  // Real breadcrumb (docs/design-system.md Section 3.1's long-flagged gap):
+  // Real breadcrumb (docs/DESIGN_SYSTEM.md Section 3.1's long-flagged gap):
   // the section eyebrow already answers "which group" -- this answers "which
   // page, and how do I get back," derived from the same NAV_GROUPS config so
   // it can never drift out of sync with the sidebar (one source of truth,

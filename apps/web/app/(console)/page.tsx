@@ -195,7 +195,7 @@ const TILES: Tile[] = [
 export default function HomePage() {
   const { persona, fetchApi } = useApi();
   const [gatewayOk, setGatewayOk] = useState<boolean | null>(null);
-  // Custom layout (docs/design-system.md Section 5, "dark priority tiles" —
+  // Custom layout (docs/DESIGN_SYSTEM.md Section 5, "dark priority tiles" —
   // Section 1.5 keeps this as this page's own grandfathered choice, not a
   // pattern to repeat elsewhere): reuses the
   // same real /observation/deck/nps fan-out the nps console page already

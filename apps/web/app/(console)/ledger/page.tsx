@@ -7,7 +7,7 @@ import { DataTable, ErrorBanner, KpiGrid, PageHeader } from "../../../components
 
 // ledger-service (docs/schema.md: ledger_*, reconciliation_*) had no console
 // route until this page. Reference/lookup table shape (accounts + balances)
-// -- table+action pattern (docs/design-system.md Section 5), not a fleet
+// -- table+action pattern (docs/DESIGN_SYSTEM.md Section 5), not a fleet
 // grid, since accounts are reference data, not independently-operable
 // resources the way workspaces/risk cases are.
 

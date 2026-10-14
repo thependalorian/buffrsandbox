@@ -104,7 +104,7 @@ class AppController {
     return { applications: detailed };
   }
 
-  /** Live technical telemetry — closes docs/prd.md's "shows regulatory state, not
+  /** Live technical telemetry — closes docs/PRD.md's "shows regulatory state, not
    *  live technical telemetry" gap. Fans out to bank-simulator-service and
    *  open-banking-service (each owns and filters its own api_request_traces rows)
    *  rather than this service reading that table directly. */
@@ -166,7 +166,7 @@ class AppController {
     };
   }
 
-  /** Cross-cohort analytics view (docs/prd.md gap #8): fans out to
+  /** Cross-cohort analytics view (docs/PRD.md gap #8): fans out to
    *  sandbox-lifecycle-service exit certificates — no shared SQL. */
   @Get('deck/leaderboard')
   async deckLeaderboard(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {

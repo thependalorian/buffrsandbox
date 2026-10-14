@@ -31,7 +31,7 @@ type OpenApiSpecShape = { paths?: Record<string, unknown>; openapi?: string; swa
 
 /** Structural validation only — confirms the document parses and declares paths, not
  *  full JSON Schema conformance. Real enough to catch "no spec"/"broken spec"/"not
- *  actually OpenAPI", which is the gap docs/prd.md names (#3). */
+ *  actually OpenAPI", which is the gap docs/PRD.md names (#3). */
 function validateOpenApiDocument(doc: unknown): { status: string; specFormat: string | null; pathCount: number; findings: Record<string, unknown> } {
   if (!doc || typeof doc !== 'object') {
     return { status: 'INVALID', specFormat: null, pathCount: 0, findings: { reason: 'not_a_json_object' } };
@@ -446,7 +446,7 @@ class AppController {
     }
   }
 
-  /** OpenAPI rendering/validation on a listing's declared spec (docs/prd.md gap #3). */
+  /** OpenAPI rendering/validation on a listing's declared spec (docs/PRD.md gap #3). */
   @Post('listings/:id/openapi/validate')
   async validateListingOpenApi(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
@@ -496,7 +496,7 @@ class AppController {
     return { listing_id: id, validations: rows };
   }
 
-  /** Cross-vendor conformance testing against a category baseline (docs/prd.md gap #3):
+  /** Cross-vendor conformance testing against a category baseline (docs/PRD.md gap #3):
    *  does this listing's declared OpenAPI spec cover the paths a vendor in this
    *  category is expected to expose (e.g. AIS needs /accounts, /transactions,
    *  /consents)? Baselines are config (type_definition), not code. */

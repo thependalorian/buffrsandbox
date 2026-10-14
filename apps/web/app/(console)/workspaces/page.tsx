@@ -58,7 +58,7 @@ function WorkspacesPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   // Closes the Lifecycle -> Workspaces silent-ambiguity gap
-  // (docs/design-system.md Section 4.1): a real, functional link rather than
+  // (docs/DESIGN_SYSTEM.md Section 4.1): a real, functional link rather than
   // the two pages being silently unrelated. workspace-service's list()
   // already supports this filter server-side.
   const applicationId = searchParams.get("application_id");
@@ -69,7 +69,7 @@ function WorkspacesPageInner() {
   const [openWorkspace, setOpenWorkspace] = useState<Workspace | null>(null);
   const [mode, setMode] = useState<WorkspaceMode>("vdi");
 
-  // Playground state -- the priority mode (docs/design-system.md Section
+  // Playground state -- the priority mode (docs/DESIGN_SYSTEM.md Section
   // 2.2a): tests real, already-shipped sandbox endpoints without depending
   // on the unresolved workspace-compute-provisioning gap.
   const [pgMethod, setPgMethod] = useState("GET");

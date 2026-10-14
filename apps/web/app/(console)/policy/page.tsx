@@ -17,7 +17,7 @@ import {
 // no console route until this page. Table+action shape: the definitions
 // catalogue is reference data (table), with one real action -- run a test
 // evaluation against it, same "at least one primary action" rule as any
-// reference/lookup table (docs/design-system.md Section 5).
+// reference/lookup table (docs/DESIGN_SYSTEM.md Section 5).
 
 type PolicyDefinition = {
   id?: string;

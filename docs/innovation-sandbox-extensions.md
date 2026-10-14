@@ -1,3 +1,11 @@
+---
+status: reference
+owner: Platform lead
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Innovation sandbox extensions
 
 ## Platform canon (self-contained)
@@ -96,7 +104,7 @@ Endpoints: `GET/POST /terminals`, `POST /terminals/:id/status`, `POST /transacti
 Reference/test data for CRAN's Universal Service Fund tower rollout, subsidy
 disbursement, and coverage-gap analytics (RAN towers, population coverage, region-level
 gap tracking) — modeled on the real Phase 1/2 USF rollout described in
-`docs/design-system.md` Section 4a (Regulator & Tenancy Model), but this data is entirely sandbox seed data, not a live feed
+`docs/DESIGN_SYSTEM.md` Section 4a (Regulator & Tenancy Model), but this data is entirely sandbox seed data, not a live feed
 from CRAN.
 
 Endpoints: `GET/POST /towers`, `POST /towers/:id/status`, `GET/POST /subsidies`,

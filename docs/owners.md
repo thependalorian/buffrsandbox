@@ -1,3 +1,11 @@
+---
+status: reference
+owner: Governance owner
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Owner Register
 
 Status: role registry only. Named people are pending owner assignment (gap `G-001`

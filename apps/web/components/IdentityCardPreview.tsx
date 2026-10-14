@@ -10,7 +10,7 @@ import { Tabs } from "./ui";
  * SPECIMEN artifact for a regulator/fintech evaluating the platform's DPI
  * identity layer (digital-id-service, docs/schema.md: id_verification_requests).
  *
- * Framing decision (docs/design-system.md Section 1.1/1.3/1.7): this is a
+ * Framing decision (docs/DESIGN_SYSTEM.md Section 1.1/1.3/1.7): this is a
  * console (apps/web) surface, so the page chrome around this
  * component (Modal, Panel, Callout, Button) stays console's light,
  * border-forward register -- no --hq-* tokens anywhere in this file. The
@@ -24,7 +24,7 @@ import { Tabs } from "./ui";
  * stays plain console chrome. This mirrors how a bank-card or passport
  * preview would be framed inside any other fintech console.
  *
- * Hard non-goals (see task brief / docs/design-system.md Section 4
+ * Hard non-goals (see task brief / docs/DESIGN_SYSTEM.md Section 4
  * product-truth constraints, same family as "exit certificates never imply
  * a licence"):
  *  - No reproduction of Namibia's real coat of arms -- CoatOfArmsPlaceholder
@@ -108,7 +108,7 @@ function splitName(fullName?: string): { surname: string; firstNames: string } {
 
 /** Large, diagonal, non-croppable specimen band -- the same "never imply
  * this is the real thing" pattern this codebase already applies to sandbox
- * exit certificates (docs/design-system.md Section 4). Spans past both
+ * exit certificates (docs/DESIGN_SYSTEM.md Section 4). Spans past both
  * edges of the card on every axis so no reasonable crop removes it. */
 function SpecimenBand() {
   const label = "SPECIMEN · SANDBOX SYNTHETIC DATA";

@@ -49,7 +49,7 @@ class AppController {
     // this is the missing application-layer guard that was letting an
     // out-of-range caller value (e.g. 85 instead of 0.85) fall through to a
     // raw Postgres "numeric field overflow" 500 instead of a clear error
-    // (found live 2026-09-08, see docs/design-system.md Section 6).
+    // (found live 2026-09-08, see docs/DESIGN_SYSTEM.md Section 6).
     if (
       body.risk_score != null &&
       (typeof body.risk_score !== 'number' ||
@@ -161,7 +161,7 @@ class AppController {
        FROM risk_case_status_log WHERE case_id = $1 AND org_id = $2 ORDER BY changed_at`,
       [id, org],
     );
-    // Explainability (docs/design-system.md Appendix A3): a case officer must
+    // Explainability (docs/DESIGN_SYSTEM.md Appendix A3): a case officer must
     // be able to see *why* a case was raised, not just that it was. The
     // originating alert (vector_code, risk_score, rule_hits) previously had
     // no way to be looked up again after creation -- this closes that gap.

@@ -1,3 +1,11 @@
+---
+status: reference
+owner: Platform lead
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Schema compliance audit checklist (Phase 4)
 
 ## Platform canon (self-contained)

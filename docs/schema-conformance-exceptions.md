@@ -1,3 +1,11 @@
+---
+status: reference
+owner: Database owner
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Schema conformance exceptions
 
 Every accepted exception is a configuration row (`type_definition`, domain `conformance_exception`) whose

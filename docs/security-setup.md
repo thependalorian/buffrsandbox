@@ -1,3 +1,11 @@
+---
+status: reference
+owner: Security owner
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Security setup (Buffr Sandbox)
 
 Aligned with the workspace **Development Security Setup** brief (`Security_Setup.pdf`).

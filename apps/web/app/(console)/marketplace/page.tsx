@@ -76,7 +76,7 @@ export default function MarketplacePage() {
   const [slug, setSlug] = useState("");
   const [challengeTitle, setChallengeTitle] = useState("");
   const [note, setNote] = useState<string | null>(null);
-  // Journey dead-end fix (docs/design-system.md Section 4.1's host-bank
+  // Journey dead-end fix (docs/DESIGN_SYSTEM.md Section 4.1's host-bank
   // journey, flagged 2026-09-09): "Test in Sandbox" provisions a real
   // workspace via workspace-service, but the UI only ever showed a text
   // note -- no way to actually reach the workspace it just created.

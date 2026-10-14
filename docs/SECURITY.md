@@ -1,0 +1,48 @@
+---
+status: canonical
+owner: Security owner
+last_reviewed: 2026-10-14
+supersedes: 
+superseded_by:
+---
+
+# SECURITY
+
+How the Buffr Security Standard applies to Buffr Sandbox. The binding standard is `buffr-ai/BUFFR_SECURITY_STANDARD.md` (revision 3) with `buffr-ai/BUFFR_SOC2_PROGRAMME.md`; this file states what is built here, what is not, and the gates. Vulnerability reporting: root `SECURITY.md`. Supply-chain detail: `docs/security-setup.md`.
+
+## 1. Claim language
+
+State only what evidence supports. "Implemented" means a passing check exists and is cited in the gap register. Never write "certified", "compliant", "approved" or "audited" without the instrument and date. The platform issues no licence and takes no regulator decision; exit evidence is not a licence. All data is synthetic (standard EN-6); no real personal data enters any environment.
+
+## 2. Control families (standard section in brackets)
+
+| Family | Buffr Sandbox application | State (2026-10-14) | Evidence |
+|---|---|---|---|
+| Authentication [4.1-4.3] | Opaque hashed session tokens, TOTP MFA, step-up for regulator decisions, API keys with expiry policy | MFA and decision gate built (commit fe04f31); rejection test still open | G-017 OPEN, `packages/auth` |
+| Authorisation and tenancy [4.4] | `org_id` on every operational table and query; role gates; per-route classification | Built; 696 of 696 route refusals | G-007, G-015, G-021 |
+| Header trust, CORS, boot [4.9] | Header trust only if `SANDBOX_ALLOW_HEADER_TRUST` is exactly `true`; `enforceBootGuard` in 46 services refuses insecure production boot (header trust, wildcard CORS, missing DB URL or `sslmode`, missing secrets) | Closed | G-006, G-016 |
+| Audit [4.5] | Append-only `audit_events` with signature chain; writes need `SANDBOX_SERVICE_TOKEN`; reads need a tenant session | Closed for writes; best-effort audit in some services | G-019, G-031 |
+| Encryption and keys [4.6] | `key-management-service` wraps data keys and logs every use; TLS database URL required in production | Built | `managed_key*` tables |
+| Secrets [4.7] | No secret in code; `.env.local` gitignored; pattern scan in CI | Pattern scan clean; entropy scan missing | G-028 |
+| Abuse controls [4.8] | Gateway rate limits | Not built | API.md section 5 |
+| Money paths [4.10] | NUMERIC(15,2) with currency, double-entry ledger, reversal rows, reconciliation | Built in ledger and rails; target checks in DATABASE.md | DATABASE.md |
+| Delivery [4.11-4.12] | Exact pins, committed lockfile, 7-day cool-down, `ignore-scripts`, IOC hook, `guard:security` | Built | `docs/security-setup.md` |
+| Incident response [5], recovery [6] | Runbook and restore drill | Not written | G-013 |
+| Privacy and deletion [7, 8] | Data requests, disposition tasks, tombstones (target tables) | Designed, unsigned | DATABASE.md section 13 |
+| Vendors [9] | `vendor_register_entries` (processors and suppliers) | Designed, unsigned | G-024 |
+| Evidence and signatures [10] | `evidence_items` with content hash; simulated e-signatures | Designed | DATABASE.md |
+| Schema rules that carry security [11] | 25 conformance views, immutable logs, no triggers | Current 4 findings, target 0 | DATABASE.md section 5 |
+| AI controls [12, 17] | RegLens findings never publish without a named human approver with fresh MFA; citations are grounded in corpus chunks; machine verification only where a requirement is machine-verifiable | Lifecycle built (0094); target tables unsigned | G-008, `conformance_unapproved_reglens_publications` |
+| API design [18] | See `docs/API.md` | Partial | G-003 |
+
+## 3. Workspace and egress
+
+Innovator workspaces are isolated containers; outbound traffic goes through `egress-proxy-service` with a default-deny allow-list and a logged decision per request (`egress_decision_log`). Break-glass access is a time-bound `access_grants` row (type BREAK_GLASS) with a stated reason and a decision by a second person.
+
+## 4. Security gates (run before merge)
+
+`npm run ci:static` (schema audit, licence guard, NAMPOST boundary, naming, `guard:security`, copy guard, migration check, OpenAPI coverage, secret scan, table-map check, duplication, dead code), `npm run test`, `npm run sweep:routes`, and for schema changes `npm run db:target:verify`. A gate is never weakened to pass; a failure past retry is reported with the spec value against the actual value.
+
+## 5. Statement of applicability
+
+Not yet written (G-013). It will list each control of the standard as applicable, implemented, planned or excluded with the evidence link, and is owned by the Governance owner (`docs/GOVERNANCE.md`).

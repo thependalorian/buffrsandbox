@@ -1,3 +1,11 @@
+---
+status: reference
+owner: Platform lead
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # AI/ML sandbox reference
 
 ## Platform canon (self-contained)
@@ -135,14 +143,14 @@ or a computation.
 a week with no console surface at all — `/ml` was a step-wizard that dumped the raw JSON
 response, with no rendering of `evaluation` and no form to call `POST /sessions/:id/scorecard`
 (it existed, unused, since this file was first written). `apps/web/app/(console)/ml/page.tsx`
-is now a real notebook (`docs/design-system.md` Sections 1.7/2.2a: a `.env-viewport`
+is now a real notebook (`docs/DESIGN_SYSTEM.md` Sections 1.7/2.2a: a `.env-viewport`
 device-frame bezel, a kernel-status toolbar, Jupyter-style per-cell execution counts) with
 two structurally separate panels: an "Evaluation (quantitative, computed against ground
 truth)" panel rendering the real confusion matrix/accuracy/precision/recall/AUC, and a
 "Reviewer scorecard — human judgment, not a computed metric" panel with a real submit
 form wired to the real endpoint. Live-verified end to end against the running service:
 session created, notebook run, evaluation rendered with real numbers, scorecard submitted
-and confirmed persisted via `GET /sessions/:id/scorecards`. See `docs/design-system.md`
+and confirmed persisted via `GET /sessions/:id/scorecards`. See `docs/DESIGN_SYSTEM.md`
 Section 4c ("Explainable AI — what this platform actually implements") for the
 platform-wide XAI inventory this page is one entry in — including the explicit,
 un-fixed gap that this is decision-level explainability (a computed metric, a reason

@@ -136,7 +136,7 @@ class AppController {
   }
 
   /** Org-scoped exit-certificate listing with parent application timestamps — feeds
-   *  observation-deck-service's cross-cohort leaderboard (docs/prd.md gap #8). */
+   *  observation-deck-service's cross-cohort leaderboard (docs/PRD.md gap #8). */
   @Get('exit-certificates')
   async listExitCertificates(@Query('status') status?: string, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
@@ -523,7 +523,7 @@ class AppController {
       min_dimension: minDimension,
       passed,
       evaluated_at: new Date().toISOString(),
-      // H63/docs/prd.md: this score is advisory input to the regulator's own
+      // H63/docs/PRD.md: this score is advisory input to the regulator's own
       // decision, never a track-assignment mechanism — labeled on every snapshot
       // so the fintech sees the same "advisory, not a decision" framing as the API.
       advisory_only: true,

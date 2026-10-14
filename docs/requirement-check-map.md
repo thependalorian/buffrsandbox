@@ -1,3 +1,11 @@
+---
+status: reference
+owner: QA owner
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Requirement to Check Map
 
 Started 2026-10-13 (Phase 1), last updated 2026-10-14. One row per acceptance requirement. Status values:

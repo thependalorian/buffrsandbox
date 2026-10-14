@@ -1,3 +1,11 @@
+---
+status: audit
+owner: Platform lead
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Code Audit Register — Phase 0 (read and inventory, no changes)
 
 Generated 2026-10-13 by agent run. Spec: `Buffr Sandbox: Unified National Digital Sandbox for

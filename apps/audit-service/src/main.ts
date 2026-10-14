@@ -83,7 +83,7 @@ class AppController {
     };
   }
 
-  // Date-range filter + real offset pagination (docs/design-system.md Section
+  // Date-range filter + real offset pagination (docs/DESIGN_SYSTEM.md Section
   // 6 Phase 1: this page's own "7-year retention" claim implies a volume the
   // previous single-fetch-all-events LIMIT 200 approach couldn't actually
   // handle -- closed 2026-09-09). `from`/`to` are inclusive ISO-8601

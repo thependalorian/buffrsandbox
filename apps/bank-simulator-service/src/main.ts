@@ -24,7 +24,7 @@ type FaultScenario = { code: string; http_status: number; message: string };
 
 const UPSTREAM_NOTIFICATIONS = process.env.UPSTREAM_NOTIFICATIONS || 'http://127.0.0.1:3013';
 
-/** V146/docs/prd.md gap #2 — push the assigned case officer the moment a
+/** V146/docs/PRD.md gap #2 — push the assigned case officer the moment a
  *  fault-injection scenario actually fires, instead of leaving it for a later Deck
  *  review. Best-effort: a notification failure must never block the bank response. */
 async function notifyFaultFired(orgId: string, institution: string, accountId: string, scenarioCode: string) {

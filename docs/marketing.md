@@ -1,3 +1,11 @@
+---
+status: reference
+owner: Product owner
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Buffr Sandbox marketing brief
 
 Status: APPROVED and live in `apps/marketing` (user signed off 2026-08-28).
@@ -10,7 +18,7 @@ Sources we leaned on (patterns, not copy-paste):
 |---|---|---|
 | NayaOne crawl | `LifeCompass/crawl4AI-agent-v2/nayaone_full_crawl` (home, platform pages, regulators, FIs, vendors) | Audience split, pillar routes, problem-before-product, regulator-as-customer |
 | TrueLayer docs | `crawl4AI-agent-v2/truelayer_docs/` (products intro, open banking, test payments, Console) | Product taxonomy, sandbox vs live, mock providers, consent roles |
-| Buffr surfaces | `docs/design-system.md` Section 3.5 (formerly `docs/sitemap.md`), `brand/tokens.css`, sandbox.buffr.ai hosts | Routes, tokens, production hosts |
+| Buffr surfaces | `docs/DESIGN_SYSTEM.md` Section 3.5 (formerly `docs/sitemap.md`), `brand/tokens.css`, sandbox.buffr.ai hosts | Routes, tokens, production hosts |
 
 ## Platform canon (self-contained)
 
@@ -340,8 +348,8 @@ When you change scope or copy, update this brief in the same change.
 
 | Brief section | Canon |
 |---|---|
-| Positioning / thesis (BoN + NAMFISA + CRAN) | This brief Platform canon + section 2. Extended sludge tables in `docs/design-system.md` Section 4a (Regulator & Tenancy Model) |
-| Routes today | `docs/design-system.md` Section 3.5 (formerly `docs/sitemap.md`), `apps/marketing/app/**` |
+| Positioning / thesis (BoN + NAMFISA + CRAN) | This brief Platform canon + section 2. Extended sludge tables in `docs/DESIGN_SYSTEM.md` Section 4a (Regulator & Tenancy Model) |
+| Routes today | `docs/DESIGN_SYSTEM.md` Section 3.5 (formerly `docs/sitemap.md`), `apps/marketing/app/**` |
 | NayaOne patterns | Crawl pages listed in section 3 |
 | TrueLayer patterns | `truelayer_docs/markdown/docs_introduction-to-truelayer-products.md`, `docs_what-is-open-banking.md`, `docs_test-payments-in-sandbox.md` |
 | Brand | `brand/tokens.css`, `brand/logo-buffr-sandbox.png` |
