@@ -29,11 +29,6 @@ async function seedAccount(balance: number) {
   const customerId = randomUUID();
   const accountId = randomUUID();
   await pool.query(
-    `INSERT INTO synthetic_customers (id, org_id, institution_code, external_ref, display_name)
-     VALUES ($1, $2, $3, $4, $5)`,
-    [customerId, ORG_ID, INSTITUTION, `ext-${customerId}`, "Test Customer"],
-  );
-  await pool.query(
     `INSERT INTO bank_accounts (id, org_id, institution_code, customer_id, account_number_masked, currency_code, balance, status)
      VALUES ($1, $2, $3, $4, $5, 'NAD', $6, 'ACTIVE')`,
     [accountId, ORG_ID, INSTITUTION, customerId, "****1234", balance],
@@ -59,10 +54,6 @@ describe("bank-simulator-service initiatePayment (real Postgres)", () => {
       [ORG_ID],
     );
     await pool.query(`DELETE FROM bank_accounts WHERE org_id = $1`, [ORG_ID]);
-    await pool.query(
-      `DELETE FROM synthetic_customers WHERE org_id = $1`,
-      [ORG_ID],
-    );
     await pool.end();
   });
 

@@ -181,7 +181,7 @@ function pick<T>(arr: T[]): T {
  * bank_accounts/transactions are bank-simulator-service's tables — synthetic-data-service
  * seeds them over HTTP rather than writing directly, matching the HTTP-only
  * cross-service pattern used everywhere else in this codebase (see
- * docs/service-boundaries.md). synthetic_customers/merchants stay direct-SQL below since
+ * docs/service-boundaries.md). synthetic_parties/merchants stay direct-SQL below since
  * this service is their sole owner.
  */
 async function createAccount(
@@ -227,7 +227,7 @@ async function createTransaction(
  * bank-simulator-service may still be starting up when this service's boot-time seed
  * runs (docker-compose `depends_on: service_started` only guarantees the container
  * started, not that NestJS is listening). Wait for it rather than let a partial seed
- * fail midway — a partial seed would leave `synthetic_customers` non-empty, which
+ * fail midway — a partial seed would leave `synthetic_parties` non-empty, which
  * would make every future boot skip seeding forever (see the `existing.rows[0].n > 0`
  * guard below), permanently corrupting the dataset.
  */
@@ -256,8 +256,8 @@ async function seedCustomerAccount(
   const customerId = randomUUID();
   const name = displayName || `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`;
   await pool.query(
-    `INSERT INTO synthetic_customers (id, org_id, institution_code, external_ref, display_name, segment, metadata)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+    `INSERT INTO synthetic_parties (id, org_id, party_type_code, institution_code, external_ref, display_name, segment, metadata)
+     VALUES ($1, $2, 'PERSON', $3, $4, $5, $6, $7)`,
     [
       customerId,
       PLATFORM_OPERATOR_ORG_ID,
@@ -275,7 +275,7 @@ async function seedCustomerAccount(
     account_type: product.name,
     product_category: product.category,
     balance: randInt(min, max),
-    // customer_name on bank metadata so bank-simulator never JOINs synthetic_customers
+    // customer_name on bank metadata so bank-simulator never JOINs synthetic_parties
     metadata: { product_name: product.name, customer_name: name },
   });
   return { id: accountId, institution: institutionCode };
@@ -283,7 +283,7 @@ async function seedCustomerAccount(
 
 export async function seedIfEmpty(): Promise<{ seeded: boolean }> {
   const pool = getPool();
-  const existing = await pool.query('SELECT count(*)::int AS n FROM synthetic_customers');
+  const existing = await pool.query('SELECT count(*)::int AS n FROM synthetic_parties');
   if (existing.rows[0].n > 0) {
     return { seeded: false };
   }
@@ -346,8 +346,8 @@ export async function seedIfEmpty(): Promise<{ seeded: boolean }> {
     const errorScenario = ERROR_SCENARIOS[INSTITUTIONS.indexOf(institution) % ERROR_SCENARIOS.length];
     const errorCustomerId = randomUUID();
     await pool.query(
-      `INSERT INTO synthetic_customers (id, org_id, institution_code, external_ref, display_name, segment, metadata)
-       VALUES ($1, $2, $3, $4, $5, 'retail', $6)`,
+      `INSERT INTO synthetic_parties (id, org_id, party_type_code, institution_code, external_ref, display_name, segment, metadata)
+       VALUES ($1, $2, 'PERSON', $3, $4, $5, 'retail', $6)`,
       [
         errorCustomerId,
         PLATFORM_OPERATOR_ORG_ID,

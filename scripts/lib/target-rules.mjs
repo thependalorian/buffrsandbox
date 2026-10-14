@@ -19,7 +19,7 @@ const explicit = {
   niss_participants: { target: "rail_participants", action: "merge", why: "rail_code NISS (role_code kept). Done in 0110 (M3-3): rows copied, services read the target, old table frozen, compat view; dropped in M5", phase: "M3 done; M5 drop", decision: "D-09" },
   ips_participants: { target: "rail_participants", action: "merge", why: "rail_code IPS. Done in 0110 (M3-3): rows copied, services read the target, old table frozen, compat view; dropped in M5", phase: "M3 done; M5 drop", decision: "D-09" },
   sadc_rtgs_participants: { target: "rail_participants", action: "merge", why: "rail_code SADC_RTGS (country_code kept). Done in 0110 (M3-3): rows copied, services read the target, old table frozen, compat view; dropped in M5", phase: "M3 done; M5 drop", decision: "D-09" },
-  synthetic_customers: { target: "synthetic_parties", action: "rename", why: "A synthetic party of any type (person, business, household, agent), not a customer of a product", phase: "M3" },
+  synthetic_customers: { target: "synthetic_parties", action: "rename", why: "A synthetic party of any type (person, business, household, agent), not a customer of a product. Done in 0111 (M3-4): rows copied as PERSON, synthetic-data-service reads and writes the target, old table frozen, view synthetic_customers_compat; dropped in M5", phase: "M3 done; M5 drop" },
   ob_payment_order_list: { target: "payment_orders", action: "rename", why: "Drop the source prefix and the list suffix", phase: "M3" },
   ob_payment_order_status_log: { target: "payment_order_status_log", action: "rename", why: "Follows payment_orders", phase: "M3" },
   ob_payment_quotes: { target: "payment_quotes", action: "rename", why: "Drop the source prefix", phase: "M3" },

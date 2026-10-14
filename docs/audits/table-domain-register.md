@@ -250,8 +250,8 @@ Current tables: 261. Classified with a domain: 261. Unclassified: 0. Stateful ta
 | sessions | 2 Users, sessions and access grants | restricted | no | n/a | no | global (identity plane, D-03) | identity-service |
 | synthetic_card_status_log | 14 Synthetic persons and parties | audit | event | n/a | no | org_id | no writer found by scan |
 | synthetic_cards | 14 Synthetic persons and parties | internal | yes | synthetic_card_status_log | yes | org_id | no writer found by scan |
-| synthetic_customers | 14 Synthetic persons and parties | restricted | no | n/a | yes | org_id | synthetic-data-service |
-| synthetic_parties | 14 Synthetic persons and parties | internal | no | n/a | yes | org_id | no writer found by scan |
+| synthetic_customers | 14 Synthetic persons and parties | restricted | no | n/a | yes | org_id | no writer found by scan |
+| synthetic_parties | 14 Synthetic persons and parties | internal | no | n/a | yes | org_id | synthetic-data-service |
 | synthetic_programmes | 14 Synthetic persons and parties | internal | no | n/a | yes | org_id | no writer found by scan |
 | testing_agreement_status_log | 9 Testing agreements | audit | event | n/a | no | org_id | sandbox-lifecycle-service |
 | testing_agreements | 9 Testing agreements | confidential | yes | testing_agreement_status_log | yes | org_id | sandbox-lifecycle-service |

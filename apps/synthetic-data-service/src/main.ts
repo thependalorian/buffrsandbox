@@ -52,7 +52,7 @@ class AppController {
 
   /** D35/D36 — run the PII-attestation gate against the org's own seed and
    *  store a signed (hashed), regulator-presentable artifact. Scans the
-   *  tables this service owns directly (synthetic_customers, merchants) and
+   *  tables this service owns directly (synthetic_parties, merchants) and
    *  bank-simulator's transaction descriptions via its existing HTTP endpoint
    *  (never a direct cross-service table read — see docs/service-boundaries.md). */
   @Post('pii-attestation/run')
@@ -66,13 +66,13 @@ class AppController {
     let recordsScanned = 0;
 
     const customers = await pool.query(
-      `SELECT id, display_name, external_ref FROM synthetic_customers WHERE org_id = $1 AND deleted_at IS NULL`,
+      `SELECT id, display_name, external_ref FROM synthetic_parties WHERE org_id = $1 AND deleted_at IS NULL`,
       [org],
     );
     for (const c of customers.rows) {
       recordsScanned += 1;
-      scanText(c.display_name, 'synthetic_customers', 'display_name', c.id, findings);
-      scanText(c.external_ref, 'synthetic_customers', 'external_ref', c.id, findings);
+      scanText(c.display_name, 'synthetic_parties', 'display_name', c.id, findings);
+      scanText(c.external_ref, 'synthetic_parties', 'external_ref', c.id, findings);
     }
 
     const merchants = await pool.query(
@@ -126,7 +126,7 @@ class AppController {
   }
 
   /**
-   * Catalog: own-table counts for synthetic_customers/merchants;
+   * Catalog: own-table counts for synthetic_parties (dataset slug kept as synthetic_customers for clients)/merchants;
    * bank_accounts/transactions counts via HTTP to bank-simulator (sole owner).
    */
   @Get('catalog')
@@ -135,7 +135,7 @@ class AppController {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const [customers, merchants] = await Promise.all([
       pool.query(
-        `SELECT count(*)::int AS n FROM synthetic_customers WHERE org_id = $1 AND deleted_at IS NULL`,
+        `SELECT count(*)::int AS n FROM synthetic_parties WHERE org_id = $1 AND party_type_code = 'PERSON' AND deleted_at IS NULL`,
         [org],
       ),
       pool.query(
@@ -188,7 +188,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
-  await app.listen(3008, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3008, '0.0.0.0');
   console.log('synthetic-data-service listening on 3008');
 }
 bootstrap();

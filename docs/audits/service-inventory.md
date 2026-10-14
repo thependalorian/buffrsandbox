@@ -58,7 +58,7 @@ Services: 48. Routes: 399. Tables with more than one writer: 1. Cross-service re
 | risk-service | 7 | 0 | risk_alerts, risk_cases | UPSTREAM_FINANCIAL_INTELLIGENCE | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | sadc-rtgs-service | 4 | 0 | sadc_rtgs_messages, sadc_rtgs_settlements | - | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | sandbox-lifecycle-service | 38 | 0 | application_rail_products, application_regulator_review_log, application_regulators, evidence_pack_items, evidence_packs, exit_pack_artifacts, sandbox_activity_logs, sandbox_application_items, sandbox_applications, sandbox_exit_certificates, sandbox_progress_reports, testing_agreements | UPSTREAM_WORKSPACES | @buffrsandbox/auth, @buffrsandbox/db |
-| synthetic-data-service | 5 | 0 | merchants, pii_attestations, synthetic_customers | UPSTREAM_BANK | @buffrsandbox/auth, @buffrsandbox/db |
+| synthetic-data-service | 5 | 0 | merchants, pii_attestations, synthetic_parties | UPSTREAM_BANK | @buffrsandbox/auth, @buffrsandbox/db |
 | tokenisation-sandbox-service | 7 | 0 | tokenisation_assets, tokenisation_mint_requests | - | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | web | 0 | 0 | - | - | - |
 | workspace-service | 11 | 0 | workspace_usage_event, workspaces | UPSTREAM_DIGITAL_ID, UPSTREAM_NOTIFICATIONS | @buffrsandbox/auth, @buffrsandbox/db |
