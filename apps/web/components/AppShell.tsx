@@ -24,56 +24,26 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Operate",
     links: [
       { href: "/", label: copy.nav.home },
-      { href: "/apply", label: copy.nav.apply, personas: ["FINTECH", "OPERATOR"] },
+      { href: "/apply", label: copy.nav.apply, personas: ["INNOVATOR", "OPERATOR"] },
       {
         href: "/lifecycle",
         label: copy.nav.lifecycle,
-        personas: ["FINTECH", "HOST_BANK", "REGULATOR", "OPERATOR"],
+        personas: ["INNOVATOR", "HOST", "REGULATOR", "OPERATOR"],
       },
       {
         href: "/tpp",
         label: copy.nav.tpp,
-        personas: ["FINTECH", "OPERATOR"],
-      },
-      {
-        href: "/nps",
-        label: "National Payment System",
-        personas: ["OPERATOR", "HOST_BANK", "REGULATOR", "FINTECH"],
-      },
-      {
-        href: "/namqr",
-        label: copy.nav.namqr,
-        personas: ["FINTECH", "HOST_BANK", "OPERATOR"],
-      },
-      {
-        href: "/dlt",
-        label: copy.nav.dlt,
-        personas: ["FINTECH", "HOST_BANK", "OPERATOR", "REGULATOR"],
-      },
-      {
-        href: "/ml",
-        label: copy.nav.ml,
-        personas: ["FINTECH", "HOST_BANK", "OPERATOR", "REGULATOR"],
-      },
-      {
-        href: "/tokenisation",
-        label: copy.nav.tokenisation,
-        personas: ["FINTECH", "HOST_BANK", "OPERATOR", "REGULATOR"],
-      },
-      {
-        href: "/economics",
-        label: copy.nav.economics,
-        personas: ["OPERATOR", "HOST_BANK", "REGULATOR", "FINTECH"],
-      },
-      {
-        href: "/nps-roadmap",
-        label: copy.nav.npsRoadmap,
-        personas: ["OPERATOR", "HOST_BANK", "REGULATOR"],
+        personas: ["INNOVATOR", "OPERATOR"],
       },
       {
         href: "/workspaces",
         label: copy.nav.workspaces,
-        personas: ["FINTECH", "HOST_BANK", "VENDOR", "OPERATOR"],
+        personas: ["INNOVATOR", "HOST", "VENDOR", "OPERATOR"],
+      },
+      {
+        href: "/credentials",
+        label: copy.nav.credentials,
+        personas: ["INNOVATOR", "HOST", "VENDOR", "OPERATOR"],
       },
     ],
   },
@@ -84,17 +54,17 @@ const NAV_GROUPS: NavGroup[] = [
       {
         href: "/data",
         label: copy.nav.data,
-        personas: ["FINTECH", "HOST_BANK", "VENDOR", "OPERATOR"],
+        personas: ["INNOVATOR", "HOST", "VENDOR", "OPERATOR"],
       },
       {
         href: "/marketplace",
         label: copy.nav.marketplace,
-        personas: ["VENDOR", "HOST_BANK", "FINTECH", "OPERATOR"],
+        personas: ["VENDOR", "HOST", "INNOVATOR", "OPERATOR"],
       },
       {
         href: "/institutions",
         label: copy.nav.institutions,
-        personas: ["HOST_BANK", "OPERATOR", "FINTECH"],
+        personas: ["HOST", "OPERATOR", "INNOVATOR"],
       },
     ],
   },
@@ -110,12 +80,132 @@ const NAV_GROUPS: NavGroup[] = [
       {
         href: "/audit",
         label: copy.nav.audit,
-        personas: ["REGULATOR", "OPERATOR", "HOST_BANK"],
+        personas: ["REGULATOR", "OPERATOR", "HOST"],
       },
       {
         href: "/notifications",
         label: copy.nav.notifications,
-        personas: ["OPERATOR", "REGULATOR", "HOST_BANK", "FINTECH"],
+        personas: ["OPERATOR", "REGULATOR", "HOST", "INNOVATOR"],
+      },
+      {
+        href: "/access-requests",
+        label: "Access requests",
+        personas: ["REGULATOR", "HOST", "INNOVATOR", "VENDOR"],
+      },
+      {
+        // T137/X160 + J173 — the platform's highest-privilege actions
+        // (emergency-stop, case-officer reassignment, org export) had no
+        // dedicated console surface at all before this; PLATFORM_ADMIN-only.
+        href: "/platform-admin",
+        label: copy.nav.platformAdmin,
+        personas: ["OPERATOR"],
+      },
+    ],
+  },
+  {
+    // Refero uplift (2026-09-16): "Rails & extensions" + "Trust & identity"
+    // consolidated into one "Programme" group -- the uplift's locked 4-group
+    // structure is Operate / Data / Supervise / Programme, not 5. Both were
+    // already the same kind of thing (regulatory-programme-scoped verticals
+    // a participant opts into), just split across two labels with no real
+    // distinction a user could act on.
+    id: "programme",
+    label: "Programme",
+    links: [
+      {
+        href: "/nps",
+        label: "National Payment System",
+        personas: ["OPERATOR", "HOST", "REGULATOR", "INNOVATOR"],
+      },
+      {
+        href: "/liquidity",
+        label: "Liquidity and gridlock",
+        personas: ["OPERATOR", "HOST", "REGULATOR"],
+      },
+      {
+        href: "/namqr",
+        label: copy.nav.namqr,
+        personas: ["INNOVATOR", "HOST", "OPERATOR"],
+      },
+      {
+        href: "/dlt",
+        label: copy.nav.dlt,
+        personas: ["INNOVATOR", "HOST", "OPERATOR", "REGULATOR"],
+      },
+      {
+        href: "/ml",
+        label: copy.nav.ml,
+        personas: ["INNOVATOR", "HOST", "OPERATOR", "REGULATOR"],
+      },
+      {
+        href: "/tokenisation",
+        label: copy.nav.tokenisation,
+        personas: ["INNOVATOR", "HOST", "OPERATOR", "REGULATOR"],
+      },
+      {
+        href: "/economics",
+        label: copy.nav.economics,
+        personas: ["OPERATOR", "HOST", "REGULATOR", "INNOVATOR"],
+      },
+      {
+        href: "/nps-roadmap",
+        label: copy.nav.npsRoadmap,
+        personas: ["OPERATOR", "HOST", "REGULATOR"],
+      },
+      {
+        href: "/risk",
+        label: copy.nav.risk,
+        personas: ["OPERATOR", "REGULATOR", "HOST"],
+      },
+      {
+        href: "/dispute",
+        label: copy.nav.dispute,
+        personas: ["OPERATOR", "REGULATOR", "HOST"],
+      },
+      {
+        href: "/ledger",
+        label: copy.nav.ledger,
+        personas: ["OPERATOR", "HOST", "REGULATOR"],
+      },
+      {
+        href: "/policy",
+        label: copy.nav.policy,
+        personas: ["OPERATOR", "REGULATOR", "HOST", "INNOVATOR"],
+      },
+      {
+        href: "/atm",
+        label: copy.nav.atm,
+        personas: ["OPERATOR", "HOST", "REGULATOR"],
+      },
+      {
+        href: "/infrastructure",
+        label: copy.nav.infrastructure,
+        personas: ["OPERATOR", "REGULATOR"],
+      },
+      {
+        href: "/digital-id",
+        label: copy.nav.digitalId,
+        personas: ["OPERATOR", "INNOVATOR", "HOST", "REGULATOR"],
+      },
+      {
+        href: "/consents",
+        label: copy.nav.consents,
+        personas: ["OPERATOR", "INNOVATOR", "HOST"],
+      },
+      {
+        href: "/regulatory-status",
+        label: copy.nav.regulatoryStatus,
+        personas: ["OPERATOR", "REGULATOR", "INNOVATOR"],
+      },
+      {
+        href: "/digital-trust",
+        label: copy.nav.digitalTrust,
+        personas: ["OPERATOR", "REGULATOR", "HOST"],
+      },
+      {
+        href: "/dpi-journey",
+        label: copy.nav.dpiJourney,
+        personas: ["OPERATOR", "INNOVATOR", "REGULATOR"],
       },
     ],
   },
@@ -128,12 +218,22 @@ function isActive(pathname: string, href: string) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { persona, setPersona } = useApi();
+  const { persona, setPersona, sessionExpired, resetDemoSession } = useApi();
 
   const groups = NAV_GROUPS.map((g) => ({
     ...g,
     links: g.links.filter((l) => !l.personas || l.personas.includes(persona)),
   })).filter((g) => g.links.length > 0);
+
+  const currentGroup = NAV_GROUPS.find((g) =>
+    g.links.some((l) => isActive(pathname, l.href)),
+  );
+  // Real breadcrumb (docs/design-system.md Section 3.1's long-flagged gap):
+  // the section eyebrow already answers "which group" -- this answers "which
+  // page, and how do I get back," derived from the same NAV_GROUPS config so
+  // it can never drift out of sync with the sidebar (one source of truth,
+  // per Section 3.4 IA rule 4).
+  const currentLink = currentGroup?.links.find((l) => isActive(pathname, l.href));
 
   return (
     <div className="app-shell">
@@ -180,7 +280,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </p>
       </aside>
       <div className="app-main">
-        <div className="app-main-inner">{children}</div>
+        {sessionExpired ? (
+          <div className="error-banner" role="alert" style={{ marginBottom: "1rem" }}>
+            Your demo session isn't authorized for the last request.{" "}
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ marginLeft: "0.5rem" }}
+              onClick={resetDemoSession}
+            >
+              Reset demo session
+            </button>
+          </div>
+        ) : null}
+        <div className="app-main-inner">
+          {currentGroup ? (
+            <span className="section-eyebrow">{currentGroup.label.toUpperCase()}</span>
+          ) : null}
+          {currentGroup && currentLink && currentLink.href !== "/" ? (
+            <nav className="breadcrumb" aria-label="Breadcrumb">
+              <Link href="/">{copy.nav.home}</Link>
+              <span className="breadcrumb-sep" aria-hidden="true">
+                /
+              </span>
+              <span className="breadcrumb-current">{currentLink.label}</span>
+            </nav>
+          ) : null}
+          {children}
+        </div>
       </div>
     </div>
   );

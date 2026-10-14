@@ -1,0 +1,5 @@
+Contact: mailto:security@buffr.ai
+Expires: 2027-10-06T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://sandbox.buffr.ai/.well-known/security.txt
+Policy: https://buffr.ai/vulnerability-disclosure-policy

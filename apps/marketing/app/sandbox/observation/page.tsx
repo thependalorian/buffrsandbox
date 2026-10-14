@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  Breadcrumb,
   PageIntro,
   SupervisorPlatformMap,
   TrustPills,
@@ -12,6 +13,7 @@ export const metadata: Metadata = { title: "Observation Deck" };
 export default function ObservationMarketingPage() {
   return (
     <main className="page">
+      <Breadcrumb trail={[{ href: "/sandbox", label: "Sandbox" }, { label: "Observation Deck" }]} />
       <PageIntro
         title="Observation Deck"
         lead="Live supervisory visibility for the Bank of Namibia, NAMFISA, and the Communications Regulatory Authority. Caps, breach alerts, multi-supervisor rows, and exit evidence in one place."

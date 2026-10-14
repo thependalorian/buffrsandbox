@@ -1,17 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useApi } from "../../../lib/api";
 import { copy } from "../../../lib/copy";
 import {
   Button,
   EmptyState,
   ErrorBanner,
+  Field,
+  FormRow,
   PageHeader,
+  Panel,
   StatusBadge,
 } from "../../../components/ui";
 
 export default function ApplyPage() {
+  const router = useRouter();
   const { fetchApi } = useApi();
   const [title, setTitle] = useState("");
   const [track, setTrack] = useState("FULL");
@@ -39,23 +44,20 @@ export default function ApplyPage() {
     <>
       <PageHeader
         title="Apply"
-        description="Create a sandbox application. Track is set explicitly — never derived from an eligibility score."
+        description="Create a sandbox application. The regulator sets the track. An eligibility score never sets it."
       />
       {error ? <ErrorBanner message={error} /> : null}
-      <div className="panel">
-        <h2>New application</h2>
-        <div className="form-row cols-2">
-          <div className="field">
-            <label htmlFor="title">Title</label>
+      <Panel title="New application">
+        <FormRow columns={2}>
+          <Field id="title" label="Title">
             <input
               id="title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. account information personal finance pilot"
             />
-          </div>
-          <div className="field">
-            <label htmlFor="track">Track (regulator-assigned)</label>
+          </Field>
+          <Field id="track" label="Track (regulator-assigned)">
             <select
               id="track"
               value={track}
@@ -64,20 +66,32 @@ export default function ApplyPage() {
               <option value="FULL">FULL</option>
               <option value="NOTIFICATION">NOTIFICATION</option>
             </select>
-          </div>
-        </div>
+          </Field>
+        </FormRow>
+        <p className="muted" style={{ fontSize: "0.85rem", marginTop: "-0.5rem" }}>
+          NOTIFICATION is a light-caps track; FULL adds a Testing Agreement, SLA, and exit
+          pack. Only the assigned regulator sets which track applies. This form doesn't
+          compute one for you.
+        </p>
         <Button onClick={submit} disabled={busy}>
           {busy ? "Submitting…" : "Submit application"}
         </Button>
-      </div>
+      </Panel>
       {result ? (
-        <div className="panel">
-          <h2>Created</h2>
+        <Panel title="Created">
           <p className="muted">
             id: {String(result.id)} · track: {String(result.track)}{" "}
             <StatusBadge status={String(result.status || "DRAFT")} />
           </p>
-        </div>
+          {/* Journey handoff (docs/design-system.md Section 4.1): the next
+              real step after submitting is tracking this application through
+              its stages, which lives on a separate page — send the user
+              there directly instead of leaving them to navigate and re-find
+              it themselves in Lifecycle's own applications list. */}
+          <Button variant="ghost" onClick={() => router.push("/lifecycle")}>
+            Track in Lifecycle →
+          </Button>
+        </Panel>
       ) : (
         <EmptyState
           title="No application created this session"

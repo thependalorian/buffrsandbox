@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useApi } from "../../../lib/api";
 import { copy } from "../../../lib/copy";
+import { downloadCsv } from "../../../lib/csv";
 import {
   Button,
   DataTable,
@@ -12,9 +13,17 @@ import {
   KpiGrid,
   PageHeader,
   Panel,
+  Skeleton,
   StatusBadge,
-  Tabs,
 } from "../../../components/ui";
+import { SignalRail } from "../../../components/layouts/SignalRail";
+
+const DIRECTIVE_ACTIONS = [
+  "INFORMATION_REQUEST",
+  "CORRECTIVE_ACTION",
+  "WARNING",
+  "SUSPENSION_REVIEW",
+] as const;
 
 type DeckTab = "overview" | "reglens" | "directives";
 
@@ -54,14 +63,56 @@ export default function ObservationPage() {
 // useSearchParams() requires a Suspense boundary above it at build time
 // (Next.js static-generation rule) — split into an inner component so the
 // outer default export can provide that boundary.
+type TelemetrySummary = { path: string; requests: number; error_percent: string; p50_ms: string; p95_ms: string };
+type TelemetryTrace = { service: string; method: string; path: string; status_code: number; duration_ms: number; created_at: string };
+
+// Live per-request telemetry across the bank simulator, open banking and marketplace services.
+// It refreshes every fifteen seconds, so a case officer sees traffic as it happens.
+function LiveTelemetry() {
+  const { fetchApi } = useApi();
+  const [traces, setTraces] = useState<TelemetryTrace[]>([]);
+  const [summary, setSummary] = useState<TelemetrySummary[]>([]);
+  useEffect(() => {
+    let stop = false;
+    const pull = async () => {
+      const r = await fetchApi("/observation/deck/telemetry");
+      if (stop || !r.ok) return;
+      const d = r.data as { traces?: TelemetryTrace[]; marketplace_summary?: TelemetrySummary[] };
+      setTraces((d.traces || []).slice(0, 15));
+      setSummary(d.marketplace_summary || []);
+    };
+    pull();
+    const t = setInterval(pull, 15000);
+    return () => {
+      stop = true;
+      clearInterval(t);
+    };
+  }, [fetchApi]);
+  return (
+    <Panel title="Live telemetry" description="Latest requests and, for marketplace traffic, a rolling summary per path. Refreshes every fifteen seconds.">
+      {summary.length > 0 ? (
+        <DataTable
+          columns={["Marketplace path", "Requests", "Server errors", "Median", "95th percentile"]}
+          rows={summary.map((x) => [x.path, x.requests, `${x.error_percent}%`, `${x.p50_ms} ms`, `${x.p95_ms} ms`])}
+        />
+      ) : null}
+      {traces.length === 0 ? (
+        <EmptyState title="No requests yet" detail="Traffic appears here as soon as a participant calls a sandbox service." />
+      ) : (
+        <DataTable
+          columns={["Service", "Request", "Status", "Time", "When"]}
+          rows={traces.map((t) => [t.service, `${t.method} ${t.path}`, t.status_code, `${t.duration_ms} ms`, t.created_at])}
+        />
+      )}
+    </Panel>
+  );
+}
+
 function ObservationPageInner() {
   const { fetchApi } = useApi();
   const searchParams = useSearchParams();
-  // Deep-link support (e.g. /observation?tab=reglens) — used by Buffr HQ's
-  // venue reglens_booth object to open straight to the RegLens tab instead of
-  // always landing on "overview". Cross-product link per Goal #3 in
-  // docs/hackathon-service-design.md: an explicit, visible destination, never
-  // an implicit blend of the two products.
+  // Deep-link support (e.g. /observation?tab=reglens) — open straight to the
+  // RegLens tab instead of always landing on "overview".
   const requestedTab = searchParams.get("tab");
   const initialTab = VALID_TABS.includes(requestedTab as DeckTab) ? (requestedTab as DeckTab) : "overview";
   const [tab, setTab] = useState<DeckTab>(initialTab);
@@ -88,12 +139,15 @@ function ObservationPageInner() {
     Array<{ id?: string; code?: string; name?: string }>
   >([]);
   const [directiveBody, setDirectiveBody] = useState("");
-  const [directiveAction, setDirectiveAction] = useState("INFORMATION_REQUEST");
+  const [directiveAction, setDirectiveAction] = useState<string>(DIRECTIVE_ACTIONS[0]);
   const [directiveRegulatorId, setDirectiveRegulatorId] = useState("");
   const [meetingTitle, setMeetingTitle] = useState("");
+  const [deckLoading, setDeckLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
 
   const loadDeck = useCallback(async () => {
     const r = await fetchApi("/observation/deck");
+    setDeckLoading(false);
     if (!r.ok) {
       setError(r.error || copy.gatewayDown);
       return;
@@ -196,6 +250,7 @@ function ObservationPageInner() {
   }, [selectedRun, loadRunDetail]);
 
   async function startRun() {
+    setBusy("startRun");
     const r = await fetchApi("/buffr-reglens/runs", {
       method: "POST",
       body: JSON.stringify({
@@ -204,6 +259,7 @@ function ObservationPageInner() {
         regulator_code: regulatorCode,
       }),
     });
+    setBusy(null);
     if (!r.ok) {
       setError(r.error || "Run failed");
       return;
@@ -216,10 +272,12 @@ function ObservationPageInner() {
   }
 
   async function hitl(findingId: string, action: string) {
+    setBusy(`hitl-${findingId}-${action}`);
     const r = await fetchApi(`/buffr-reglens/findings/${findingId}/hitl`, {
       method: "POST",
       body: JSON.stringify({ action, notes: `demo ${action}` }),
     });
+    setBusy(null);
     if (!r.ok) {
       setError(r.error || "Human review failed");
       return;
@@ -233,6 +291,7 @@ function ObservationPageInner() {
       setError("Pick a regulator first");
       return;
     }
+    setBusy("createDirective");
     const r = await fetchApi("/regulators/directives", {
       method: "POST",
       body: JSON.stringify({
@@ -241,6 +300,7 @@ function ObservationPageInner() {
         body: directiveBody || "Demo directive from Observation Deck",
       }),
     });
+    setBusy(null);
     if (!r.ok) {
       setError(r.error || "Directive create failed");
       return;
@@ -250,10 +310,12 @@ function ObservationPageInner() {
   }
 
   async function ackDirective(id: string) {
+    setBusy(`ack-${id}`);
     const r = await fetchApi(`/regulators/directives/${id}/acknowledge`, {
       method: "POST",
       body: JSON.stringify({}),
     });
+    setBusy(null);
     if (!r.ok) {
       setError(r.error || "Acknowledge failed");
       return;
@@ -262,10 +324,12 @@ function ObservationPageInner() {
   }
 
   async function closeDirective(id: string) {
+    setBusy(`close-${id}`);
     const r = await fetchApi(`/regulators/directives/${id}/close`, {
       method: "POST",
       body: JSON.stringify({}),
     });
+    setBusy(null);
     if (!r.ok) {
       setError(r.error || "Close failed");
       return;
@@ -274,6 +338,7 @@ function ObservationPageInner() {
   }
 
   async function createMeeting() {
+    setBusy("createMeeting");
     const r = await fetchApi("/regulators/meetings", {
       method: "POST",
       body: JSON.stringify({
@@ -281,12 +346,21 @@ function ObservationPageInner() {
         scheduled_at: new Date(Date.now() + 86400000).toISOString(),
       }),
     });
+    setBusy(null);
     if (!r.ok) {
       setError(r.error || "Meeting create failed");
       return;
     }
     setMeetingTitle("");
     loadDirectives();
+  }
+
+  function exportCaseQueueCsv() {
+    downloadCsv(
+      `deck-case-queue-${new Date().toISOString().slice(0, 10)}.csv`,
+      ["ID", "Title", "Status"],
+      applications.map((a) => [a.id || "", a.title || "", a.status || ""]),
+    );
   }
 
   const statusBucketCount = Object.keys(byStatus).length;
@@ -309,22 +383,35 @@ function ObservationPageInner() {
             Refresh
           </Button>
         }
-        tabs={
-          <Tabs
-            value={tab}
-            onChange={(id) => setTab(id as DeckTab)}
-            items={[
-              { id: "overview", label: "Sandbox observation" },
-              { id: "reglens", label: "Buffr RegLens" },
-              { id: "directives", label: "Directives & meetings" },
-            ]}
-          />
-        }
       />
       {error ? <ErrorBanner message={error} /> : null}
       {note ? <p className="muted">{note}</p> : null}
 
-      {tab === "overview" ? (
+      {/* Custom layout (docs/ux-audit-method.md Part 12/13, batch 1): a
+          regulator's real job is "which watched signal needs me right now"
+          — a persistent rail (with live counts) matches that better than a
+          tab bar, where the other signals' state is invisible until
+          clicked. Deep-link contract (?tab=reglens) is unchanged — `tab`/`setTab` still
+          drive selection the same way, just through SignalRail's onChange
+          instead of Tabs'. */}
+      <SignalRail
+        value={tab}
+        onChange={(id) => setTab(id as DeckTab)}
+        items={[
+          { id: "overview", label: "Sandbox observation", badge: statusVolume },
+          { id: "reglens", label: "Buffr RegLens", badge: findings.length },
+          { id: "directives", label: "Directives & meetings", badge: directives.length },
+        ]}
+      >
+      {tab === "overview" && deckLoading ? (
+        <Panel title="Loading Observation Deck">
+          <Skeleton width="60%" />
+          <Skeleton />
+          <Skeleton width="80%" />
+        </Panel>
+      ) : null}
+
+      {tab === "overview" && !deckLoading ? (
         <>
           <KpiGrid
             items={[
@@ -385,6 +472,15 @@ function ObservationPageInner() {
           <Panel
             title="Case queue"
             description="Applications surfaced for Bank of Namibia, NAMFISA, and Communications Regulatory Authority when assigned."
+            actions={
+              <Button
+                variant="ghost"
+                onClick={exportCaseQueueCsv}
+                disabled={applications.length === 0}
+              >
+                Export CSV
+              </Button>
+            }
           >
             {applications.length === 0 ? (
               <EmptyState
@@ -436,10 +532,13 @@ function ObservationPageInner() {
                 </select>
               </div>
             </div>
-            <Button onClick={startRun}>Start run</Button>
+            <Button onClick={startRun} disabled={busy === "startRun"}>
+              {busy === "startRun" ? "Starting…" : "Start run"}
+            </Button>
           </Panel>
 
-          <Panel title="Runs" description="buffr_reglens_runs">
+          <LiveTelemetry />
+          <Panel title="Runs" description="Buffr RegLens scaffold runs, past and in progress.">
             {runs.length === 0 ? (
               <EmptyState title="No runs yet" />
             ) : (
@@ -476,31 +575,34 @@ function ObservationPageInner() {
               <EmptyState title="No findings on this run" />
             ) : (
               <DataTable
-                columns={["Title", "Human review", "Actions"]}
+                columns={["Title", "Why flagged", "Human review", "Actions"]}
                 rows={findings.map((f) => [
                   f.title || f.id,
+                  f.summary || "No summary provided",
                   <StatusBadge
                     key={`h-${f.id}`}
                     status={f.hitl_status || "PENDING"}
                   />,
                   <div key={`a-${f.id}`} className="page-header-actions">
                     <Button
-                      variant="ghost"
                       onClick={() => hitl(f.id, "APPROVE")}
+                      disabled={busy === `hitl-${f.id}-APPROVE`}
                     >
-                      Approve
+                      {busy === `hitl-${f.id}-APPROVE` ? "Approving…" : "Approve"}
                     </Button>
                     <Button
                       variant="ghost"
                       onClick={() => hitl(f.id, "REFINE")}
+                      disabled={busy === `hitl-${f.id}-REFINE`}
                     >
-                      Refine
+                      {busy === `hitl-${f.id}-REFINE` ? "Refining…" : "Refine"}
                     </Button>
                     <Button
-                      variant="ghost"
+                      variant="danger"
                       onClick={() => hitl(f.id, "REJECT")}
+                      disabled={busy === `hitl-${f.id}-REJECT`}
                     >
-                      Reject
+                      {busy === `hitl-${f.id}-REJECT` ? "Rejecting…" : "Reject"}
                     </Button>
                   </div>,
                 ])}
@@ -512,7 +614,7 @@ function ObservationPageInner() {
 
       {tab === "directives" ? (
         <>
-          <Panel title="Create directive" description="regulator_directives">
+          <Panel title="Create directive" description="Issue a formal directive to a sandbox participant.">
             <div className="form-row cols-2">
               <div className="field">
                 <label htmlFor="dr">Regulator</label>
@@ -530,11 +632,17 @@ function ObservationPageInner() {
               </div>
               <div className="field">
                 <label htmlFor="da">Action</label>
-                <input
+                <select
                   id="da"
                   value={directiveAction}
                   onChange={(e) => setDirectiveAction(e.target.value)}
-                />
+                >
+                  {DIRECTIVE_ACTIONS.map((a) => (
+                    <option key={a} value={a}>
+                      {a}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
             <div className="field">
@@ -546,7 +654,9 @@ function ObservationPageInner() {
                 rows={3}
               />
             </div>
-            <Button onClick={createDirective}>Create directive</Button>
+            <Button onClick={createDirective} disabled={busy === "createDirective"}>
+              {busy === "createDirective" ? "Creating…" : "Create directive"}
+            </Button>
           </Panel>
 
           <Panel title="Open directives">
@@ -563,14 +673,16 @@ function ObservationPageInner() {
                     <Button
                       variant="ghost"
                       onClick={() => d.id && ackDirective(d.id)}
+                      disabled={busy === `ack-${d.id}`}
                     >
-                      Acknowledge
+                      {busy === `ack-${d.id}` ? "Acknowledging…" : "Acknowledge"}
                     </Button>
                     <Button
                       variant="ghost"
                       onClick={() => d.id && closeDirective(d.id)}
+                      disabled={busy === `close-${d.id}`}
                     >
-                      Close
+                      {busy === `close-${d.id}` ? "Closing…" : "Close"}
                     </Button>
                   </div>,
                 ])}
@@ -578,7 +690,7 @@ function ObservationPageInner() {
             )}
           </Panel>
 
-          <Panel title="Committee meetings" description="committee_meetings">
+          <Panel title="Committee meetings" description="Scheduled reviews and their recorded outcomes.">
             <div className="form-row cols-2">
               <div className="field">
                 <label htmlFor="mt">Title</label>
@@ -589,7 +701,9 @@ function ObservationPageInner() {
                 />
               </div>
             </div>
-            <Button onClick={createMeeting}>Schedule meeting</Button>
+            <Button onClick={createMeeting} disabled={busy === "createMeeting"}>
+              {busy === "createMeeting" ? "Scheduling…" : "Schedule meeting"}
+            </Button>
             <div style={{ marginTop: "1rem" }}>
               {meetings.length === 0 ? (
                 <EmptyState title="No meetings" />
@@ -609,6 +723,7 @@ function ObservationPageInner() {
           </Panel>
         </>
       ) : null}
+      </SignalRail>
     </>
   );
 }

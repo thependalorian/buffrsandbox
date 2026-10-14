@@ -114,6 +114,8 @@ a {
   background: var(--buffr-blue-soft);
   color: var(--buffr-sandbox-blue);
   font-weight: 600;
+  border-left: 3px solid var(--buffr-sandbox-blue);
+  padding-left: calc(0.85rem - 3px);
 }
 
 .sidebar-note {
@@ -144,17 +146,62 @@ a {
   gap: var(--buffr-space-4);
 }
 
+.section-eyebrow {
+  display: block;
+  font-family: var(--buffr-font-mono);
+  font-size: var(--buffr-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--buffr-sandbox-blue);
+  margin-bottom: 0.5rem;
+}
+
+/* Real breadcrumb (docs/design-system.md Section 3.1) -- orientation trail
+   under the section eyebrow. The eyebrow answers "which group," this
+   answers "which page, and how do I get back." */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--buffr-space-2);
+  font-family: var(--buffr-font-mono);
+  font-size: var(--buffr-text-xs);
+  color: var(--buffr-muted);
+  margin-bottom: var(--buffr-space-3);
+}
+
+.breadcrumb a {
+  color: var(--buffr-muted);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--buffr-sandbox-blue);
+  text-decoration: underline;
+}
+
+.breadcrumb-sep {
+  color: var(--buffr-border);
+}
+
+.breadcrumb-current {
+  color: var(--buffr-black);
+  font-weight: 500;
+}
+
 .page-header h1 {
   margin: 0;
-  font-size: var(--buffr-text-xl);
-  letter-spacing: -0.02em;
+  font-size: clamp(1.75rem, 2.6vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
 .page-header p {
-  margin: 0.35rem 0 0;
+  margin: 0.45rem 0 0;
   color: var(--buffr-muted);
-  font-size: var(--buffr-text-sm);
-  max-width: 40rem;
+  font-size: var(--buffr-text-md);
+  max-width: 42rem;
+  line-height: 1.5;
 }
 
 .page-header-actions {
@@ -194,6 +241,16 @@ a {
 
 .tab:hover {
   color: var(--buffr-black);
+}
+
+.tab-not-available-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 0.4em;
+  border-radius: 50%;
+  background: var(--buffr-warning);
+  vertical-align: middle;
 }
 
 .tab.active {
@@ -246,6 +303,17 @@ a {
 .btn-ghost:hover:not(:disabled) {
   border-color: var(--buffr-sandbox-blue);
   background: var(--buffr-blue-soft);
+}
+
+.btn-danger {
+  background: var(--buffr-white);
+  border: 1px solid var(--buffr-danger);
+  color: var(--buffr-danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--buffr-danger);
+  color: var(--buffr-white);
 }
 
 .badge {
@@ -363,6 +431,36 @@ a {
   font-size: var(--buffr-text-xs);
 }
 
+.step-panel-done {
+  display: flex;
+  align-items: center;
+  gap: var(--buffr-space-2);
+  padding: 0.75rem 1.15rem;
+  border: 1px solid var(--buffr-border);
+  border-radius: var(--buffr-radius-panel);
+  background: var(--buffr-surface-muted);
+  margin-bottom: var(--buffr-space-4);
+}
+
+.step-panel-done-title {
+  font-weight: 600;
+  color: var(--buffr-muted);
+}
+
+.step-panel-done-edit {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--buffr-sandbox-blue);
+  font-size: var(--buffr-text-sm);
+  cursor: pointer;
+  padding: 0;
+}
+
+.step-panel-done-edit:hover {
+  text-decoration: underline;
+}
+
 .code-block {
   margin: 0;
   padding: var(--buffr-space-4);
@@ -373,6 +471,23 @@ a {
   font-size: 0.8rem;
   overflow-x: auto;
   white-space: pre-wrap;
+}
+
+/* CredentialsPanel (docs/design-system.md Section 2.3) -- the one-time
+   token reveal reuses .code-block's mono treatment plus a danger border to
+   signal "this will not be shown again." */
+.credentials-token-reveal {
+  margin: var(--buffr-space-3) 0;
+  padding: var(--buffr-space-4);
+  border-radius: var(--buffr-radius);
+  border: 1px solid var(--buffr-danger-border);
+  background: var(--buffr-code-bg);
+  color: var(--buffr-code-fg);
+  font-family: var(--buffr-font-mono);
+  font-size: 0.85rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
 }
 
 .skeleton {
@@ -448,25 +563,35 @@ a {
 }
 
 .data-table th {
+  font-family: var(--buffr-font-mono);
   font-size: var(--buffr-text-xs);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   color: var(--buffr-muted);
   background: var(--buffr-surface-muted);
+}
+
+.data-table td {
+  font-variant-numeric: tabular-nums;
 }
 
 .data-table tr:last-child td {
   border-bottom: none;
 }
 
+/* Refero uplift (2026-09-16): real 12-col grid, not an auto-fill approximation
+   -- a KpiGrid of <=4 items spans 3 columns each (12/3=4), so the grid
+   genuinely enforces the "top 3-4 KPIs" principle instead of just wrapping
+   whatever count is passed. */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: var(--buffr-space-3);
   margin-bottom: var(--buffr-space-5);
 }
 
 .kpi {
+  grid-column: span 3;
   background: var(--buffr-surface-elevated);
   border: 1px solid var(--buffr-border);
   border-radius: var(--buffr-radius-panel);
@@ -475,24 +600,27 @@ a {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  transition: box-shadow 0.2s var(--buffr-ease);
+  transition: box-shadow 0.2s var(--buffr-ease), transform 0.2s var(--buffr-ease);
 }
 
 .kpi:hover {
   box-shadow: var(--buffr-shadow-md);
+  transform: translateY(-1px);
 }
 
 .kpi-label {
   font-size: var(--buffr-text-xs);
   color: var(--buffr-muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
+  font-family: var(--buffr-font-mono);
 }
 
 .kpi-value {
-  font-size: 1.5rem;
+  font-size: clamp(1.65rem, 2.4vw, 2rem);
   font-weight: 700;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .kpi-trend {
@@ -518,13 +646,324 @@ a {
   color: var(--buffr-muted);
 }
 
+/* Custom-layout batch 1 (docs/ux-audit-method.md): status-glowing resource
+   card grid — a "fleet of live things" shape, distinct from .kpi (a metric)
+   and .data-table (static reference rows). Tone borders reuse the same
+   success/warning/danger tokens badges already use, not new colors. */
+.resource-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--buffr-space-3);
+  margin-bottom: var(--buffr-space-4);
+}
+
+.resource-card {
+  background: var(--buffr-surface-elevated);
+  border: 1px solid var(--buffr-border);
+  border-top: 3px solid var(--buffr-muted);
+  border-radius: var(--buffr-radius-panel);
+  box-shadow: var(--buffr-shadow-sm);
+  padding: var(--buffr-space-4) 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--buffr-space-2);
+  transition: box-shadow 0.2s var(--buffr-ease), transform 0.2s var(--buffr-ease);
+}
+
+.resource-card:hover {
+  box-shadow: var(--buffr-shadow-md);
+  transform: translateY(-1px);
+}
+
+.resource-card-ok {
+  border-top-color: var(--buffr-success);
+}
+
+.resource-card-warn {
+  border-top-color: var(--buffr-warning);
+}
+
+.resource-card-bad {
+  border-top-color: var(--buffr-danger);
+}
+
+.resource-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--buffr-space-2);
+}
+
+.resource-card-title {
+  font-family: var(--buffr-font-mono);
+  font-size: var(--buffr-text-sm);
+  word-break: break-all;
+}
+
+.resource-card-meta {
+  font-size: var(--buffr-text-xs);
+  color: var(--buffr-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.resource-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--buffr-space-2);
+  margin-top: auto;
+  padding-top: var(--buffr-space-2);
+}
+
+/* Custom-layout batch 1: each route's own layout.tsx wraps its page in
+   .page-frame plus a page-specific modifier — the frame owns page-level
+   spacing/structure, page.tsx owns data. Modifiers are additive, not a
+   fork of .page-frame's base rules. */
+.page-frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--buffr-space-1);
+}
+
+.page-frame-fleet .resource-card-grid {
+  margin-top: var(--buffr-space-2);
+}
+
+.page-frame-pipeline .pipeline-board {
+  margin-top: var(--buffr-space-2);
+}
+
+.pipeline-board {
+  display: flex;
+  gap: var(--buffr-space-3);
+  overflow-x: auto;
+  padding-bottom: var(--buffr-space-2);
+  margin-bottom: var(--buffr-space-4);
+}
+
+.pipeline-column {
+  flex: 0 0 240px;
+  display: flex;
+  flex-direction: column;
+  background: var(--buffr-surface);
+  border: 1px solid var(--buffr-border);
+  border-radius: var(--buffr-radius-panel);
+  max-height: 70vh;
+}
+
+.pipeline-column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--buffr-space-3) var(--buffr-space-3) var(--buffr-space-2);
+  font-family: var(--buffr-font-mono);
+  font-size: var(--buffr-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--buffr-muted);
+  border-bottom: 1px solid var(--buffr-border);
+}
+
+.pipeline-column-count {
+  background: var(--buffr-surface-elevated);
+  border: 1px solid var(--buffr-border);
+  border-radius: var(--buffr-radius-pill);
+  padding: 0.05rem 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pipeline-column-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--buffr-space-2);
+  padding: var(--buffr-space-2);
+  overflow-y: auto;
+}
+
+.pipeline-column-empty {
+  color: var(--buffr-muted);
+  font-size: var(--buffr-text-xs);
+  padding: var(--buffr-space-2);
+}
+
+.pipeline-card {
+  text-align: left;
+  background: var(--buffr-surface-elevated);
+  border: 1px solid var(--buffr-border);
+  border-left: 3px solid var(--buffr-sandbox-blue);
+  border-radius: var(--buffr-radius);
+  padding: var(--buffr-space-2) var(--buffr-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  cursor: pointer;
+  transition: box-shadow 0.2s var(--buffr-ease), transform 0.2s var(--buffr-ease);
+}
+
+.pipeline-card:hover {
+  box-shadow: var(--buffr-shadow-sm);
+  transform: translateY(-1px);
+}
+
+.pipeline-card-selected {
+  border-left-color: var(--buffr-sandbox-blue);
+  box-shadow: var(--buffr-focus);
+}
+
+.pipeline-card-title {
+  font-family: var(--buffr-font-mono);
+  font-size: var(--buffr-text-sm);
+}
+
+.pipeline-card-meta {
+  font-size: var(--buffr-text-xs);
+  color: var(--buffr-muted);
+}
+
+/* Custom-layout batch 1: persistent watched-signal rail (observation) —
+   distinct from .master-detail (a list of interchangeable records) since a
+   rail item is a fixed, named signal, not a selected row from a set. */
+.signal-rail-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--buffr-space-3);
+  align-items: start;
+  margin-bottom: var(--buffr-space-4);
+}
+
+@media (min-width: 900px) {
+  .signal-rail-layout {
+    grid-template-columns: 220px 1fr;
+  }
+}
+
+.signal-rail {
+  display: flex;
+  flex-direction: row;
+  gap: var(--buffr-space-2);
+  overflow-x: auto;
+}
+
+@media (min-width: 900px) {
+  .signal-rail {
+    flex-direction: column;
+    position: sticky;
+    top: var(--buffr-space-4);
+  }
+}
+
+.signal-rail-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--buffr-space-2);
+  padding: var(--buffr-space-3);
+  background: var(--buffr-surface-elevated);
+  border: 1px solid var(--buffr-border);
+  border-left: 3px solid transparent;
+  border-radius: var(--buffr-radius);
+  font-size: var(--buffr-text-sm);
+  white-space: nowrap;
+  transition: border-color 0.2s var(--buffr-ease), background 0.2s var(--buffr-ease);
+}
+
+.signal-rail-item:hover {
+  border-left-color: var(--buffr-border);
+}
+
+.signal-rail-item-active {
+  border-left-color: var(--buffr-sandbox-blue);
+  background: var(--buffr-blue-soft);
+  font-weight: 600;
+}
+
+.signal-rail-badge {
+  background: var(--buffr-surface);
+  border: 1px solid var(--buffr-border);
+  border-radius: var(--buffr-radius-pill);
+  padding: 0.05rem 0.5rem;
+  font-size: var(--buffr-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.signal-canvas {
+  min-width: 0;
+}
+
+/* Custom-layout batch 1: console home's "platform pulse" strip. */
+.status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--buffr-space-3);
+  margin-bottom: var(--buffr-space-4);
+  padding: var(--buffr-space-2) var(--buffr-space-3);
+  background: var(--buffr-surface);
+  border: 1px solid var(--buffr-border);
+  border-radius: var(--buffr-radius);
+}
+
+.status-strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--buffr-font-mono);
+  font-size: var(--buffr-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--buffr-muted);
+}
+
+.status-strip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--buffr-muted);
+}
+
+.status-strip-ok .status-strip-dot {
+  background: var(--buffr-success);
+}
+
+.status-strip-bad .status-strip-dot {
+  background: var(--buffr-danger);
+}
+
+.status-strip-unknown .status-strip-dot {
+  background: var(--buffr-muted);
+  opacity: 0.5;
+}
+
+.master-detail {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--buffr-space-4);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .master-detail {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+  .master-detail-detail {
+    position: sticky;
+    top: var(--buffr-space-4);
+  }
+}
+
 .panel {
   background: var(--buffr-surface-elevated);
   border: 1px solid var(--buffr-border);
+  border-left: 3px solid var(--buffr-border);
   border-radius: var(--buffr-radius-panel);
   box-shadow: var(--buffr-shadow-sm);
   padding: var(--buffr-panel-pad);
   margin-bottom: var(--buffr-space-4);
+  transition: border-left-color 0.2s var(--buffr-ease);
+}
+
+.panel:first-of-type {
+  border-left-color: var(--buffr-sandbox-blue);
 }
 
 .panel-header {
@@ -537,7 +976,9 @@ a {
 
 .panel-header h2 {
   margin: 0;
-  font-size: var(--buffr-text-md);
+  font-size: var(--buffr-text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .panel-desc {
@@ -648,7 +1089,39 @@ a {
 }
 
 .home-priority .home-tile {
-  min-height: 120px;
+  min-height: 140px;
+  background: var(--buffr-black);
+  border-color: var(--buffr-black);
+  color: var(--buffr-white);
+  justify-content: flex-end;
+}
+
+.home-priority .home-tile:hover {
+  border-color: var(--buffr-sandbox-blue);
+  box-shadow: 0 12px 28px rgba(10, 10, 10, 0.25);
+}
+
+.home-priority .home-tile-index {
+  font-family: var(--buffr-font-mono);
+  font-size: var(--buffr-text-xs);
+  letter-spacing: 0.08em;
+  color: var(--buffr-sandbox-blue);
+  margin-bottom: auto;
+}
+
+.home-priority .home-tile strong {
+  font-size: var(--buffr-text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--buffr-white);
+}
+
+.home-priority .home-tile span {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.home-more {
+  margin-top: var(--buffr-space-4);
 }
 
 .home-more-label {
@@ -658,6 +1131,14 @@ a {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--buffr-muted);
+  cursor: pointer;
+  min-height: var(--buffr-touch);
+  display: flex;
+  align-items: center;
+}
+
+.home-more .home-grid {
+  margin-top: var(--buffr-space-3);
 }
 
 @media (max-width: 899px) {
@@ -668,965 +1149,8 @@ a {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
 
-/* --- Buffr HQ design system (deliberately not AppShell/--buffr-sandbox-blue —
-   see app/hackathons/layout.tsx). Buffr HQ is a separate platform (docs/
-   marketing.md sec. 6.4) and reads as one: a monochrome gallery shell around
-   the rendered pixel-art venue, adapted from a "MekaVerse"-style reference —
-   pure black void, white ink, hairline borders, 2px control radius, quiet
-   monospace chrome — instead of Buffr Sandbox's blue/pill/16px-panel system.
-   The venue canvas is the only object in the room; the UI stays out of its
-   way. Reuses fonts already loaded for the rest of the app (DM Sans for
-   display, IBM Plex Mono for chrome) rather than adding new font weight. */
-:root {
-  /* Flipped to a light theme 2026-09-01 ("i dont want it to be dark") —
-     checked gather.town's real site for reference: warm off-white page,
-     white raised cards with soft shadow, dark ink text, saturated accent
-     buttons, dark UI screenshots embedded inside light cards rather than the
-     whole page going dark. Kept the token *names* and the amber/ember/green
-     hue family (already matches the venue sprites and every shipped
-     component references these names) — only the light/dark direction and
-     the amber's exact value (darkened, since #c99a52 doesn't have enough
-     contrast as an accent on a light background) changed. */
-  --hq-void: #f6f2e9;
-  --hq-void-raised: #ffffff;
-  --hq-border: rgba(36, 28, 16, 0.12);
-  --hq-ink: #241f18;
-  --hq-ink-muted: #6f6656;
-  --hq-amber: #a3691f;
-  --hq-amber-dim: rgba(163, 105, 31, 0.10);
-  --hq-ember: #a83a26;
-  --hq-signal-green: #3c7350;
-  --hq-radius: 2px;
-  --hq-radius-card: 10px;
-
-  /* Added 2026-09-01 — supplemental only, additive to the 8 tokens above.
-     Existing names/values are untouched (they're the softened palette, keep
-     as-is); these fill real gaps the original set had no answer for: an
-     elevation/glow language for interactive & celebratory moments, and a
-     violet accent reserved exclusively for gamification (badges, XP,
-     leaderboard rank-change) so it visually reads as a distinct layer from
-     regular UI chrome, which otherwise stays amber/ember/signal-green only. */
-  --hq-shadow-sm: 0 1px 3px rgba(36, 28, 16, 0.08);
-  --hq-shadow-md: 0 6px 16px rgba(36, 28, 16, 0.10);
-  --hq-shadow-lg: 0 16px 40px rgba(36, 28, 16, 0.14);
-  --hq-shadow-glow-amber: 0 0 0 3px rgba(163, 105, 31, 0.16);
-  --hq-shadow-glow-violet: 0 0 0 3px rgba(111, 82, 201, 0.18);
-
-  --hq-gami-violet: #6f52c9;
-  --hq-gami-violet-dim: rgba(111, 82, 201, 0.10);
-}
-
-.hq-shell {
-  min-height: 100vh;
-  /* Ambient wash instead of flat void — the page was reading as bare/empty
-     black with only hairline borders for structure; a faint amber glow
-     anchored to the top gives the eye something to orient to without
-     touching layout or adding a new visual language. */
-  background:
-    radial-gradient(ellipse 70% 45% at 50% -5%, var(--hq-amber-dim), transparent 60%),
-    var(--hq-void);
-  color: var(--hq-ink);
-}
-
-.hq-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--buffr-space-3) var(--buffr-space-5);
-  border-bottom: 1px solid var(--hq-border);
-  background: var(--hq-void);
-}
-
-.hq-topbar-brand {
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-sm);
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  color: var(--hq-ink);
-}
-
-.hq-topbar-links {
-  display: flex;
-  align-items: center;
-  gap: var(--buffr-space-4);
-}
-
-.hq-topbar-back {
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-  letter-spacing: -0.02em;
-  color: var(--hq-ink-muted);
-  border-bottom: 1px solid transparent;
-  transition: color 0.2s var(--buffr-ease), border-color 0.2s var(--buffr-ease);
-}
-
-.hq-topbar-back:hover {
-  color: var(--hq-ink);
-  border-bottom-color: var(--hq-border);
-}
-
-.hq-main {
-  /* Was 1440px — on any normal viewport that left content (venue preview,
-     event cards) stranded in the top-left corner of a mostly-empty page,
-     which read as "bare" no matter how the cards inside were styled. This
-     class is exclusive to the Buffr HQ layout (hackathons/layout.tsx), so
-     narrowing it doesn't touch the Sandbox console's own AppShell layout. */
-  max-width: 860px;
-  margin: 0 auto;
-  padding: var(--buffr-space-5) var(--buffr-space-4) var(--buffr-space-8);
-}
-
-/* Bounded window onto the venue, not a card wrapping unrelated content — kept
-   plain (no padding/shadow) but framed with a hairline border and a fixed
-   aspect box so it reads as one deliberate preview instead of an unbounded
-   40x30-tile canvas taking over the whole landing page above the fold. */
-.hq-venue-preview {
-  background: var(--hq-void-raised);
-  margin-bottom: var(--buffr-space-6);
-  border: 1px solid var(--hq-border);
-  border-radius: var(--hq-radius-card);
-  box-shadow: var(--hq-shadow-lg);
-  overflow: hidden;
-  /* Hug the frame's own aspect-ratio-constrained width instead of
-     stretching full-width — a block box left at width:auto here would
-     stay full-width while the frame shrinks to satisfy max-height via
-     its aspect-ratio, leaving a dead strip of empty background/border
-     to the right of the actual map. */
-  width: fit-content;
-  /* 420px max-height * 4/3 aspect = the frame's real resolved width (560px).
-     fit-content alone isn't enough: the caption row's un-wrapped preferred
-     width (two spans, space-between) is wider than the map, and flex-wrap
-     doesn't shrink a flex item's contribution to intrinsic/max-content
-     sizing — so the wrapper kept stretching past the map, leaving dead
-     space on the right again. Capping max-width forces the caption to wrap
-     inside the map's real width instead of dictating the parent's size. */
-  max-width: min(100%, 560px);
-}
-
-.hq-venue-preview .hq-venue-preview-frame {
-  aspect-ratio: 4 / 3;
-  max-height: 420px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hq-venue-preview canvas {
-  width: 100%;
-  height: auto;
-}
-
-.hq-venue-preview .hq-venue-preview-caption {
-  border-top: 1px solid var(--hq-border);
-  padding: 0.6rem 0.9rem;
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-  color: var(--hq-ink-muted);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.25rem var(--buffr-space-3);
-}
-
-.hq-venue-preview canvas {
-  display: block;
-  transition: opacity 0.3s var(--buffr-ease);
-}
-
-/* Scoped skin: shared ui.tsx primitives (PageHeader, Button, EmptyState,
-   StatusBadge) render inside Buffr HQ too — this reskins them to the void/
-   bone/charcoal system without forking those components or touching their
-   definitions used everywhere else in the app. */
-.hq-shell .page-header h1 {
-  font-family: var(--buffr-font-display);
-  font-weight: 400;
-  font-size: 2.5rem;
-  line-height: 0.9;
-  letter-spacing: -0.01em;
-  color: var(--hq-ink);
-}
-
-.hq-shell .page-header p {
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-sm);
-  letter-spacing: -0.01em;
-  color: var(--hq-ink-muted);
-}
-
-.hq-shell .btn {
-  border-radius: var(--buffr-radius-pill);
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-}
-
-.hq-shell .btn-primary {
-  background: var(--hq-amber);
-  color: var(--hq-void-raised);
-  border: 1px solid transparent;
-  box-shadow: var(--hq-shadow-sm);
-}
-
-.hq-shell .btn-primary:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: var(--hq-shadow-glow-amber);
-  border-color: transparent;
-}
-
-.hq-shell .btn-ghost {
-  background: transparent;
-  color: var(--hq-ink-muted);
-  border: 1px solid var(--hq-border);
-}
-
-.hq-shell .btn-ghost:hover:not(:disabled) {
-  color: var(--hq-ink);
-  background: transparent;
-  border-color: var(--hq-ink);
-}
-
-.hq-shell .empty-state {
-  border: 1px dashed var(--hq-border);
-  border-radius: var(--hq-radius-card);
-  background: var(--hq-void-raised);
-  box-shadow: var(--hq-shadow-sm);
-  padding: var(--buffr-space-8) var(--buffr-space-6);
-  text-align: center;
-}
-
-.hq-shell .empty-state::before {
-  content: "";
-  display: block;
-  width: 40px;
-  height: 40px;
-  margin: 0 auto var(--buffr-space-4);
-  border-radius: var(--hq-radius-full, 999px);
-  background: var(--hq-amber-dim);
-  border: 1px solid var(--hq-border);
-}
-
-.hq-shell .empty-state strong {
-  display: block;
-  font-family: var(--buffr-font-display);
-  font-size: var(--buffr-text-lg);
-  font-weight: 500;
-  color: var(--hq-ink);
-}
-
-.hq-shell .empty-state p,
-.hq-shell .muted {
-  color: var(--hq-ink-muted);
-}
-
-.hq-shell .badge {
-  border-radius: var(--buffr-radius-pill);
-  font-family: var(--buffr-font-mono);
-}
-
-.hq-shell .home-tile {
-  background: var(--hq-void-raised);
-  border: 1px solid var(--hq-border);
-  border-radius: var(--hq-radius-card);
-  box-shadow: var(--hq-shadow-sm);
-  transition: border-color 0.2s var(--buffr-ease), box-shadow 0.2s var(--buffr-ease), transform 0.2s var(--buffr-ease);
-}
-
-.hq-shell .home-tile:hover {
-  border-color: var(--hq-amber);
-  box-shadow: var(--hq-shadow-glow-amber);
-  transform: translateY(-2px);
-}
-
-.hq-shell .home-tile strong {
-  color: var(--hq-ink);
-}
-
-/* Landing-page static sections (docs/hackathon-service-design.md sec. 4.1
-   "How it works" / "Venue showcase") — real, data-free content only; the
-   spec's "Gamification showcase" and "Stats band" are deliberately not built
-   here since no real cross-event aggregate endpoint exists yet (see the doc
-   note). */
-.hq-how-it-works,
-.hq-venue-showcase {
-  margin-top: var(--buffr-space-8);
-}
-
-.hq-how-it-works h2,
-.hq-venue-showcase h2 {
-  font-family: var(--buffr-font-display);
-  font-weight: 400;
-  font-size: 1.5rem;
-  color: var(--hq-ink);
-  margin: 0 0 var(--buffr-space-2);
-}
-
-.hq-venue-showcase > p {
-  color: var(--hq-ink-muted);
-  font-size: var(--buffr-text-sm);
-  max-width: 46rem;
-  margin: 0 0 var(--buffr-space-4);
-}
-
-.hq-how-it-works-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--buffr-space-5);
-  margin-top: var(--buffr-space-5);
-}
-
-.hq-step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--buffr-space-1);
-}
-
-.hq-step-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--hq-radius-card);
-  margin-bottom: 0.15rem;
-}
-
-.hq-step strong {
-  color: var(--hq-ink);
-  font-weight: 500;
-}
-
-.hq-step p {
-  color: var(--hq-ink-muted);
-  font-size: var(--buffr-text-sm);
-  margin: 0;
-}
-
-/* EventLanding (Hero, Schedule, Prizes, Sponsors) — these previously rendered
-   in raw Tailwind gray-* utilities with no relation to the void/bone/ash/frost
-   system above, so the landing page read as two unrelated designs stitched
-   together. Scoped the same way as .hq-shell .page-header etc. */
-.hq-shell .hq-hero-tiled {
-  background-image: url('/hackathon-venue-sprites/floor-tile.png');
-  background-size: 32px 32px;
-  background-repeat: repeat;
-  background-blend-mode: overlay;
-  background-color: rgba(217, 196, 156, 0.06);
-  border-radius: var(--hq-radius-card);
-  padding: var(--buffr-space-5);
-}
-
-.hq-shell .hq-hero h1 {
-  font-family: var(--buffr-font-display);
-  font-weight: 400;
-  font-size: 2.25rem;
-  line-height: 0.95;
-  letter-spacing: -0.01em;
-  color: var(--hq-ink);
-}
-
-.hq-shell .hq-hero p {
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-sm);
-  color: var(--hq-ink-muted);
-  max-width: 42rem;
-}
-
-.hq-shell .hq-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--buffr-space-4);
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-  letter-spacing: -0.01em;
-  color: var(--hq-ink-muted);
-  text-transform: uppercase;
-}
-
-.hq-shell .hq-section {
-  padding-top: var(--buffr-space-5);
-  border-top: 1px solid var(--hq-border);
-}
-
-.hq-shell .hq-section h2 {
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--hq-ink-muted);
-  margin: 0 0 var(--buffr-space-3);
-}
-
-.hq-shell .hq-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--buffr-space-2);
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-sm);
-  color: var(--hq-ink);
-}
-
-.hq-shell .hq-list-row {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--buffr-space-4);
-  padding: var(--buffr-space-2) 0;
-  border-bottom: 1px solid var(--hq-border);
-}
-
-.hq-shell .hq-list-row:last-child {
-  border-bottom: none;
-}
-
-.hq-shell .hq-prize-place {
-  color: var(--hq-ink-muted);
-  font-variant-numeric: tabular-nums;
-  min-width: 2.5rem;
-}
-
-.hq-shell .hq-prize-amount {
-  font-variant-numeric: tabular-nums;
-  color: var(--hq-ink);
-}
-
-.hq-shell .hq-countdown {
-  font-family: var(--buffr-font-mono);
-  color: var(--hq-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.hq-shell .hq-sponsor-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--buffr-space-3);
-}
-
-.hq-shell .hq-sponsor-card {
-  width: 11rem;
-  border: 1px solid var(--hq-border);
-  border-radius: var(--hq-radius-card);
-  padding: var(--buffr-space-3);
-  background: var(--hq-void);
-}
-
-.hq-shell .hq-sponsor-card img {
-  height: 2.25rem;
-  max-width: 100%;
-  object-fit: contain;
-  margin-bottom: var(--buffr-space-2);
-}
-
-.hq-shell .hq-sponsor-mark {
-  height: 2.25rem;
-  width: 2.25rem;
-  border-radius: var(--hq-radius);
-  border: 1px solid var(--hq-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-sm);
-  color: var(--hq-ink-muted);
-  margin-bottom: var(--buffr-space-2);
-}
-
-.hq-shell .hq-sponsor-name {
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-  color: var(--hq-ink);
-}
-
-.hq-shell .hq-sponsor-booth-tag {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  margin-top: 0.35rem;
-  font-size: var(--buffr-text-xs);
-  color: var(--hq-ink-muted);
-}
-
-.hq-shell .hq-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--buffr-space-3);
-  padding-top: var(--buffr-space-5);
-  border-top: 1px solid var(--hq-border);
-}
-
-.hq-shell .hq-input {
-  background: var(--hq-void);
-  border: 1px solid var(--hq-border);
-  border-radius: var(--hq-radius-card);
-  color: var(--hq-ink);
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-  padding: 0.55rem 0.75rem;
-  min-width: 11rem;
-}
-
-.hq-shell .hq-input::placeholder {
-  color: var(--hq-ink-muted);
-}
-
-.hq-shell .hq-input:focus-visible {
-  outline: none;
-  border-color: var(--hq-ink);
-}
-
-/* Shared primitives for the rest of the hackathon feature (Judging, Registration,
-   TeamDashboard, Venue overlays, shared/) — these repeat the same handful of
-   patterns (bordered dark panel, dark field, solid accent action, restricted/
-   warning banner, toggle pill, muted badge) so one small primitive set replaces
-   raw Tailwind gray/amber/emerald/red utilities across all of them. */
-.hq-shell .hq-text {
-  color: var(--hq-ink);
-}
-
-.hq-shell .hq-text-muted {
-  color: var(--hq-ink-muted);
-}
-
-.hq-shell .hq-panel {
-  border: 1px solid var(--hq-border);
-  background: var(--hq-void-raised);
-  border-radius: var(--hq-radius-card);
-  /* Soft elevation (2026-09-01) — every other white card in this file
-     already had one (home-tile, empty-state); this was the one card
-     primitive left flat, out of step with the reference's consistently
-     shadowed white cards. */
-  box-shadow: var(--hq-shadow-sm);
-}
-
-.hq-shell .hq-field {
-  background: var(--hq-void-raised);
-  border: 1px solid var(--hq-border);
-  border-radius: var(--hq-radius-card);
-  color: var(--hq-ink);
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-sm);
-  padding: 0.55rem 0.75rem;
-}
-
-.hq-shell .hq-field::placeholder {
-  color: var(--hq-ink-muted);
-}
-
-.hq-shell .hq-field:focus-visible {
-  outline: none;
-  border-color: var(--hq-ink);
-}
-
-.hq-shell .hq-btn-accent {
-  background: var(--hq-amber);
-  color: var(--hq-void);
-  border: none;
-  border-radius: var(--buffr-radius-pill);
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
-  padding: 0.5rem 0.9rem;
-  transition: opacity 0.2s var(--buffr-ease);
-}
-
-.hq-shell .hq-btn-accent:hover:not(:disabled) {
-  opacity: 0.85;
-}
-
-.hq-shell .hq-btn-accent:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.hq-shell .hq-btn-danger {
-  background: var(--hq-ember);
-  color: var(--hq-ink);
-  border: none;
-  border-radius: var(--buffr-radius-pill);
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
-  padding: 0.5rem 0.9rem;
-  transition: opacity 0.2s var(--buffr-ease);
-}
-
-.hq-shell .hq-btn-danger:hover:not(:disabled) {
-  opacity: 0.85;
-}
-
-.hq-shell .hq-btn-ghost-sm {
-  background: transparent;
-  color: var(--hq-ink-muted);
-  border: 1px solid var(--hq-border);
-  border-radius: var(--buffr-radius-pill);
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-  padding: 0.5rem 0.9rem;
-}
-
-.hq-shell .hq-btn-ghost-sm:hover:not(:disabled) {
-  color: var(--hq-ink);
-  border-color: var(--hq-ink);
-}
-
-.hq-shell .hq-pill {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--hq-border);
-  border-radius: var(--buffr-radius-pill);
-  color: var(--hq-ink-muted);
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-  padding: 0.3rem 0.7rem;
-  background: transparent;
-  transition: border-color 0.2s var(--buffr-ease), color 0.2s var(--buffr-ease), background 0.2s var(--buffr-ease);
-}
-
-.hq-shell .hq-pill.is-active {
-  border-color: var(--hq-amber);
-  background: var(--hq-amber-dim);
-  color: var(--hq-ink);
-}
-
-.hq-shell .hq-alert {
-  border-radius: var(--hq-radius);
-  border: 1px solid var(--hq-border);
-  padding: var(--buffr-space-3);
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-sm);
-  color: var(--hq-ink);
-}
-
-.hq-shell .hq-alert-warning {
-  border-color: var(--hq-ember);
-  background: rgba(239, 68, 68, 0.1);
-  color: var(--hq-ember);
-}
-
-.hq-shell .hq-badge-muted {
-  background: var(--hq-void-raised);
-  color: var(--hq-ink-muted);
-  border-radius: var(--buffr-radius-pill);
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-  padding: 0.15rem 0.55rem;
-}
-
-.hq-shell .hq-badge-earned {
-  background: rgba(16, 185, 129, 0.15);
-  color: var(--hq-signal-green);
-  border-radius: var(--buffr-radius-pill);
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-  padding: 0.15rem 0.55rem;
-}
-
-.hq-shell .hq-error-text {
-  color: var(--hq-ember);
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-}
-
-.hq-skip-link {
-  position: absolute;
-  left: -999px;
-  top: auto;
-  z-index: 100;
-  background: var(--hq-void-raised);
-  color: var(--hq-ink);
-  border: 1px solid var(--hq-border);
-  border-radius: var(--hq-radius);
-  padding: 0.5rem 0.9rem;
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-}
-
-.hq-skip-link:focus {
-  left: var(--buffr-space-4);
-  top: var(--buffr-space-4);
-}
-
-/* Home/ (Events Index) — Hero, StatsBand, FinalCta */
-.hq-shell .hq-home-hero {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--buffr-space-6);
-  align-items: center;
-  justify-content: space-between;
-}
-
-.hq-shell .hq-home-hero-copy {
-  flex: 1 1 20rem;
-  min-width: 16rem;
-}
-
-.hq-shell .hq-stats-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--buffr-space-5);
-}
-
-.hq-shell .hq-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.hq-shell .hq-stat strong {
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-2xl, 1.5rem);
-  color: var(--hq-amber);
-}
-
-.hq-shell .hq-stat span {
-  font-size: var(--buffr-text-xs);
-  color: var(--hq-ink-muted);
-}
-
-.hq-shell .hq-final-cta {
-  text-align: center;
-}
-
-.hq-shell .hq-final-cta h2 {
-  text-align: center;
-}
-
-.hq-shell .hq-final-cta .hq-actions {
-  justify-content: center;
-}
-
-/* EventLanding/VenuePreviewStrip */
-.hq-shell .hq-venue-preview-strip-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--buffr-space-4);
-}
-
-.hq-shell .hq-venue-preview-strip-item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--buffr-space-2);
-  width: 12rem;
-  text-decoration: none;
-}
-
-.hq-shell .hq-venue-preview-strip-item span {
-  font-family: var(--buffr-font-mono);
-  font-size: var(--buffr-text-xs);
-  color: var(--hq-ink-muted);
-}
-
-.hq-shell .hq-venue-preview-strip-item:hover span {
-  color: var(--hq-ink);
-}
-
-/* Venue/VirtualDPad — mobile on-screen movement, hidden on pointer:fine (mouse)
-   devices since keyboard/click-to-move already covers desktop. */
-.hq-shell .hq-dpad {
-  display: none;
-  grid-template-columns: repeat(3, 2.5rem);
-  grid-template-rows: repeat(2, 2.5rem);
-  gap: 0.25rem;
-  justify-content: center;
-}
-
-@media (pointer: coarse) {
-  .hq-shell .hq-dpad {
-    display: grid;
-  }
-}
-
-.hq-shell .hq-dpad-btn {
-  background: var(--hq-void-raised);
-  border: 1px solid var(--hq-border);
-  border-radius: 50%;
-  color: var(--hq-ink);
-  font-size: 1rem;
-}
-
-.hq-shell .hq-dpad-up { grid-column: 2; grid-row: 1; }
-.hq-shell .hq-dpad-left { grid-column: 1; grid-row: 2; }
-.hq-shell .hq-dpad-down { grid-column: 2; grid-row: 2; }
-.hq-shell .hq-dpad-right { grid-column: 3; grid-row: 2; }
-
-/* Venue/ShortcutsPanel */
-.hq-shell .hq-shortcuts {
-  position: relative;
-}
-
-.hq-shell .hq-shortcuts-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 0.25rem);
-  z-index: 5;
-  padding: var(--buffr-space-3);
-  min-width: 18rem;
-}
-
-/* shared/StatusIndicator */
-.hq-shell .hq-status-indicator {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.hq-shell .hq-status-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-/* shared/XpBar */
-.hq-shell .hq-xp-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--buffr-space-2);
-}
-
-.hq-shell .hq-xp-bar-track {
-  flex: 1;
-  height: 0.4rem;
-  background: var(--hq-void);
-  border: 1px solid var(--hq-border);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.hq-shell .hq-xp-bar-fill {
-  height: 100%;
-  background: var(--hq-amber);
-}
-
-/* Venue/Avatar name tag — fully rounded pill, matching Gather.town's
-   reference nametags (dark pill, white text, small status dot next to
-   status changes handled by StatusIndicator elsewhere) rather than a
-   barely-rounded rectangle. */
-.hq-avatar-tag {
-  margin-bottom: 0.15rem;
-  padding: 0.1rem 0.55rem;
-  border-radius: var(--buffr-radius-pill);
-  background: var(--hq-void-raised);
-  border: 1px solid var(--hq-border);
-  color: var(--hq-ink);
-  font-size: 9px;
-  line-height: 1.3;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.hq-avatar-tag-dot {
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-/* shared/AvailabilityToggle */
-.hq-shell .hq-availability-toggle {
-  display: flex;
-  gap: 0.4rem;
-}
-
-/* shared/WaveToast */
-.hq-wave-toast-stack {
-  position: fixed;
-  top: var(--buffr-space-4);
-  right: var(--buffr-space-4);
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-/* Venue/MentorPicker */
-.hq-mentor-picker {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.hq-mentor-picker select {
-  width: 100%;
-}
-
-/* Onboarding/AvatarCustomizer — real variant picker (2026-09-01) */
-.hq-avatar-picker-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.5rem;
-  max-width: 16rem;
-}
-
-.hq-shell .hq-avatar-picker-swatch {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.4rem;
-  background: var(--hq-void);
-  border: 2px solid var(--hq-border);
-  border-radius: var(--hq-radius-card);
-}
-
-.hq-shell .hq-avatar-picker-swatch.is-active {
-  border-color: var(--hq-amber);
-  box-shadow: var(--hq-shadow-glow-amber);
-}
-
-.hq-shell .hq-wave-toast {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--buffr-space-3);
-  padding: 0.6rem 0.9rem;
-  min-width: 14rem;
-}
-
-.modal-root {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--buffr-space-4);
-}
-
-.modal-backdrop {
-  position: absolute;
-  inset: 0;
-  border: 0;
-  padding: 0;
-  background: var(--buffr-overlay);
-  cursor: pointer;
-}
-
-.modal-panel {
-  position: relative;
-  z-index: 1;
-  width: min(640px, 100%);
-  max-height: min(80vh, 720px);
-  overflow: auto;
-  background: var(--buffr-white);
-  border-radius: var(--buffr-radius-panel);
-  box-shadow: var(--buffr-shadow-md);
-  padding: var(--buffr-panel-pad);
-}
-
-@media (max-width: 480px) {
-  .kpi-grid {
-    grid-template-columns: 1fr;
+  .kpi {
+    grid-column: span 1;
   }
 }

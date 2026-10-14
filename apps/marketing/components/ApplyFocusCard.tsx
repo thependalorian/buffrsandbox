@@ -34,19 +34,20 @@ export function ApplyFocusCard() {
   }
 
   return (
-    <div className="modal-backdrop" role="presentation">
-      <div
-        className="modal-card"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-      >
+    <div className="modal-backdrop">
+      {/* Inline expanded content, not a true overlay -- .modal-backdrop is
+          position:relative in normal document flow (globals.css), so it
+          does not block the page or trap focus. Using role="dialog"
+          aria-modal="true" here would promise screen-reader users behavior
+          (focus trap, scroll lock) this component doesn't deliver; a
+          labelled region matches what it actually is. */}
+      <div className="modal-card" role="region" aria-labelledby={titleId}>
         <div className="modal-card-header">
           <button
             ref={closeRef}
             type="button"
             className="modal-close"
-            aria-label="Close"
+            aria-label="Collapse apply steps"
             onClick={() => setOpen(false)}
           >
             Close
@@ -62,7 +63,7 @@ export function ApplyFocusCard() {
           <ul className="prose-list">
             <li>Create a sandbox application and choose rails</li>
             <li>
-              Regulators review — track is their assignment, not a Buffr score
+              Regulators review and assign the track. Buffr never scores it.
             </li>
             <li>On selection: Testing Agreement, workspace, Deck visibility</li>
             <li>Exit pack with evidence for onward paths</li>

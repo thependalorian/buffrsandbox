@@ -7,6 +7,7 @@ import {
   Callout,
   CodeBlock,
   ErrorBanner,
+  KpiGrid,
   PageHeader,
   Panel,
   StatusBadge,
@@ -95,7 +96,7 @@ export default function NpsRoadmapPage() {
     <>
       <PageHeader
         title="National Payment System 2030 roadmap"
-        description="B12 / masterclass §107 — quarterly ritual. Requires INTEROPERABILITY + RESILIENCE + INCLUSION."
+        description="Quarterly roadmap review. Each entry needs INTEROPERABILITY, RESILIENCE and INCLUSION."
         actions={
           <Button variant="ghost" onClick={() => void refresh()}>
             Refresh
@@ -109,14 +110,26 @@ export default function NpsRoadmapPage() {
         filing and never auto-licence a participant.
       </Callout>
 
-      <Panel title="Themes" description="type_definition nps_2030_theme">
+      <KpiGrid
+        items={[
+          { label: "Reviews", value: reviews.length, hint: "Quarterly rituals logged" },
+          {
+            label: "Human-reviewed",
+            value: reviews.filter((r) => r.hitl_approved).length,
+            hint: "Of total reviews",
+          },
+          { label: "Themes tracked", value: themes.length },
+        ]}
+      />
+
+      <Panel title="Themes" description="National Payment System 2030 theme codes this ritual tracks.">
         <ul className="stack">
           {themes.map((t) => (
             <li key={t}>
-              <StatusBadge status={t} />
+              <span className="badge badge-neutral">{t}</span>
             </li>
           ))}
-          {themes.length === 0 ? <li>No themes (start nps-roadmap-service)</li> : null}
+          {themes.length === 0 ? <li>No themes loaded yet.</li> : null}
         </ul>
       </Panel>
 

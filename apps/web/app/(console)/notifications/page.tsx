@@ -8,6 +8,7 @@ import {
   DataTable,
   EmptyState,
   ErrorBanner,
+  Field,
   KpiGrid,
   PageHeader,
   Panel,
@@ -70,7 +71,7 @@ export default function NotificationsPage() {
     <>
       <PageHeader
         title="Notifications"
-        description="notifications table — queue and delivery status."
+        description="Delivery queue and status for sandbox-triggered notifications."
         actions={
           <Button variant="ghost" onClick={load}>
             Refresh
@@ -95,10 +96,9 @@ export default function NotificationsPage() {
       ) : null}
 
       <Panel title="Send demo">
-        <div className="field">
-          <label htmlFor="to">To</label>
+        <Field id="to" label="To">
           <input id="to" value={to} onChange={(e) => setTo(e.target.value)} />
-        </div>
+        </Field>
         <Button onClick={send}>Queue notification</Button>
       </Panel>
 

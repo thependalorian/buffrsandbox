@@ -103,7 +103,7 @@ export default function OpenBankingPage() {
             Third-party provider console
           </a>
           <a href={`${APP_URL}/nps`}>National Payment System console</a>
-          <Link href="/for/fintechs">For fintechs</Link>
+          <Link href="/for/innovators">For innovators</Link>
           <Link href="/sandbox/data">Synthetic data</Link>
         </div>
       </div>

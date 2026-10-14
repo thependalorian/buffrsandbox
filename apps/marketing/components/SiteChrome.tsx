@@ -9,7 +9,7 @@ const HOW_IT_WORKS_LINKS = [
 
 const AUDIENCE_LINKS = [
   { href: "/for/banks", label: "For banks" },
-  { href: "/for/fintechs", label: "For fintechs" },
+  { href: "/for/innovators", label: "For innovators" },
   { href: "/for/regulators", label: "For regulators" },
   { href: "/for/vendors", label: "For vendors" },
   { href: "/partners", label: "Partners" },
@@ -18,7 +18,6 @@ const AUDIENCE_LINKS = [
 const RESOURCE_LINKS = [
   { href: "/resources", label: "Docs and hosts" },
   { href: "/open-banking", label: "Open banking" },
-  { href: "/reglens", label: "Buffr RegLens" },
   { href: "/news", label: "News" },
   { href: "/success-stories", label: "Success stories" },
 ];
@@ -55,7 +54,6 @@ export function SiteHeader() {
           <NavMenu label="How it works" links={HOW_IT_WORKS_LINKS} />
           <Link href="/sandbox">The Sandbox</Link>
           <Link href="/reglens">RegLens</Link>
-          <Link href="/hackathons">Buffr HQ</Link>
           <NavMenu label="Audiences" links={AUDIENCE_LINKS} />
           <NavMenu label="Resources" links={RESOURCE_LINKS} />
           <Link className="btn btn-primary" href={`${APP_URL}/apply`}>
@@ -98,8 +96,7 @@ export function SiteFooter() {
             <Link href="/reglens">Buffr RegLens</Link>
           </p>
           <p>
-            <Link href="/hackathons">Buffr HQ</Link>
-          </p>
+            </p>
           <p>
             <Link href="/sandbox/observation">Observation Deck</Link>
           </p>
@@ -125,9 +122,18 @@ export function SiteFooter() {
               <Link href={item.href}>{item.label}</Link>
             </p>
           ))}
-          <p>buffrsandbox.com</p>
-          <p>app.buffrsandbox.com</p>
-          <p>docs.buffrsandbox.com</p>
+          <p>sandbox.buffr.ai</p>
+          <p>app.sandbox.buffr.ai</p>
+          <p>docs.sandbox.buffr.ai</p>
+        </div>
+        <div>
+          <h3>Legal</h3>
+          <p>
+            <Link href="/privacy">Privacy policy</Link>
+          </p>
+          <p>
+            <Link href="/terms">Terms and conditions</Link>
+          </p>
         </div>
       </div>
     </footer>

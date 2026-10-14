@@ -50,6 +50,12 @@ export default function EconomicsPage() {
   );
   const [obsFee, setObsFee] = useState("12.00");
   const [obsAmount, setObsAmount] = useState("500.00");
+  // Part 7/8 (docs/ux-audit-method.md): the catalogue table had no way to
+  // act on a specific row — runFeeBreachDemo always hardcoded
+  // service_code: "INSTANT_P2P" regardless of what the regulator was
+  // actually looking at, forcing a manual re-type in a separate panel with
+  // no connection back to the row that prompted the check.
+  const [selectedService, setSelectedService] = useState<Standard | null>(null);
 
   const refresh = useCallback(async () => {
     setError(null);
@@ -77,7 +83,7 @@ export default function EconomicsPage() {
     const r = await fetchApi("/economics/fee-checks", {
       method: "POST",
       body: JSON.stringify({
-        service_code: "INSTANT_P2P",
+        service_code: selectedService?.service_code || "INSTANT_P2P",
         observed_fee: Number(obsFee),
         amount_context: Number(obsAmount),
         currency_code: "NAD",
@@ -167,6 +173,7 @@ export default function EconomicsPage() {
               <th>Rule</th>
               <th>Band / max</th>
               <th>Source</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -192,20 +199,37 @@ export default function EconomicsPage() {
                   {row.rule_code === "FREE" ? "free" : ""}
                 </td>
                 <td>{row.source_code || "—"}</td>
+                <td>
+                  <Button variant="ghost" onClick={() => setSelectedService(row)}>
+                    Check fee
+                  </Button>
+                </td>
               </tr>
             ))}
             {standards.length === 0 ? (
               <tr>
-                <td colSpan={4}>
-                  No standards (migrate 0043 or start economics-service :3038)
-                </td>
+                <td colSpan={5}>No standards loaded yet.</td>
               </tr>
             ) : null}
           </tbody>
         </table>
       </Panel>
 
-      <Panel title="Demos" description="Observations persist; alerts are human-review evidence only">
+      <Panel
+        title="Demos"
+        description={
+          selectedService
+            ? `Checking: ${selectedService.display_name || selectedService.service_code} (${selectedService.service_code})`
+            : "Checking INSTANT_P2P (the default). Pick \"Check fee\" on a row above to check a different service."
+        }
+        actions={
+          selectedService ? (
+            <Button variant="ghost" onClick={() => setSelectedService(null)}>
+              Clear
+            </Button>
+          ) : undefined
+        }
+      >
         <FormRow columns={2}>
           <Field id="obsAmt" label="Amount">
             <input
@@ -224,7 +248,7 @@ export default function EconomicsPage() {
         </FormRow>
         <div className="page-header-actions" style={{ marginBottom: "0.75rem" }}>
           <Button onClick={() => void runFeeBreachDemo()}>
-            Check INSTANT_P2P fee
+            Check {selectedService?.service_code || "INSTANT_P2P"} fee
           </Button>
         </div>
         <div className="page-header-actions">
@@ -242,7 +266,7 @@ export default function EconomicsPage() {
           {alerts.map((a) => (
             <li key={a.id}>
               <StatusBadge status={a.severity_code || "P2"} />{" "}
-              <strong>{a.alert_kind_code}</strong> — {a.message}
+              <strong>{a.alert_kind_code}</strong>: {a.message}
             </li>
           ))}
           {alerts.length === 0 ? <li>No alerts yet</li> : null}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageIntro, SplitSection } from "../../../components/marketing/visuals";
+import { Breadcrumb, PageIntro, SplitSection } from "../../../components/marketing/visuals";
 import { APP_URL } from "../../../lib/urls";
 
 export const metadata: Metadata = { title: "Synthetic data" };
@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: "Synthetic data" };
 export default function SyntheticDataPage() {
   return (
     <main className="page">
+      <Breadcrumb trail={[{ href: "/sandbox", label: "Sandbox" }, { label: "Synthetic data" }]} />
       <PageIntro
         title="Synthetic data"
         lead="Namibian bank product packs built for testing. Customers, accounts, and merchants shaped like real products without touching live cores."

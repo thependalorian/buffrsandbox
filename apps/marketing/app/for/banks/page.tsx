@@ -17,6 +17,16 @@ export default function ForBanksPage() {
         lead="You run vendor proof-of-concept tests and innovation trials without opening core banking or production customer data."
       />
 
+      <div className="section-block">
+        <p>
+          Today a vendor pilot means procurement sign-off before there is any
+          proof it works, engineering time spent standing up a temporary
+          environment by hand, production data constraints that slow every
+          step down, and a vendor failure that only surfaces once budget and
+          time are already spent.
+        </p>
+      </div>
+
       <SplitSection
         title="What changes for your team"
         body={

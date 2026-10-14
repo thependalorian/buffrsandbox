@@ -12,8 +12,8 @@ import {
   FormRow,
   Modal,
   PageHeader,
-  Panel,
   StatusBadge,
+  StepPanel,
   Steps,
 } from "../../../components/ui";
 
@@ -37,6 +37,7 @@ export default function NamqrPage() {
   >([]);
   const [inspectOpen, setInspectOpen] = useState(false);
   const [signed, setSigned] = useState(true);
+  const [busy, setBusy] = useState<"payload" | "trust" | "orchestrate" | null>(null);
 
   const loadAccounts = useCallback(async () => {
     const r = await fetchApi(`/bank/${institution}/accounts`);
@@ -57,6 +58,7 @@ export default function NamqrPage() {
 
   async function generatePayload() {
     setError(null);
+    setBusy("payload");
     const r = await fetchApi("/namqr/payloads", {
       method: "POST",
       body: JSON.stringify({
@@ -67,6 +69,7 @@ export default function NamqrPage() {
         signed,
       }),
     });
+    setBusy(null);
     const data = asRecord(r.data);
     if (!r.ok) {
       setError(String(data.error || r.error || copy.gatewayDown));
@@ -84,6 +87,7 @@ export default function NamqrPage() {
       setError("Generate a payload first");
       return;
     }
+    setBusy("trust");
     const r = await fetchApi("/namqr/trust-checks", {
       method: "POST",
       body: JSON.stringify({
@@ -96,6 +100,7 @@ export default function NamqrPage() {
         require_signature: signed,
       }),
     });
+    setBusy(null);
     const data = asRecord(r.data);
     if (!r.ok) {
       setError(String(data.error || r.error || "Trust check failed"));
@@ -116,6 +121,7 @@ export default function NamqrPage() {
       setError("Select a bank account for the debit leg");
       return;
     }
+    setBusy("orchestrate");
     const r = await fetchApi("/namqr/transactions", {
       method: "POST",
       body: JSON.stringify({
@@ -127,13 +133,13 @@ export default function NamqrPage() {
         payload_id: payload?.id,
       }),
     });
+    setBusy(null);
     const data = asRecord(r.data);
     setTxn(data);
     if (!r.ok || data.error) {
       setError(String(data.error || r.error || "Orchestration failed"));
       return;
     }
-    setStep(3);
   }
 
   return (
@@ -155,7 +161,8 @@ export default function NamqrPage() {
         current={step}
       />
 
-      <Panel title="1. Generate payload" description="Minimal static merchant-presented payload">
+      <StepPanel title="Generate payload" index={0} current={step}>
+        <p className="panel-desc" style={{ marginTop: 0 }}>Minimal static merchant-presented payload</p>
         <FormRow columns={2}>
           <Field id="namqrAmt" label="Amount (NAD)">
             <input
@@ -176,9 +183,15 @@ export default function NamqrPage() {
           <input type="checkbox" checked={signed} onChange={(e) => setSigned(e.target.checked)} />
           Signed payload (digital signature)
         </label>
-        <Button onClick={() => void generatePayload()}>Generate payload</Button>
+        <Button onClick={() => void generatePayload()} disabled={busy === "payload"}>
+          {busy === "payload" ? "Generating…" : "Generate payload"}
+        </Button>
+      </StepPanel>
+
+      <StepPanel title="Trust check" index={1} current={step} onEdit={() => setStep(1)}>
+        <p className="panel-desc" style={{ marginTop: 0 }}>Structure, checksum, and signature when signed</p>
         {payload ? (
-          <div style={{ marginTop: "1rem" }}>
+          <div style={{ marginBottom: "1rem" }}>
             <StatusBadge status={String(payload.status || "GENERATED")} />
             <p className="muted">id {String(payload.id)}</p>
             <Button variant="ghost" onClick={() => setInspectOpen(true)}>
@@ -187,15 +200,11 @@ export default function NamqrPage() {
             <CodeBlock value={payload.tlv_payload || payload} />
           </div>
         ) : null}
-      </Panel>
-
-      <Panel title="2. Trust check" description="Structure, checksum, and signature when signed">
         <Button
-          variant="ghost"
-          disabled={!payload}
+          disabled={!payload || busy === "trust"}
           onClick={() => void runTrust()}
         >
-          Run trust-check
+          {busy === "trust" ? "Checking…" : "Run trust-check"}
         </Button>
         {trust ? (
           <div style={{ marginTop: "1rem" }}>
@@ -204,12 +213,10 @@ export default function NamqrPage() {
             <CodeBlock value={trust.checks || trust} />
           </div>
         ) : null}
-      </Panel>
+      </StepPanel>
 
-      <Panel
-        title="3. Orchestrate"
-        description="Records the NAMQR transaction, then posts the bank debit"
-      >
+      <StepPanel title="Orchestrate" index={2} current={step} onEdit={() => setStep(2)}>
+        <p className="panel-desc" style={{ marginTop: 0 }}>Records the NAMQR transaction, then posts the bank debit</p>
         <FormRow columns={2}>
           <Field id="namqrInst" label="Institution">
             <select
@@ -239,10 +246,10 @@ export default function NamqrPage() {
           </Field>
         </FormRow>
         <Button
-          disabled={!trust || String(trust.status) !== "PASSED"}
+          disabled={!trust || String(trust.status) !== "PASSED" || busy === "orchestrate"}
           onClick={() => void orchestrate()}
         >
-          Orchestrate debit
+          {busy === "orchestrate" ? "Orchestrating…" : "Orchestrate debit"}
         </Button>
         {txn ? (
           <div style={{ marginTop: "1rem" }}>
@@ -250,7 +257,7 @@ export default function NamqrPage() {
             <CodeBlock value={txn} />
           </div>
         ) : null}
-      </Panel>
+      </StepPanel>
 
       <Modal
         open={inspectOpen}

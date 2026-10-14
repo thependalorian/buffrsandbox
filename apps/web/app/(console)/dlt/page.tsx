@@ -9,8 +9,8 @@ import {
   ErrorBanner,
   Field,
   PageHeader,
-  Panel,
   StatusBadge,
+  StepPanel,
   Steps,
 } from "../../../components/ui";
 
@@ -26,13 +26,16 @@ export default function DltPage() {
   const [block, setBlock] = useState<Record<string, unknown> | null>(null);
   const [chain, setChain] = useState<Record<string, unknown> | null>(null);
   const [txNote, setTxNote] = useState("sandbox-payment-settlement");
+  const [busy, setBusy] = useState<"session" | "block" | "chain" | null>(null);
 
   async function createSession() {
     setError(null);
+    setBusy("session");
     const r = await fetchApi("/dlt/sessions", {
       method: "POST",
       body: JSON.stringify({ network_profile: "besu-dev" }),
     });
+    setBusy(null);
     const data = asRecord(r.data);
     if (!r.ok) {
       setError(String(data.error || r.error || "Session create failed"));
@@ -47,12 +50,14 @@ export default function DltPage() {
   async function appendBlock() {
     if (!session?.id) return;
     setError(null);
+    setBusy("block");
     const r = await fetchApi(`/dlt/sessions/${session.id}/blocks`, {
       method: "POST",
       body: JSON.stringify({
         payload: { type: "TX", note: txNote, ts: new Date().toISOString() },
       }),
     });
+    setBusy(null);
     const data = asRecord(r.data);
     if (!r.ok) {
       setError(String(data.error || r.error || "Append block failed"));
@@ -65,14 +70,15 @@ export default function DltPage() {
   async function loadChain() {
     if (!session?.id) return;
     setError(null);
+    setBusy("chain");
     const r = await fetchApi(`/dlt/sessions/${session.id}/chain`);
+    setBusy(null);
     const data = asRecord(r.data);
     if (!r.ok) {
       setError(String(data.error || r.error || "Chain load failed"));
       return;
     }
     setChain(data);
-    setStep(3);
   }
 
   return (
@@ -87,33 +93,43 @@ export default function DltPage() {
       </Callout>
       <Steps items={["Session", "Append block", "View chain"]} current={step} />
 
-      <Panel title="1. Provision session">
-        <Button onClick={() => void createSession()}>Create distributed ledger session</Button>
+      <StepPanel title="Session" index={0} current={step}>
+        <Button onClick={() => void createSession()} disabled={busy === "session"}>
+          {busy === "session" ? "Creating…" : "Create distributed ledger session"}
+        </Button>
+      </StepPanel>
+
+      <StepPanel title="Append block" index={1} current={step} onEdit={() => setStep(1)}>
         {session ? (
-          <div style={{ marginTop: "1rem" }}>
+          <div style={{ marginBottom: "1rem" }}>
             <StatusBadge status={String(session.status || "READY")} />
             <p className="muted">id {String(session.id)}</p>
             <CodeBlock value={session} />
           </div>
         ) : null}
-      </Panel>
-
-      <Panel title="2. Append transaction block">
         <Field id="dltNote" label="Payload note">
           <input id="dltNote" value={txNote} onChange={(e) => setTxNote(e.target.value)} />
         </Field>
-        <Button variant="ghost" disabled={!session} onClick={() => void appendBlock()}>
-          Append block
+        <Button disabled={!session || busy === "block"} onClick={() => void appendBlock()}>
+          {busy === "block" ? "Appending…" : "Append block"}
         </Button>
-        {block ? <CodeBlock value={block} /> : null}
-      </Panel>
+      </StepPanel>
 
-      <Panel title="3. Inspect chain">
-        <Button variant="ghost" disabled={!session} onClick={() => void loadChain()}>
-          Load chain
+      <StepPanel title="View chain" index={2} current={step} onEdit={() => setStep(2)}>
+        {block ? (
+          <div style={{ marginBottom: "1rem" }}>
+            <CodeBlock value={block} />
+          </div>
+        ) : null}
+        <Button disabled={!session || busy === "chain"} onClick={() => void loadChain()}>
+          {busy === "chain" ? "Loading…" : "Load chain"}
         </Button>
-        {chain ? <CodeBlock value={chain} /> : null}
-      </Panel>
+        {chain ? (
+          <div style={{ marginTop: "1rem" }}>
+            <CodeBlock value={chain} />
+          </div>
+        ) : null}
+      </StepPanel>
     </>
   );
 }

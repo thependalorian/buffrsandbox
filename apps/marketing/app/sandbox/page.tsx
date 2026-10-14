@@ -15,7 +15,7 @@ export default function SandboxHubPage() {
     <main className="page">
       <PageIntro
         title="The Sandbox"
-        lead="Shared digital testing for banks, fintechs, and supervisors at the Bank of Namibia, NAMFISA, and the Communications Regulatory Authority of Namibia. Workspaces, synthetic data, marketplace, Observation Deck, and reference services in one place."
+        lead="Shared digital testing for banks, innovators, and supervisors at the Bank of Namibia, NAMFISA, and the Communications Regulatory Authority of Namibia. Workspaces, synthetic data, marketplace, Observation Deck, and reference services in one place."
       />
 
       <nav className="link-row" aria-label="On this page">
@@ -24,7 +24,6 @@ export default function SandboxHubPage() {
         <a href="#marketplace">Marketplace</a>
         <a href="#observation-deck">Observation Deck</a>
         <a href="#reglens">Buffr RegLens</a>
-        <a href="#hackathons">Hackathons</a>
         <a href="#open-banking">Open banking</a>
         <a href="#trust">Digital trust</a>
       </nav>
@@ -45,7 +44,7 @@ export default function SandboxHubPage() {
         <img
           className="section-screenshot"
           src="/screenshots/console-home.jpg"
-          alt="Buffr Sandbox console home screen showing gateway health and primary paths for the fintech persona"
+          alt="Buffr Sandbox console home screen showing gateway health and primary paths for the innovator persona"
           width={1483}
           height={829}
         />
@@ -56,7 +55,7 @@ export default function SandboxHubPage() {
           <h2>Digital Sandbox</h2>
           <p className="section-kicker">Isolated environments scoped by organisation.</p>
           <p>
-            Host banks invite fintechs into governed workspaces. Each environment
+            Host banks invite innovators into governed workspaces. Each environment
             provisions against Namibian packs and reference services. Caps and
             activity stay visible on the Observation Deck until you destroy the
             workspace.
@@ -127,20 +126,6 @@ export default function SandboxHubPage() {
         </div>
       </section>
 
-      <section id="hackathons" className="section-block">
-        <h2>Buffr HQ</h2>
-        <p className="section-kicker">A separate hackathon platform, hosted your own way.</p>
-        <p>
-          Any host bank, fintech, vendor, or independent organiser can run an
-          event in a tiled virtual venue with proximity video and voice, team
-          formation, submissions, and judging. Buffr HQ is its own platform —
-          the hosting organisation sets the theme, criteria, and prizes.
-        </p>
-        <div className="link-row">
-          <Link href="/hackathons">Buffr HQ overview</Link>
-          <a href={`${APP_URL}/hackathons`}>Open Buffr HQ</a>
-        </div>
-      </section>
 
       <section id="open-banking" className="section-block split-section">
         <div className="split-section-copy">
@@ -173,71 +158,77 @@ export default function SandboxHubPage() {
         </div>
       </section>
 
-      <section id="trust" className="section-block">
-        <h2>Digital trust and network sandboxes</h2>
-        <p className="section-kicker">
-          A third-party provider check plus Namibia&apos;s Electronic
-          Transactions Act trust chain, an ATM and Video Teller Machine
-          network, and Communications Regulatory Authority Universal Service
-          Fund tracking.
-        </p>
-        <p>
-          Before a third-party provider calls open banking or payment
-          initiation, a regulatory-status check confirms the provider is
-          authorised. An unauthorised call gets a real rejection, not a
-          quiet warning. Alongside that, a certificate service provider
-          accreditation, digital certificate, and electronic signature chain
-          mirrors Chapter 5 of the Electronic Transactions Act: accreditation
-          first, then certificate issuance, then signature verification.
-          Separately, an ATM, Video Teller Machine, and blockchain-ATM network
-          sandbox exercises cash withdrawal and deposit legs against synthetic
-          accounts, and a Universal Service Fund console tracks tower rollout,
-          subsidy disbursement, and coverage gaps the way the Communications
-          Regulatory Authority would.
-        </p>
-        <TrustPills
-          items={[
-            "Third-party provider status gate",
-            "Certificate service provider accreditation",
-            "Digital certificates and electronic signatures",
-            "ATM and Universal Service Fund sandboxes",
-          ]}
-        />
-        <div className="link-row">
-          <Link href="/for/regulators">For regulators</Link>
-          <Link href="/open-banking">Open banking</Link>
-        </div>
-      </section>
+      <details className="section-block sandbox-more">
+        <summary className="sandbox-more-summary">
+          More sandbox capabilities: digital trust, network, and innovation consoles
+        </summary>
 
-      <section className="section-block split-section">
-        <div className="split-section-copy">
-          <h2>Distributed ledger, machine learning, and tokenisation sandboxes</h2>
-          <p className="section-kicker">Innovation consoles on the same platform.</p>
+        <section id="trust" className="section-block">
+          <h2>Digital trust and network sandboxes</h2>
+          <p className="section-kicker">
+            A third-party provider check plus Namibia&apos;s Electronic
+            Transactions Act trust chain, an ATM and Video Teller Machine
+            network, and Communications Regulatory Authority Universal Service
+            Fund tracking.
+          </p>
           <p>
-            Distributed ledger sessions spin up an append-only chain with a genesis
-            block and blocks you append later. Machine learning sessions run a
-            fixed scoring pipeline and keep run history. Tokenisation covers
-            draft assets, activation, and mint execution. Global Financial
-            Innovation Network share records export cross-border evidence through
-            the regulator service.
+            Before a third-party provider calls open banking or payment
+            initiation, a regulatory-status check confirms the provider is
+            authorised. An unauthorised call gets a real rejection, not a
+            quiet warning. Alongside that, a certificate service provider
+            accreditation, digital certificate, and electronic signature chain
+            mirrors Chapter 5 of the Electronic Transactions Act: accreditation
+            first, then certificate issuance, then signature verification.
+            Separately, an ATM, Video Teller Machine, and blockchain-ATM network
+            sandbox exercises cash withdrawal and deposit legs against synthetic
+            accounts, and a Universal Service Fund console tracks tower rollout,
+            subsidy disbursement, and coverage gaps the way the Communications
+            Regulatory Authority would.
           </p>
           <TrustPills
             items={[
-              "Ledger chain console",
-              "Machine learning notebook runs",
-              "Tokenisation mints",
-              "Cross-border share records",
+              "Third-party provider status gate",
+              "Certificate service provider accreditation",
+              "Digital certificates and electronic signatures",
+              "ATM and Universal Service Fund sandboxes",
             ]}
           />
           <div className="link-row">
-            <a href={`${APP_URL}/dlt`}>Ledger console</a>
-            <a href={`${APP_URL}/ml`}>Machine learning console</a>
-            <a href={`${APP_URL}/tokenisation`}>Tokenisation</a>
-            <Link href="/how-it-works">How it works</Link>
+            <Link href="/for/regulators">For regulators</Link>
+            <Link href="/open-banking">Open banking</Link>
           </div>
-        </div>
-        <ApiStackSchematic />
-      </section>
+        </section>
+
+        <section className="section-block split-section">
+          <div className="split-section-copy">
+            <h2>Distributed ledger, machine learning, and tokenisation sandboxes</h2>
+            <p className="section-kicker">Innovation consoles on the same platform.</p>
+            <p>
+              Distributed ledger sessions spin up an append-only chain with a genesis
+              block and blocks you append later. Machine learning sessions run a
+              fixed scoring pipeline and keep run history. Tokenisation covers
+              draft assets, activation, and mint execution. Global Financial
+              Innovation Network share records export cross-border evidence through
+              the regulator service.
+            </p>
+            <TrustPills
+              items={[
+                "Ledger chain console",
+                "Machine learning notebook runs",
+                "Tokenisation mints",
+                "Cross-border share records",
+              ]}
+            />
+            <div className="link-row">
+              <a href={`${APP_URL}/dlt`}>Ledger console</a>
+              <a href={`${APP_URL}/ml`}>Machine learning console</a>
+              <a href={`${APP_URL}/tokenisation`}>Tokenisation</a>
+              <Link href="/how-it-works">How it works</Link>
+            </div>
+          </div>
+          <ApiStackSchematic />
+        </section>
+      </details>
 
       <section className="section-block">
         <div className="link-row">

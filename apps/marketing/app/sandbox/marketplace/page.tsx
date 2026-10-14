@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { JourneyFlow, PageIntro } from "../../../components/marketing/visuals";
+import { Breadcrumb, JourneyFlow, PageIntro } from "../../../components/marketing/visuals";
 import { APP_URL } from "../../../lib/urls";
 
 export const metadata: Metadata = { title: "Marketplace" };
@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: "Marketplace" };
 export default function MarketplaceMarketingPage() {
   return (
     <main className="page">
+      <Breadcrumb trail={[{ href: "/sandbox", label: "Sandbox" }, { label: "Marketplace" }]} />
       <PageIntro
         title="Marketplace"
         lead="You discover vendors, invite Test in Sandbox, and capture scorecards. Procurement evidence without opening production."
@@ -21,7 +22,7 @@ export default function MarketplaceMarketingPage() {
       <div className="section-block">
         <ul className="prose-list">
           <li>Vendors publish OpenAPI surfaces and capability notes</li>
-          <li>Banks and fintechs invite Test in Sandbox into a workspace</li>
+          <li>Banks and innovators invite Test in Sandbox into a workspace</li>
           <li>Scorecards feed scaling and exit packs. Not a licence grant.</li>
         </ul>
         <div className="link-row">

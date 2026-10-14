@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  Breadcrumb,
   PageIntro,
   SplitSection,
   WorkspaceSchematic,
@@ -12,16 +13,17 @@ export const metadata: Metadata = { title: "Digital Sandbox" };
 export default function DigitalSandboxPage() {
   return (
     <main className="page">
+      <Breadcrumb trail={[{ href: "/sandbox", label: "Sandbox" }, { label: "Digital Sandbox" }]} />
       <PageIntro
         title="Digital Sandbox"
-        lead="You provision an isolated workspace, invite a fintech, and test against synthetic Namibian rails. Production cores stay untouched."
+        lead="You provision an isolated workspace, invite an innovator, and test against synthetic Namibian rails. Production cores stay untouched."
       />
 
       <SplitSection
         title="Inside a workspace"
         body={
           <ul className="prose-list">
-            <li>Provision, READY, suspend, destroy lifecycle</li>
+            <li>Provision, ready, suspend, destroy lifecycle</li>
             <li>Reference account information, confirmation of funds, confirmation of payee, and payment initiation on mock account servicers</li>
             <li>Caps and activity visible on the Observation Deck</li>
             <li>Exit packs with evidence for supervisor review.</li>

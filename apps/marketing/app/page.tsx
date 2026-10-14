@@ -20,7 +20,7 @@ export default function MarketingHome() {
             Test financial innovation without production risk.
           </h1>
           <p className="hero-support">
-            You invite fintechs into isolated workspaces on Namibian synthetic
+            You invite innovators into isolated workspaces on Namibian synthetic
             data. Supervisors watch from the Deck. The Bank of Namibia, NAMFISA,
             and the Communications Regulatory Authority of Namibia run process
             today. Buffr runs the shared technical layer where their mandates
@@ -52,7 +52,7 @@ export default function MarketingHome() {
             frameworks, and planned information and communications technology
             policy. None of them operate synthetic data platforms, mock bank
             application programming interfaces, or governed workspaces. Banks and
-            fintechs still need a place to prove behaviour before production.
+            innovators still need a place to prove behaviour before production.
           </p>
           <div className="page-hero-schematic">
             <ProcessPlatformSplit />
@@ -105,7 +105,7 @@ export default function MarketingHome() {
         <section className="home-section">
           <h2>Your path through the sandbox</h2>
           <p>
-            Four moves. Same rails whether you are a bank, a fintech, or a
+            Four moves. Same rails whether you are a bank, an innovator, or a
             vendor listing an application programming interface.
           </p>
           <JourneyFlow />
@@ -126,8 +126,8 @@ export default function MarketingHome() {
                 </Link>
               </li>
               <li>
-                <Link href="/for/fintechs">
-                  <strong>Fintechs and third party providers</strong>
+                <Link href="/for/innovators">
+                  <strong>Innovators, including fintechs and third party providers</strong>
                   <span>Prove account information and confirmation of funds on Namibian mock account servicers.</span>
                 </Link>
               </li>

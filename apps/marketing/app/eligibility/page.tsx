@@ -16,7 +16,7 @@ export default function EligibilityPage() {
       <div className="section-block">
         <h2>Who applies</h2>
         <ul className="prose-list">
-          <li>Fintechs and third party providers building on synthetic rails</li>
+          <li>Innovators, including fintechs and third party providers building on synthetic rails</li>
           <li>Host banks running innovation or procurement proof-of-concept tests</li>
           <li>
             Supervisors at the Bank of Namibia, NAMFISA, and the Communications

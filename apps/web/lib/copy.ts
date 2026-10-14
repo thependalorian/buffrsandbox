@@ -2,13 +2,13 @@ import { PLATFORM_OPERATOR_ORG_ID } from "./platform";
 
 export const copy = {
   productName: "buffr sandbox",
-  appTagline: "Technical sandbox for banks, fintechs, and regulators",
+  appTagline: "Technical sandbox for banks, innovators, and regulators",
   gatewayDown:
-    "Application programming interface gateway unreachable. Start services (gateway on :3000) or check NEXT_PUBLIC_API_URL.",
+    "Can't reach the sandbox right now. Try again shortly, or contact your sandbox operator if this continues.",
   emptyGeneric: "Nothing here yet.",
   personas: {
-    FINTECH: "Fintech or third party provider",
-    HOST_BANK: "Host bank",
+    INNOVATOR: "Innovator (fintech or third party provider)",
+    HOST: "Host",
     REGULATOR: "Regulator",
     VENDOR: "Vendor",
     OPERATOR: "Platform operator",
@@ -21,6 +21,7 @@ export const copy = {
     data: "Synthetic data",
     marketplace: "Marketplace",
     workspaces: "Workspaces",
+    credentials: "Credentials",
     observation: "Observation Deck",
     institutions: "Institutions",
     audit: "Audit trail",
@@ -31,44 +32,60 @@ export const copy = {
     dlt: "Distributed ledger sandbox",
     ml: "Machine learning sandbox",
     tokenisation: "Tokenisation",
+    risk: "Risk cases",
+    dispute: "Disputes",
+    ledger: "Product ledger",
+    policy: "Policy as code",
+    atm: "ATM network",
+    infrastructure: "USF infrastructure",
+    digitalId: "Digital ID",
+    consents: "Consents",
+    regulatoryStatus: "Regulatory status",
+    digitalTrust: "Digital trust (PKI)",
+    dpiJourney: "DPI journey",
+    platformAdmin: "Platform operator",
   },
-  // Buffr HQ (apps/web/app/hackathons/) — a separate hackathon platform, not a
-  // Sandbox feature. Host-agnostic tone throughout: "an event"/"your event",
-  // never "the event" — any bank, fintech, or independent organiser can host.
-  hackathon: {
-    nav: {
-      events: "Events",
-      hostAnEvent: "Host an event",
-      aboutHq: "About HQ",
-      switchToSandbox: "Switch to Sandbox",
-    },
-    home: {
-      heroHeadline: "Step into the venue. Skip the submission form.",
-      heroSub:
-        "Buffr HQ runs hackathons in a real spatial venue. Browse an event, join a team, and walk in before you write a line of code.",
-      browseCta: "Browse events",
-      hostCta: "Host an event",
-      liveNowTitle: "Live now",
-      liveNowEmpty: "No events are open right now. Check back soon, or host your own.",
-      howItWorksTitle: "How it works",
-      howItWorksSteps: [
-        { title: "Register", body: "Sign up for an event in minutes." },
-        { title: "Team up", body: "Create or join a team before the event starts." },
-        { title: "Build", body: "Work inside a real spatial venue instead of a video call." },
-        { title: "Judged live", body: "Judges score in the open, and rankings update as scores come in." },
-      ],
-      venueShowcaseTitle: "A venue, not a video call",
-      venueShowcaseSub: "This is a live render of a real event space, not a screenshot.",
-      gamificationTitle: "Progress you can see",
-      statsTitle: "Across every event hosted on Buffr HQ",
-      finalCtaTitle: "Ready to take part?",
-    },
-    register: {
-      title: "Register",
-      teamStepTitle: "Find your team",
-      avatarStepTitle: "Pick your avatar",
-      enterVenueCta: "Enter venue",
-    },
+  lifecycle: {
+    requirementsTitle: "Application checklist",
+    requirementsHelp:
+      "Each item needs evidence before the application goes to review. A complete checklist admits no one. The regulator decides.",
+    requirementsEmpty: "No checklist yet. Assign NAMFISA to load its Stage 1 items.",
+    requirementsBlocked: "Submission is blocked until every required item has evidence.",
+    safeguardsTitle: "Testing agreement safeguards",
+    safeguardsHelp:
+      "NAMFISA caps a test at 24 months. The regulator sets these limits and the sandbox enforces them.",
+    safeguardsEmpty: "No testing agreement signed yet.",
+    reportsTitle: "Progress reports",
+    reportsHelp:
+      "Periodic reports cover Stage 5 and the final report covers Stage 6. A report past its due date shows as late. Exit needs an accepted final report.",
+    reportsEmpty: "No reports scheduled.",
+    eligibilityNote:
+      "Demo scores of 70 on every dimension. The result is advice for the regulator and decides nothing.",
+    exitPathLabel: "Exit path",
+  },
+  financialIntelligence: {
+    strTitle: "Suspicious transaction report drafts",
+    strHelp:
+      "Drafts start from escalated AML cases. A reviewer approves each one before a simulated submission. Nothing here goes to the Financial Intelligence Centre.",
+    strRestricted:
+      "Regulators and platform admins see these drafts. Showing a draft to the customer would count as tipping-off.",
+    strEmpty: "No drafts. Escalate an AML case, then draft a report from its card.",
+    demoTrust: "Demo mode: the sandbox has not verified your role. Sign in with a session to enforce access.",
+    narrativeLabel: "Narrative (why this activity looks suspicious). Used for new drafts and when you mark a draft ready.",
+    strErrors: {
+      narrative_required_before_ready: "Write a narrative above, then mark the draft ready again.",
+      review_reason_required: "Enter a review reason before you approve.",
+      invalid_transition: "Someone moved this report on since the page loaded. The list now shows its current status.",
+      str_already_exists_for_case: "This case already has a report draft. Work on the draft in the list below.",
+    } as Record<string, string>,
+    screeningTitle: "Sanctions screening",
+    screeningHelp:
+      "Checks a name against a synthetic test list of invented names. Use the check to test your screening flow, not to clear real customers.",
+  },
+  microlending: {
+    title: "Microlending conduct check",
+    help:
+      "Tests product terms against the Microlending Act 2018, the 30% finance charge ceiling (General Notice 571 of 2018) and the penalty interest limit (Government Notice 263 of 2018). Treat the result as advice for your own review. NAMFISA makes the decisions.",
   },
 } as const;
 
@@ -78,15 +95,15 @@ export const PERSONA_DEFAULTS: Record<
   PersonaId,
   { orgId: string; userId: string; role: string }
 > = {
-  FINTECH: {
+  INNOVATOR: {
     orgId: PLATFORM_OPERATOR_ORG_ID,
-    userId: "demo-fintech",
-    role: "FINTECH_USER",
+    userId: "demo-innovator",
+    role: "INNOVATOR_USER",
   },
-  HOST_BANK: {
+  HOST: {
     orgId: PLATFORM_OPERATOR_ORG_ID,
     userId: "demo-bank",
-    role: "BANK_OPS",
+    role: "HOST_OPS",
   },
   REGULATOR: {
     orgId: PLATFORM_OPERATOR_ORG_ID,

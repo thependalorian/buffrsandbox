@@ -53,7 +53,7 @@ export default function PartnersPage() {
 
       <div className="section-block">
         <div className="link-row">
-          <Link href="/for/fintechs">For fintechs</Link>
+          <Link href="/for/innovators">For innovators</Link>
           <Link href="/for/vendors">For vendors</Link>
           <Link href="/resources">Resources</Link>
         </div>

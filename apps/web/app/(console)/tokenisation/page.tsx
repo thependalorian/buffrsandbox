@@ -10,8 +10,8 @@ import {
   Field,
   FormRow,
   PageHeader,
-  Panel,
   StatusBadge,
+  StepPanel,
   Steps,
 } from "../../../components/ui";
 
@@ -30,9 +30,11 @@ export default function TokenisationPage() {
   const [asset, setAsset] = useState<Record<string, unknown> | null>(null);
   const [mint, setMint] = useState<Record<string, unknown> | null>(null);
   const [executed, setExecuted] = useState<Record<string, unknown> | null>(null);
+  const [busy, setBusy] = useState<"asset" | "activate" | "mint" | "execute" | null>(null);
 
   async function createAsset() {
     setError(null);
+    setBusy("asset");
     const r = await fetchApi("/tokenisation/assets", {
       method: "POST",
       body: JSON.stringify({
@@ -41,6 +43,7 @@ export default function TokenisationPage() {
         currency_code: "NAD",
       }),
     });
+    setBusy(null);
     const data = asRecord(r.data);
     if (!r.ok) {
       setError(String(data.error || r.error || "Asset create failed"));
@@ -55,7 +58,9 @@ export default function TokenisationPage() {
   async function activateAsset() {
     if (!asset?.id) return;
     setError(null);
+    setBusy("activate");
     const r = await fetchApi(`/tokenisation/assets/${asset.id}/activate`, { method: "POST" });
+    setBusy(null);
     const data = asRecord(r.data);
     if (!r.ok) {
       setError(String(data.error || r.error || "Activate failed"));
@@ -68,6 +73,7 @@ export default function TokenisationPage() {
   async function requestMint() {
     if (!asset?.id) return;
     setError(null);
+    setBusy("mint");
     const r = await fetchApi("/tokenisation/mints", {
       method: "POST",
       body: JSON.stringify({
@@ -76,6 +82,7 @@ export default function TokenisationPage() {
         recipient_ref: recipient,
       }),
     });
+    setBusy(null);
     const data = asRecord(r.data);
     if (!r.ok) {
       setError(String(data.error || r.error || "Mint request failed"));
@@ -88,14 +95,15 @@ export default function TokenisationPage() {
   async function executeMint() {
     if (!mint?.id) return;
     setError(null);
+    setBusy("execute");
     const r = await fetchApi(`/tokenisation/mints/${mint.id}/execute`, { method: "POST" });
+    setBusy(null);
     const data = asRecord(r.data);
     if (!r.ok) {
       setError(String(data.error || r.error || "Mint execute failed"));
       return;
     }
     setExecuted(data);
-    setStep(4);
   }
 
   return (
@@ -110,7 +118,7 @@ export default function TokenisationPage() {
       </Callout>
       <Steps items={["Asset", "Activate", "Mint", "Executed"]} current={step} />
 
-      <Panel title="1. Create asset">
+      <StepPanel title="Create asset" index={0} current={step}>
         <FormRow columns={2}>
           <Field id="tokCode" label="Asset code">
             <input id="tokCode" value={assetCode} onChange={(e) => setAssetCode(e.target.value)} />
@@ -119,22 +127,24 @@ export default function TokenisationPage() {
             <input id="tokName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
           </Field>
         </FormRow>
-        <Button onClick={() => void createAsset()}>Create asset</Button>
+        <Button onClick={() => void createAsset()} disabled={busy === "asset"}>
+          {busy === "asset" ? "Creating…" : "Create asset"}
+        </Button>
+      </StepPanel>
+
+      <StepPanel title="Activate asset" index={1} current={step} onEdit={() => setStep(1)}>
         {asset ? (
-          <div style={{ marginTop: "1rem" }}>
+          <div style={{ marginBottom: "1rem" }}>
             <StatusBadge status={String(asset.status || "DRAFT")} />
             <CodeBlock value={asset} />
           </div>
         ) : null}
-      </Panel>
-
-      <Panel title="2. Activate asset">
-        <Button variant="ghost" disabled={!asset} onClick={() => void activateAsset()}>
-          Activate
+        <Button disabled={!asset || busy === "activate"} onClick={() => void activateAsset()}>
+          {busy === "activate" ? "Activating…" : "Activate"}
         </Button>
-      </Panel>
+      </StepPanel>
 
-      <Panel title="3. Request mint">
+      <StepPanel title="Request mint" index={2} current={step} onEdit={() => setStep(2)}>
         <FormRow columns={2}>
           <Field id="tokQty" label="Quantity">
             <input id="tokQty" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
@@ -143,18 +153,29 @@ export default function TokenisationPage() {
             <input id="tokRec" value={recipient} onChange={(e) => setRecipient(e.target.value)} />
           </Field>
         </FormRow>
-        <Button variant="ghost" disabled={!asset || asset.status !== "ACTIVE"} onClick={() => void requestMint()}>
-          Request mint
+        <Button
+          disabled={!asset || asset.status !== "ACTIVE" || busy === "mint"}
+          onClick={() => void requestMint()}
+        >
+          {busy === "mint" ? "Requesting…" : "Request mint"}
         </Button>
-        {mint ? <CodeBlock value={mint} /> : null}
-      </Panel>
+      </StepPanel>
 
-      <Panel title="4. Execute mint">
-        <Button variant="ghost" disabled={!mint} onClick={() => void executeMint()}>
-          Execute mint
+      <StepPanel title="Execute mint" index={3} current={step} onEdit={() => setStep(3)}>
+        {mint ? (
+          <div style={{ marginBottom: "1rem" }}>
+            <CodeBlock value={mint} />
+          </div>
+        ) : null}
+        <Button disabled={!mint || busy === "execute"} onClick={() => void executeMint()}>
+          {busy === "execute" ? "Executing…" : "Execute mint"}
         </Button>
-        {executed ? <CodeBlock value={executed} /> : null}
-      </Panel>
+        {executed ? (
+          <div style={{ marginTop: "1rem" }}>
+            <CodeBlock value={executed} />
+          </div>
+        ) : null}
+      </StepPanel>
     </>
   );
 }

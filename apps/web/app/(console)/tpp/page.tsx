@@ -11,7 +11,11 @@ import {
   PageHeader,
   Panel,
   StatusBadge,
+  StepPanel,
+  Tabs,
 } from "../../../components/ui";
+
+type TppTab = "ais" | "cof" | "cop" | "pis";
 
 const ALL_SCOPES =
   "banking:accounts.basic.read banking:payments.read banking:payments.write banking:payee.verify";
@@ -71,6 +75,7 @@ export default function TppPage() {
   const [pisAmount, setPisAmount] = useState("50.00");
   const [creditorName, setCreditorName] = useState("Sandbox Payee");
   const [paymentType, setPaymentType] = useState("EnCR");
+  const [tppTab, setTppTab] = useState<TppTab>("ais");
 
   function authHeaders(): HeadersInit {
     return accessToken ? { authorization: `Bearer ${accessToken}` } : {};
@@ -355,6 +360,8 @@ export default function TppPage() {
     setPayment(r.data as Record<string, unknown>);
   }
 
+  const registrationStep = accessToken ? 1 : 0;
+
   return (
     <>
       <PageHeader
@@ -364,7 +371,8 @@ export default function TppPage() {
       {error ? <ErrorBanner message={error} /> : null}
       {note ? <p className="muted">{note}</p> : null}
 
-      <Panel title="1. Register + consent" description="open-banking-service (oauth / consent)">
+      <StepPanel title="Register + consent" index={0} current={registrationStep}>
+        <p className="panel-desc" style={{ marginTop: 0 }}>open-banking-service (oauth / consent)</p>
         <div className="field" style={{ marginBottom: "0.75rem" }}>
           <label htmlFor="inst">Institution</label>
           <select
@@ -407,9 +415,22 @@ export default function TppPage() {
         ) : (
           <EmptyState title="No consent yet" detail="Register, then start PAR." />
         )}
-      </Panel>
+      </StepPanel>
 
-      <Panel title="2. Account information" description="List accounts, balances, transactions">
+      {accessToken ? (
+        <Panel title="Account services" description="Independent capabilities, available once authorized. Use them in any order.">
+          <Tabs
+            value={tppTab}
+            onChange={(id) => setTppTab(id as TppTab)}
+            items={[
+              { id: "ais", label: "Account information" },
+              { id: "cof", label: "Confirmation of funds" },
+              { id: "cop", label: "Confirmation of payee" },
+              { id: "pis", label: "Payment initiation" },
+            ]}
+          />
+          <div style={{ marginTop: "1rem" }}>
+      {tppTab === "ais" ? (
         <div className="page-header-actions">
           <Button onClick={aisAccounts} disabled={!accessToken}>
             List accounts
@@ -429,6 +450,9 @@ export default function TppPage() {
             Transactions
           </Button>
         </div>
+      ) : null}
+      {tppTab === "ais" ? (
+        <>
         {accounts.length > 0 ? (
           <div className="field" style={{ marginTop: "0.75rem" }}>
             <label htmlFor="acct">Account</label>
@@ -482,9 +506,12 @@ export default function TppPage() {
             ])}
           />
         ) : null}
-      </Panel>
+        </>
+      ) : null}
 
-      <Panel title="3. Confirmation of funds" description="Balance available check">
+      {tppTab === "cof" ? (
+        <>
+        <p className="panel-desc" style={{ marginTop: 0 }}>Balance available check</p>
         <div className="field" style={{ marginBottom: "0.75rem" }}>
           <label htmlFor="cofAmt">Amount (NAD)</label>
           <input
@@ -501,16 +528,16 @@ export default function TppPage() {
         </Button>
         {cofResult ? (
           <p className="muted" style={{ marginTop: "0.75rem" }}>
-            {String(cofResult.result)} — {String(cofResult.amount)}{" "}
+            {String(cofResult.result)}: {String(cofResult.amount)}{" "}
             {String(cofResult.currency_code || "NAD")}
           </p>
         ) : null}
-      </Panel>
+        </>
+      ) : null}
 
-      <Panel
-        title="4. Confirmation of payee"
-        description="Does the name match the account?"
-      >
+      {tppTab === "cop" ? (
+        <>
+        <p className="panel-desc" style={{ marginTop: 0 }}>Does the name match the account?</p>
         <div className="field" style={{ marginBottom: "0.75rem" }}>
           <label htmlFor="payee">Payee name to verify</label>
           <input
@@ -534,12 +561,12 @@ export default function TppPage() {
               : ""}
           </p>
         ) : null}
-      </Panel>
+        </>
+      ) : null}
 
-      <Panel
-        title="5. Payment initiation"
-        description="Quote fee and policy version, then confirm with quote identifier"
-      >
+      {tppTab === "pis" ? (
+        <>
+        <p className="panel-desc" style={{ marginTop: 0 }}>Quote fee and policy version, then confirm with quote identifier</p>
         <div className="page-header-actions" style={{ marginBottom: "0.75rem" }}>
           <Button onClick={loadBeneficiaries} disabled={!accessToken}>
             List beneficiaries
@@ -634,7 +661,11 @@ export default function TppPage() {
               : ""}
           </p>
         ) : null}
-      </Panel>
+        </>
+      ) : null}
+          </div>
+        </Panel>
+      ) : null}
     </>
   );
 }

@@ -42,7 +42,7 @@ export default function ResourcesPage() {
             </li>
             <li>
               <a href={DOCS_URL}>
-                <strong>docs.buffrsandbox.com</strong>
+                <strong>docs.sandbox.buffr.ai</strong>
                 <span>Canonical product documentation</span>
               </a>
             </li>

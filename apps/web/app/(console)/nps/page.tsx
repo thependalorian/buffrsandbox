@@ -4,11 +4,22 @@ import { useCallback, useEffect, useState } from "react";
 import { useApi } from "../../../lib/api";
 import {
   Button,
+  Callout,
   ErrorBanner,
   PageHeader,
   Panel,
   StatusBadge,
+  Tabs,
 } from "../../../components/ui";
+
+const RAIL_TABS = [
+  { id: "niss", label: "NISS RTGS" },
+  { id: "ips", label: "IPS push" },
+  { id: "ach", label: "Namclear ACH" },
+  { id: "card", label: "Card" },
+  { id: "emoney", label: "E-money" },
+  { id: "ussd", label: "USSD" },
+] as const;
 
 type Account = {
   participant_code?: string;
@@ -39,6 +50,8 @@ export default function NpsPage() {
   const [lastResult, setLastResult] = useState<Record<string, unknown> | null>(
     null,
   );
+  const [busy, setBusy] = useState<string | null>(null);
+  const [railTab, setRailTab] = useState<(typeof RAIL_TABS)[number]["id"]>("niss");
 
   const refresh = useCallback(async () => {
     setError(null);
@@ -60,6 +73,7 @@ export default function NpsPage() {
 
   async function runRtgs() {
     setError(null);
+    setBusy("rtgs");
     const r = await fetchApi("/niss/settlements/rtgs", {
       method: "POST",
       body: JSON.stringify({
@@ -73,11 +87,13 @@ export default function NpsPage() {
     const data = asRecord(r.data);
     setLastResult({ path: "RTGS", ...data });
     if (!r.ok) setError(String(data.error || r.error || "RTGS failed"));
+    setBusy(null);
     await refresh();
   }
 
   async function runInstant() {
     setError(null);
+    setBusy("instant");
     const r = await fetchApi("/ips/payments", {
       method: "POST",
       body: JSON.stringify({
@@ -93,11 +109,13 @@ export default function NpsPage() {
     const data = asRecord(r.data);
     setLastResult({ path: "INSTANT", ...data });
     if (!r.ok) setError(String(data.error || r.error || "IPS payment failed"));
+    setBusy(null);
     await refresh();
   }
 
   async function runAchBatch() {
     setError(null);
+    setBusy("ach");
     const instr = await fetchApi("/namclear/instructions", {
       method: "POST",
       body: JSON.stringify({
@@ -112,6 +130,7 @@ export default function NpsPage() {
     if (!instr.ok) {
       setError(String(instrData.error || instr.error || "Instruction failed"));
       setLastResult(instrData);
+      setBusy(null);
       return;
     }
     const batch = await fetchApi("/namclear/batches/run", {
@@ -121,21 +140,25 @@ export default function NpsPage() {
     const batchData = asRecord(batch.data);
     setLastResult({ path: "ACH_EnCr", instruction: instrData, batch: batchData });
     if (!batch.ok) setError(String(batchData.error || batch.error || "Batch failed"));
+    setBusy(null);
     await refresh();
   }
 
   async function closeCycle(id: string) {
+    setBusy(`cycle-${id}`);
     const r = await fetchApi(`/namclear/cycles/${id}/close`, {
       method: "POST",
       body: JSON.stringify({ reason: "operator_close" }),
     });
     const data = asRecord(r.data);
     setLastResult({ path: "CYCLE_CLOSE", ...data });
+    setBusy(null);
     await refresh();
   }
 
   async function runCardAuth() {
     setError(null);
+    setBusy("card");
     const r = await fetchApi("/card/authorizations", {
       method: "POST",
       body: JSON.stringify({
@@ -149,11 +172,13 @@ export default function NpsPage() {
     const data = asRecord(r.data);
     setLastResult({ path: "CARD", ...data });
     if (!r.ok) setError(String(data.error || r.error || "Card auth failed"));
+    setBusy(null);
     await refresh();
   }
 
   async function runEmoneyIssue() {
     setError(null);
+    setBusy("emoney");
     const w = await fetchApi("/emoney/wallets", {
       method: "POST",
       body: JSON.stringify({ customer_ref: `nps_${Date.now()}`, tier_code: "TIER_1" }),
@@ -162,6 +187,7 @@ export default function NpsPage() {
     if (!w.ok || !wallet.id) {
       setError(String(wallet.error || w.error || "Wallet create failed"));
       setLastResult(wallet);
+      setBusy(null);
       return;
     }
     const m = await fetchApi(`/emoney/wallets/${wallet.id}/movements`, {
@@ -180,11 +206,13 @@ export default function NpsPage() {
     const float = asRecord(recon.data);
     setLastResult({ path: "EMONEY", wallet, move, float });
     if (!m.ok) setError(String(move.error || m.error || "Issue failed"));
+    setBusy(null);
     await refresh();
   }
 
   async function runChannelUssd() {
     setError(null);
+    setBusy("ussd");
     const r = await fetchApi("/channel/sessions", {
       method: "POST",
       body: JSON.stringify({ channel_code: "USSD", customer_ref: "nps_ussd" }),
@@ -192,6 +220,7 @@ export default function NpsPage() {
     const data = asRecord(r.data);
     setLastResult({ path: "CHANNEL_USSD", ...data });
     if (!r.ok) setError(String(data.error || r.error || "Channel session failed"));
+    setBusy(null);
     await refresh();
   }
 
@@ -262,7 +291,7 @@ export default function NpsPage() {
             ))}
             {accounts.length === 0 ? (
               <tr>
-                <td colSpan={3}>No accounts (migrate 0027 or start niss-service)</td>
+                <td colSpan={3}>No settlement accounts loaded yet.</td>
               </tr>
             ) : null}
           </tbody>
@@ -282,8 +311,12 @@ export default function NpsPage() {
                 <StatusBadge status={c.status || "UNKNOWN"} />
               </span>
               {c.status === "OPEN" ? (
-                <Button variant="ghost" onClick={() => void closeCycle(c.id)}>
-                  Close
+                <Button
+                  variant="ghost"
+                  onClick={() => void closeCycle(c.id)}
+                  disabled={busy === `cycle-${c.id}`}
+                >
+                  {busy === `cycle-${c.id}` ? "Closing…" : "Close"}
                 </Button>
               ) : null}
             </li>
@@ -292,35 +325,70 @@ export default function NpsPage() {
         </ul>
       </Panel>
 
+      {/* Row from docs/ux-audit-method.md Part 8's per-page layout tracking
+          ("nps": Dashboard — Not done, still a long stacked form): split
+          into a tabbed rail-picker so only one rail's own controls are
+          visible at a time, instead of six unrelated triggers stacked in
+          one panel with no grouping. */}
       <Panel title="Demo rails" description="Direct financial market infrastructure calls (bypass payment initiation consent for operator demo)">
-        <div className="page-header-actions" style={{ marginBottom: "0.75rem" }}>
-          <div className="field">
-            <label htmlFor="rtgsAmt">RTGS amount</label>
-            <input
-              id="rtgsAmt"
-              value={rtgsAmount}
-              onChange={(e) => setRtgsAmount(e.target.value)}
-            />
+        <Callout title="Consent bypass" tone="warn">
+          These demo actions call the rails directly and skip the payment initiation consent
+          flow. They exist for operator demonstration only. Never wire this path to a real
+          participant or customer instruction.
+        </Callout>
+        <div style={{ marginBottom: "0.75rem" }}>
+          <Tabs items={[...RAIL_TABS]} value={railTab} onChange={(id) => setRailTab(id as (typeof RAIL_TABS)[number]["id"])} />
+        </div>
+        {railTab === "niss" && (
+          <div className="page-header-actions">
+            <div className="field">
+              <label htmlFor="rtgsAmt">RTGS amount</label>
+              <input
+                id="rtgsAmt"
+                value={rtgsAmount}
+                onChange={(e) => setRtgsAmount(e.target.value)}
+              />
+            </div>
+            <Button onClick={() => void runRtgs()} disabled={busy === "rtgs"}>
+              {busy === "rtgs" ? "Sending…" : "NISS RTGS"}
+            </Button>
           </div>
-          <Button onClick={() => void runRtgs()}>NISS RTGS</Button>
-        </div>
-        <div className="page-header-actions" style={{ marginBottom: "0.75rem" }}>
-          <div className="field">
-            <label htmlFor="ipsAmt">Instant amount</label>
-            <input
-              id="ipsAmt"
-              value={instantAmount}
-              onChange={(e) => setInstantAmount(e.target.value)}
-            />
+        )}
+        {railTab === "ips" && (
+          <div className="page-header-actions">
+            <div className="field">
+              <label htmlFor="ipsAmt">Instant amount</label>
+              <input
+                id="ipsAmt"
+                value={instantAmount}
+                onChange={(e) => setInstantAmount(e.target.value)}
+              />
+            </div>
+            <Button onClick={() => void runInstant()} disabled={busy === "instant"}>
+              {busy === "instant" ? "Sending…" : "IPS push"}
+            </Button>
           </div>
-          <Button onClick={() => void runInstant()}>IPS push</Button>
-        </div>
-        <Button onClick={() => void runAchBatch()}>Namclear EnCr batch → NISS</Button>
-        <div className="page-header-actions" style={{ marginTop: "0.75rem" }}>
-          <Button onClick={() => void runCardAuth()}>Card CNP auth</Button>
-          <Button onClick={() => void runEmoneyIssue()}>E-money issue + float</Button>
-          <Button onClick={() => void runChannelUssd()}>Unstructured supplementary service data session</Button>
-        </div>
+        )}
+        {railTab === "ach" && (
+          <Button onClick={() => void runAchBatch()} disabled={busy === "ach"}>
+            {busy === "ach" ? "Running…" : "Namclear EnCr batch → NISS"}
+          </Button>
+        )}
+        {railTab === "card" && (
+          <Button onClick={() => void runCardAuth()} disabled={busy === "card"}>
+            {busy === "card" ? "Authorizing…" : "Card CNP auth"}
+          </Button>
+        )}
+        {railTab === "emoney" && (
+          <Button onClick={() => void runEmoneyIssue()} disabled={busy === "emoney"}>
+            {busy === "emoney" ? "Issuing…" : "E-money issue + float"}
+          </Button>
+        )}
+        {railTab === "ussd" && (
+          <Button onClick={() => void runChannelUssd()} disabled={busy === "ussd"}>
+            {busy === "ussd" ? "Starting…" : "Unstructured supplementary service data session"}
+          </Button>
+        )}
       </Panel>
 
       {lastResult ? (

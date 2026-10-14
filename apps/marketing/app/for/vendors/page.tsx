@@ -10,8 +10,18 @@ export default function ForVendorsPage() {
     <main className="page">
       <PageIntro
         title="For vendors"
-        lead="List your APIs on the marketplace. Earn Test-in-Sandbox invites when banks and fintechs pick your surface."
+        lead="List your APIs on the marketplace. Earn Test-in-Sandbox invites when banks and innovators pick your surface."
       />
+
+      <div className="section-block">
+        <p>
+          Getting in front of a bank or fintech today usually means a closed
+          invite you have to already know someone to get, or a generic
+          vendor directory with no way to prove your integration actually
+          works. A marketplace listing gives you both: open discovery, and a
+          real Test-in-Sandbox run banks and innovators can point to.
+        </p>
+      </div>
 
       <section className="section-block">
         <h2>From listing to scorecard</h2>
