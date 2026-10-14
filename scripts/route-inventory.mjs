@@ -28,9 +28,16 @@ function joinPath(prefix, path) {
   return "/" + p;
 }
 
-function authOf(source, path) {
+const PUBLIC = JSON.parse(readFileSync(join(ROOT, "docs/api/public-routes.json"), "utf8")).routes;
+
+/** Auth posture of one route. `handler` is the source text of the route method. */
+function authOf(source, handler, service, method, path) {
   if (path === "/health") return "open (health probe)";
-  return /createTenantMiddleware\(\)/.test(source) ? "tenant middleware" : "none";
+  if (PUBLIC.some((r) => r.service === service && r.method === method && r.path === path)) return "public (documented)";
+  if (/createTenantMiddleware\(\)/.test(source)) return "tenant middleware";
+  if (/\bisServiceCall\(/.test(handler)) return "service token (handler)";
+  if (/\b(requireCaller|callerOf)\(/.test(handler)) return "session (handler)";
+  return "none";
 }
 
 function routesOf(service) {
@@ -41,18 +48,22 @@ function routesOf(service) {
     const source = readFileSync(join(srcDir, file), "utf8");
     const lines = source.split("\n");
     let prefix = "";
+    const routeLine = new RegExp(`@(${METHODS.join("|")})\\(`);
     lines.forEach((line, i) => {
       const c = /@Controller\(\s*(?:['"`]([^'"`]*)['"`])?\s*\)/.exec(line);
       if (c) prefix = c[1] ?? "";
       const m = new RegExp(`@(${METHODS.join("|")})\\(\\s*(?:['"\`]([^'"\`]*)['"\`])?\\s*\\)`).exec(line);
       if (m) {
         const path = joinPath(prefix, m[2] ?? "");
+        let end = i + 1;
+        while (end < lines.length && !routeLine.test(lines[end]) && !/^@Controller|^@Module/.test(lines[end])) end++;
+        const handler = lines.slice(i, end).join("\n");
         out.push({
           service,
           method: m[1].toUpperCase(),
           path,
           source: `apps/${service}/src/${file}:${i + 1}`,
-          auth: authOf(source, path),
+          auth: authOf(source, handler, service, m[1].toUpperCase(), path),
           owner_role: "API owner",
         });
       }
@@ -81,6 +92,8 @@ for (const r of routes) r.documented = docs.get(r.service).has(`${r.method} ${r.
 const total = routes.length;
 const done = routes.filter((r) => r.documented).length;
 const noAuth = routes.filter((r) => r.auth === "none");
+const byAuth = {};
+for (const r of routes) byAuth[r.auth] = (byAuth[r.auth] ?? 0) + 1;
 
 const json = JSON.stringify({ total, documented: done, routes }, null, 2) + "\n";
 
@@ -99,6 +112,7 @@ const md = [
   `- Documented: ${done}`,
   `- Undocumented: ${total - done}`,
   `- Routes with auth posture "none": ${noAuth.length}`,
+  ...Object.entries(byAuth).map(([k, v]) => `- ${k}: ${v}`),
   "",
   "| Service | Routes | Documented | Auth none |",
   "|---|---|---|---|",
@@ -113,6 +127,11 @@ if (process.argv.includes("--check")) {
   const committed = existsSync(OUT_JSON) ? readFileSync(OUT_JSON, "utf8") : "";
   if (committed !== json) {
     process.stderr.write("route-inventory: docs/api/route-inventory.json is stale. Run node scripts/route-inventory.mjs\n");
+    failed = true;
+  }
+  if (noAuth.length > 0) {
+    process.stderr.write(`route-inventory: ${noAuth.length} route(s) with no authentication and no entry in docs/api/public-routes.json:\n`);
+    for (const r of noAuth) process.stderr.write(`  ${r.service} ${r.method} ${r.path}\n`);
     failed = true;
   }
   const base = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")).documented : 0;

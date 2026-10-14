@@ -1,3 +1,4 @@
+export * from "./decision-gate.js";
 export { getPool } from "./pool.js";
 
 export const PLATFORM_OPERATOR_ORG_ID =
@@ -79,4 +80,6 @@ export const MIGRATION_FILES = [
   "0086_workspace_egress.sql",
   "0087_innovator_organization_type.sql",
   "0088_schema_conformance_views.sql",
+  "0089_mfa_factors.sql",
+  "0090_applicant_transition_targets.sql",
 ] as const;

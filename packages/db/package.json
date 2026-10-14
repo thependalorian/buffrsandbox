@@ -11,6 +11,7 @@
     "test": "vitest run --exclude '**/{dist,build,.next,out,coverage,node_modules}/**'"
   },
   "dependencies": {
+    "@buffrsandbox/auth": "0.1.0",
     "pg": "8.13.1"
   },
   "devDependencies": {

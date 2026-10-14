@@ -1,5 +1,5 @@
 {
-  "total": 392,
+  "total": 393,
   "documented": 0,
   "routes": [
     {
@@ -240,7 +240,7 @@
       "service": "buffr-reglens-service",
       "method": "GET",
       "path": "/corpus/instruments",
-      "source": "apps/buffr-reglens-service/src/main.ts:242",
+      "source": "apps/buffr-reglens-service/src/main.ts:246",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -249,7 +249,7 @@
       "service": "buffr-reglens-service",
       "method": "GET",
       "path": "/corpus/provisions",
-      "source": "apps/buffr-reglens-service/src/main.ts:255",
+      "source": "apps/buffr-reglens-service/src/main.ts:259",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -258,7 +258,7 @@
       "service": "buffr-reglens-service",
       "method": "POST",
       "path": "/findings/:id/hitl",
-      "source": "apps/buffr-reglens-service/src/main.ts:169",
+      "source": "apps/buffr-reglens-service/src/main.ts:173",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -267,7 +267,7 @@
       "service": "buffr-reglens-service",
       "method": "GET",
       "path": "/health",
-      "source": "apps/buffr-reglens-service/src/main.ts:27",
+      "source": "apps/buffr-reglens-service/src/main.ts:31",
       "auth": "open (health probe)",
       "owner_role": "API owner",
       "documented": false
@@ -276,7 +276,7 @@
       "service": "buffr-reglens-service",
       "method": "GET",
       "path": "/port-map",
-      "source": "apps/buffr-reglens-service/src/main.ts:37",
+      "source": "apps/buffr-reglens-service/src/main.ts:41",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -285,7 +285,7 @@
       "service": "buffr-reglens-service",
       "method": "GET",
       "path": "/runs/:id",
-      "source": "apps/buffr-reglens-service/src/main.ts:144",
+      "source": "apps/buffr-reglens-service/src/main.ts:148",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -294,7 +294,7 @@
       "service": "buffr-reglens-service",
       "method": "GET",
       "path": "/runs",
-      "source": "apps/buffr-reglens-service/src/main.ts:128",
+      "source": "apps/buffr-reglens-service/src/main.ts:132",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -303,7 +303,7 @@
       "service": "buffr-reglens-service",
       "method": "POST",
       "path": "/runs",
-      "source": "apps/buffr-reglens-service/src/main.ts:61",
+      "source": "apps/buffr-reglens-service/src/main.ts:65",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -1123,7 +1123,7 @@
       "method": "GET",
       "path": "/",
       "source": "apps/gateway/src/main.ts:222",
-      "auth": "none",
+      "auth": "public (documented)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1140,8 +1140,8 @@
       "service": "identity-service",
       "method": "POST",
       "path": "/api-keys/:id/revoke",
-      "source": "apps/identity-service/src/main.ts:483",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:689",
+      "auth": "session (handler)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1149,8 +1149,8 @@
       "service": "identity-service",
       "method": "POST",
       "path": "/api-keys/:id/rotate",
-      "source": "apps/identity-service/src/main.ts:435",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:636",
+      "auth": "session (handler)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1158,8 +1158,8 @@
       "service": "identity-service",
       "method": "GET",
       "path": "/api-keys/verify",
-      "source": "apps/identity-service/src/main.ts:504",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:713",
+      "auth": "public (documented)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1167,8 +1167,8 @@
       "service": "identity-service",
       "method": "GET",
       "path": "/api-keys",
-      "source": "apps/identity-service/src/main.ts:472",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:676",
+      "auth": "session (handler)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1176,8 +1176,8 @@
       "service": "identity-service",
       "method": "POST",
       "path": "/api-keys",
-      "source": "apps/identity-service/src/main.ts:387",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:584",
+      "auth": "session (handler)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1185,8 +1185,8 @@
       "service": "identity-service",
       "method": "GET",
       "path": "/break-glass-check",
-      "source": "apps/identity-service/src/main.ts:240",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:337",
+      "auth": "service token (handler)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1194,8 +1194,8 @@
       "service": "identity-service",
       "method": "POST",
       "path": "/break-glass/:id/:decision",
-      "source": "apps/identity-service/src/main.ts:199",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:298",
+      "auth": "session (handler)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1203,8 +1203,8 @@
       "service": "identity-service",
       "method": "GET",
       "path": "/break-glass",
-      "source": "apps/identity-service/src/main.ts:188",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:279",
+      "auth": "session (handler)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1212,8 +1212,8 @@
       "service": "identity-service",
       "method": "POST",
       "path": "/break-glass",
-      "source": "apps/identity-service/src/main.ts:167",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:256",
+      "auth": "session (handler)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1221,7 +1221,7 @@
       "service": "identity-service",
       "method": "GET",
       "path": "/health",
-      "source": "apps/identity-service/src/main.ts:92",
+      "source": "apps/identity-service/src/main.ts:153",
       "auth": "open (health probe)",
       "owner_role": "API owner",
       "documented": false
@@ -1230,17 +1230,26 @@
       "service": "identity-service",
       "method": "GET",
       "path": "/me",
-      "source": "apps/identity-service/src/main.ts:147",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:229",
+      "auth": "session (handler)",
       "owner_role": "API owner",
       "documented": false
     },
     {
       "service": "identity-service",
       "method": "POST",
-      "path": "/mfa/challenge",
-      "source": "apps/identity-service/src/main.ts:308",
-      "auth": "none",
+      "path": "/mfa/enroll",
+      "source": "apps/identity-service/src/main.ts:410",
+      "auth": "session (handler)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "POST",
+      "path": "/mfa/verify",
+      "source": "apps/identity-service/src/main.ts:434",
+      "auth": "session (handler)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1248,8 +1257,8 @@
       "service": "identity-service",
       "method": "GET",
       "path": "/orgs/:id/export",
-      "source": "apps/identity-service/src/main.ts:249",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:348",
+      "auth": "session (handler)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1257,8 +1266,8 @@
       "service": "identity-service",
       "method": "GET",
       "path": "/orgs/:id",
-      "source": "apps/identity-service/src/main.ts:107",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:178",
+      "auth": "session (handler)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1266,8 +1275,8 @@
       "service": "identity-service",
       "method": "GET",
       "path": "/orgs",
-      "source": "apps/identity-service/src/main.ts:97",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:159",
+      "auth": "session (handler)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1275,8 +1284,8 @@
       "service": "identity-service",
       "method": "POST",
       "path": "/orgs",
-      "source": "apps/identity-service/src/main.ts:123",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:200",
+      "auth": "session (handler)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1284,8 +1293,8 @@
       "service": "identity-service",
       "method": "POST",
       "path": "/sessions/revoke",
-      "source": "apps/identity-service/src/main.ts:534",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:743",
+      "auth": "public (documented)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1293,8 +1302,8 @@
       "service": "identity-service",
       "method": "GET",
       "path": "/sessions/verify",
-      "source": "apps/identity-service/src/main.ts:352",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:544",
+      "auth": "public (documented)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1302,8 +1311,8 @@
       "service": "identity-service",
       "method": "POST",
       "path": "/sessions",
-      "source": "apps/identity-service/src/main.ts:330",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:511",
+      "auth": "public (documented)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -1311,8 +1320,8 @@
       "service": "identity-service",
       "method": "POST",
       "path": "/users",
-      "source": "apps/identity-service/src/main.ts:314",
-      "auth": "none",
+      "source": "apps/identity-service/src/main.ts:474",
+      "auth": "public (documented)",
       "owner_role": "API owner",
       "documented": false
     },
@@ -2580,7 +2589,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/directives/:id/acknowledge",
-      "source": "apps/regulator-workflow-service/src/main.ts:170",
+      "source": "apps/regulator-workflow-service/src/main.ts:179",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2589,7 +2598,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/directives/:id/close",
-      "source": "apps/regulator-workflow-service/src/main.ts:175",
+      "source": "apps/regulator-workflow-service/src/main.ts:184",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2598,7 +2607,7 @@
       "service": "regulator-workflow-service",
       "method": "GET",
       "path": "/directives",
-      "source": "apps/regulator-workflow-service/src/main.ts:128",
+      "source": "apps/regulator-workflow-service/src/main.ts:135",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2607,7 +2616,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/directives",
-      "source": "apps/regulator-workflow-service/src/main.ts:149",
+      "source": "apps/regulator-workflow-service/src/main.ts:156",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2616,7 +2625,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/fmi/authorisations/:id/review",
-      "source": "apps/regulator-workflow-service/src/main.ts:300",
+      "source": "apps/regulator-workflow-service/src/main.ts:310",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2625,7 +2634,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/fmi/authorisations/:id/sandbox-approve",
-      "source": "apps/regulator-workflow-service/src/main.ts:305",
+      "source": "apps/regulator-workflow-service/src/main.ts:316",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2634,7 +2643,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/fmi/authorisations/:id/submit",
-      "source": "apps/regulator-workflow-service/src/main.ts:295",
+      "source": "apps/regulator-workflow-service/src/main.ts:305",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2643,7 +2652,7 @@
       "service": "regulator-workflow-service",
       "method": "GET",
       "path": "/fmi/authorisations",
-      "source": "apps/regulator-workflow-service/src/main.ts:253",
+      "source": "apps/regulator-workflow-service/src/main.ts:263",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2652,7 +2661,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/fmi/authorisations",
-      "source": "apps/regulator-workflow-service/src/main.ts:270",
+      "source": "apps/regulator-workflow-service/src/main.ts:280",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2661,7 +2670,7 @@
       "service": "regulator-workflow-service",
       "method": "GET",
       "path": "/fmi/compliance-summary",
-      "source": "apps/regulator-workflow-service/src/main.ts:472",
+      "source": "apps/regulator-workflow-service/src/main.ts:486",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2670,7 +2679,7 @@
       "service": "regulator-workflow-service",
       "method": "GET",
       "path": "/fmi/designations",
-      "source": "apps/regulator-workflow-service/src/main.ts:334",
+      "source": "apps/regulator-workflow-service/src/main.ts:346",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2679,7 +2688,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/fmi/eft-attestations",
-      "source": "apps/regulator-workflow-service/src/main.ts:403",
+      "source": "apps/regulator-workflow-service/src/main.ts:417",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2688,7 +2697,7 @@
       "service": "regulator-workflow-service",
       "method": "GET",
       "path": "/fmi/penalties",
-      "source": "apps/regulator-workflow-service/src/main.ts:351",
+      "source": "apps/regulator-workflow-service/src/main.ts:363",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2697,7 +2706,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/fmi/penalties",
-      "source": "apps/regulator-workflow-service/src/main.ts:368",
+      "source": "apps/regulator-workflow-service/src/main.ts:380",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2706,7 +2715,7 @@
       "service": "regulator-workflow-service",
       "method": "GET",
       "path": "/fmi/pfmi-assessments",
-      "source": "apps/regulator-workflow-service/src/main.ts:440",
+      "source": "apps/regulator-workflow-service/src/main.ts:454",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2715,7 +2724,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/fmi/pfmi-assessments",
-      "source": "apps/regulator-workflow-service/src/main.ts:456",
+      "source": "apps/regulator-workflow-service/src/main.ts:470",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2724,7 +2733,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/fmi/stp-attestations",
-      "source": "apps/regulator-workflow-service/src/main.ts:419",
+      "source": "apps/regulator-workflow-service/src/main.ts:433",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2733,7 +2742,7 @@
       "service": "regulator-workflow-service",
       "method": "GET",
       "path": "/",
-      "source": "apps/regulator-workflow-service/src/main.ts:16",
+      "source": "apps/regulator-workflow-service/src/main.ts:21",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2742,7 +2751,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/gfin/shares/:id/share",
-      "source": "apps/regulator-workflow-service/src/main.ts:574",
+      "source": "apps/regulator-workflow-service/src/main.ts:588",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2751,7 +2760,7 @@
       "service": "regulator-workflow-service",
       "method": "GET",
       "path": "/gfin/shares",
-      "source": "apps/regulator-workflow-service/src/main.ts:530",
+      "source": "apps/regulator-workflow-service/src/main.ts:544",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2760,7 +2769,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/gfin/shares",
-      "source": "apps/regulator-workflow-service/src/main.ts:542",
+      "source": "apps/regulator-workflow-service/src/main.ts:556",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2769,7 +2778,7 @@
       "service": "regulator-workflow-service",
       "method": "GET",
       "path": "/health",
-      "source": "apps/regulator-workflow-service/src/main.ts:11",
+      "source": "apps/regulator-workflow-service/src/main.ts:16",
       "auth": "open (health probe)",
       "owner_role": "API owner",
       "documented": false
@@ -2778,7 +2787,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/meetings/:id/cancel",
-      "source": "apps/regulator-workflow-service/src/main.ts:230",
+      "source": "apps/regulator-workflow-service/src/main.ts:240",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2787,7 +2796,7 @@
       "service": "regulator-workflow-service",
       "method": "GET",
       "path": "/meetings",
-      "source": "apps/regulator-workflow-service/src/main.ts:199",
+      "source": "apps/regulator-workflow-service/src/main.ts:209",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2796,7 +2805,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/meetings",
-      "source": "apps/regulator-workflow-service/src/main.ts:212",
+      "source": "apps/regulator-workflow-service/src/main.ts:222",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2805,7 +2814,7 @@
       "service": "regulator-workflow-service",
       "method": "POST",
       "path": "/mou-commitments/:commitmentId/status",
-      "source": "apps/regulator-workflow-service/src/main.ts:91",
+      "source": "apps/regulator-workflow-service/src/main.ts:96",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2814,7 +2823,7 @@
       "service": "regulator-workflow-service",
       "method": "GET",
       "path": "/mous/:id/implementation",
-      "source": "apps/regulator-workflow-service/src/main.ts:58",
+      "source": "apps/regulator-workflow-service/src/main.ts:63",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2823,7 +2832,7 @@
       "service": "regulator-workflow-service",
       "method": "GET",
       "path": "/mous/:id",
-      "source": "apps/regulator-workflow-service/src/main.ts:42",
+      "source": "apps/regulator-workflow-service/src/main.ts:47",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2832,7 +2841,7 @@
       "service": "regulator-workflow-service",
       "method": "GET",
       "path": "/mous",
-      "source": "apps/regulator-workflow-service/src/main.ts:29",
+      "source": "apps/regulator-workflow-service/src/main.ts:34",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2985,7 +2994,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/application-items/:itemId/review",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:295",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:300",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -2994,7 +3003,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/application-rejection-reasons",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:429",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:439",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3003,7 +3012,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/applications/:id/activity-summary",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:1018",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1036",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3012,7 +3021,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/activity",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:999",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1017",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3021,7 +3030,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/assign-case-officer",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:687",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:701",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3030,7 +3039,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/eligibility-check",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:458",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:468",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3039,7 +3048,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/exit-certificate",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:1040",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1058",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3048,7 +3057,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/applications/:id/exit-pack",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:1187",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1212",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3057,7 +3066,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/info-received",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:664",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:678",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3066,7 +3075,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/applications/:id/progress-reports",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:900",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:916",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3075,7 +3084,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/progress-reports",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:868",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:884",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3084,7 +3093,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/rail-products",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:404",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:414",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3093,7 +3102,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/regulators/:regulatorId/review",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:348",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:356",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3102,7 +3111,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/regulators",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:322",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:329",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3111,7 +3120,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/request-info",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:645",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:658",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3120,7 +3129,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/applications/:id/requirements",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:210",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:215",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3129,7 +3138,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/requirements",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:242",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:247",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3138,7 +3147,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/applications/:id/supervisor-positions",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:385",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:395",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3147,7 +3156,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/testing-agreement",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:745",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:759",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3156,7 +3165,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/transition",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:530",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:540",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3165,7 +3174,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/applications/:id",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:172",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:177",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3174,7 +3183,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/applications",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:111",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:116",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3183,7 +3192,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:151",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:156",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3192,7 +3201,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/case-officers/:userId/caseload",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:733",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:747",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3201,7 +3210,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/eligibility-rubrics",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:447",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:457",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3210,7 +3219,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/evidence-packs/:id/hitl-approve",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:1358",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1384",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3219,7 +3228,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/evidence-packs/:id/ready",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:1353",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1378",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3228,7 +3237,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/evidence-packs/:id",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:1336",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1361",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3237,7 +3246,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/evidence-packs",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:1264",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1289",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3246,7 +3255,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/evidence-packs",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:1277",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1302",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3255,7 +3264,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/exit-certificates/:id/issue",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:1084",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1104",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3264,7 +3273,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/exit-certificates/:id/reject",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:1141",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1164",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3273,7 +3282,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/exit-certificates/:id/revoke",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:1113",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1134",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3282,7 +3291,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/exit-certificates",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:135",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:140",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3291,7 +3300,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/exit-onward-paths",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:437",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:447",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3300,7 +3309,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/health",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:106",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:111",
       "auth": "open (health probe)",
       "owner_role": "API owner",
       "documented": false
@@ -3309,7 +3318,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/progress-reports/:reportId/review",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:968",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:984",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
@@ -3318,7 +3327,7 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/progress-reports/:reportId/submit",
-      "source": "apps/sandbox-lifecycle-service/src/main.ts:924",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:940",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false

@@ -1,10 +1,15 @@
 import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Headers, Query, Module, ForbiddenException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
+
+async function requireDecision(headers: Record<string, string | string[] | undefined>): Promise<void> {
+  const v = await decisionGate(getPool(), headers);
+  if (v) throw new ForbiddenException(v);
+}
 
 @Controller()
 class AppController {
@@ -94,7 +99,9 @@ class AppController {
     @Body() body: { status: string; reason?: string; evidence_reference?: string },
     @Headers('x-org-id') orgId?: string,
     @Headers('x-user-id') userId?: string,
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
   ) {
+    await requireDecision(headers);
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const valid = await pool.query(
@@ -150,7 +157,9 @@ class AppController {
   async createDirective(
     @Body() body: { application_id?: string; regulator_id: string; action: string; body: string; due_at?: string },
     @Headers('x-org-id') orgId?: string,
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
   ) {
+    await requireDecision(headers);
     const pool = getPool();
     const id = randomUUID();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
@@ -173,7 +182,8 @@ class AppController {
   }
 
   @Post('directives/:id/close')
-  async closeDirective(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+  async closeDirective(@Param('id') id: string, @Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    await requireDecision(headers);
     return this.transitionDirective(id, 'ACKNOWLEDGED', 'CLOSED', orgId);
   }
 
@@ -298,12 +308,14 @@ class AppController {
   }
 
   @Post('fmi/authorisations/:id/review')
-  async reviewFmiAuthorisation(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+  async reviewFmiAuthorisation(@Param('id') id: string, @Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    await requireDecision(headers);
     return this.transitionFmiAuth(id, 'SUBMITTED', 'UNDER_REVIEW', orgId);
   }
 
   @Post('fmi/authorisations/:id/sandbox-approve')
-  async sandboxApproveFmiAuthorisation(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+  async sandboxApproveFmiAuthorisation(@Param('id') id: string, @Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    await requireDecision(headers);
     return this.transitionFmiAuth(id, 'UNDER_REVIEW', 'APPROVED_SANDBOX', orgId);
   }
 
@@ -376,7 +388,9 @@ class AppController {
       metadata?: Record<string, unknown>;
     },
     @Headers('x-org-id') orgId?: string,
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
   ) {
+    await requireDecision(headers);
     if (!body.subject_name || !body.body) {
       return { error: 'subject_name_and_body_required' };
     }

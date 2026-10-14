@@ -1,10 +1,10 @@
 import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Post, Body, Param, Headers, Query, Module, Res } from '@nestjs/common';
+import { Controller, ForbiddenException, Get, Post, Body, Param, Headers, Query, Module, Res } from '@nestjs/common';
 import { randomUUID, createHash } from 'node:crypto';
 import type { Response } from 'express';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware, requirePlatformAdmin } from '@buffrsandbox/auth';
 
 const UPSTREAM_WORKSPACES = process.env.UPSTREAM_WORKSPACES || 'http://127.0.0.1:3010';
@@ -99,6 +99,11 @@ async function markLateReports(pool: Queryable, applicationId: string) {
     );
     await pool.query(`UPDATE sandbox_progress_reports SET status = 'LATE', updated_at = now() WHERE id = $1`, [r.id]);
   }
+}
+
+async function requireDecision(headers: Record<string, string | string[] | undefined>): Promise<void> {
+  const v = await decisionGate(getPool(), headers);
+  if (v) throw new ForbiddenException(v);
 }
 
 @Controller()
@@ -297,7 +302,9 @@ class AppController {
     @Param('itemId') itemId: string,
     @Body() body: { status: string; reason?: string },
     @Headers('x-user-id') userId?: string,
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
   ) {
+    await requireDecision(headers);
     const pool = getPool();
     const valid = (await domainCodes(pool, 'sandbox_application_item_status')).filter((c) => c !== 'PROVIDED');
     if (!valid.includes(body?.status)) return { error: 'invalid_status', valid };
@@ -320,7 +327,8 @@ class AppController {
   }
 
   @Post('applications/:id/regulators')
-  async assignRegulator(@Param('id') id: string, @Body() body: { regulator_code: string }) {
+  async assignRegulator(@Param('id') id: string, @Body() body: { regulator_code: string }, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    await requireDecision(headers);
     const pool = getPool();
     const app = await pool.query(`SELECT org_id FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
     if (app.rowCount === 0) {
@@ -351,7 +359,9 @@ class AppController {
     @Param('regulatorId') regulatorId: string,
     @Body() body: { review_status: string; reason?: string },
     @Headers('x-user-id') userId?: string,
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
   ) {
+    await requireDecision(headers);
     const pool = getPool();
     const reviewStatuses = await domainCodes(pool, 'application_regulator_review_status');
     if (!reviewStatuses.includes(body.review_status)) {
@@ -528,7 +538,10 @@ class AppController {
   }
 
   @Post('applications/:id/transition')
-  async transition(@Param('id') id: string, @Body() body: { status: string; reason?: string; reason_code?: string }) {
+  async transition(@Param('id') id: string, @Body() body: { status: string; reason?: string; reason_code?: string }, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    const applicantTargets = (await getPool().query(`SELECT code FROM type_definition WHERE domain = 'applicant_transition_target' AND active = true`)).rows.map((r: { code: string }) => r.code);
+    // Submitting or withdrawing is the applicant's own act. Every other status is a regulator decision.
+    if (!applicantTargets.includes(String(body?.status))) await requireDecision(headers);
     const pool = getPool();
     const current = await pool.query(
       `SELECT org_id, status FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`,
@@ -643,7 +656,8 @@ class AppController {
    *  the SLA reporting math treats time spent info_requested as excluded once
    *  info-received clears it (see the note on sla_due_at below). */
   @Post('applications/:id/request-info')
-  async requestInfo(@Param('id') id: string, @Body() body: { note?: string }) {
+  async requestInfo(@Param('id') id: string, @Body() body: { note?: string }, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    await requireDecision(headers);
     const pool = getPool();
     const app = await pool.query(`SELECT org_id, info_requested_at FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
     if (app.rowCount === 0) {
@@ -760,7 +774,9 @@ class AppController {
       disclosure_confirmed?: boolean;
       participant_consent_count?: number;
     },
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
   ) {
+    await requireDecision(headers);
     const pool = getPool();
     const app = await pool.query(
       `SELECT org_id, status FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`,
@@ -970,7 +986,9 @@ class AppController {
     @Param('reportId') reportId: string,
     @Body() body: { status: string; reviewer_note?: string },
     @Headers('x-user-id') userId?: string,
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
   ) {
+    await requireDecision(headers);
     if (!['ACCEPTED', 'RETURNED'].includes(body?.status)) {
       return { error: 'invalid_status', valid: ['ACCEPTED', 'RETURNED'] };
     }
@@ -1041,7 +1059,9 @@ class AppController {
   async createExitCertificate(
     @Param('id') id: string,
     @Body() body: { onward_path: string; evidence?: Record<string, unknown> },
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
   ) {
+    await requireDecision(headers);
     const pool = getPool();
     const onwardPaths = await domainCodes(pool, 'exit_onward_path');
     if (!body.onward_path || !onwardPaths.includes(body.onward_path)) {
@@ -1082,7 +1102,8 @@ class AppController {
   }
 
   @Post('exit-certificates/:id/issue')
-  async issueExitCertificate(@Param('id') id: string) {
+  async issueExitCertificate(@Param('id') id: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    await requireDecision(headers);
     const pool = getPool();
     const cert = await pool.query(
       `SELECT org_id, status FROM sandbox_exit_certificates WHERE id = $1 AND deleted_at IS NULL`,
@@ -1114,7 +1135,9 @@ class AppController {
   async revokeExitCertificate(
     @Param('id') id: string,
     @Body() body: { reason?: string },
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
   ) {
+    await requireDecision(headers);
     const pool = getPool();
     const cert = await pool.query(
       `SELECT org_id, status FROM sandbox_exit_certificates WHERE id = $1 AND deleted_at IS NULL`,
@@ -1142,7 +1165,9 @@ class AppController {
   async rejectExitCertificate(
     @Param('id') id: string,
     @Body() body: { reject_reason_code: string; reject_notes?: string },
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
   ) {
+    await requireDecision(headers);
     const pool = getPool();
     const allowed = await domainCodes(pool, 'exit_reject_reason');
     if (!body.reject_reason_code || !allowed.includes(body.reject_reason_code)) {
@@ -1351,12 +1376,14 @@ class AppController {
   }
 
   @Post('evidence-packs/:id/ready')
-  async readyEvidencePack(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+  async readyEvidencePack(@Param('id') id: string, @Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    await requireDecision(headers);
     return this.transitionEvidencePack(id, 'DRAFT', 'READY', orgId);
   }
 
   @Post('evidence-packs/:id/hitl-approve')
-  async approveEvidencePack(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+  async approveEvidencePack(@Param('id') id: string, @Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    await requireDecision(headers);
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const result = await this.transitionEvidencePack(id, 'READY', 'APPROVED', orgId);
     if (!('error' in result)) {

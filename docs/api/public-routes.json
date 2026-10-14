@@ -1,0 +1,11 @@
+{
+  "note": "Routes that carry no tenant middleware or in-handler caller check on purpose. Each needs a reason. The inventory check fails for any other route with auth none. Review date: 2026-10-14, owner role: Security owner.",
+  "routes": [
+    { "service": "identity-service", "method": "POST", "path": "/sessions", "reason": "Credential exchange. Returns 401 unless email and password are valid. A privileged role receives an MFA-pending session." },
+    { "service": "identity-service", "method": "POST", "path": "/users", "reason": "Self-registration of an innovator account. A role other than INNOVATOR_USER needs a platform admin with fresh MFA." },
+    { "service": "identity-service", "method": "GET", "path": "/sessions/verify", "reason": "The bearer token is the credential. Called by the gateway and services. Refuses an MFA-pending privileged session." },
+    { "service": "identity-service", "method": "POST", "path": "/sessions/revoke", "reason": "The bearer token is the credential. Ends only that session." },
+    { "service": "identity-service", "method": "GET", "path": "/api-keys/verify", "reason": "The API key is the credential. Called by the gateway and services for machine-to-machine requests." },
+    { "service": "gateway", "method": "GET", "path": "/", "reason": "Gateway root: route table for the gateway itself, no tenant data." }
+  ]
+}

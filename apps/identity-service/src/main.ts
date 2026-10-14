@@ -1,14 +1,13 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, isServiceCall } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
+import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, HttpException, HttpStatus, Module, NotFoundException, Post, Body, Param, Headers, Query, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import { randomUUID, randomBytes, scryptSync, createHash } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
-import { headerTrustAllowed, requirePlatformAdmin, policyFromRows, resolveExpiry, rotationExpiry, checkScope, breakGlassPolicyFromRows, grantExpiry, grantActive, mayDecide } from '@buffrsandbox/auth';
+import { headerTrustAllowed, requirePlatformAdmin, policyFromRows, resolveExpiry, rotationExpiry, checkScope, breakGlassPolicyFromRows, grantExpiry, grantActive, mayDecide, mfaRequiredForRole, MFA_REQUIRED_ROLES, parseMfaKey, generateTotpSecret, encryptSecret, decryptSecret, verifyTotp, stepUpSatisfied, DEFAULT_STEP_UP_MINUTES } from '@buffrsandbox/auth';
 
-// Roles requiring MFA are a static policy rule, not data — not a type_definition row.
-const MFA_REQUIRED_ROLES = ['PLATFORM_ADMIN', 'HOST_OPS', 'REGULATOR'];
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+const MIN_PASSWORD_LENGTH = 12;
 
 // Same scrypt-based pattern already used for oauth_clients.client_secret_hash in
 // open-banking-service — real auth against the permission model users.password_hash
@@ -46,21 +45,83 @@ async function loadKeyPolicy(pool: ReturnType<typeof getPool>) {
   return policyFromRows(rows);
 }
 
-/** The caller, from a verified Bearer session when there is one. Header values count only in
- *  header-trust demo mode, never when SANDBOX_ALLOW_HEADER_TRUST is not true. */
-async function callerOf(pool: ReturnType<typeof getPool>, auth?: string, headerUser?: string, headerRole?: string): Promise<{ userId: string; role: string; verified: boolean } | null> {
+type Caller = { userId: string; role: string; verified: boolean; mfaVerifiedAt: Date | null };
+type Pool = ReturnType<typeof getPool>;
+
+// Compared against when no user matches, so a missing account and a wrong password take the same time.
+const TIMING_DUMMY_HASH = hashPassword('timing-equaliser-not-a-credential');
+
+/** The caller, from a verified Bearer session when there is one. A session for a role that must use
+ *  MFA counts only after MFA was verified, unless `allowMfaPending` (the MFA routes themselves).
+ *  Header values count only in header-trust demo mode, never when SANDBOX_ALLOW_HEADER_TRUST is not true. */
+async function callerOf(pool: Pool, auth?: string, headerUser?: string, headerRole?: string, opts: { allowMfaPending?: boolean } = {}): Promise<Caller | null> {
   if (auth && auth.startsWith('Bearer ')) {
     const { rows } = await pool.query(
-      `SELECT s.user_id, u.role FROM sessions s JOIN users u ON u.id = s.user_id
+      `SELECT s.user_id, u.role, s.mfa_verified_at FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now() AND u.deleted_at IS NULL`,
       [sha256(auth.slice('Bearer '.length))],
     );
-    return rows.length ? { userId: rows[0].user_id, role: rows[0].role, verified: true } : null;
+    if (rows.length === 0) return null;
+    const mfaVerifiedAt = rows[0].mfa_verified_at ? new Date(rows[0].mfa_verified_at) : null;
+    if (mfaRequiredForRole(rows[0].role) && !mfaVerifiedAt && !opts.allowMfaPending) return null;
+    return { userId: rows[0].user_id, role: rows[0].role, verified: true, mfaVerifiedAt };
   }
   if (headerTrustAllowed() && headerUser) {
-    return { userId: headerUser, role: headerRole || '', verified: false };
+    return { userId: headerUser, role: headerRole || '', verified: false, mfaVerifiedAt: null };
   }
   return null;
+}
+
+/** 401 unless there is a caller. */
+async function requireCaller(pool: Pool, auth?: string, headerUser?: string, headerRole?: string, opts: { allowMfaPending?: boolean } = {}): Promise<Caller> {
+  const who = await callerOf(pool, auth, headerUser, headerRole, opts);
+  if (!who) throw new UnauthorizedException({ error: 'unauthorized' });
+  return who;
+}
+
+async function mfaPolicyValue(pool: Pool, code: string, fallback: number): Promise<number> {
+  const { rows } = await pool.query(`SELECT metadata->>'value' AS v FROM type_definition WHERE domain = 'mfa_policy' AND code = $1 AND active = true`, [code]);
+  const n = Number(rows[0]?.v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+/** 403 unless MFA was verified inside the step-up window. A header-trust demo caller has no session to step up. */
+async function requireStepUp(pool: Pool, who: Caller): Promise<void> {
+  if (!who.verified) return;
+  const windowMinutes = await mfaPolicyValue(pool, 'STEP_UP_WINDOW_MINUTES', DEFAULT_STEP_UP_MINUTES);
+  if (!stepUpSatisfied(who.mfaVerifiedAt, new Date(), windowMinutes)) {
+    throw new ForbiddenException({ error: 'mfa_step_up_required', detail: `verify MFA within the last ${windowMinutes} minutes` });
+  }
+}
+
+async function memberRoleIn(pool: Pool, orgId: string, userId: string): Promise<string | null> {
+  const { rows } = await pool.query(`SELECT member_role FROM organization_members WHERE org_id = $1 AND user_id = $2 AND deleted_at IS NULL`, [orgId, userId]);
+  return rows[0]?.member_role ?? null;
+}
+
+/** The organisation a request acts in. The header org must be one the caller belongs to; managing needs OWNER or ADMIN. */
+async function orgScope(pool: Pool, who: Caller, headerOrg: string | undefined, needManage: boolean): Promise<string> {
+  if (!who.verified) return headerOrg || PLATFORM_OPERATOR_ORG_ID; // header-trust demo only
+  let org = headerOrg;
+  let role: string | null = null;
+  if (org) {
+    role = await memberRoleIn(pool, org, who.userId);
+  } else {
+    const { rows } = await pool.query(`SELECT org_id, member_role FROM organization_members WHERE user_id = $1 AND deleted_at IS NULL ORDER BY org_id LIMIT 1`, [who.userId]);
+    org = rows[0]?.org_id;
+    role = rows[0]?.member_role ?? null;
+  }
+  if (!org || !role) throw new ForbiddenException({ error: 'org_not_in_memberships' });
+  if (needManage && !['OWNER', 'ADMIN'].includes(role)) throw new ForbiddenException({ error: 'role_not_permitted', detail: 'OWNER or ADMIN member role required' });
+  return org;
+}
+
+function mfaKey(): Buffer {
+  try {
+    return parseMfaKey(process.env.MFA_ENCRYPTION_KEY);
+  } catch {
+    throw new ServiceUnavailableException({ error: 'mfa_not_configured' });
+  }
 }
 
 async function loadBreakGlassPolicy(pool: ReturnType<typeof getPool>) {
@@ -94,19 +155,35 @@ class AppController {
     return { status: 'ok', service: 'identity-service', port: 3001 };
   }
 
+  /** Platform admins see every organisation. Everyone else sees only the organisations they belong to. */
   @Get('orgs')
-  async listOrgs() {
+  async listOrgs(@Headers('authorization') auth?: string, @Headers('x-user-id') hUser?: string, @Headers('x-member-role') hRole?: string) {
     const pool = getPool();
+    const who = await requireCaller(pool, auth, hUser, hRole);
+    const all = requirePlatformAdmin(who.role);
     const { rows } = await pool.query(
-      `SELECT org_id, name, slug, org_type, status, is_operator
-       FROM organizations WHERE deleted_at IS NULL ORDER BY name`,
+      `SELECT o.org_id, o.name, o.slug, o.org_type, o.status, o.is_operator
+       FROM organizations o
+       WHERE o.deleted_at IS NULL
+         AND ($1::boolean OR EXISTS (SELECT 1 FROM organization_members om
+                                     WHERE om.org_id = o.org_id AND om.user_id = $2 AND om.deleted_at IS NULL))
+       ORDER BY o.name`,
+      [all, who.userId],
     );
     return { orgs: rows };
   }
 
+  /** Members and their emails: visible to members of the organisation, and to a platform admin of the
+   *  operator organisation. Another tenant's members need an approved break-glass grant. */
   @Get('orgs/:id')
-  async orgDetail(@Param('id') id: string) {
+  async orgDetail(@Param('id') id: string, @Headers('authorization') auth?: string, @Headers('x-user-id') hUser?: string, @Headers('x-member-role') hRole?: string) {
     const pool = getPool();
+    const who = await requireCaller(pool, auth, hUser, hRole);
+    if (who.verified) {
+      const member = await memberRoleIn(pool, id, who.userId);
+      const operatorAccess = requirePlatformAdmin(who.role) && (id === PLATFORM_OPERATOR_ORG_ID || !!(await activeGrant(pool, id, who.userId)));
+      if (!member && !operatorAccess) throw new ForbiddenException({ error: 'org_not_in_memberships' });
+    }
     const org = await pool.query(`SELECT * FROM organizations WHERE org_id = $1 AND deleted_at IS NULL`, [id]);
     if (org.rowCount === 0) {
       return { error: 'org_not_found' };
@@ -121,8 +198,12 @@ class AppController {
   }
 
   @Post('orgs')
-  async createOrg(@Body() body: { name: string; slug: string; org_type: string }) {
+  async createOrg(@Body() body: { name: string; slug: string; org_type: string }, @Headers('authorization') auth?: string, @Headers('x-user-id') hUser?: string, @Headers('x-member-role') hRole?: string) {
     const pool = getPool();
+    const who = await requireCaller(pool, auth, hUser, hRole);
+    if (!requirePlatformAdmin(who.role)) throw new ForbiddenException({ error: 'forbidden', detail: 'PLATFORM_ADMIN role required' });
+    await requireStepUp(pool, who);
+    if (!body?.name?.trim() || !body?.slug?.trim()) throw new BadRequestException({ error: 'name_and_slug_required' });
     const validType = await pool.query(
       `SELECT 1 FROM type_definition WHERE domain = 'organization_type' AND code = $1 AND active = true`,
       [body.org_type],
@@ -144,19 +225,27 @@ class AppController {
     return { org_id: orgId, name: body.name, slug: body.slug, org_type: body.org_type, status: 'ACTIVE' };
   }
 
+  /** The caller's own profile, memberships and MFA state. Reachable while MFA is pending so a user can see what to do next. */
   @Get('me')
-  async me(@Headers('x-org-id') orgId?: string, @Headers('x-user-id') userId?: string) {
-    if (!userId) {
-      return { org_id: orgId || null, user_id: null, memberships: [], mfa_required_roles: MFA_REQUIRED_ROLES };
-    }
+  async me(@Headers('authorization') auth?: string, @Headers('x-org-id') orgId?: string, @Headers('x-user-id') hUser?: string, @Headers('x-member-role') hRole?: string) {
     const pool = getPool();
+    const who = await requireCaller(pool, auth, hUser, hRole, { allowMfaPending: true });
     const { rows } = await pool.query(
       `SELECT om.org_id, om.member_role, o.name AS org_name, o.org_type
        FROM organization_members om JOIN organizations o ON o.org_id = om.org_id
        WHERE om.user_id = $1 AND om.deleted_at IS NULL`,
-      [userId],
+      [who.userId],
     );
-    return { org_id: orgId || null, user_id: userId, memberships: rows, mfa_required_roles: MFA_REQUIRED_ROLES };
+    const active = rows.find((m: { org_id: string }) => m.org_id === orgId)?.org_id ?? rows[0]?.org_id ?? null;
+    const factor = await pool.query(`SELECT 1 FROM user_mfa_factors WHERE user_id = $1 AND status = 'ACTIVE' AND deleted_at IS NULL`, [who.userId]);
+    return {
+      org_id: active,
+      user_id: who.userId,
+      role: who.role,
+      memberships: rows,
+      mfa_required_roles: MFA_REQUIRED_ROLES,
+      mfa: { required: mfaRequiredForRole(who.role), enrolled: (factor.rowCount ?? 0) > 0, verified_at: who.mfaVerifiedAt },
+    };
   }
 
   /** T138 — offboarding export: a JSON dump of the org's own data this service
@@ -167,10 +256,11 @@ class AppController {
   @Post('break-glass')
   async requestBreakGlass(@Body() body: { org_id: string; reason: string }, @Headers('authorization') auth?: string, @Headers('x-member-role') hRole?: string, @Headers('x-user-id') hUser?: string) {
     const pool = getPool();
-    const who = await callerOf(pool, auth, hUser, hRole);
-    if (!who || !requirePlatformAdmin(who.role)) {
-      return { error: 'forbidden', detail: 'PLATFORM_ADMIN role required' };
+    const who = await requireCaller(pool, auth, hUser, hRole);
+    if (!requirePlatformAdmin(who.role)) {
+      throw new ForbiddenException({ error: 'forbidden', detail: 'PLATFORM_ADMIN role required' });
     }
+    await requireStepUp(pool, who);
     const userId = who.userId;
     if (!body.org_id || !body.reason || !body.reason.trim()) {
       return { error: 'org_id_and_reason_required' };
@@ -185,12 +275,21 @@ class AppController {
     return { id, org_id: body.org_id, status: 'REQUESTED' };
   }
 
+  /** Owners and admins of an organisation see the grants against it. A platform admin sees the grants they requested. */
   @Get('break-glass')
-  async listBreakGlass(@Headers('x-org-id') orgId?: string) {
-    const { rows } = await getPool().query(
+  async listBreakGlass(@Headers('x-org-id') orgId?: string, @Headers('authorization') auth?: string, @Headers('x-user-id') hUser?: string, @Headers('x-member-role') hRole?: string) {
+    const pool = getPool();
+    const who = await requireCaller(pool, auth, hUser, hRole);
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const role = who.verified ? await memberRoleIn(pool, org, who.userId) : null;
+    const manages = !who.verified || (role !== null && ['OWNER', 'ADMIN'].includes(role));
+    if (!manages && !requirePlatformAdmin(who.role)) throw new ForbiddenException({ error: 'role_not_permitted' });
+    const { rows } = await pool.query(
       `SELECT id, org_id, requested_by_user_id, reason, status, decided_by_user_id, decided_at, expires_at, created_at
-       FROM break_glass_grant WHERE org_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 100`,
-      [orgId || PLATFORM_OPERATOR_ORG_ID],
+       FROM break_glass_grant
+       WHERE org_id = $1 AND deleted_at IS NULL AND ($2::boolean OR requested_by_user_id = $3)
+       ORDER BY created_at DESC LIMIT 100`,
+      [org, manages, who.userId],
     );
     return { grants: rows };
   }
@@ -198,10 +297,12 @@ class AppController {
   /** The tenant's own account holder decides. The requester never decides their own request. */
   @Post('break-glass/:id/:decision')
   async decideBreakGlass(@Param('id') id: string, @Param('decision') decision: string, @Body() body: { reason?: string }, @Headers('authorization') auth?: string, @Headers('x-user-id') hUser?: string) {
+    const pool = getPool();
+    const who = await requireCaller(pool, auth, hUser);
+    await requireStepUp(pool, who);
     if (!['approve', 'deny', 'revoke'].includes(decision)) {
       return { error: 'unknown_decision' };
     }
-    const pool = getPool();
     const cur = await pool.query(`SELECT org_id, requested_by_user_id, status FROM break_glass_grant WHERE id = $1 AND deleted_at IS NULL`, [id]);
     if (cur.rowCount === 0) {
       return { error: 'grant_not_found' };
@@ -210,10 +311,6 @@ class AppController {
     const expected = decision === 'revoke' ? 'APPROVED' : 'REQUESTED';
     if (g.status !== expected) {
       return { error: 'invalid_state', expected, current: g.status };
-    }
-    const who = await callerOf(pool, auth, hUser);
-    if (!who) {
-      return { error: 'unauthorized' };
     }
     const userId = who.userId;
     const policy = await loadBreakGlassPolicy(pool);
@@ -238,7 +335,9 @@ class AppController {
   }
 
   @Get('break-glass-check')
-  async checkBreakGlass(@Query('org_id') orgId?: string, @Query('user_id') userId?: string) {
+  async checkBreakGlass(@Query('org_id') orgId?: string, @Query('user_id') userId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    // Service-to-service lookup: it reveals whether a named operator holds access to a tenant.
+    if (!isServiceCall(headers)) throw new UnauthorizedException({ error: 'service_token_required' });
     if (!orgId || !userId) {
       return { error: 'org_id_and_user_id_required' };
     }
@@ -257,10 +356,11 @@ class AppController {
     // the service"; the audit trail below (org_export_artifacts) already made
     // sense to add, but the actual gate was missing until now.
     const pool = getPool();
-    const who = await callerOf(pool, auth, headerUserId, memberRole);
-    if (!who || !requirePlatformAdmin(who.role)) {
-      return { error: 'forbidden', detail: 'PLATFORM_ADMIN role required' };
+    const who = await requireCaller(pool, auth, headerUserId, memberRole);
+    if (!requirePlatformAdmin(who.role)) {
+      throw new ForbiddenException({ error: 'forbidden', detail: 'PLATFORM_ADMIN role required' });
     }
+    await requireStepUp(pool, who);
     const requestedByUserId = who.userId;
     // The operator reaches another tenant's records through an approved, unexpired grant only.
     if (id !== PLATFORM_OPERATOR_ORG_ID && !(requestedByUserId && (await activeGrant(pool, id, requestedByUserId)))) {
@@ -305,26 +405,107 @@ class AppController {
     return { ...bundle, content_hash: `sha256:${contentHash}` };
   }
 
-  @Post('mfa/challenge')
-  mfaChallenge(@Body() body: { user_id?: string }) {
-    // No MFA provider is configured in this sandbox — fixed-shape stub response by design.
-    return { challenge_id: randomUUID(), user_id: body.user_id, status: 'PENDING' };
+  /** Starts TOTP enrolment for the signed-in user. Reachable while MFA is pending, since enrolment is how a privileged
+   *  user gets out of that state. The secret is shown once and stored encrypted. */
+  @Post('mfa/enroll')
+  async mfaEnroll(@Headers('authorization') auth?: string) {
+    const pool = getPool();
+    const who = await requireCaller(pool, auth, undefined, undefined, { allowMfaPending: true });
+    if (!who.verified) throw new ForbiddenException({ error: 'session_required' });
+    const key = mfaKey();
+    const active = await pool.query(`SELECT 1 FROM user_mfa_factors WHERE user_id = $1 AND status = 'ACTIVE' AND deleted_at IS NULL`, [who.userId]);
+    if ((active.rowCount ?? 0) > 0) throw new ConflictException({ error: 'already_enrolled' });
+    const org = (await pool.query(`SELECT org_id FROM organization_members WHERE user_id = $1 AND deleted_at IS NULL ORDER BY org_id LIMIT 1`, [who.userId])).rows[0]?.org_id ?? PLATFORM_OPERATOR_ORG_ID;
+    const user = (await pool.query(`SELECT email FROM users WHERE id = $1`, [who.userId])).rows[0];
+    const stale = await pool.query(`SELECT id FROM user_mfa_factors WHERE user_id = $1 AND status = 'PENDING' AND deleted_at IS NULL`, [who.userId]);
+    for (const old of stale.rows) {
+      await pool.query(`UPDATE user_mfa_factors SET status = 'REVOKED', updated_at = now() WHERE id = $1`, [old.id]);
+      await pool.query(`INSERT INTO user_mfa_factor_status_log (status_log_id, org_id, factor_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1, $2, $3, 'PENDING', 'REVOKED', 'superseded by a new enrolment', $4)`, [randomUUID(), org, old.id, who.userId]);
+    }
+    const secret = generateTotpSecret();
+    const id = randomUUID();
+    await pool.query(`INSERT INTO user_mfa_factors (id, org_id, user_id, factor_type, secret_ciphertext, status) VALUES ($1, $2, $3, 'TOTP', $4, 'PENDING')`, [id, org, who.userId, encryptSecret(secret, key)]);
+    await pool.query(`INSERT INTO user_mfa_factor_status_log (status_log_id, org_id, factor_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1, $2, $3, NULL, 'PENDING', 'enrolment started', $4)`, [randomUUID(), org, id, who.userId]);
+    const label = encodeURIComponent(`Buffr Sandbox:${user?.email ?? who.userId}`);
+    return { factor_id: id, secret, otpauth_uri: `otpauth://totp/${label}?secret=${secret}&issuer=Buffr%20Sandbox`, note: 'Add this to an authenticator app now. It is not shown again. Then call /mfa/verify with a code.' };
   }
 
-  @Post('users')
-  async createUser(@Body() body: { email: string; display_name: string; password: string; role?: string }) {
+  /** Checks a TOTP code. On success the factor becomes ACTIVE (first time) and this session records the verification time. */
+  @Post('mfa/verify')
+  async mfaVerify(@Body() body: { code?: string }, @Headers('authorization') auth?: string) {
     const pool = getPool();
-    const existing = await pool.query(`SELECT 1 FROM users WHERE email = $1 AND deleted_at IS NULL`, [body.email]);
+    const who = await requireCaller(pool, auth, undefined, undefined, { allowMfaPending: true });
+    if (!who.verified) throw new ForbiddenException({ error: 'session_required' });
+    const key = mfaKey();
+    const factor = (await pool.query(
+      `SELECT id, org_id, secret_ciphertext, status, last_used_step, locked_until FROM user_mfa_factors
+       WHERE user_id = $1 AND status IN ('ACTIVE', 'PENDING') AND deleted_at IS NULL
+       ORDER BY (status = 'ACTIVE') DESC, created_at DESC LIMIT 1`,
+      [who.userId],
+    )).rows[0];
+    if (!factor) throw new ConflictException({ error: 'mfa_not_enrolled' });
+    if (factor.locked_until && new Date(factor.locked_until) > new Date()) {
+      throw new HttpException({ error: 'mfa_locked', locked_until: factor.locked_until }, HttpStatus.TOO_MANY_REQUESTS);
+    }
+    const step = verifyTotp(decryptSecret(factor.secret_ciphertext, key), String(body?.code ?? ''), Date.now(), factor.last_used_step === null ? null : Number(factor.last_used_step));
+    if (step === null) {
+      const maxFailed = await mfaPolicyValue(pool, 'MAX_FAILED_ATTEMPTS', 5);
+      const lockoutMinutes = await mfaPolicyValue(pool, 'LOCKOUT_MINUTES', 15);
+      await pool.query(
+        `UPDATE user_mfa_factors
+         SET failed_attempts = CASE WHEN failed_attempts + 1 >= $2 THEN 0 ELSE failed_attempts + 1 END,
+             locked_until = CASE WHEN failed_attempts + 1 >= $2 THEN now() + make_interval(mins => $3::int) ELSE locked_until END,
+             updated_at = now()
+         WHERE id = $1`,
+        [factor.id, maxFailed, lockoutMinutes],
+      );
+      throw new UnauthorizedException({ error: 'invalid_code' });
+    }
+    await pool.query(`UPDATE user_mfa_factors SET last_used_step = $2, failed_attempts = 0, locked_until = NULL, status = 'ACTIVE', updated_at = now() WHERE id = $1`, [factor.id, step]);
+    if (factor.status === 'PENDING') {
+      await pool.query(`INSERT INTO user_mfa_factor_status_log (status_log_id, org_id, factor_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1, $2, $3, 'PENDING', 'ACTIVE', 'first code verified', $4)`, [randomUUID(), factor.org_id, factor.id, who.userId]);
+    }
+    const verifiedAt = new Date();
+    await pool.query(`UPDATE sessions SET mfa_verified_at = $2 WHERE token_hash = $1 AND revoked_at IS NULL`, [sha256(auth!.slice('Bearer '.length)), verifiedAt]);
+    return { mfa_verified_at: verifiedAt.toISOString(), factor_status: 'ACTIVE' };
+  }
+
+  /** Self-registration creates an innovator account. Any other role needs a platform admin who has verified MFA. */
+  @Post('users')
+  async createUser(
+    @Body() body: { email: string; display_name: string; password: string; role?: string },
+    @Headers('authorization') auth?: string,
+    @Headers('x-user-id') hUser?: string,
+    @Headers('x-member-role') hRole?: string,
+  ) {
+    const pool = getPool();
+    const email = String(body?.email ?? '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !String(body?.display_name ?? '').trim()) {
+      throw new BadRequestException({ error: 'invalid_input', detail: 'a valid email and a display name are required' });
+    }
+    if (typeof body.password !== 'string' || body.password.length < MIN_PASSWORD_LENGTH) {
+      throw new BadRequestException({ error: 'password_too_short', min: MIN_PASSWORD_LENGTH });
+    }
+    let role = 'INNOVATOR_USER';
+    if (body.role && body.role !== role) {
+      const who = await requireCaller(pool, auth, hUser, hRole);
+      if (!requirePlatformAdmin(who.role)) throw new ForbiddenException({ error: 'role_requires_platform_admin' });
+      await requireStepUp(pool, who);
+      const valid = await pool.query(`SELECT 1 FROM type_definition WHERE domain = 'user_role' AND code = $1 AND active = true`, [body.role]);
+      if (valid.rowCount === 0) throw new BadRequestException({ error: 'invalid_role', code: body.role });
+      role = body.role;
+    }
+    const existing = await pool.query(`SELECT 1 FROM users WHERE email = $1 AND deleted_at IS NULL`, [email]);
     if (existing.rowCount && existing.rowCount > 0) {
-      return { error: 'email_already_registered' };
+      throw new ConflictException({ error: 'email_already_registered' });
     }
     const id = randomUUID();
     await pool.query(
       `INSERT INTO users (id, email, display_name, role, password_hash)
        VALUES ($1, $2, $3, $4, $5)`,
-      [id, body.email, body.display_name, body.role || 'INNOVATOR_USER', hashPassword(body.password)],
+      [id, email, body.display_name.trim(), role, hashPassword(body.password)],
     );
-    return { id, email: body.email, display_name: body.display_name, role: body.role || 'INNOVATOR_USER' };
+    return { id, email, display_name: body.display_name.trim(), role };
   }
 
   @Post('sessions')
@@ -332,19 +513,30 @@ class AppController {
     const pool = getPool();
     const user = await pool.query(
       `SELECT id, password_hash, role FROM users WHERE email = $1 AND deleted_at IS NULL`,
-      [body.email],
+      [String(body?.email ?? '').trim().toLowerCase()],
     );
-    if (user.rowCount === 0 || !user.rows[0].password_hash || !verifyPassword(body.password, user.rows[0].password_hash)) {
-      return { error: 'invalid_credentials' };
+    const row = user.rows[0];
+    const passwordOk = verifyPassword(String(body?.password ?? ''), row?.password_hash || TIMING_DUMMY_HASH);
+    if (!row || !row.password_hash || !passwordOk) {
+      throw new UnauthorizedException({ error: 'invalid_credentials' });
     }
     const token = randomBytes(32).toString('base64url');
     const sessionId = randomUUID();
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
     await pool.query(
       `INSERT INTO sessions (id, user_id, token_hash, expires_at) VALUES ($1, $2, $3, $4)`,
-      [sessionId, user.rows[0].id, sha256(token), expiresAt],
+      [sessionId, row.id, sha256(token), expiresAt],
     );
-    return { token, user_id: user.rows[0].id, role: user.rows[0].role, expires_at: expiresAt.toISOString() };
+    const factor = await pool.query(`SELECT 1 FROM user_mfa_factors WHERE user_id = $1 AND status = 'ACTIVE' AND deleted_at IS NULL`, [row.id]);
+    // A privileged role holds a pending session: it works only for /mfa/enroll, /mfa/verify and /me until MFA is verified.
+    return {
+      token,
+      user_id: row.id,
+      role: row.role,
+      expires_at: expiresAt.toISOString(),
+      mfa_required: mfaRequiredForRole(row.role),
+      mfa_enrolled: (factor.rowCount ?? 0) > 0,
+    };
   }
 
   /** Called by the gateway (and any service that wants to verify a bearer token
@@ -357,13 +549,17 @@ class AppController {
     const token = auth.slice('Bearer '.length);
     const pool = getPool();
     const { rows } = await pool.query(
-      `SELECT s.user_id, u.email, u.display_name, u.role
+      `SELECT s.user_id, u.email, u.display_name, u.role, s.mfa_verified_at
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now() AND u.deleted_at IS NULL`,
       [sha256(token)],
     );
     if (rows.length === 0) {
       return { error: 'invalid_or_expired_session' };
+    }
+    // A privileged role without a verified MFA session is not authenticated for anything but the MFA routes.
+    if (mfaRequiredForRole(rows[0].role) && !rows[0].mfa_verified_at) {
+      return { error: 'mfa_required' };
     }
     const userId = rows[0].user_id as string;
     const memberships = await pool.query(
@@ -378,6 +574,7 @@ class AppController {
       email: rows[0].email,
       display_name: rows[0].display_name,
       role: rows[0].role,
+      mfa_verified_at: rows[0].mfa_verified_at ? new Date(rows[0].mfa_verified_at).toISOString() : null,
       memberships: memberships.rows,
     };
   }
@@ -388,13 +585,17 @@ class AppController {
   async createApiKey(
     @Body() body: { label: string; expires_at?: string; workspace_id?: string; dataset_codes?: string[] },
     @Headers('x-org-id') orgId?: string,
-    @Headers('x-user-id') userId?: string,
+    @Headers('authorization') auth?: string,
+    @Headers('x-user-id') hUser?: string,
+    @Headers('x-member-role') hRole?: string,
   ) {
-    if (!body.label) {
+    const pool = getPool();
+    const who = await requireCaller(pool, auth, hUser, hRole);
+    const userId = who.userId;
+    const org = await orgScope(pool, who, orgId, true);
+    if (!body?.label) {
       return { error: 'label_required' };
     }
-    const pool = getPool();
-    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const expiry = resolveExpiry(new Date(), body.expires_at, await loadKeyPolicy(pool));
     if ('error' in expiry) {
       return { error: expiry.error };
@@ -433,8 +634,11 @@ class AppController {
   /** Rotation without downtime: a new key with the same scope is issued, and the old key
    *  stays valid for the grace period only, then lapses by expiry. */
   @Post('api-keys/:id/rotate')
-  async rotateApiKey(@Param('id') id: string, @Headers('x-org-id') orgId?: string, @Headers('x-user-id') userId?: string) {
+  async rotateApiKey(@Param('id') id: string, @Headers('x-org-id') headerOrg?: string, @Headers('authorization') auth?: string, @Headers('x-user-id') hUser?: string, @Headers('x-member-role') hRole?: string) {
     const pool = getPool();
+    const who = await requireCaller(pool, auth, hUser, hRole);
+    const userId = who.userId;
+    const orgId = await orgScope(pool, who, headerOrg, true);
     const cur = await pool.query(
       `SELECT id, org_id, label, status, expires_at, workspace_id FROM api_keys WHERE id = $1 AND deleted_at IS NULL`,
       [id],
@@ -470,20 +674,25 @@ class AppController {
   }
 
   @Get('api-keys')
-  async listApiKeys(@Headers('x-org-id') orgId?: string) {
+  async listApiKeys(@Headers('x-org-id') headerOrg?: string, @Headers('authorization') auth?: string, @Headers('x-user-id') hUser?: string, @Headers('x-member-role') hRole?: string) {
     const pool = getPool();
+    const who = await requireCaller(pool, auth, hUser, hRole);
+    const orgId = await orgScope(pool, who, headerOrg, false);
     const { rows } = await pool.query(
       `SELECT id, label, key_prefix, status, last_used_at, expires_at, created_at, workspace_id, rotated_from_key_id
        FROM api_keys WHERE org_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC`,
-      [orgId || PLATFORM_OPERATOR_ORG_ID],
+      [orgId],
     );
     return { api_keys: rows };
   }
 
   @Post('api-keys/:id/revoke')
-  async revokeApiKey(@Param('id') id: string, @Headers('x-user-id') userId?: string) {
+  async revokeApiKey(@Param('id') id: string, @Headers('x-org-id') headerOrg?: string, @Headers('authorization') auth?: string, @Headers('x-user-id') hUser?: string, @Headers('x-member-role') hRole?: string) {
     const pool = getPool();
-    const current = await pool.query(`SELECT org_id, status FROM api_keys WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const who = await requireCaller(pool, auth, hUser, hRole);
+    const userId = who.userId;
+    const orgId = await orgScope(pool, who, headerOrg, true);
+    const current = await pool.query(`SELECT org_id, status FROM api_keys WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, orgId]);
     if (current.rowCount === 0) {
       return { error: 'api_key_not_found' };
     }
@@ -547,7 +756,7 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
-  enforceBootGuard('identity-service');
+  enforceBootGuard('identity-service', ['MFA_ENCRYPTION_KEY']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
   const port = Number(process.env.PORT) || 3001;

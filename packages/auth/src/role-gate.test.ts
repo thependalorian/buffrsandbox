@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { roleViolation } from "./index.js";
+import { decisionViolation, roleViolation } from "./index.js";
 
 const REVIEW_ROLES = ["REGULATOR", "PLATFORM_ADMIN"];
 const DECK_ROLES = ["REGULATOR", "PLATFORM_ADMIN", "BANK_OPS"];
@@ -24,5 +24,23 @@ describe("roleViolation on the exposed-service route role lists", () => {
   it("refuses a header-identified caller when header trust is off", () => {
     expect(roleViolation({ "x-auth-trust-mode": "header", "x-member-role": "PLATFORM_ADMIN" }, SEND_ROLES)).not.toBeNull();
     expect(roleViolation({}, REVIEW_ROLES)).not.toBeNull();
+  });
+});
+
+describe("decisionViolation", () => {
+  const now = new Date("2026-10-14T12:00:00Z");
+  const fresh = "2026-10-14T11:58:00Z";
+  const stale = "2026-10-14T11:00:00Z";
+  const h = (role: string, at?: string) => ({ ...session(role), ...(at ? { "x-mfa-verified-at": at } : {}) });
+  it("passes a decision role with recent MFA", () => {
+    expect(decisionViolation(h("REGULATOR", fresh), 15, now)).toBeNull();
+    expect(decisionViolation(h("PLATFORM_ADMIN", fresh), 15, now)).toBeNull();
+  });
+  it("refuses the wrong role even with recent MFA", () => {
+    expect(decisionViolation(h("INNOVATOR_USER", fresh), 15, now)).toMatchObject({ error: "role_not_permitted" });
+  });
+  it("refuses a decision role without recent MFA", () => {
+    expect(decisionViolation(h("REGULATOR"), 15, now)).toMatchObject({ error: "mfa_step_up_required" });
+    expect(decisionViolation(h("REGULATOR", stale), 15, now)).toMatchObject({ error: "mfa_step_up_required" });
   });
 });

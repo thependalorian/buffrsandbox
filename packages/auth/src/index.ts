@@ -1,4 +1,5 @@
 import { headerTrustAllowed } from "./boot-guard.js";
+import { MFA_REQUIRED_ROLES, stepUpViolation } from "./mfa.js";
 export * from "./boot-guard.js";
 
 export const PLATFORM_OPERATOR_ORG_ID =
@@ -16,6 +17,8 @@ export type TenantContext = {
   userId: string | null;
   trustMode: "session" | "header" | "operator_fallback";
   memberRole?: string | null;
+  /** ISO time of the last MFA verification on this session; null when never verified. */
+  mfaVerifiedAt?: string | null;
 };
 
 export type TenantError = { error: string; detail?: string };
@@ -51,6 +54,7 @@ export async function resolveTenantContext(opts: {
           error?: string;
           user_id?: string;
           role?: string;
+          mfa_verified_at?: string | null;
           memberships?: Array<{ org_id: string; member_role?: string }>;
         };
         if (!data.error && data.user_id) {
@@ -71,6 +75,7 @@ export async function resolveTenantContext(opts: {
                 userId: data.user_id,
                 trustMode: "session",
                 memberRole: userRole,
+                mfaVerifiedAt: data.mfa_verified_at ?? null,
               };
             }
             if (!allowHeader) {
@@ -86,6 +91,7 @@ export async function resolveTenantContext(opts: {
               userId: data.user_id,
               trustMode: "session",
               memberRole: userRole,
+                mfaVerifiedAt: data.mfa_verified_at ?? null,
             };
           }
           if (allowHeader && headerOrg) {
@@ -180,6 +186,12 @@ export function createTenantMiddleware() {
       } else {
         delete req.headers["x-member-role"];
       }
+      // Same rule for the MFA timestamp: only a verified session carries it.
+      if (ctx.trustMode === "session" && ctx.mfaVerifiedAt) {
+        req.headers["x-mfa-verified-at"] = ctx.mfaVerifiedAt;
+      } else {
+        delete req.headers["x-mfa-verified-at"];
+      }
       next();
     } catch (e) {
       next(e);
@@ -244,7 +256,7 @@ export function restrictedAccess(
 }
 
 export function mfaRequiredForRole(role: string): boolean {
-  return ["PLATFORM_ADMIN", "HOST_OPS", "REGULATOR"].includes(role);
+  return MFA_REQUIRED_ROLES.includes(role);
 }
 
 export * from "./api-key-policy.js";
@@ -268,3 +280,19 @@ export function roleViolation(
   return r.allowed ? null : { error: "role_not_permitted", detail: r.detail };
 }
 export * from "./service-token.js";
+export * from "./mfa.js";
+
+/** Roles that may take regulator decisions (admit, review, issue, approve, publish). */
+export const DECISION_ROLES = ["REGULATOR", "PLATFORM_ADMIN"];
+
+/**
+ * Gate for a route that changes regulator-visible state: the verified role must be a decision role
+ * and MFA must have been verified within `windowMinutes`. Returns null to proceed, or a 403 body.
+ */
+export function decisionViolation(
+  headers: Record<string, string | string[] | undefined>,
+  windowMinutes: number,
+  now: Date = new Date(),
+): { error: string; detail: string } | null {
+  return roleViolation(headers, DECISION_ROLES) ?? stepUpViolation(headers, windowMinutes, now);
+}

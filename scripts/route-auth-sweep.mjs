@@ -8,8 +8,9 @@
  *   node scripts/route-auth-sweep.mjs [service ...]   all services, or the named ones
  *
  * Services whose port is already in use are reported as skipped, not as passed.
- * Services with auth "none" in the inventory (identity, audit, gateway) are covered by their own
- * checks and listed as not swept. Exit code 1 if any request is not refused.
+ * Routes marked "public (documented)" in docs/api/public-routes.json are skipped: they are open by
+ * design. A service whose port cannot be read from source (the gateway) is covered by
+ * scripts/service-auth-smoke.sh and listed as not swept. Exit code 1 if any request is not refused.
  */
 import { spawn, execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -46,7 +47,7 @@ for (const [service, rs] of byService) {
   const port = portOf(service);
   if (!port) { notSwept.push(`${service} (port not found)`); continue; }
   if (inUse(port)) { skipped.push(`${service}:${port}`); continue; }
-  swept.push({ service, port, routes: rs.filter((r) => r.path !== "/health") });
+  swept.push({ service, port, routes: rs.filter((r) => r.path !== "/health" && r.auth !== "public (documented)") });
 }
 
 const dummy = (p) => p.replace(/:[A-Za-z_]+/g, "00000000-0000-4000-8000-000000000000");
@@ -90,5 +91,5 @@ for (let i = 0; i < swept.length; i += BATCH) await Promise.all(swept.slice(i, i
 
 process.stdout.write(`route-auth-sweep: ${swept.length} services swept, ${total - failed}/${total} requests refused as required\n`);
 if (skipped.length) process.stdout.write(`skipped (port in use): ${skipped.join(", ")}\n`);
-if (notSwept.length) process.stdout.write(`not swept (auth none in inventory): ${notSwept.join(", ")}\n`);
+if (notSwept.length) process.stdout.write(`not swept: ${notSwept.join(", ")}\n`);
 process.exit(failed ? 1 : 0);

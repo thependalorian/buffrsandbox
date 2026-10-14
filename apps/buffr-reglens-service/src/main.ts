@@ -3,16 +3,20 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, ForbiddenException, Get, Post, Body, Param, Headers, Module, Query } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 
 // Buffr RegLens — Nest/TS scaffold matching other buffrsandbox services.
 // Full agent/corpus port from ../reglens is follow-on. Findings never publish without HITL.
 
-/** Only regulators and platform admins start runs or decide findings. */
-const REVIEW_ROLES = ['REGULATOR', 'PLATFORM_ADMIN'];
+/** Reading runs needs a decision role. */
+function requireReviewerRole(headers: Record<string, string | string[] | undefined>): void {
+  const v = roleViolation(headers, ['REGULATOR', 'PLATFORM_ADMIN']);
+  if (v) throw new ForbiddenException(v);
+}
 
-function requireReviewer(headers: Record<string, string | string[] | undefined>): void {
-  const v = roleViolation(headers, REVIEW_ROLES);
+/** Only a regulator or platform admin with recently verified MFA starts runs or decides findings. */
+async function requireReviewer(headers: Record<string, string | string[] | undefined>): Promise<void> {
+  const v = await decisionGate(getPool(), headers);
   if (v) throw new ForbiddenException(v);
 }
 
@@ -65,7 +69,7 @@ class AppController {
     @Headers('x-org-id') orgId?: string,
     @Headers('x-user-id') userId?: string,
   ) {
-    requireReviewer(headers);
+    await requireReviewer(headers);
     if (!body?.query_text?.trim()) {
       return { error: 'query_text_required' };
     }
@@ -127,7 +131,7 @@ class AppController {
 
   @Get('runs')
   async listRuns(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
-    requireReviewer(headers);
+    requireReviewerRole(headers);
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const { rows } = await pool.query(
@@ -143,7 +147,7 @@ class AppController {
 
   @Get('runs/:id')
   async getRun(@Param('id') id: string, @Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
-    requireReviewer(headers);
+    requireReviewerRole(headers);
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const run = await pool.query(
@@ -174,7 +178,7 @@ class AppController {
     @Headers('x-org-id') orgId?: string,
     @Headers('x-user-id') userId?: string,
   ) {
-    requireReviewer(headers);
+    await requireReviewer(headers);
     const hitlStatus = HITL_ACTIONS[body?.action];
     if (!hitlStatus) {
       return { error: 'invalid_action', valid: Object.keys(HITL_ACTIONS) };
