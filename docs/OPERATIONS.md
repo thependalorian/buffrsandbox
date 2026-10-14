@@ -25,7 +25,8 @@ How to run, check, migrate and recover Buffr Sandbox. Production hosting is not 
 ## 3. Migrations
 
 - Shipped migrations (`packages/db/src/migrations/NNNN_*.sql`) are never edited; changes are new files. `npm run migrate` applies pending files; `npm run migrate:check` lists them.
-- The target schema (`db/target/`) is not applied to any shared database until the Database owner signs (G-024). Phases: `docs/DATABASE.md` section 12.
+- Target schema phases M1 and M2 are applied (migrations 0095 to 0107, 2026-10-14) under the delegated sign-off DEC-17; every migration was first run end to end in a rolled-back transaction on the dev database. M3 to M6 wait for the permanent Database owner (G-024) and, for M6, the layout approval (G-025). Phases: `docs/DATABASE.md` section 12.
+- Gates before schema work: `npm run pre:implementation:migration` (alias `pre:implementation`) checks target verify, table map, docs, RegLens tests, DEC-17 and the 15 sign-off answers; `npm run pre:implementation:release` also requires G-001, G-024, G-025 and G-032 CLOSED_VERIFIED, no BLOCKED_OWNER gap and DEC-16 Decided. Add `REQUIRE_DB_SIGNOFF=true` to turn the sign-off and gap checks from warnings into failures.
 - Every data-moving migration is idempotent and runs first on a Neon branch.
 
 ## 4. Checks

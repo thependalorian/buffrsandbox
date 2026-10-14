@@ -8,7 +8,7 @@ superseded_by:
 
 # DATABASE
 
-The target database of Buffr Sandbox and the rules every table obeys. This is the only schema document an agent reads before touching a migration, a query or a service that owns tables. Generated evidence sits beside it: `docs/audits/current-to-target-table-map.md` (217 rows), `docs/audits/table-domain-register.md`, `docs/audits/schema-inventory.md`, `docs/audits/target-schema-coverage.md`. The owner sign-off questions are in `docs/signoff/database-owner-pack.md`; open decisions are in `docs/DECISIONS.md`.
+The target database of Buffr Sandbox and the rules every table obeys. This is the only schema document an agent reads before touching a migration, a query or a service that owns tables. Generated evidence sits beside it: `docs/audits/current-to-target-table-map.md` (260 rows), `docs/audits/table-domain-register.md`, `docs/audits/schema-inventory.md`, `docs/audits/target-schema-coverage.md`. The owner sign-off questions are in `docs/signoff/database-owner-pack.md`; open decisions are in `docs/DECISIONS.md`.
 
 Status: DRAFT target, pending Database owner sign-off (gap G-024). Until signed, `packages/db/src/migrations/` is the only thing that changes a database, and nothing under `db/target/` is applied to a shared database.
 
@@ -17,7 +17,7 @@ Status: DRAFT target, pending Database owner sign-off (gap G-024). Until signed,
 1. **Is `db/target/schema.sql` the full target or a spine?** Neither alone. It is the hand-designed part: 16 spine tables, 43 new tables, 25 conformance views and 23 registered exceptions (59 tables). It references current tables it does not redefine, so it does not apply on its own.
 2. **How does the full target get built?** `npm run db:target:build` runs `db/target/compose-target-schema.mjs`, which combines the current schema (as catalogued in `docs/audits/schema-inventory.json`), the rules in `scripts/lib/target-rules.mjs` and `db/target/schema.sql` into `db/target/full-schema.sql` (251 tables, 2463 columns). `npm run db:target:verify` applies it to a scratch schema inside a rolled-back transaction and checks 25 views and 7 structural rules (32 checks, all zero on 2026-10-14). The full file is the equivalent of the prompt's `full-schema.generated.sql`; the name `full-schema.sql` is kept because scripts and documents already use it (decision DEC-09).
 3. **How do current migrations relate?** They remain the only authority that changes a database. The target is where they lead. The composer reads the catalogue of a database with all 81 migrations applied; it does not read migration files directly.
-4. **What happens to each current table?** 217 of 217 are mapped (section 11): keep 190, rename 10, merge 10, split 2, exempt 5, deprecate 0, drop later 0.
+4. **What happens to each current table?** 260 of 260 live tables are mapped (section 11): keep 233 (190 baseline plus 43 created by M1 and M2), rename 10, merge 10, split 2, exempt 5, deprecate 0, drop later 0.
 5. **Which decisions need owner sign-off?** DEC-02 to DEC-08 and D-01 to D-11 in section 3; all are listed in `docs/DECISIONS.md`.
 
 ## 2. Counts and which one is canonical
@@ -29,8 +29,9 @@ Status: DRAFT target, pending Database owner sign-off (gap G-024). Until signed,
 | Views | 11 | The `conformance_*` views from migration 0088; not counted as tables |
 | Temporary or generated tables | 0 | None exist |
 | Earlier figure | 212 | Stale (Phase 0 audit); superseded |
+| Live base tables after M1 and M2 (migration 0107) | 260 | The 217 baseline tables plus 43 created by migrations 0095 to 0102 |
 
-**Canonical current table count for mapping: 217** (live base tables, including `schema_migrations`). `npm run db:table-map:check` fails if the mapped rows differ from the inventory count, if any row lacks an action, rationale or target, or if the generated documents are stale. The inventory is regenerated with `npm run db:inventory` from a database with all migrations applied.
+**Canonical current table count for mapping: the live base tables in the dev database, including `schema_migrations`: 260 after M1 and M2 (217 before them).** `npm run db:table-map:check` fails if the mapped rows differ from the inventory count, if any row lacks an action, rationale or target, or if the generated documents are stale. The inventory is regenerated with `npm run db:inventory` from a database with all migrations applied.
 
 ## 3. Authority, decisions and principles
 
@@ -368,7 +369,7 @@ No. It is the hand-designed part: 16 spine tables (identity, tenancy, applicatio
 | Carried | 192 | The current schema in target form, produced by rules |
 | Designed | 59 | `db/target/schema.sql` |
 
-The 217 current tables resolve as 192 carried plus 25 whose target is defined in the designed part: 10 merges (break-glass grants and log, the two consents and their logs, four rail participant tables), 4 renames into designed tables (`buffr_reglens_runs`, `buffr_reglens_run_status_log`, `buffr_reglens_finding_status_log` and `synthetic_customers`), 2 splits (`sandbox_applications`, `buffr_reglens_findings`), 6 kept tables redefined in the spine (`organizations`, `organization_status_log`, `organization_members`, `regulators`, `sandbox_application_status_log`, `testing_agreements`) and 3 exempt tables redefined with UUID keys (`type_definition`, `users`, `sessions`). `docs/audits/current-to-target-table-map.md` states what happens to each of the 217; `table-domain-register.md` classifies every table.
+The 260 live tables (217 baseline plus 43 created by M1 and M2) resolve as 192 carried, 43 already created from the designed part by migrations 0095 to 0102, plus 25 whose target is defined in the designed part and not yet created: 10 merges (break-glass grants and log, the two consents and their logs, four rail participant tables), 4 renames into designed tables (`buffr_reglens_runs`, `buffr_reglens_run_status_log`, `buffr_reglens_finding_status_log` and `synthetic_customers`), 2 splits (`sandbox_applications`, `buffr_reglens_findings`), 6 kept tables redefined in the spine (`organizations`, `organization_status_log`, `organization_members`, `regulators`, `sandbox_application_status_log`, `testing_agreements`) and 3 exempt tables redefined with UUID keys (`type_definition`, `users`, `sessions`). `docs/audits/current-to-target-table-map.md` states what happens to each of the 217; `table-domain-register.md` classifies every table.
 
 ### 3. How the 217 current tables are included
 
@@ -396,7 +397,7 @@ npm run migrate                 # applies the 81 migrations
 npm run db:inventory            # writes docs/audits/schema-inventory.json from that database
 npm run db:target:build         # writes db/target/full-schema.sql
 npm run db:target:verify        # checks it
-npm run db:table-map:check      # checks the 217-row map and the register
+npm run db:table-map:check      # checks the 260-row map and the register
 ```
 
 `db:inventory` reads the catalogue read-only. The committed `schema-inventory.json` lets steps 3 to 5 run without a database for steps 3 and 5; step 4 needs a Postgres to apply the DDL to.
@@ -419,25 +420,25 @@ Latest run (2026-10-14): 251 tables, 2463 columns, 25 views and 7 structural che
 
 ## 11. Current-to-target mapping
 
-Full 217-row table with current domain, target domain, target table, action, rationale, migration phase and owner-decision flag: `docs/audits/current-to-target-table-map.md` (generated by `npm run db:table-map`, checked by `npm run db:table-map:check`).
+Full 260-row table with current domain, target domain, target table, action, rationale, migration phase and owner-decision flag: `docs/audits/current-to-target-table-map.md` (generated by `npm run db:table-map`, checked by `npm run db:table-map:check`).
 
 | Action | Tables |
 |---|---:|
-| keep | 190 |
+| keep | 233 |
 | rename | 10 |
 | merge | 10 |
 | split | 2 |
 | exempt | 5 |
 | deprecate | 0 |
 | drop later | 0 |
-| **Total mapped** | **217** |
+| **Total mapped** | **260** |
 | Unmapped | 0 |
 
 Replaced tables (the renames and merges) are dropped in phase M5 after M3 and are recorded under their rename or merge action, not as "drop later". Exempt classes in use: config table (`type_definition`), global identity table (`users`, `sessions`), immutable audit/event table (`policy_evaluations`), schema migration table (`schema_migrations`). No table needs the class "external compatibility table" today.
 
 ## 12. Migration plan
 
-Status: DRAFT (G-024). Nothing here has run. Table-level detail: `current-to-target-table-map.md` (217 current tables: keep 190, rename 10, merge 10, split 2, exempt 5; deprecate 0 and drop later 0 until M3 completes, then the 15 renamed and merged sources enter M5).
+Status: M0 (sign-off, delegated, DEC-17), M1 and M2 applied to the dev database on 2026-10-14 as migrations 0095 to 0107; M3 to M6 not started. Table-level detail: `docs/audits/current-to-target-table-map.md` (260 live tables: keep 233, rename 10, merge 10, split 2, exempt 5; deprecate 0 and drop later 0 until M3 completes, then the 15 renamed and merged sources enter M5).
 
 Rules for every phase: additive SQL migrations only (`NNNN_*.sql`, shipped files never edited); a table is dropped no earlier than the phase after the one that stops using it; each phase ends with a measurable check (below); the dev database (Neon `buffrsandbox`, synthetic data) is the only target until the Database owner signs off. Each phase is one or more commits, one capability per commit.
 
@@ -460,7 +461,8 @@ Safety nets:
 Known current-state notes for the plan:
 
 - Migration `0094_reglens_finding_lifecycle.sql` and the `packages/db/src/index.ts` change are uncommitted in the working tree, but `0094` is already applied to the dev database (the live `buffr_reglens_findings` has `status`, `validation` and `published_by_user_id`). The live `conformance_unconstrained_reference_columns` returns 55; the ratchet baseline was moved from 54 to 55 on 2026-10-14 to match.
-- Table counts reconcile exactly: 216 distinct `CREATE TABLE` names in the 81 migration files, plus `schema_migrations` (created by the runner) = 217 live tables. The 212 quoted in earlier audits is stale.
+- M1 and M2 as applied (migrations 0095 to 0107, all additive): 41 new tables and 2 status logs (43 tables), 14 conformance views, 24 new type_definition domains, an org_id-first twin for 24 indexes, 46 actor foreign keys, 19 registered exceptions, comments, and a no-op-until-the-role-exists grant migration. Conformance after: all 25 views zero except `operational_table_without_tenant_index` 30 (old indexes stay until M5) and `unconstrained_reference_columns` 8 (columns on tables M3 merges away and RegLens review columns M5 drops). Tests: `packages/db/src/target-schema.test.ts`.
+- Table counts reconcile exactly (before M1): 216 distinct `CREATE TABLE` names in the 81 migration files, plus `schema_migrations` (created by the runner) = 217 live tables. The 212 quoted in earlier audits is stale.
 
 ## 13. Retention, soft deletion and deletion workflow
 

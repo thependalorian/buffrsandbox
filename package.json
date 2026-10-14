@@ -34,7 +34,9 @@
     "audit:architecture": "node scripts/architecture-inventory.mjs",
     "test": "turbo run test",
     "docs:check": "node scripts/doc-canon-check.mjs",
-    "pre:implementation": "node scripts/pre-implementation-gate.mjs"
+    "pre:implementation": "node scripts/pre-implementation-gate.mjs --scope=migration",
+    "pre:implementation:migration": "node scripts/pre-implementation-gate.mjs --scope=migration",
+    "pre:implementation:release": "node scripts/pre-implementation-gate.mjs --scope=release"
   },
   "devDependencies": {
     "jscpd": "4.0.5",

@@ -15,6 +15,10 @@ Every gap in `docs/gaps/gap-register.md` assigns exactly one of these roles.
 
 ## Roles
 
+### Temporary delegation of Database owner authority (DEC-17)
+- **Named person:** to assign (gap G-001).
+- **Delegated authority, Phase 3 only:** George Nekwaya authorises the executing agent to act as Database owner to approve the target schema and run additive migration phases M1 and M2 (DEC-17). No destructive migration, table drop, data deletion, production cut-over or layout move. Expires after M2 completion or when a named Database owner is assigned.
+
 ### Platform lead
 - **Authority:** repository-wide engineering decisions, dependency and tooling changes,
   release sequencing, gap severity.

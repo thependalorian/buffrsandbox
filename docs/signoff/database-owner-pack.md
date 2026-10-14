@@ -8,7 +8,7 @@ superseded_by:
 
 # Database owner sign-off pack
 
-Status: DRAFT for review. G-024 stays IN_PROGRESS until the Database owner signs section 11. This pack summarises; the evidence is in the files named.
+Status: signed for M1 and M2 only, by delegation (DEC-17); otherwise DRAFT for the permanent Database owner. G-024 stays IN_PROGRESS until the Database owner signs section 11. This pack summarises; the evidence is in the files named.
 
 Authorisation context: on 2026-10-14 the owner authorised the executing model to design the target schema for this task, overriding workspace CLAUDE.md section 2 for that task only. A design written by the executing model is not a decision until signed here.
 
@@ -148,13 +148,14 @@ M0 sign-off; M1 additive (43 new tables, 14 views, domains); M2 integrity (excep
 | Item | Value |
 |---|---:|
 | Target tables (`db/target/full-schema.sql`) | 251 |
-| Current tables (live, canonical for mapping) | 217 |
-| Mapped | 217 |
+| Current tables before M1 and M2 | 217 |
+| Live tables after M1 and M2 (canonical for mapping now) | 260 |
+| Mapped | 260 |
 | Unmapped | 0 |
 | Conformance views on the target | 25, all 0 |
 | Structural checks on the target | 7, all 0 |
 
-Open conformance deltas on the **current** schema (closed by phases M1 and M2, not by this sign-off): `missing_org_id` 2 (`users`, `sessions`), `unconstrained_reference_columns` 55, `machine_decisions` 1 (`policy_evaluations`), `operational_table_without_tenant_index` 40.
+Conformance deltas before M1 and M2: `missing_org_id` 2, `unconstrained_reference_columns` 55, `machine_decisions` 1, `operational_table_without_tenant_index` 40. After M1 and M2 (applied 2026-10-14): all 25 views zero except `unconstrained_reference_columns` 8 and `operational_table_without_tenant_index` 30, both closed by M3 and M5.
 
 Schema risks:
 - The data-dependent views are zero on an empty schema by construction; they prove structure, not data behaviour, until M1 tables hold rows.
@@ -170,22 +171,22 @@ Answer Approve, Approve with change (state it) or Reject.
 
 | # | Question | Answer |
 |---|---|---|
-| 1 | Approve `db/target/full-schema.sql` as the target database baseline? | |
-| 2 | Confirm the target schema mode is full DDL composed from the current schema plus the designed tables, not only a spine? | |
-| 3 | Approve global `users` and `sessions` tables without `org_id`, with tenant resolution through access grants and organisation membership (D-03)? | |
-| 4 | Approve UUID cross-service references where the cross-service reference policy names them (`nprs_identity_records.synthetic_party_id`, `ais_access_events.consent_id`, `consent_records.oauth_client_id`, polymorphic `subject_id` columns)? | |
-| 5 | Approve the track assignment event model, where only a regulator organisation writes the track (`track_assignment_events`)? | |
-| 6 | Approve the RegLens finding lifecycle and publication model (`reglens_review_events`, `reglens_publication_events`, same named approver, MFA recorded, published findings readable per DEC-16)? | |
-| 7 | Approve the proof-of-life simulation domain (template hash only)? | |
-| 8 | Approve the NPRS simulator domain (identity states, match and death-signal events)? | |
-| 9 | Approve the NSA simulator and geography and census reference domain? | |
-| 10 | Approve the one-table `geo_units` model (REGION and CONSTITUENCY as `unit_type_code`)? | |
-| 11 | One `web` app (D-08, recommended) or split into participant, regulator and ops consoles? | |
-| 12 | Approve the `consent-service` name and migration away from `consent-manager-service`, with consents merged into `consent_records` (D-01)? | |
-| 13 | Approve the file name `full-schema.sql` (DEC-09)? | |
-| 14 | Approve migration phases M1 and M2 as the next step? | |
-| 15 | Name the Database owner who signs this pack. | |
+| 1 | Approve `db/target/full-schema.sql` as the target database baseline? | APPROVED_WITH_CONDITION: baseline for M1 and M2, subject to the additive migration path proving out (conformance zero on new objects, gates green). |
+| 2 | Confirm the target schema mode is full DDL composed from the current schema plus the designed tables, not only a spine? | APPROVED: full DDL composed from the current schema plus the designed tables, not only a spine. |
+| 3 | Approve global `users` and `sessions` tables without `org_id`, with tenant resolution through access grants and organisation membership (D-03)? | APPROVED_WITH_CONDITION: all resource access resolves through grants or organisation membership and passes tenant isolation tests. |
+| 4 | Approve UUID cross-service references where the cross-service reference policy names them (`nprs_identity_records.synthetic_party_id`, `ais_access_events.consent_id`, `consent_records.oauth_client_id`, polymorphic `subject_id` columns)? | APPROVED_WITH_CONDITION: each UUID-shaped cross-service reference is classified in the cross-service policy and registered as a conformance exception. |
+| 5 | Approve the track assignment event model, where only a regulator organisation writes the track (`track_assignment_events`)? | APPROVED: track is a regulator action event, never derived from eligibility. |
+| 6 | Approve the RegLens finding lifecycle and publication model (`reglens_review_events`, `reglens_publication_events`, same named approver, MFA recorded, published findings readable per DEC-16)? | APPROVED_WITH_CONDITION: DEC-16 (who may read published findings) is still Proposed and must be settled before release. |
+| 7 | Approve the proof-of-life simulation domain (template hash only)? | APPROVED: simulation only, synthetic only, template hash only. |
+| 8 | Approve the NPRS simulator domain (identity states, match and death-signal events)? | APPROVED_WITH_CONDITION: simulation only; no claim of integration with the Ministry of Home Affairs register. |
+| 9 | Approve the NSA simulator and geography and census reference domain? | APPROVED_WITH_CONDITION: simulation and reference only; no claim of an official Namibia Statistics Agency partnership. |
+| 10 | Approve the one-table `geo_units` model (REGION and CONSTITUENCY as `unit_type_code`)? | APPROVED: the target schema uses the single `geo_units` table. |
+| 11 | One `web` app (D-08, recommended) or split into participant, regulator and ops consoles? | APPROVED_WITH_CONDITION: one app is allowed if role routing and service-layer access controls prove separation; no claim of separate apps unless split later. |
+| 12 | Approve the `consent-service` name and migration away from `consent-manager-service`, with consents merged into `consent_records` (D-01)? | APPROVED_WITH_CONDITION: the canonical capability name is `consent-service`; `consent-manager-service` stays until the rename and merge in M3. |
+| 13 | Approve the file name `full-schema.sql` (DEC-09)? | APPROVED: keep `db/target/full-schema.sql`. |
+| 14 | Approve migration phases M1 and M2 as the next step? | APPROVED: additive only (DEC-17 limits). |
+| 15 | Name the Database owner who signs this pack. | APPROVED_WITH_CONDITION: temporary delegated authority under DEC-17; a permanent named person is still open (G-001). |
 
 Also decide D-09 (rail participants), D-10 (synthetic parties), D-11 (principals by type) and D-05 (UUID keys as a separate gated phase M4).
 
-Signed: ______________________  Database owner   Date: ____________  Result recorded in G-024 evidence by: ____________
+Signed: Delegated sign-off under DEC-17 (George Nekwaya authorises the executing agent as Database owner for M1 and M2 only)   Date: 2026-10-14   Recorded in G-024 evidence. A named permanent Database owner is still to be assigned (G-001); D-05 (UUID keys, M4), D-09, D-10 and D-11 remain DEFERRED to that owner.

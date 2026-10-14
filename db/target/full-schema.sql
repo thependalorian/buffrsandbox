@@ -3743,7 +3743,7 @@ WHERE c.relnamespace = current_schema()::text::regnamespace AND c.relkind = 'r'
   AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'org_id' AND NOT a.attisdropped)
   AND x.indkey[0] <> (SELECT a.attnum FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'org_id')
   AND NOT EXISTS (SELECT 1 FROM type_definition t WHERE t.domain = 'conformance_exception'
-                  AND t.code = 'operational_table_without_tenant_index:' || i.relname AND t.active);
+                  AND t.code = 'tenant_index:' || i.relname AND t.active);
 
 -- ---------------------------------------------------------------------------------------------
 -- D. Accepted exceptions (configuration rows, reviewed by the Database owner by 2027-01-14).
@@ -3755,7 +3755,7 @@ INSERT INTO type_definition (id, domain, code, label, sort_order, active, metada
  (md5('x3')::uuid, 'conformance_exception', 'missing_org_id:sessions', 'Global identity plane; the organisation is chosen per request and checked against membership (decision D-03)', 3, true, '{"category":"GLOBAL_IDENTITY","owner":"Database owner","review_by":"2027-01-14"}'),
  (md5('x4')::uuid, 'conformance_exception', 'missing_deleted_at:type_definition', 'Retires through the active flag', 4, true, '{"category":"GLOBAL_CONFIGURATION","owner":"Database owner","review_by":"2027-01-14"}'),
  (md5('x5')::uuid, 'conformance_exception', 'missing_deleted_at:sessions', 'Lifecycle is revoked_at and expires_at', 5, true, '{"category":"LIFECYCLE_COLUMNS","owner":"Database owner","review_by":"2027-01-14"}'),
- (md5('x6')::uuid, 'conformance_exception', 'operational_table_without_tenant_index:organizations_slug_key', 'Tenancy root; the slug is unique across tenants', 6, true, '{"category":"TENANCY_ROOT","owner":"Database owner","review_by":"2027-01-14"}'),
+ (md5('x6')::uuid, 'conformance_exception', 'tenant_index:organizations_slug_key', 'Tenancy root; the slug is unique across tenants', 6, true, '{"category":"TENANCY_ROOT","owner":"Database owner","review_by":"2027-01-14"}'),
  (md5('x7')::uuid, 'conformance_exception', 'ref:decision_override_events.subject_id', 'Polymorphic: subject_type_code names the table', 7, true, '{"category":"POLYMORPHIC_REFERENCE","owner":"Database owner","review_by":"2027-01-14"}'),
  (md5('x8')::uuid, 'conformance_exception', 'ref:evidence_items.subject_id', 'Polymorphic: subject_type_code names the table', 8, true, '{"category":"POLYMORPHIC_REFERENCE","owner":"Database owner","review_by":"2027-01-14"}'),
  (md5('x9')::uuid, 'conformance_exception', 'ref:nprs_identity_records.synthetic_party_id', 'Cross-service: synthetic parties are owned by synthetic-data-service, read over HTTP', 9, true, '{"category":"CROSS_SERVICE_REFERENCE","owner":"Database owner","review_by":"2027-01-14"}'),
@@ -3763,15 +3763,15 @@ INSERT INTO type_definition (id, domain, code, label, sort_order, active, metada
  (md5('x13')::uuid, 'conformance_exception', 'machine_decisions:policy_evaluations', 'Machine policy evaluation event, not a regulator decision', 13, true, '{"category":"MACHINE_EVALUATION","owner":"Database owner","review_by":"2027-01-14"}'),
  (md5('x11')::uuid, 'conformance_exception', 'ref:disposition_tasks.subject_id', 'Polymorphic: subject_type_code names the table', 11, true, '{"category":"POLYMORPHIC_REFERENCE","owner":"Database owner","review_by":"2027-01-14"}'),
  (md5('x12')::uuid, 'conformance_exception', 'ref:consent_records.oauth_client_id', 'Cross-service: oauth clients are owned by open-banking-service', 12, true, '{"category":"CROSS_SERVICE_REFERENCE","owner":"Database owner","review_by":"2027-01-14"}'),
- (md5('xi0')::uuid, 'conformance_exception', 'operational_table_without_tenant_index:uq_api_keys_hash', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 20, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
- (md5('xi1')::uuid, 'conformance_exception', 'operational_table_without_tenant_index:atm_terminals_terminal_code_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 21, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
- (md5('xi2')::uuid, 'conformance_exception', 'operational_table_without_tenant_index:csp_accreditations_certificate_number_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 22, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
- (md5('xi3')::uuid, 'conformance_exception', 'operational_table_without_tenant_index:digital_certificates_serial_number_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 23, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
- (md5('xi4')::uuid, 'conformance_exception', 'operational_table_without_tenant_index:oauth_access_tokens_access_token_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 24, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
- (md5('xi5')::uuid, 'conformance_exception', 'operational_table_without_tenant_index:oauth_authorization_codes_code_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 25, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
- (md5('xi6')::uuid, 'conformance_exception', 'operational_table_without_tenant_index:oauth_clients_client_id_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 26, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
- (md5('xi7')::uuid, 'conformance_exception', 'operational_table_without_tenant_index:oauth_pushed_authorization_requests_request_uri_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 27, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
- (md5('xi8')::uuid, 'conformance_exception', 'operational_table_without_tenant_index:usf_towers_tower_code_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 28, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
+ (md5('xi0')::uuid, 'conformance_exception', 'tenant_index:uq_api_keys_hash', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 20, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
+ (md5('xi1')::uuid, 'conformance_exception', 'tenant_index:atm_terminals_terminal_code_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 21, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
+ (md5('xi2')::uuid, 'conformance_exception', 'tenant_index:csp_accreditations_certificate_number_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 22, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
+ (md5('xi3')::uuid, 'conformance_exception', 'tenant_index:digital_certificates_serial_number_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 23, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
+ (md5('xi4')::uuid, 'conformance_exception', 'tenant_index:oauth_access_tokens_access_token_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 24, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
+ (md5('xi5')::uuid, 'conformance_exception', 'tenant_index:oauth_authorization_codes_code_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 25, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
+ (md5('xi6')::uuid, 'conformance_exception', 'tenant_index:oauth_clients_client_id_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 26, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
+ (md5('xi7')::uuid, 'conformance_exception', 'tenant_index:oauth_pushed_authorization_requests_request_uri_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 27, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
+ (md5('xi8')::uuid, 'conformance_exception', 'tenant_index:usf_towers_tower_code_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id)', 28, true, '{"category":"GLOBAL_IDENTIFIER_KEY","owner":"Database owner","review_by":"2027-01-14"}'),
  (md5('x14')::uuid, 'conformance_exception', 'ref:audit_events.actor_user_id', 'Audit rows must outlive the user; audit-service is the only writer', 14, true, '{"category":"AUDIT_REFERENCE","owner":"Database owner","review_by":"2027-01-14"}');
 
 
@@ -3779,8 +3779,8 @@ INSERT INTO type_definition (id, domain, code, label, sort_order, active, metada
 ALTER TABLE api_key_dataset ADD CONSTRAINT api_key_dataset_api_key_id_fkey FOREIGN KEY (api_key_id) REFERENCES api_keys (id);
 ALTER TABLE api_key_status_log ADD CONSTRAINT api_key_status_log_api_key_id_fkey FOREIGN KEY (api_key_id) REFERENCES api_keys (id);
 ALTER TABLE api_key_status_log ADD CONSTRAINT fk_api_key_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
-ALTER TABLE api_keys ADD CONSTRAINT fk_api_keys_rotated_from_key_id FOREIGN KEY (rotated_from_key_id) REFERENCES api_keys (id);
 ALTER TABLE api_keys ADD CONSTRAINT fk_api_keys_created_by_user_id FOREIGN KEY (created_by_user_id) REFERENCES users (id);
+ALTER TABLE api_keys ADD CONSTRAINT fk_api_keys_rotated_from_key_id FOREIGN KEY (rotated_from_key_id) REFERENCES api_keys (id);
 ALTER TABLE application_rail_products ADD CONSTRAINT application_rail_products_application_id_fkey FOREIGN KEY (application_id) REFERENCES sandbox_applications (id);
 ALTER TABLE application_rail_products ADD CONSTRAINT application_rail_products_rail_product_id_fkey FOREIGN KEY (rail_product_id) REFERENCES rail_products (id);
 ALTER TABLE application_regulator_review_log ADD CONSTRAINT application_regulator_review_log_application_regulator_id_fkey FOREIGN KEY (application_regulator_id) REFERENCES application_regulators (id);
@@ -3841,10 +3841,10 @@ ALTER TABLE fmi_authorisation_application_status_log ADD CONSTRAINT fmi_authoris
 ALTER TABLE fmi_designation_status_log ADD CONSTRAINT fmi_designation_status_log_designation_id_fkey FOREIGN KEY (designation_id) REFERENCES fmi_designations (id);
 ALTER TABLE gfin_share_record_status_log ADD CONSTRAINT gfin_share_record_status_log_share_id_fkey FOREIGN KEY (share_id) REFERENCES gfin_share_records (id);
 ALTER TABLE id_verification_checks ADD CONSTRAINT id_verification_checks_request_id_fkey FOREIGN KEY (request_id) REFERENCES id_verification_requests (id);
-ALTER TABLE id_verification_status_log ADD CONSTRAINT id_verification_status_log_request_id_fkey FOREIGN KEY (request_id) REFERENCES id_verification_requests (id);
 ALTER TABLE id_verification_status_log ADD CONSTRAINT fk_id_verification_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
-ALTER TABLE institution_status_log ADD CONSTRAINT institution_status_log_institution_id_fkey FOREIGN KEY (institution_id) REFERENCES institutions (id);
+ALTER TABLE id_verification_status_log ADD CONSTRAINT id_verification_status_log_request_id_fkey FOREIGN KEY (request_id) REFERENCES id_verification_requests (id);
 ALTER TABLE institution_status_log ADD CONSTRAINT fk_institution_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE institution_status_log ADD CONSTRAINT institution_status_log_institution_id_fkey FOREIGN KEY (institution_id) REFERENCES institutions (id);
 ALTER TABLE ips_confirmations ADD CONSTRAINT ips_confirmations_payment_id_fkey FOREIGN KEY (payment_id) REFERENCES ips_payment_instructions (id);
 ALTER TABLE ips_payment_instruction_status_log ADD CONSTRAINT ips_payment_instruction_status_log_payment_id_fkey FOREIGN KEY (payment_id) REFERENCES ips_payment_instructions (id);
 ALTER TABLE ledger_journal_status_log ADD CONSTRAINT ledger_journal_status_log_journal_id_fkey FOREIGN KEY (journal_id) REFERENCES ledger_journals (id);
@@ -3853,23 +3853,23 @@ ALTER TABLE ledger_postings ADD CONSTRAINT ledger_postings_journal_id_fkey FOREI
 ALTER TABLE ledger_postings ADD CONSTRAINT ledger_postings_ledger_account_id_fkey FOREIGN KEY (ledger_account_id) REFERENCES ledger_accounts (id);
 ALTER TABLE listing_conformance_results ADD CONSTRAINT listing_conformance_results_listing_id_fkey FOREIGN KEY (listing_id) REFERENCES marketplace_listings (id);
 ALTER TABLE listing_openapi_validations ADD CONSTRAINT listing_openapi_validations_listing_id_fkey FOREIGN KEY (listing_id) REFERENCES marketplace_listings (id);
-ALTER TABLE managed_key_status_log ADD CONSTRAINT managed_key_status_log_key_id_fkey FOREIGN KEY (key_id) REFERENCES managed_key (id);
 ALTER TABLE managed_key_status_log ADD CONSTRAINT fk_managed_key_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
-ALTER TABLE managed_key_use_log ADD CONSTRAINT managed_key_use_log_key_id_fkey FOREIGN KEY (key_id) REFERENCES managed_key (id);
+ALTER TABLE managed_key_status_log ADD CONSTRAINT managed_key_status_log_key_id_fkey FOREIGN KEY (key_id) REFERENCES managed_key (id);
 ALTER TABLE managed_key_use_log ADD CONSTRAINT fk_managed_key_use_log_performed_by_user_id FOREIGN KEY (performed_by_user_id) REFERENCES users (id);
+ALTER TABLE managed_key_use_log ADD CONSTRAINT managed_key_use_log_key_id_fkey FOREIGN KEY (key_id) REFERENCES managed_key (id);
 ALTER TABLE marketplace_fee_schedule ADD CONSTRAINT marketplace_fee_schedule_fee_tier_type_definition_id_fkey FOREIGN KEY (fee_tier_type_definition_id) REFERENCES type_definition (id);
-ALTER TABLE marketplace_listing_invoice_status_log ADD CONSTRAINT marketplace_listing_invoice_status_log_invoice_id_fkey FOREIGN KEY (invoice_id) REFERENCES marketplace_listing_invoices (id);
 ALTER TABLE marketplace_listing_invoice_status_log ADD CONSTRAINT fk_marketplace_listing_invoice_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE marketplace_listing_invoice_status_log ADD CONSTRAINT marketplace_listing_invoice_status_log_invoice_id_fkey FOREIGN KEY (invoice_id) REFERENCES marketplace_listing_invoices (id);
+ALTER TABLE marketplace_listing_invoices ADD CONSTRAINT fk_marketplace_listing_invoices_paid_by_user_id FOREIGN KEY (paid_by_user_id) REFERENCES users (id);
 ALTER TABLE marketplace_listing_invoices ADD CONSTRAINT marketplace_listing_invoices_fee_schedule_id_fkey FOREIGN KEY (fee_schedule_id) REFERENCES marketplace_fee_schedule (id);
 ALTER TABLE marketplace_listing_invoices ADD CONSTRAINT marketplace_listing_invoices_listing_id_fkey FOREIGN KEY (listing_id) REFERENCES marketplace_listings (id);
-ALTER TABLE marketplace_listing_invoices ADD CONSTRAINT fk_marketplace_listing_invoices_paid_by_user_id FOREIGN KEY (paid_by_user_id) REFERENCES users (id);
-ALTER TABLE marketplace_listing_status_log ADD CONSTRAINT marketplace_listing_status_log_listing_id_fkey FOREIGN KEY (listing_id) REFERENCES marketplace_listings (id);
 ALTER TABLE marketplace_listing_status_log ADD CONSTRAINT fk_marketplace_listing_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE marketplace_listing_status_log ADD CONSTRAINT marketplace_listing_status_log_listing_id_fkey FOREIGN KEY (listing_id) REFERENCES marketplace_listings (id);
 ALTER TABLE ml_notebook_runs ADD CONSTRAINT fk_ml_notebook_runs_session_id FOREIGN KEY (session_id) REFERENCES ml_sandbox_sessions (id);
-ALTER TABLE ml_sandbox_scorecards ADD CONSTRAINT ml_sandbox_scorecards_session_id_fkey FOREIGN KEY (session_id) REFERENCES ml_sandbox_sessions (id);
 ALTER TABLE ml_sandbox_scorecards ADD CONSTRAINT fk_ml_sandbox_scorecards_reviewer_user_id FOREIGN KEY (reviewer_user_id) REFERENCES users (id);
-ALTER TABLE ml_sandbox_session_status_log ADD CONSTRAINT ml_sandbox_session_status_log_session_id_fkey FOREIGN KEY (session_id) REFERENCES ml_sandbox_sessions (id);
+ALTER TABLE ml_sandbox_scorecards ADD CONSTRAINT ml_sandbox_scorecards_session_id_fkey FOREIGN KEY (session_id) REFERENCES ml_sandbox_sessions (id);
 ALTER TABLE ml_sandbox_session_status_log ADD CONSTRAINT fk_ml_sandbox_session_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE ml_sandbox_session_status_log ADD CONSTRAINT ml_sandbox_session_status_log_session_id_fkey FOREIGN KEY (session_id) REFERENCES ml_sandbox_sessions (id);
 ALTER TABLE namclear_batch_status_log ADD CONSTRAINT namclear_batch_status_log_batch_id_fkey FOREIGN KEY (batch_id) REFERENCES namclear_batches (id);
 ALTER TABLE namclear_batches ADD CONSTRAINT fk_namclear_batches_cycle_id FOREIGN KEY (cycle_id) REFERENCES namclear_settlement_cycles (id);
 ALTER TABLE namclear_clearing_instruction_status_log ADD CONSTRAINT namclear_clearing_instruction_status_log_instruction_id_fkey FOREIGN KEY (instruction_id) REFERENCES namclear_clearing_instructions (id);
@@ -3889,11 +3889,11 @@ ALTER TABLE oauth_access_tokens ADD CONSTRAINT oauth_access_tokens_consent_id_fk
 ALTER TABLE oauth_access_tokens ADD CONSTRAINT oauth_access_tokens_oauth_client_id_fkey FOREIGN KEY (oauth_client_id) REFERENCES oauth_clients (id);
 ALTER TABLE oauth_authorization_codes ADD CONSTRAINT oauth_authorization_codes_consent_id_fkey FOREIGN KEY (consent_id) REFERENCES consent_records (id);
 ALTER TABLE oauth_authorization_codes ADD CONSTRAINT oauth_authorization_codes_oauth_client_id_fkey FOREIGN KEY (oauth_client_id) REFERENCES oauth_clients (id);
-ALTER TABLE oauth_client_status_log ADD CONSTRAINT oauth_client_status_log_oauth_client_id_fkey FOREIGN KEY (oauth_client_id) REFERENCES oauth_clients (id);
 ALTER TABLE oauth_client_status_log ADD CONSTRAINT fk_oauth_client_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE oauth_client_status_log ADD CONSTRAINT oauth_client_status_log_oauth_client_id_fkey FOREIGN KEY (oauth_client_id) REFERENCES oauth_clients (id);
 ALTER TABLE oauth_pushed_authorization_requests ADD CONSTRAINT oauth_pushed_authorization_requests_oauth_client_id_fkey FOREIGN KEY (oauth_client_id) REFERENCES oauth_clients (id);
-ALTER TABLE payment_order_status_log ADD CONSTRAINT payment_order_status_log_payment_order_id_fkey FOREIGN KEY (payment_order_id) REFERENCES payment_orders (id);
 ALTER TABLE payment_order_status_log ADD CONSTRAINT fk_payment_order_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE payment_order_status_log ADD CONSTRAINT payment_order_status_log_payment_order_id_fkey FOREIGN KEY (payment_order_id) REFERENCES payment_orders (id);
 ALTER TABLE payment_quote_status_log ADD CONSTRAINT payment_quote_status_log_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES payment_quotes (id);
 ALTER TABLE org_export_artifacts ADD CONSTRAINT fk_org_export_artifacts_requested_by_user_id FOREIGN KEY (requested_by_user_id) REFERENCES users (id);
 ALTER TABLE pii_attestations ADD CONSTRAINT fk_pii_attestations_requested_by_user_id FOREIGN KEY (requested_by_user_id) REFERENCES users (id);
@@ -3901,32 +3901,32 @@ ALTER TABLE policy_definition_status_log ADD CONSTRAINT policy_definition_status
 ALTER TABLE reconciliation_break_status_log ADD CONSTRAINT reconciliation_break_status_log_break_id_fkey FOREIGN KEY (break_id) REFERENCES reconciliation_breaks (id);
 ALTER TABLE reconciliation_breaks ADD CONSTRAINT reconciliation_breaks_run_id_fkey FOREIGN KEY (run_id) REFERENCES reconciliation_runs (id);
 ALTER TABLE reconciliation_run_status_log ADD CONSTRAINT reconciliation_run_status_log_run_id_fkey FOREIGN KEY (run_id) REFERENCES reconciliation_runs (id);
-ALTER TABLE regulator_directive_status_log ADD CONSTRAINT regulator_directive_status_log_directive_id_fkey FOREIGN KEY (directive_id) REFERENCES regulator_directives (id);
 ALTER TABLE regulator_directive_status_log ADD CONSTRAINT fk_regulator_directive_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE regulator_directive_status_log ADD CONSTRAINT regulator_directive_status_log_directive_id_fkey FOREIGN KEY (directive_id) REFERENCES regulator_directives (id);
+ALTER TABLE regulator_directives ADD CONSTRAINT fk_regulator_directives_created_by_user_id FOREIGN KEY (created_by_user_id) REFERENCES users (id);
 ALTER TABLE regulator_directives ADD CONSTRAINT regulator_directives_application_id_fkey FOREIGN KEY (application_id) REFERENCES sandbox_applications (id);
 ALTER TABLE regulator_directives ADD CONSTRAINT regulator_directives_regulator_id_fkey FOREIGN KEY (regulator_id) REFERENCES regulators (id);
-ALTER TABLE regulator_directives ADD CONSTRAINT fk_regulator_directives_created_by_user_id FOREIGN KEY (created_by_user_id) REFERENCES users (id);
 ALTER TABLE regulator_mou ADD CONSTRAINT fk_regulator_mou_supersedes_mou_id FOREIGN KEY (supersedes_mou_id) REFERENCES regulator_mou (id);
-ALTER TABLE regulator_mou_commitment_status_log ADD CONSTRAINT regulator_mou_commitment_status_log_commitment_id_fkey FOREIGN KEY (commitment_id) REFERENCES regulator_mou_commitments (id);
 ALTER TABLE regulator_mou_commitment_status_log ADD CONSTRAINT fk_regulator_mou_commitment_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE regulator_mou_commitment_status_log ADD CONSTRAINT regulator_mou_commitment_status_log_commitment_id_fkey FOREIGN KEY (commitment_id) REFERENCES regulator_mou_commitments (id);
 ALTER TABLE regulator_mou_commitments ADD CONSTRAINT regulator_mou_commitments_mou_id_fkey FOREIGN KEY (mou_id) REFERENCES regulator_mou (id);
-ALTER TABLE regulator_mou_status_log ADD CONSTRAINT regulator_mou_status_log_mou_id_fkey FOREIGN KEY (mou_id) REFERENCES regulator_mou (id);
 ALTER TABLE regulator_mou_status_log ADD CONSTRAINT fk_regulator_mou_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
-ALTER TABLE regulatory_status_fixture_status_log ADD CONSTRAINT regulatory_status_fixture_status_log_fixture_id_fkey FOREIGN KEY (fixture_id) REFERENCES regulatory_status_fixtures (id);
+ALTER TABLE regulator_mou_status_log ADD CONSTRAINT regulator_mou_status_log_mou_id_fkey FOREIGN KEY (mou_id) REFERENCES regulator_mou (id);
 ALTER TABLE regulatory_status_fixture_status_log ADD CONSTRAINT fk_regulatory_status_fixture_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE regulatory_status_fixture_status_log ADD CONSTRAINT regulatory_status_fixture_status_log_fixture_id_fkey FOREIGN KEY (fixture_id) REFERENCES regulatory_status_fixtures (id);
 ALTER TABLE risk_case_status_log ADD CONSTRAINT risk_case_status_log_case_id_fkey FOREIGN KEY (case_id) REFERENCES risk_cases (id);
 ALTER TABLE risk_cases ADD CONSTRAINT risk_cases_source_alert_id_fkey FOREIGN KEY (source_alert_id) REFERENCES risk_alerts (id);
 ALTER TABLE sadc_rtgs_messages ADD CONSTRAINT sadc_rtgs_messages_settlement_id_fkey FOREIGN KEY (settlement_id) REFERENCES sadc_rtgs_settlements (id);
 ALTER TABLE sadc_rtgs_settlement_status_log ADD CONSTRAINT sadc_rtgs_settlement_status_log_settlement_id_fkey FOREIGN KEY (settlement_id) REFERENCES sadc_rtgs_settlements (id);
 ALTER TABLE sandbox_activity_logs ADD CONSTRAINT sandbox_activity_logs_application_id_fkey FOREIGN KEY (application_id) REFERENCES sandbox_applications (id);
-ALTER TABLE sandbox_application_item_status_log ADD CONSTRAINT sandbox_application_item_status_log_item_id_fkey FOREIGN KEY (item_id) REFERENCES sandbox_application_items (id);
 ALTER TABLE sandbox_application_item_status_log ADD CONSTRAINT fk_sandbox_application_item_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE sandbox_application_item_status_log ADD CONSTRAINT sandbox_application_item_status_log_item_id_fkey FOREIGN KEY (item_id) REFERENCES sandbox_application_items (id);
 ALTER TABLE sandbox_application_items ADD CONSTRAINT sandbox_application_items_application_id_fkey FOREIGN KEY (application_id) REFERENCES sandbox_applications (id);
-ALTER TABLE sandbox_exit_certificate_status_log ADD CONSTRAINT sandbox_exit_certificate_status_log_certificate_id_fkey FOREIGN KEY (certificate_id) REFERENCES sandbox_exit_certificates (id);
 ALTER TABLE sandbox_exit_certificate_status_log ADD CONSTRAINT fk_sandbox_exit_certificate_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE sandbox_exit_certificate_status_log ADD CONSTRAINT sandbox_exit_certificate_status_log_certificate_id_fkey FOREIGN KEY (certificate_id) REFERENCES sandbox_exit_certificates (id);
 ALTER TABLE sandbox_exit_certificates ADD CONSTRAINT sandbox_exit_certificates_application_id_fkey FOREIGN KEY (application_id) REFERENCES sandbox_applications (id);
-ALTER TABLE sandbox_progress_report_status_log ADD CONSTRAINT sandbox_progress_report_status_log_report_id_fkey FOREIGN KEY (report_id) REFERENCES sandbox_progress_reports (id);
 ALTER TABLE sandbox_progress_report_status_log ADD CONSTRAINT fk_sandbox_progress_report_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE sandbox_progress_report_status_log ADD CONSTRAINT sandbox_progress_report_status_log_report_id_fkey FOREIGN KEY (report_id) REFERENCES sandbox_progress_reports (id);
 ALTER TABLE sandbox_progress_reports ADD CONSTRAINT sandbox_progress_reports_application_id_fkey FOREIGN KEY (application_id) REFERENCES sandbox_applications (id);
 ALTER TABLE tokenisation_asset_status_log ADD CONSTRAINT tokenisation_asset_status_log_asset_id_fkey FOREIGN KEY (asset_id) REFERENCES tokenisation_assets (id);
 ALTER TABLE tokenisation_mint_requests ADD CONSTRAINT fk_tokenisation_mint_requests_asset_id FOREIGN KEY (asset_id) REFERENCES tokenisation_assets (id);
@@ -3936,14 +3936,14 @@ ALTER TABLE transactions ADD CONSTRAINT transactions_account_id_fkey FOREIGN KEY
 ALTER TABLE user_mfa_factor_status_log ADD CONSTRAINT user_mfa_factor_status_log_changed_by_user_id_fkey FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
 ALTER TABLE user_mfa_factor_status_log ADD CONSTRAINT user_mfa_factor_status_log_factor_id_fkey FOREIGN KEY (factor_id) REFERENCES user_mfa_factors (id);
 ALTER TABLE user_mfa_factors ADD CONSTRAINT user_mfa_factors_user_id_fkey FOREIGN KEY (user_id) REFERENCES users (id);
-ALTER TABLE usf_subsidy_disbursement_status_log ADD CONSTRAINT usf_subsidy_disbursement_status_log_disbursement_id_fkey FOREIGN KEY (disbursement_id) REFERENCES usf_subsidy_disbursements (id);
 ALTER TABLE usf_subsidy_disbursement_status_log ADD CONSTRAINT fk_usf_subsidy_disbursement_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE usf_subsidy_disbursement_status_log ADD CONSTRAINT usf_subsidy_disbursement_status_log_disbursement_id_fkey FOREIGN KEY (disbursement_id) REFERENCES usf_subsidy_disbursements (id);
 ALTER TABLE usf_subsidy_disbursements ADD CONSTRAINT fk_usf_subsidy_disbursements_tower_id FOREIGN KEY (tower_id) REFERENCES usf_towers (id);
-ALTER TABLE usf_tower_status_log ADD CONSTRAINT usf_tower_status_log_tower_id_fkey FOREIGN KEY (tower_id) REFERENCES usf_towers (id);
 ALTER TABLE usf_tower_status_log ADD CONSTRAINT fk_usf_tower_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE usf_tower_status_log ADD CONSTRAINT usf_tower_status_log_tower_id_fkey FOREIGN KEY (tower_id) REFERENCES usf_towers (id);
 ALTER TABLE vendor_scorecards ADD CONSTRAINT vendor_scorecards_listing_id_fkey FOREIGN KEY (listing_id) REFERENCES marketplace_listings (id);
-ALTER TABLE workspace_status_log ADD CONSTRAINT workspace_status_log_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces (id);
 ALTER TABLE workspace_status_log ADD CONSTRAINT fk_workspace_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE workspace_status_log ADD CONSTRAINT workspace_status_log_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces (id);
 ALTER TABLE workspace_usage_event ADD CONSTRAINT workspace_usage_event_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces (id);
 ALTER TABLE workspaces ADD CONSTRAINT workspaces_listing_id_fkey FOREIGN KEY (listing_id) REFERENCES marketplace_listings (id);
 
@@ -4102,6 +4102,7 @@ CREATE INDEX idx_workspaces_org ON workspaces (org_id, status) WHERE (deleted_at
 
 -- Carried exceptions
 INSERT INTO type_definition (id, domain, code, label, sort_order, active, metadata) VALUES
+ (md5('cx:machine_decisions:policy_evaluations')::uuid, 'conformance_exception', 'machine_decisions:policy_evaluations', 'Machine policy evaluation event, not a regulator decision', 1, true, '{"owner":"Database owner","category":"MACHINE_EVALUATION","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:missing_deleted_at:api_request_traces')::uuid, 'conformance_exception', 'missing_deleted_at:api_request_traces', 'Write-once trace row, no updated_at', 1, true, '{"owner":"Database owner","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:missing_deleted_at:certificate_status_checks')::uuid, 'conformance_exception', 'missing_deleted_at:certificate_status_checks', 'Write-once check result, no updated_at', 1, true, '{"owner":"Database owner","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:missing_deleted_at:channel_session_steps')::uuid, 'conformance_exception', 'missing_deleted_at:channel_session_steps', 'Write-once session step, no updated_at', 1, true, '{"owner":"Database owner","review_by":"2027-01-14"}'::jsonb),
@@ -4143,6 +4144,7 @@ INSERT INTO type_definition (id, domain, code, label, sort_order, active, metada
  (md5('cx:missing_status_log:vendor_scorecards')::uuid, 'conformance_exception', 'missing_status_log:vendor_scorecards', 'No code changes status after insert. Add a log before any transition is built', 1, true, '{"owner":"Database owner","category":"NO_TRANSITIONS","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:ref:api_keys.workspace_id')::uuid, 'conformance_exception', 'ref:api_keys.workspace_id', 'The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)', 1, true, '{"owner":"Database owner","category":"CROSS_SERVICE_REFERENCE","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:ref:application_regulators.mou_id')::uuid, 'conformance_exception', 'ref:application_regulators.mou_id', 'The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)', 1, true, '{"owner":"Database owner","category":"CROSS_SERVICE_REFERENCE","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:ref:audit_events.actor_user_id')::uuid, 'conformance_exception', 'ref:audit_events.actor_user_id', 'Audit rows must outlive the user; audit-service is the only writer', 1, true, '{"owner":"Database owner","category":"AUDIT_REFERENCE","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:ref:audit_events.resource_id')::uuid, 'conformance_exception', 'ref:audit_events.resource_id', 'Points at a row in one of several tables, named by a type column beside it', 1, true, '{"owner":"Database owner","category":"POLYMORPHIC_REFERENCE","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:ref:bank_accounts.customer_id')::uuid, 'conformance_exception', 'ref:bank_accounts.customer_id', 'The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)', 1, true, '{"owner":"Database owner","category":"CROSS_SERVICE_REFERENCE","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:ref:card_authorizations.payment_order_id')::uuid, 'conformance_exception', 'ref:card_authorizations.payment_order_id', 'The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)', 1, true, '{"owner":"Database owner","category":"CROSS_SERVICE_REFERENCE","review_by":"2027-01-14"}'::jsonb),
@@ -4195,7 +4197,17 @@ INSERT INTO type_definition (id, domain, code, label, sort_order, active, metada
  (md5('cx:ref:transactions.merchant_id')::uuid, 'conformance_exception', 'ref:transactions.merchant_id', 'The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)', 1, true, '{"owner":"Database owner","category":"CROSS_SERVICE_REFERENCE","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:ref:vendor_scorecards.workspace_id')::uuid, 'conformance_exception', 'ref:vendor_scorecards.workspace_id', 'The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)', 1, true, '{"owner":"Database owner","category":"CROSS_SERVICE_REFERENCE","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:ref:workspaces.application_id')::uuid, 'conformance_exception', 'ref:workspaces.application_id', 'The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)', 1, true, '{"owner":"Database owner","category":"CROSS_SERVICE_REFERENCE","review_by":"2027-01-14"}'::jsonb),
- (md5('cx:ref:workspaces.container_id')::uuid, 'conformance_exception', 'ref:workspaces.container_id', 'An identifier issued outside this database', 1, true, '{"owner":"Database owner","category":"EXTERNAL_REFERENCE","review_by":"2027-01-14"}'::jsonb)
+ (md5('cx:ref:workspaces.container_id')::uuid, 'conformance_exception', 'ref:workspaces.container_id', 'An identifier issued outside this database', 1, true, '{"owner":"Database owner","category":"EXTERNAL_REFERENCE","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:tenant_index:atm_terminals_terminal_code_key')::uuid, 'conformance_exception', 'tenant_index:atm_terminals_terminal_code_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:tenant_index:csp_accreditations_certificate_number_key')::uuid, 'conformance_exception', 'tenant_index:csp_accreditations_certificate_number_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:tenant_index:digital_certificates_serial_number_key')::uuid, 'conformance_exception', 'tenant_index:digital_certificates_serial_number_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:tenant_index:oauth_access_tokens_access_token_key')::uuid, 'conformance_exception', 'tenant_index:oauth_access_tokens_access_token_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:tenant_index:oauth_authorization_codes_code_key')::uuid, 'conformance_exception', 'tenant_index:oauth_authorization_codes_code_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:tenant_index:oauth_clients_client_id_key')::uuid, 'conformance_exception', 'tenant_index:oauth_clients_client_id_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:tenant_index:oauth_pushed_authorization_requests_request_uri_key')::uuid, 'conformance_exception', 'tenant_index:oauth_pushed_authorization_requests_request_uri_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:tenant_index:organizations_slug_key')::uuid, 'conformance_exception', 'tenant_index:organizations_slug_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:tenant_index:uq_api_keys_hash')::uuid, 'conformance_exception', 'tenant_index:uq_api_keys_hash', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:tenant_index:usf_towers_tower_code_key')::uuid, 'conformance_exception', 'tenant_index:usf_towers_tower_code_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb)
 ON CONFLICT (domain, code) DO NOTHING;
 
 -- Comments
@@ -4208,7 +4220,7 @@ COMMENT ON COLUMN access_grant_status_log.new_status IS 'Status after the change
 COMMENT ON COLUMN access_grant_status_log.reason IS 'Reason given for the change';
 COMMENT ON COLUMN access_grant_status_log.changed_by_user_id IS 'User who made the change';
 COMMENT ON COLUMN access_grant_status_log.changed_at IS 'When the change was made';
-COMMENT ON TABLE access_grants IS 'domain: 2 Users, sessions and access grants; class: restricted; stateful: yes';
+COMMENT ON TABLE access_grants IS 'domain: 2 Users, sessions and access grants; class: internal; stateful: yes';
 COMMENT ON COLUMN access_grants.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN access_grants.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN access_grants.grant_type_code IS 'Code from the type_definition domain for grant type';
@@ -4223,7 +4235,7 @@ COMMENT ON COLUMN access_grants.expires_at IS 'Time: expires';
 COMMENT ON COLUMN access_grants.created_at IS 'When the row was created';
 COMMENT ON COLUMN access_grants.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN access_grants.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE ais_access_events IS 'domain: UNASSIGNED; class: internal; stateful: event';
+COMMENT ON TABLE ais_access_events IS 'domain: 24 AIS records; class: internal; stateful: event';
 COMMENT ON COLUMN ais_access_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN ais_access_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN ais_access_events.consent_id IS 'Reference to consent';
@@ -4397,7 +4409,7 @@ COMMENT ON COLUMN bank_payment_idempotency.response_status IS 'Response status';
 COMMENT ON COLUMN bank_payment_idempotency.response_body IS 'Response body';
 COMMENT ON COLUMN bank_payment_idempotency.created_at IS 'When the row was created';
 COMMENT ON COLUMN bank_payment_idempotency.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE capability_register_entries IS 'domain: UNASSIGNED; class: internal; stateful: yes';
+COMMENT ON TABLE capability_register_entries IS 'domain: 68 Capability register; class: internal; stateful: yes';
 COMMENT ON COLUMN capability_register_entries.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN capability_register_entries.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN capability_register_entries.code IS 'Code';
@@ -4408,7 +4420,7 @@ COMMENT ON COLUMN capability_register_entries.evidence_item_id IS 'Reference to 
 COMMENT ON COLUMN capability_register_entries.created_at IS 'When the row was created';
 COMMENT ON COLUMN capability_register_entries.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN capability_register_entries.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE capability_register_entry_status_log IS 'domain: UNASSIGNED; class: audit; stateful: event';
+COMMENT ON TABLE capability_register_entry_status_log IS 'domain: 68 Capability register; class: audit; stateful: event';
 COMMENT ON COLUMN capability_register_entry_status_log.status_log_id IS 'Primary key of the log row';
 COMMENT ON COLUMN capability_register_entry_status_log.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN capability_register_entry_status_log.capability_register_entry_id IS 'Reference to capability register entry';
@@ -4618,7 +4630,7 @@ COMMENT ON COLUMN csp_accreditations.metadata IS 'Free-form attributes';
 COMMENT ON COLUMN csp_accreditations.created_at IS 'When the row was created';
 COMMENT ON COLUMN csp_accreditations.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN csp_accreditations.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE data_request_status_log IS 'domain: UNASSIGNED; class: audit; stateful: event';
+COMMENT ON TABLE data_request_status_log IS 'domain: 65 Data requests and deletion workflow; class: audit; stateful: event';
 COMMENT ON COLUMN data_request_status_log.status_log_id IS 'Primary key of the log row';
 COMMENT ON COLUMN data_request_status_log.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN data_request_status_log.data_request_id IS 'Reference to data request';
@@ -4627,7 +4639,7 @@ COMMENT ON COLUMN data_request_status_log.new_status IS 'Status after the change
 COMMENT ON COLUMN data_request_status_log.reason IS 'Reason given for the change';
 COMMENT ON COLUMN data_request_status_log.changed_by_user_id IS 'User who made the change';
 COMMENT ON COLUMN data_request_status_log.changed_at IS 'When the change was made';
-COMMENT ON TABLE data_requests IS 'domain: UNASSIGNED; class: internal; stateful: yes';
+COMMENT ON TABLE data_requests IS 'domain: 65 Data requests and deletion workflow; class: internal; stateful: yes';
 COMMENT ON COLUMN data_requests.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN data_requests.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN data_requests.request_type_code IS 'Code from the type_definition domain for request type';
@@ -4639,7 +4651,7 @@ COMMENT ON COLUMN data_requests.handled_by_user_id IS 'User: handled by';
 COMMENT ON COLUMN data_requests.created_at IS 'When the row was created';
 COMMENT ON COLUMN data_requests.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN data_requests.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE decision_override_events IS 'domain: UNASSIGNED; class: internal; stateful: event';
+COMMENT ON TABLE decision_override_events IS 'domain: 4 Sandbox applications (regulator decisions and overrides); class: internal; stateful: event';
 COMMENT ON COLUMN decision_override_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN decision_override_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN decision_override_events.subject_type_code IS 'Code from the type_definition domain for subject type';
@@ -4649,7 +4661,7 @@ COMMENT ON COLUMN decision_override_events.new_decision_code IS 'Code from the t
 COMMENT ON COLUMN decision_override_events.reason IS 'Reason given for the change';
 COMMENT ON COLUMN decision_override_events.overridden_by_user_id IS 'User: overridden by';
 COMMENT ON COLUMN decision_override_events.created_at IS 'When the row was created';
-COMMENT ON TABLE deletion_tombstone_events IS 'domain: UNASSIGNED; class: internal; stateful: event';
+COMMENT ON TABLE deletion_tombstone_events IS 'domain: 65 Data requests and deletion workflow; class: internal; stateful: event';
 COMMENT ON COLUMN deletion_tombstone_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN deletion_tombstone_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN deletion_tombstone_events.disposition_task_id IS 'Reference to disposition task';
@@ -4682,7 +4694,7 @@ COMMENT ON COLUMN digital_certificates.metadata IS 'Free-form attributes';
 COMMENT ON COLUMN digital_certificates.created_at IS 'When the row was created';
 COMMENT ON COLUMN digital_certificates.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN digital_certificates.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE disposition_task_status_log IS 'domain: UNASSIGNED; class: audit; stateful: event';
+COMMENT ON TABLE disposition_task_status_log IS 'domain: 65 Data requests and deletion workflow; class: audit; stateful: event';
 COMMENT ON COLUMN disposition_task_status_log.status_log_id IS 'Primary key of the log row';
 COMMENT ON COLUMN disposition_task_status_log.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN disposition_task_status_log.disposition_task_id IS 'Reference to disposition task';
@@ -4691,7 +4703,7 @@ COMMENT ON COLUMN disposition_task_status_log.new_status IS 'Status after the ch
 COMMENT ON COLUMN disposition_task_status_log.reason IS 'Reason given for the change';
 COMMENT ON COLUMN disposition_task_status_log.changed_by_user_id IS 'User who made the change';
 COMMENT ON COLUMN disposition_task_status_log.changed_at IS 'When the change was made';
-COMMENT ON TABLE disposition_tasks IS 'domain: UNASSIGNED; class: internal; stateful: yes';
+COMMENT ON TABLE disposition_tasks IS 'domain: 65 Data requests and deletion workflow; class: internal; stateful: yes';
 COMMENT ON COLUMN disposition_tasks.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN disposition_tasks.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN disposition_tasks.subject_type_code IS 'Code from the type_definition domain for subject type';
@@ -5020,7 +5032,7 @@ COMMENT ON COLUMN evaluation_invites.cancel_reason IS 'Cancel reason';
 COMMENT ON COLUMN evaluation_invites.created_at IS 'When the row was created';
 COMMENT ON COLUMN evaluation_invites.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN evaluation_invites.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE evidence_item_status_log IS 'domain: UNASSIGNED; class: audit; stateful: event';
+COMMENT ON TABLE evidence_item_status_log IS 'domain: 8 Requirements and evidence items (also 67 Assurance evidence); class: audit; stateful: event';
 COMMENT ON COLUMN evidence_item_status_log.status_log_id IS 'Primary key of the log row';
 COMMENT ON COLUMN evidence_item_status_log.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN evidence_item_status_log.evidence_item_id IS 'Reference to evidence item';
@@ -5029,7 +5041,7 @@ COMMENT ON COLUMN evidence_item_status_log.new_status IS 'Status after the chang
 COMMENT ON COLUMN evidence_item_status_log.reason IS 'Reason given for the change';
 COMMENT ON COLUMN evidence_item_status_log.changed_by_user_id IS 'User who made the change';
 COMMENT ON COLUMN evidence_item_status_log.changed_at IS 'When the change was made';
-COMMENT ON TABLE evidence_items IS 'domain: UNASSIGNED; class: internal; stateful: yes';
+COMMENT ON TABLE evidence_items IS 'domain: 8 Requirements and evidence items (also 67 Assurance evidence); class: internal; stateful: yes';
 COMMENT ON COLUMN evidence_items.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN evidence_items.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN evidence_items.requirement_id IS 'Reference to requirement';
@@ -5075,7 +5087,7 @@ COMMENT ON COLUMN evidence_packs.metadata IS 'Free-form attributes';
 COMMENT ON COLUMN evidence_packs.created_at IS 'When the row was created';
 COMMENT ON COLUMN evidence_packs.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN evidence_packs.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE evidence_requirements IS 'domain: UNASSIGNED; class: internal; stateful: no';
+COMMENT ON TABLE evidence_requirements IS 'domain: 8 Requirements and evidence items (also 67 Assurance evidence); class: internal; stateful: no';
 COMMENT ON COLUMN evidence_requirements.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN evidence_requirements.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN evidence_requirements.track_code IS 'Code from the type_definition domain for track';
@@ -5086,7 +5098,7 @@ COMMENT ON COLUMN evidence_requirements.machine_verifiable IS 'Machine verifiabl
 COMMENT ON COLUMN evidence_requirements.created_at IS 'When the row was created';
 COMMENT ON COLUMN evidence_requirements.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN evidence_requirements.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE evidence_verification_events IS 'domain: UNASSIGNED; class: internal; stateful: event';
+COMMENT ON TABLE evidence_verification_events IS 'domain: 8 Requirements and evidence items (also 67 Assurance evidence); class: internal; stateful: event';
 COMMENT ON COLUMN evidence_verification_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN evidence_verification_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN evidence_verification_events.evidence_item_id IS 'Reference to evidence item';
@@ -5231,7 +5243,7 @@ COMMENT ON COLUMN fmi_stp_attestations.participant_code IS 'Code from the type_d
 COMMENT ON COLUMN fmi_stp_attestations.attested_at IS 'Time: attested';
 COMMENT ON COLUMN fmi_stp_attestations.metadata IS 'Free-form attributes';
 COMMENT ON COLUMN fmi_stp_attestations.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE geo_units IS 'domain: UNASSIGNED; class: internal; stateful: no';
+COMMENT ON TABLE geo_units IS 'domain: 46 NSA geography and census; class: internal; stateful: no';
 COMMENT ON COLUMN geo_units.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN geo_units.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN geo_units.unit_type_code IS 'Code from the type_definition domain for unit type';
@@ -5295,7 +5307,7 @@ COMMENT ON COLUMN id_verification_status_log.new_status IS 'Status after the cha
 COMMENT ON COLUMN id_verification_status_log.reason IS 'Reason given for the change';
 COMMENT ON COLUMN id_verification_status_log.changed_by_user_id IS 'User who made the change';
 COMMENT ON COLUMN id_verification_status_log.changed_at IS 'When the change was made';
-COMMENT ON TABLE incident_status_log IS 'domain: UNASSIGNED; class: audit; stateful: event';
+COMMENT ON TABLE incident_status_log IS 'domain: 11 Incident reports (also 64 Security incidents); class: audit; stateful: event';
 COMMENT ON COLUMN incident_status_log.status_log_id IS 'Primary key of the log row';
 COMMENT ON COLUMN incident_status_log.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN incident_status_log.incident_id IS 'Reference to incident';
@@ -5304,7 +5316,7 @@ COMMENT ON COLUMN incident_status_log.new_status IS 'Status after the change';
 COMMENT ON COLUMN incident_status_log.reason IS 'Reason given for the change';
 COMMENT ON COLUMN incident_status_log.changed_by_user_id IS 'User who made the change';
 COMMENT ON COLUMN incident_status_log.changed_at IS 'When the change was made';
-COMMENT ON TABLE incident_timeline_events IS 'domain: UNASSIGNED; class: internal; stateful: event';
+COMMENT ON TABLE incident_timeline_events IS 'domain: 11 Incident reports (also 64 Security incidents); class: internal; stateful: event';
 COMMENT ON COLUMN incident_timeline_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN incident_timeline_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN incident_timeline_events.incident_id IS 'Reference to incident';
@@ -5312,7 +5324,7 @@ COMMENT ON COLUMN incident_timeline_events.event_type_code IS 'Code from the typ
 COMMENT ON COLUMN incident_timeline_events.note IS 'Note';
 COMMENT ON COLUMN incident_timeline_events.actor_user_id IS 'User: actor';
 COMMENT ON COLUMN incident_timeline_events.created_at IS 'When the row was created';
-COMMENT ON TABLE incidents IS 'domain: UNASSIGNED; class: internal; stateful: yes';
+COMMENT ON TABLE incidents IS 'domain: 11 Incident reports (also 64 Security incidents); class: internal; stateful: yes';
 COMMENT ON COLUMN incidents.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN incidents.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN incidents.incident_type_code IS 'Code from the type_definition domain for incident type';
@@ -5683,7 +5695,7 @@ COMMENT ON COLUMN namqr_trust_check_status_log.old_status IS 'Status before the 
 COMMENT ON COLUMN namqr_trust_check_status_log.new_status IS 'Status after the change';
 COMMENT ON COLUMN namqr_trust_check_status_log.reason IS 'Reason given for the change';
 COMMENT ON COLUMN namqr_trust_check_status_log.changed_at IS 'When the change was made';
-COMMENT ON TABLE namqr_trust_checks IS 'domain: 37 QR simulation; class: internal; stateful: event';
+COMMENT ON TABLE namqr_trust_checks IS 'domain: 37 QR simulation; class: internal; stateful: yes';
 COMMENT ON COLUMN namqr_trust_checks.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN namqr_trust_checks.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN namqr_trust_checks.payload_id IS 'Reference to payload';
@@ -5797,13 +5809,13 @@ COMMENT ON COLUMN notifications.sent_at IS 'Time: sent';
 COMMENT ON COLUMN notifications.error_message IS 'Error message';
 COMMENT ON COLUMN notifications.created_at IS 'When the row was created';
 COMMENT ON COLUMN notifications.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE nprs_death_signal_events IS 'domain: UNASSIGNED; class: internal; stateful: event';
+COMMENT ON TABLE nprs_death_signal_events IS 'domain: 45 NPRS simulation; class: internal; stateful: event';
 COMMENT ON COLUMN nprs_death_signal_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN nprs_death_signal_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN nprs_death_signal_events.nprs_identity_record_id IS 'Reference to nprs identity record';
 COMMENT ON COLUMN nprs_death_signal_events.signalled_at IS 'Time: signalled';
 COMMENT ON COLUMN nprs_death_signal_events.created_at IS 'When the row was created';
-COMMENT ON TABLE nprs_identity_record_status_log IS 'domain: UNASSIGNED; class: audit; stateful: event';
+COMMENT ON TABLE nprs_identity_record_status_log IS 'domain: 45 NPRS simulation; class: audit; stateful: event';
 COMMENT ON COLUMN nprs_identity_record_status_log.status_log_id IS 'Primary key of the log row';
 COMMENT ON COLUMN nprs_identity_record_status_log.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN nprs_identity_record_status_log.nprs_identity_record_id IS 'Reference to nprs identity record';
@@ -5812,7 +5824,7 @@ COMMENT ON COLUMN nprs_identity_record_status_log.new_status IS 'Status after th
 COMMENT ON COLUMN nprs_identity_record_status_log.reason IS 'Reason given for the change';
 COMMENT ON COLUMN nprs_identity_record_status_log.changed_by_user_id IS 'User who made the change';
 COMMENT ON COLUMN nprs_identity_record_status_log.changed_at IS 'When the change was made';
-COMMENT ON TABLE nprs_identity_records IS 'domain: UNASSIGNED; class: internal; stateful: yes';
+COMMENT ON TABLE nprs_identity_records IS 'domain: 45 NPRS simulation; class: internal; stateful: yes';
 COMMENT ON COLUMN nprs_identity_records.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN nprs_identity_records.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN nprs_identity_records.synthetic_party_id IS 'Reference to synthetic party';
@@ -5821,7 +5833,7 @@ COMMENT ON COLUMN nprs_identity_records.status IS 'Current status code; allowed 
 COMMENT ON COLUMN nprs_identity_records.created_at IS 'When the row was created';
 COMMENT ON COLUMN nprs_identity_records.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN nprs_identity_records.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE nprs_match_events IS 'domain: UNASSIGNED; class: internal; stateful: event';
+COMMENT ON TABLE nprs_match_events IS 'domain: 45 NPRS simulation; class: internal; stateful: event';
 COMMENT ON COLUMN nprs_match_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN nprs_match_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN nprs_match_events.nprs_identity_record_id IS 'Reference to nprs identity record';
@@ -6044,7 +6056,7 @@ COMMENT ON COLUMN policy_evaluations.payment_order_id IS 'Reference to payment o
 COMMENT ON COLUMN policy_evaluations.metadata IS 'Free-form attributes';
 COMMENT ON COLUMN policy_evaluations.evaluated_at IS 'Time: evaluated';
 COMMENT ON COLUMN policy_evaluations.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE proof_of_life_check_status_log IS 'domain: UNASSIGNED; class: audit; stateful: event';
+COMMENT ON TABLE proof_of_life_check_status_log IS 'domain: 44 Proof-of-life simulation; class: audit; stateful: event';
 COMMENT ON COLUMN proof_of_life_check_status_log.status_log_id IS 'Primary key of the log row';
 COMMENT ON COLUMN proof_of_life_check_status_log.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN proof_of_life_check_status_log.proof_of_life_check_id IS 'Reference to proof of life check';
@@ -6053,7 +6065,7 @@ COMMENT ON COLUMN proof_of_life_check_status_log.new_status IS 'Status after the
 COMMENT ON COLUMN proof_of_life_check_status_log.reason IS 'Reason given for the change';
 COMMENT ON COLUMN proof_of_life_check_status_log.changed_by_user_id IS 'User who made the change';
 COMMENT ON COLUMN proof_of_life_check_status_log.changed_at IS 'When the change was made';
-COMMENT ON TABLE proof_of_life_checks IS 'domain: UNASSIGNED; class: internal; stateful: event';
+COMMENT ON TABLE proof_of_life_checks IS 'domain: 44 Proof-of-life simulation; class: internal; stateful: yes';
 COMMENT ON COLUMN proof_of_life_checks.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN proof_of_life_checks.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN proof_of_life_checks.nprs_identity_record_id IS 'Reference to nprs identity record';
@@ -6127,7 +6139,7 @@ COMMENT ON COLUMN reconciliation_runs.metadata IS 'Free-form attributes';
 COMMENT ON COLUMN reconciliation_runs.created_at IS 'When the row was created';
 COMMENT ON COLUMN reconciliation_runs.closed_at IS 'Time: closed';
 COMMENT ON COLUMN reconciliation_runs.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE reglens_corpus_chunks IS 'domain: UNASSIGNED; class: internal; stateful: no';
+COMMENT ON TABLE reglens_corpus_chunks IS 'domain: 50 RegLens corpus; class: internal; stateful: no';
 COMMENT ON COLUMN reglens_corpus_chunks.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN reglens_corpus_chunks.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN reglens_corpus_chunks.provision_id IS 'Reference to provision';
@@ -6136,7 +6148,7 @@ COMMENT ON COLUMN reglens_corpus_chunks.content IS 'Content';
 COMMENT ON COLUMN reglens_corpus_chunks.content_hash IS 'Hash of content; the value itself is not stored';
 COMMENT ON COLUMN reglens_corpus_chunks.created_at IS 'When the row was created';
 COMMENT ON COLUMN reglens_corpus_chunks.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE reglens_finding_citation_events IS 'domain: UNASSIGNED; class: internal; stateful: event';
+COMMENT ON TABLE reglens_finding_citation_events IS 'domain: 51 RegLens findings; class: internal; stateful: event';
 COMMENT ON COLUMN reglens_finding_citation_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN reglens_finding_citation_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN reglens_finding_citation_events.finding_id IS 'Reference to finding';
@@ -6192,14 +6204,14 @@ COMMENT ON COLUMN reglens_provisions.summary IS 'Summary';
 COMMENT ON COLUMN reglens_provisions.verbatim_excerpt IS 'Verbatim excerpt';
 COMMENT ON COLUMN reglens_provisions.created_at IS 'When the row was created';
 COMMENT ON COLUMN reglens_provisions.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE reglens_publication_events IS 'domain: UNASSIGNED; class: internal; stateful: event';
+COMMENT ON TABLE reglens_publication_events IS 'domain: 52 RegLens HITL reviews and publication; class: internal; stateful: event';
 COMMENT ON COLUMN reglens_publication_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN reglens_publication_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN reglens_publication_events.finding_id IS 'Reference to finding';
 COMMENT ON COLUMN reglens_publication_events.approved_by_user_id IS 'User: approved by';
 COMMENT ON COLUMN reglens_publication_events.publication_ref IS 'Publication ref';
 COMMENT ON COLUMN reglens_publication_events.created_at IS 'When the row was created';
-COMMENT ON TABLE reglens_review_events IS 'domain: UNASSIGNED; class: internal; stateful: event';
+COMMENT ON TABLE reglens_review_events IS 'domain: 52 RegLens HITL reviews and publication; class: internal; stateful: event';
 COMMENT ON COLUMN reglens_review_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN reglens_review_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN reglens_review_events.finding_id IS 'Reference to finding';
@@ -6230,7 +6242,7 @@ COMMENT ON COLUMN reglens_runs.created_by_user_id IS 'User: created by';
 COMMENT ON COLUMN reglens_runs.created_at IS 'When the row was created';
 COMMENT ON COLUMN reglens_runs.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN reglens_runs.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE regulator_decision_events IS 'domain: UNASSIGNED; class: confidential; stateful: event';
+COMMENT ON TABLE regulator_decision_events IS 'domain: 4 Sandbox applications (regulator decisions and overrides); class: confidential; stateful: event';
 COMMENT ON COLUMN regulator_decision_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN regulator_decision_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN regulator_decision_events.application_id IS 'Reference to application';
@@ -6311,7 +6323,7 @@ COMMENT ON COLUMN regulator_mou_status_log.new_status IS 'Status after the chang
 COMMENT ON COLUMN regulator_mou_status_log.reason IS 'Reason given for the change';
 COMMENT ON COLUMN regulator_mou_status_log.changed_by_user_id IS 'User who made the change';
 COMMENT ON COLUMN regulator_mou_status_log.changed_at IS 'When the change was made';
-COMMENT ON TABLE regulator_status_log IS 'domain: UNASSIGNED; class: audit; stateful: event';
+COMMENT ON TABLE regulator_status_log IS 'domain: 3 Regulators and supervisor tenants; class: audit; stateful: event';
 COMMENT ON COLUMN regulator_status_log.status_log_id IS 'Primary key of the log row';
 COMMENT ON COLUMN regulator_status_log.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN regulator_status_log.regulator_id IS 'Reference to regulator';
@@ -6597,7 +6609,7 @@ COMMENT ON COLUMN synthetic_programmes.metadata IS 'Free-form attributes';
 COMMENT ON COLUMN synthetic_programmes.created_at IS 'When the row was created';
 COMMENT ON COLUMN synthetic_programmes.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN synthetic_programmes.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE testing_agreement_status_log IS 'domain: UNASSIGNED; class: audit; stateful: event';
+COMMENT ON TABLE testing_agreement_status_log IS 'domain: 9 Testing agreements; class: audit; stateful: event';
 COMMENT ON COLUMN testing_agreement_status_log.status_log_id IS 'Primary key of the log row';
 COMMENT ON COLUMN testing_agreement_status_log.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN testing_agreement_status_log.testing_agreement_id IS 'Reference to testing agreement';
@@ -6668,7 +6680,7 @@ COMMENT ON COLUMN tokenisation_mint_status_log.old_status IS 'Status before the 
 COMMENT ON COLUMN tokenisation_mint_status_log.new_status IS 'Status after the change';
 COMMENT ON COLUMN tokenisation_mint_status_log.reason IS 'Reason given for the change';
 COMMENT ON COLUMN tokenisation_mint_status_log.changed_at IS 'When the change was made';
-COMMENT ON TABLE track_assignment_events IS 'domain: UNASSIGNED; class: internal; stateful: event';
+COMMENT ON TABLE track_assignment_events IS 'domain: 6 Track assignment records; class: internal; stateful: event';
 COMMENT ON COLUMN track_assignment_events.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN track_assignment_events.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN track_assignment_events.application_id IS 'Reference to application';
@@ -6798,7 +6810,7 @@ COMMENT ON COLUMN usf_towers.metadata IS 'Free-form attributes';
 COMMENT ON COLUMN usf_towers.created_at IS 'When the row was created';
 COMMENT ON COLUMN usf_towers.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN usf_towers.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE vendor_register_entries IS 'domain: UNASSIGNED; class: internal; stateful: yes';
+COMMENT ON TABLE vendor_register_entries IS 'domain: 66 Vendor register (also 65 Processor register); class: internal; stateful: yes';
 COMMENT ON COLUMN vendor_register_entries.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN vendor_register_entries.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN vendor_register_entries.vendor_kind_code IS 'Code from the type_definition domain for vendor kind';
@@ -6811,7 +6823,7 @@ COMMENT ON COLUMN vendor_register_entries.review_due_at IS 'Time: review due';
 COMMENT ON COLUMN vendor_register_entries.created_at IS 'When the row was created';
 COMMENT ON COLUMN vendor_register_entries.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN vendor_register_entries.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE vendor_register_entry_status_log IS 'domain: UNASSIGNED; class: audit; stateful: event';
+COMMENT ON TABLE vendor_register_entry_status_log IS 'domain: 66 Vendor register (also 65 Processor register); class: audit; stateful: event';
 COMMENT ON COLUMN vendor_register_entry_status_log.status_log_id IS 'Primary key of the log row';
 COMMENT ON COLUMN vendor_register_entry_status_log.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN vendor_register_entry_status_log.vendor_register_entry_id IS 'Reference to vendor register entry';

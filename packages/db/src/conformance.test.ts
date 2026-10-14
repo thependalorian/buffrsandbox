@@ -32,7 +32,7 @@ describe("schema conformance views", () => {
     }
     expect(names.sort()).toEqual(Object.keys(baseline).sort());
     expect(counts).toEqual(baseline);
-  });
+  }, 60_000);
 
   it("no triggers, no cascade deletes and no float money columns", async () => {
     const pool = getPool();

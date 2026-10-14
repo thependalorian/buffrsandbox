@@ -1,0 +1,51 @@
+-- 0104_actor_foreign_keys.sql
+-- Every actor column (a user id) gets a foreign key to users (decision D-04), except audit_events.actor_user_id, which must outlive its user. Tables that M3 merges away, and the RegLens review columns that M5 drops, are skipped. Additive: constraints only; each one fails the migration if an orphan row exists, which stops the run with PostgreSQL's message.
+-- Orphan check run before this migration on 2026-10-14: see docs/audits/phase-3-result-2026-10-14.md.
+-- Rollback: ALTER TABLE ... DROP CONSTRAINT fk_<table>_<column> for each constraint below.
+
+ALTER TABLE api_key_status_log ADD CONSTRAINT fk_api_key_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE api_keys ADD CONSTRAINT fk_api_keys_created_by_user_id FOREIGN KEY (created_by_user_id) REFERENCES users (id);
+ALTER TABLE application_regulator_review_log ADD CONSTRAINT fk_application_regulator_review_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE application_regulators ADD CONSTRAINT fk_application_regulators_assigned_officer_id FOREIGN KEY (assigned_officer_id) REFERENCES users (id);
+ALTER TABLE atm_terminal_status_log ADD CONSTRAINT fk_atm_terminal_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE atm_transaction_status_log ADD CONSTRAINT fk_atm_transaction_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE buffr_reglens_finding_status_log ADD CONSTRAINT fk_buffr_reglens_finding_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE buffr_reglens_run_status_log ADD CONSTRAINT fk_buffr_reglens_run_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE buffr_reglens_runs ADD CONSTRAINT fk_buffr_reglens_runs_created_by_user_id FOREIGN KEY (created_by_user_id) REFERENCES users (id);
+ALTER TABLE committee_meeting_status_log ADD CONSTRAINT fk_committee_meeting_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE corporate_challenge_status_log ADD CONSTRAINT fk_corporate_challenge_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE csp_accreditation_status_log ADD CONSTRAINT fk_csp_accreditation_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE digital_certificate_status_log ADD CONSTRAINT fk_digital_certificate_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE dlt_sandbox_session_status_log ADD CONSTRAINT fk_dlt_sandbox_session_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE electronic_signature_status_log ADD CONSTRAINT fk_electronic_signature_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE evaluation_invite_status_log ADD CONSTRAINT fk_evaluation_invite_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE fi_sanctions_screening_status_log ADD CONSTRAINT fk_fi_sanctions_screening_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE fi_str_report_status_log ADD CONSTRAINT fk_fi_str_report_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE fi_str_reports ADD CONSTRAINT fk_fi_str_reports_reviewed_by_user_id FOREIGN KEY (reviewed_by_user_id) REFERENCES users (id);
+ALTER TABLE id_verification_status_log ADD CONSTRAINT fk_id_verification_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE institution_status_log ADD CONSTRAINT fk_institution_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE managed_key_status_log ADD CONSTRAINT fk_managed_key_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE managed_key_use_log ADD CONSTRAINT fk_managed_key_use_log_performed_by_user_id FOREIGN KEY (performed_by_user_id) REFERENCES users (id);
+ALTER TABLE marketplace_listing_invoice_status_log ADD CONSTRAINT fk_marketplace_listing_invoice_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE marketplace_listing_invoices ADD CONSTRAINT fk_marketplace_listing_invoices_paid_by_user_id FOREIGN KEY (paid_by_user_id) REFERENCES users (id);
+ALTER TABLE marketplace_listing_status_log ADD CONSTRAINT fk_marketplace_listing_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE ml_sandbox_scorecards ADD CONSTRAINT fk_ml_sandbox_scorecards_reviewer_user_id FOREIGN KEY (reviewer_user_id) REFERENCES users (id);
+ALTER TABLE ml_sandbox_session_status_log ADD CONSTRAINT fk_ml_sandbox_session_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE oauth_client_status_log ADD CONSTRAINT fk_oauth_client_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE ob_payment_order_status_log ADD CONSTRAINT fk_ob_payment_order_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE org_export_artifacts ADD CONSTRAINT fk_org_export_artifacts_requested_by_user_id FOREIGN KEY (requested_by_user_id) REFERENCES users (id);
+ALTER TABLE organization_status_log ADD CONSTRAINT fk_organization_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE pii_attestations ADD CONSTRAINT fk_pii_attestations_requested_by_user_id FOREIGN KEY (requested_by_user_id) REFERENCES users (id);
+ALTER TABLE regulator_directive_status_log ADD CONSTRAINT fk_regulator_directive_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE regulator_directives ADD CONSTRAINT fk_regulator_directives_created_by_user_id FOREIGN KEY (created_by_user_id) REFERENCES users (id);
+ALTER TABLE regulator_mou_commitment_status_log ADD CONSTRAINT fk_regulator_mou_commitment_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE regulator_mou_status_log ADD CONSTRAINT fk_regulator_mou_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE regulatory_status_fixture_status_log ADD CONSTRAINT fk_regulatory_status_fixture_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE sandbox_application_item_status_log ADD CONSTRAINT fk_sandbox_application_item_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE sandbox_application_status_log ADD CONSTRAINT fk_sandbox_application_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE sandbox_applications ADD CONSTRAINT fk_sandbox_applications_assigned_case_officer_user_id FOREIGN KEY (assigned_case_officer_user_id) REFERENCES users (id);
+ALTER TABLE sandbox_exit_certificate_status_log ADD CONSTRAINT fk_sandbox_exit_certificate_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE sandbox_progress_report_status_log ADD CONSTRAINT fk_sandbox_progress_report_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE usf_subsidy_disbursement_status_log ADD CONSTRAINT fk_usf_subsidy_disbursement_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE usf_tower_status_log ADD CONSTRAINT fk_usf_tower_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
+ALTER TABLE workspace_status_log ADD CONSTRAINT fk_workspace_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);

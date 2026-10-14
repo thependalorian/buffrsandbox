@@ -1,7 +1,16 @@
 {
- "tables": 217,
- "migrations": 81,
+ "tables": 260,
+ "migrations": 94,
  "exceptions": [
+  {
+   "code": "machine_decisions:policy_evaluations",
+   "label": "Machine policy evaluation event, not a regulator decision",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "MACHINE_EVALUATION",
+    "review_by": "2027-01-14"
+   }
+  },
   {
    "code": "missing_deleted_at:api_request_traces",
    "label": "Write-once trace row, no updated_at",
@@ -265,10 +274,28 @@
    }
   },
   {
+   "code": "missing_org_id:sessions",
+   "label": "Global identity plane; the organisation is chosen per request and checked against membership (decision D-03)",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTITY",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
    "code": "missing_org_id:type_definition",
    "label": "Global configuration shared by every tenant",
    "metadata": {
     "owner": "Database owner",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "missing_org_id:users",
+   "label": "Global identity plane; membership is organization_members (decision D-03)",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTITY",
     "review_by": "2027-01-14"
    }
   },
@@ -363,6 +390,15 @@
    }
   },
   {
+   "code": "ref:ais_access_events.consent_id",
+   "label": "Cross-service: consents are owned by the consent and open-banking services",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "CROSS_SERVICE_REFERENCE",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
    "code": "ref:api_keys.workspace_id",
    "label": "The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)",
    "metadata": {
@@ -377,6 +413,15 @@
    "metadata": {
     "owner": "Database owner",
     "category": "CROSS_SERVICE_REFERENCE",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "ref:audit_events.actor_user_id",
+   "label": "Audit rows must outlive the user; audit-service is the only writer",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "AUDIT_REFERENCE",
     "review_by": "2027-01-14"
    }
   },
@@ -507,6 +552,15 @@
    }
   },
   {
+   "code": "ref:decision_override_events.subject_id",
+   "label": "Polymorphic: subject_type_code names the table",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "POLYMORPHIC_REFERENCE",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
    "code": "ref:digital_certificates.csp_accreditation_id",
    "label": "The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)",
    "metadata": {
@@ -521,6 +575,15 @@
    "metadata": {
     "owner": "Database owner",
     "category": "TENANCY_REFERENCE",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "ref:disposition_tasks.subject_id",
+   "label": "Polymorphic: subject_type_code names the table",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "POLYMORPHIC_REFERENCE",
     "review_by": "2027-01-14"
    }
   },
@@ -611,6 +674,15 @@
    "metadata": {
     "owner": "Database owner",
     "category": "CROSS_SERVICE_REFERENCE",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "ref:evidence_items.subject_id",
+   "label": "Polymorphic: subject_type_code names the table",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "POLYMORPHIC_REFERENCE",
     "review_by": "2027-01-14"
    }
   },
@@ -719,6 +791,15 @@
    "metadata": {
     "owner": "Database owner",
     "category": "POLYMORPHIC_REFERENCE",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "ref:nprs_identity_records.synthetic_party_id",
+   "label": "Cross-service: synthetic parties are owned by synthetic-data-service, read over HTTP",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "CROSS_SERVICE_REFERENCE",
     "review_by": "2027-01-14"
    }
   },
@@ -874,9 +955,373 @@
     "category": "EXTERNAL_REFERENCE",
     "review_by": "2027-01-14"
    }
+  },
+  {
+   "code": "tenant_index:atm_terminals_terminal_code_key",
+   "label": "Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTIFIER_KEY",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "tenant_index:csp_accreditations_certificate_number_key",
+   "label": "Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTIFIER_KEY",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "tenant_index:digital_certificates_serial_number_key",
+   "label": "Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTIFIER_KEY",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "tenant_index:oauth_access_tokens_access_token_key",
+   "label": "Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTIFIER_KEY",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "tenant_index:oauth_authorization_codes_code_key",
+   "label": "Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTIFIER_KEY",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "tenant_index:oauth_clients_client_id_key",
+   "label": "Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTIFIER_KEY",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "tenant_index:oauth_pushed_authorization_requests_request_uri_key",
+   "label": "Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTIFIER_KEY",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "tenant_index:organizations_slug_key",
+   "label": "Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTIFIER_KEY",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "tenant_index:uq_api_keys_hash",
+   "label": "Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTIFIER_KEY",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "tenant_index:usf_towers_tower_code_key",
+   "label": "Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTIFIER_KEY",
+    "review_by": "2027-01-14"
+   }
   }
  ],
  "inventory": [
+  {
+   "table": "access_grant_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "access_grant_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "access_grant_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX access_grant_status_log_pkey ON public.access_grant_status_log USING btree (status_log_id)"
+    },
+    {
+     "name": "idx_access_grant_status_log_g",
+     "def": "CREATE INDEX idx_access_grant_status_log_g ON public.access_grant_status_log USING btree (org_id, access_grant_id, changed_at)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "access_grant_status_log_access_grant_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (access_grant_id) REFERENCES access_grants(id)"
+    },
+    {
+     "name": "access_grant_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "access_grant_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "access_grant_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
+    }
+   ]
+  },
+  {
+   "table": "access_grants",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "grant_type_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "grantee_user_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "role_code",
+     "type": "character varying(64)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "mandate_ref",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "requested_by_user_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "decided_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "decided_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "access_grants_pkey",
+     "def": "CREATE UNIQUE INDEX access_grants_pkey ON public.access_grants USING btree (id)"
+    },
+    {
+     "name": "idx_access_grants_grantee",
+     "def": "CREATE INDEX idx_access_grants_grantee ON public.access_grants USING btree (org_id, grantee_user_id, status) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "access_grants_decided_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (decided_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "access_grants_grantee_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (grantee_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "access_grants_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "access_grants_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "name": "access_grants_requested_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (requested_by_user_id) REFERENCES users(id)"
+    }
+   ]
+  },
+  {
+   "table": "ais_access_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "consent_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "resource_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "account_ref",
+     "type": "character varying(100)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "ais_access_events_pkey",
+     "def": "CREATE UNIQUE INDEX ais_access_events_pkey ON public.ais_access_events USING btree (id)"
+    },
+    {
+     "name": "idx_ais_access_events_consent",
+     "def": "CREATE INDEX idx_ais_access_events_consent ON public.ais_access_events USING btree (org_id, consent_id, created_at)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "ais_access_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "ais_access_events_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
   {
    "table": "api_key_dataset",
    "columns": [
@@ -1017,6 +1462,11 @@
      "name": "api_key_status_log_pkey",
      "type": "p",
      "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "fk_api_key_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -1131,6 +1581,11 @@
      "name": "api_keys_pkey",
      "type": "p",
      "def": "PRIMARY KEY (id)"
+    },
+    {
+     "name": "fk_api_keys_created_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (created_by_user_id) REFERENCES users(id)"
     },
     {
      "name": "fk_api_keys_rotated_from_key_id",
@@ -1369,6 +1824,11 @@
      "name": "application_regulator_review_log_pkey",
      "type": "p",
      "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "fk_application_regulator_review_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -1477,6 +1937,11 @@
      "def": "FOREIGN KEY (regulator_id) REFERENCES regulators(id)"
     },
     {
+     "name": "fk_application_regulators_assigned_officer_id",
+     "type": "f",
+     "def": "FOREIGN KEY (assigned_officer_id) REFERENCES users(id)"
+    },
+    {
      "name": "uq_application_regulators_app_reg",
      "type": "u",
      "def": "UNIQUE (application_id, regulator_id)"
@@ -1543,6 +2008,10 @@
     {
      "name": "idx_atm_terminal_status_log_terminal",
      "def": "CREATE INDEX idx_atm_terminal_status_log_terminal ON public.atm_terminal_status_log USING btree (terminal_id, changed_at DESC)"
+    },
+    {
+     "name": "idx_atm_terminal_status_log_terminal_org",
+     "def": "CREATE INDEX idx_atm_terminal_status_log_terminal_org ON public.atm_terminal_status_log USING btree (org_id, terminal_id, changed_at DESC)"
     }
    ],
    "constraints": [
@@ -1555,6 +2024,11 @@
      "name": "atm_terminal_status_log_terminal_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (terminal_id) REFERENCES atm_terminals(id)"
+    },
+    {
+     "name": "fk_atm_terminal_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -1739,6 +2213,10 @@
     {
      "name": "idx_atm_transaction_status_log_transaction",
      "def": "CREATE INDEX idx_atm_transaction_status_log_transaction ON public.atm_transaction_status_log USING btree (transaction_id, changed_at DESC)"
+    },
+    {
+     "name": "idx_atm_transaction_status_log_transaction_org",
+     "def": "CREATE INDEX idx_atm_transaction_status_log_transaction_org ON public.atm_transaction_status_log USING btree (org_id, transaction_id, changed_at DESC)"
     }
    ],
    "constraints": [
@@ -1751,6 +2229,11 @@
      "name": "atm_transaction_status_log_transaction_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (transaction_id) REFERENCES atm_transactions(id)"
+    },
+    {
+     "name": "fk_atm_transaction_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -1850,6 +2333,79 @@
      "name": "atm_transactions_terminal_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (terminal_id) REFERENCES atm_terminals(id)"
+    }
+   ]
+  },
+  {
+   "table": "audit_chain_anchor_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "head_event_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "head_signature",
+     "type": "character varying(128)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "anchored_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "audit_chain_anchor_events_pkey",
+     "def": "CREATE UNIQUE INDEX audit_chain_anchor_events_pkey ON public.audit_chain_anchor_events USING btree (id)"
+    },
+    {
+     "name": "idx_audit_chain_anchor_events_org",
+     "def": "CREATE INDEX idx_audit_chain_anchor_events_org ON public.audit_chain_anchor_events USING btree (org_id, created_at)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "audit_chain_anchor_events_anchored_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (anchored_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "audit_chain_anchor_events_head_event_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (head_event_id) REFERENCES audit_events(id)"
+    },
+    {
+     "name": "audit_chain_anchor_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "audit_chain_anchor_events_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
     }
    ]
   },
@@ -2114,6 +2670,10 @@
     {
      "name": "idx_bank_accounts_product_category",
      "def": "CREATE INDEX idx_bank_accounts_product_category ON public.bank_accounts USING btree (institution_code, product_category) WHERE (deleted_at IS NULL)"
+    },
+    {
+     "name": "idx_bank_accounts_product_category_org",
+     "def": "CREATE INDEX idx_bank_accounts_product_category_org ON public.bank_accounts USING btree (org_id, institution_code, product_category) WHERE (deleted_at IS NULL)"
     }
    ],
    "constraints": [
@@ -2434,6 +2994,11 @@
      "name": "buffr_reglens_finding_status_log_pkey",
      "type": "p",
      "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "fk_buffr_reglens_finding_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -2847,6 +3412,10 @@
     {
      "name": "idx_buffr_reglens_run_status_log_run",
      "def": "CREATE INDEX idx_buffr_reglens_run_status_log_run ON public.buffr_reglens_run_status_log USING btree (run_id, changed_at DESC)"
+    },
+    {
+     "name": "idx_buffr_reglens_run_status_log_run_org",
+     "def": "CREATE INDEX idx_buffr_reglens_run_status_log_run_org ON public.buffr_reglens_run_status_log USING btree (org_id, run_id, changed_at DESC)"
     }
    ],
    "constraints": [
@@ -2859,6 +3428,11 @@
      "name": "buffr_reglens_run_status_log_run_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (run_id) REFERENCES buffr_reglens_runs(id)"
+    },
+    {
+     "name": "fk_buffr_reglens_run_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -2953,6 +3527,188 @@
      "name": "buffr_reglens_runs_pkey",
      "type": "p",
      "def": "PRIMARY KEY (id)"
+    },
+    {
+     "name": "fk_buffr_reglens_runs_created_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (created_by_user_id) REFERENCES users(id)"
+    }
+   ]
+  },
+  {
+   "table": "capability_register_entries",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "code",
+     "type": "character varying(100)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "capability_sentence",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "owning_service",
+     "type": "character varying(100)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "evidence_item_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "capability_register_entries_pkey",
+     "def": "CREATE UNIQUE INDEX capability_register_entries_pkey ON public.capability_register_entries USING btree (id)"
+    },
+    {
+     "name": "uq_capability_register_entries_code",
+     "def": "CREATE UNIQUE INDEX uq_capability_register_entries_code ON public.capability_register_entries USING btree (org_id, code) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "capability_register_entries_evidence_item_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (evidence_item_id) REFERENCES evidence_items(id)"
+    },
+    {
+     "name": "capability_register_entries_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "capability_register_entries_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "capability_register_entry_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "capability_register_entry_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "capability_register_entry_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX capability_register_entry_status_log_pkey ON public.capability_register_entry_status_log USING btree (status_log_id)"
+    },
+    {
+     "name": "idx_capability_register_entry_status_log_e",
+     "def": "CREATE INDEX idx_capability_register_entry_status_log_e ON public.capability_register_entry_status_log USING btree (org_id, capability_register_entry_id, changed_at)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "capability_register_entry_sta_capability_register_entry_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (capability_register_entry_id) REFERENCES capability_register_entries(id)"
+    },
+    {
+     "name": "capability_register_entry_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "capability_register_entry_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "capability_register_entry_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
     }
    ]
   },
@@ -3631,6 +4387,11 @@
      "name": "committee_meeting_status_log_pkey",
      "type": "p",
      "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "fk_committee_meeting_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -3776,6 +4537,10 @@
     {
      "name": "idx_consent_data_shares_request",
      "def": "CREATE INDEX idx_consent_data_shares_request ON public.consent_data_shares USING btree (consent_request_id, shared_at DESC)"
+    },
+    {
+     "name": "idx_consent_data_shares_request_org",
+     "def": "CREATE INDEX idx_consent_data_shares_request_org ON public.consent_data_shares USING btree (org_id, consent_request_id, shared_at DESC)"
     }
    ],
    "constraints": [
@@ -4136,6 +4901,11 @@
      "name": "corporate_challenge_status_log_pkey",
      "type": "p",
      "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "fk_corporate_challenge_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -4277,6 +5047,10 @@
     {
      "name": "idx_csp_accreditation_status_log_accreditation",
      "def": "CREATE INDEX idx_csp_accreditation_status_log_accreditation ON public.csp_accreditation_status_log USING btree (accreditation_id, changed_at DESC)"
+    },
+    {
+     "name": "idx_csp_accreditation_status_log_accreditation_org",
+     "def": "CREATE INDEX idx_csp_accreditation_status_log_accreditation_org ON public.csp_accreditation_status_log USING btree (org_id, accreditation_id, changed_at DESC)"
     }
    ],
    "constraints": [
@@ -4289,6 +5063,11 @@
      "name": "csp_accreditation_status_log_pkey",
      "type": "p",
      "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "fk_csp_accreditation_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -4444,6 +5223,343 @@
    ]
   },
   {
+   "table": "data_request_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "data_request_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "data_request_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX data_request_status_log_pkey ON public.data_request_status_log USING btree (status_log_id)"
+    },
+    {
+     "name": "idx_data_request_status_log_r",
+     "def": "CREATE INDEX idx_data_request_status_log_r ON public.data_request_status_log USING btree (org_id, data_request_id, changed_at)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "data_request_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "data_request_status_log_data_request_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (data_request_id) REFERENCES data_requests(id)"
+    },
+    {
+     "name": "data_request_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "data_request_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
+    }
+   ]
+  },
+  {
+   "table": "data_requests",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "request_type_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "subject_ref_hash",
+     "type": "character(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "due_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "completed_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "handled_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "data_requests_pkey",
+     "def": "CREATE UNIQUE INDEX data_requests_pkey ON public.data_requests USING btree (id)"
+    },
+    {
+     "name": "idx_data_requests_status",
+     "def": "CREATE INDEX idx_data_requests_status ON public.data_requests USING btree (org_id, status, due_at) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "data_requests_handled_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (handled_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "data_requests_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "data_requests_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "decision_override_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "subject_type_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "subject_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "previous_decision_code",
+     "type": "character varying(64)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_decision_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "overridden_by_user_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "decision_override_events_pkey",
+     "def": "CREATE UNIQUE INDEX decision_override_events_pkey ON public.decision_override_events USING btree (id)"
+    },
+    {
+     "name": "idx_decision_override_events_subject",
+     "def": "CREATE INDEX idx_decision_override_events_subject ON public.decision_override_events USING btree (org_id, subject_type_code, subject_id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "decision_override_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "decision_override_events_overridden_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (overridden_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "decision_override_events_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "deletion_tombstone_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "disposition_task_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "subject_type_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "subject_hash",
+     "type": "character(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "deletion_tombstone_events_pkey",
+     "def": "CREATE UNIQUE INDEX deletion_tombstone_events_pkey ON public.deletion_tombstone_events USING btree (id)"
+    },
+    {
+     "name": "idx_deletion_tombstone_events_t",
+     "def": "CREATE INDEX idx_deletion_tombstone_events_t ON public.deletion_tombstone_events USING btree (org_id, disposition_task_id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "deletion_tombstone_events_disposition_task_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (disposition_task_id) REFERENCES disposition_tasks(id)"
+    },
+    {
+     "name": "deletion_tombstone_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "deletion_tombstone_events_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
    "table": "digital_certificate_status_log",
    "columns": [
     {
@@ -4503,6 +5619,10 @@
     {
      "name": "idx_digital_certificate_status_log_certificate",
      "def": "CREATE INDEX idx_digital_certificate_status_log_certificate ON public.digital_certificate_status_log USING btree (certificate_id, changed_at DESC)"
+    },
+    {
+     "name": "idx_digital_certificate_status_log_certificate_org",
+     "def": "CREATE INDEX idx_digital_certificate_status_log_certificate_org ON public.digital_certificate_status_log USING btree (org_id, certificate_id, changed_at DESC)"
     }
    ],
    "constraints": [
@@ -4515,6 +5635,11 @@
      "name": "digital_certificate_status_log_pkey",
      "type": "p",
      "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "fk_digital_certificate_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -4642,6 +5767,184 @@
      "name": "digital_certificates_serial_number_key",
      "type": "u",
      "def": "UNIQUE (serial_number)"
+    }
+   ]
+  },
+  {
+   "table": "disposition_task_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "disposition_task_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "disposition_task_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX disposition_task_status_log_pkey ON public.disposition_task_status_log USING btree (status_log_id)"
+    },
+    {
+     "name": "idx_disposition_task_status_log_t",
+     "def": "CREATE INDEX idx_disposition_task_status_log_t ON public.disposition_task_status_log USING btree (org_id, disposition_task_id, changed_at)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "disposition_task_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "disposition_task_status_log_disposition_task_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (disposition_task_id) REFERENCES disposition_tasks(id)"
+    },
+    {
+     "name": "disposition_task_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "disposition_task_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
+    }
+   ]
+  },
+  {
+   "table": "disposition_tasks",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "subject_type_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "subject_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "disposition_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "due_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "completed_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "disposition_tasks_pkey",
+     "def": "CREATE UNIQUE INDEX disposition_tasks_pkey ON public.disposition_tasks USING btree (id)"
+    },
+    {
+     "name": "idx_disposition_tasks_due",
+     "def": "CREATE INDEX idx_disposition_tasks_due ON public.disposition_tasks USING btree (org_id, status, due_at) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "disposition_tasks_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "disposition_tasks_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
     }
    ]
   },
@@ -5062,6 +6365,11 @@
      "name": "dlt_sandbox_session_status_log_session_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (session_id) REFERENCES dlt_sandbox_sessions(id)"
+    },
+    {
+     "name": "fk_dlt_sandbox_session_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -6004,6 +7312,10 @@
     {
      "name": "idx_electronic_signature_status_log_signature",
      "def": "CREATE INDEX idx_electronic_signature_status_log_signature ON public.electronic_signature_status_log USING btree (signature_id, changed_at DESC)"
+    },
+    {
+     "name": "idx_electronic_signature_status_log_signature_org",
+     "def": "CREATE INDEX idx_electronic_signature_status_log_signature_org ON public.electronic_signature_status_log USING btree (org_id, signature_id, changed_at DESC)"
     }
    ],
    "constraints": [
@@ -6016,6 +7328,11 @@
      "name": "electronic_signature_status_log_signature_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (signature_id) REFERENCES electronic_signatures(id)"
+    },
+    {
+     "name": "fk_electronic_signature_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -6067,6 +7384,10 @@
     {
      "name": "idx_electronic_signature_verifications_signature",
      "def": "CREATE INDEX idx_electronic_signature_verifications_signature ON public.electronic_signature_verifications USING btree (signature_id, verified_at DESC)"
+    },
+    {
+     "name": "idx_electronic_signature_verifications_signature_org",
+     "def": "CREATE INDEX idx_electronic_signature_verifications_signature_org ON public.electronic_signature_verifications USING btree (org_id, signature_id, verified_at DESC)"
     }
    ],
    "constraints": [
@@ -6271,6 +7592,97 @@
    "constraints": [
     {
      "name": "eligibility_rubric_configs_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "eligibility_snapshot_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "application_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "rubric_version",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "criteria_results",
+     "type": "jsonb",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "score",
+     "type": "numeric(15,4)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "decision_code",
+     "type": "character varying(64)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "decided_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "eligibility_snapshot_events_pkey",
+     "def": "CREATE UNIQUE INDEX eligibility_snapshot_events_pkey ON public.eligibility_snapshot_events USING btree (id)"
+    },
+    {
+     "name": "idx_eligibility_snapshot_events_app",
+     "def": "CREATE INDEX idx_eligibility_snapshot_events_app ON public.eligibility_snapshot_events USING btree (org_id, application_id, created_at)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "eligibility_snapshot_events_application_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (application_id) REFERENCES sandbox_applications(id)"
+    },
+    {
+     "name": "eligibility_snapshot_events_decided_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (decided_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "eligibility_snapshot_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "eligibility_snapshot_events_pkey",
      "type": "p",
      "def": "PRIMARY KEY (id)"
     }
@@ -6904,6 +8316,11 @@
      "name": "evaluation_invite_status_log_pkey",
      "type": "p",
      "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "fk_evaluation_invite_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -6999,12 +8416,20 @@
      "def": "CREATE INDEX idx_evaluation_invites_listing ON public.evaluation_invites USING btree (listing_id) WHERE (deleted_at IS NULL)"
     },
     {
+     "name": "idx_evaluation_invites_listing_org",
+     "def": "CREATE INDEX idx_evaluation_invites_listing_org ON public.evaluation_invites USING btree (org_id, listing_id) WHERE (deleted_at IS NULL)"
+    },
+    {
      "name": "idx_evaluation_invites_org",
      "def": "CREATE INDEX idx_evaluation_invites_org ON public.evaluation_invites USING btree (org_id, status) WHERE (deleted_at IS NULL)"
     },
     {
      "name": "idx_evaluation_invites_vendor_org",
      "def": "CREATE INDEX idx_evaluation_invites_vendor_org ON public.evaluation_invites USING btree (vendor_org_id, status) WHERE (deleted_at IS NULL)"
+    },
+    {
+     "name": "idx_evaluation_invites_vendor_org_org",
+     "def": "CREATE INDEX idx_evaluation_invites_vendor_org_org ON public.evaluation_invites USING btree (org_id, vendor_org_id, status) WHERE (deleted_at IS NULL)"
     }
    ],
    "constraints": [
@@ -7017,6 +8442,200 @@
      "name": "evaluation_invites_pkey",
      "type": "p",
      "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "evidence_item_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "evidence_item_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "evidence_item_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX evidence_item_status_log_pkey ON public.evidence_item_status_log USING btree (status_log_id)"
+    },
+    {
+     "name": "idx_evidence_item_status_log_i",
+     "def": "CREATE INDEX idx_evidence_item_status_log_i ON public.evidence_item_status_log USING btree (org_id, evidence_item_id, changed_at)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "evidence_item_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "evidence_item_status_log_evidence_item_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (evidence_item_id) REFERENCES evidence_items(id)"
+    },
+    {
+     "name": "evidence_item_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "evidence_item_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
+    }
+   ]
+  },
+  {
+   "table": "evidence_items",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "requirement_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "subject_type_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "subject_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "source_uri",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "content_hash",
+     "type": "character(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "submitted_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "evidence_items_pkey",
+     "def": "CREATE UNIQUE INDEX evidence_items_pkey ON public.evidence_items USING btree (id)"
+    },
+    {
+     "name": "idx_evidence_items_subject",
+     "def": "CREATE INDEX idx_evidence_items_subject ON public.evidence_items USING btree (org_id, subject_type_code, subject_id) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "evidence_items_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "evidence_items_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "name": "evidence_items_requirement_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (requirement_id) REFERENCES evidence_requirements(id)"
+    },
+    {
+     "name": "evidence_items_submitted_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (submitted_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -7278,6 +8897,178 @@
    ]
   },
   {
+   "table": "evidence_requirements",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "track_code",
+     "type": "character varying(64)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "code",
+     "type": "character varying(100)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "source_ref",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "machine_verifiable",
+     "type": "boolean",
+     "nullable": false,
+     "default": "false"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "evidence_requirements_pkey",
+     "def": "CREATE UNIQUE INDEX evidence_requirements_pkey ON public.evidence_requirements USING btree (id)"
+    },
+    {
+     "name": "uq_evidence_requirements_code",
+     "def": "CREATE UNIQUE INDEX uq_evidence_requirements_code ON public.evidence_requirements USING btree (org_id, code) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "evidence_requirements_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "evidence_requirements_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "evidence_verification_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "evidence_item_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "method_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "result_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "verified_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "notes",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "evidence_verification_events_pkey",
+     "def": "CREATE UNIQUE INDEX evidence_verification_events_pkey ON public.evidence_verification_events USING btree (id)"
+    },
+    {
+     "name": "idx_evidence_verification_events_i",
+     "def": "CREATE INDEX idx_evidence_verification_events_i ON public.evidence_verification_events USING btree (org_id, evidence_item_id, created_at)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "evidence_verification_events_evidence_item_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (evidence_item_id) REFERENCES evidence_items(id)"
+    },
+    {
+     "name": "evidence_verification_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "evidence_verification_events_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "name": "evidence_verification_events_verified_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (verified_by_user_id) REFERENCES users(id)"
+    }
+   ]
+  },
+  {
    "table": "exit_pack_artifacts",
    "columns": [
     {
@@ -7496,6 +9287,11 @@
      "name": "fi_sanctions_screening_status_log_screening_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (screening_id) REFERENCES fi_sanctions_screenings(id)"
+    },
+    {
+     "name": "fk_fi_sanctions_screening_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -7665,6 +9461,11 @@
      "name": "fi_str_report_status_log_report_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (report_id) REFERENCES fi_str_reports(id)"
+    },
+    {
+     "name": "fk_fi_str_report_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -7787,6 +9588,11 @@
      "name": "fi_str_reports_pkey",
      "type": "p",
      "def": "PRIMARY KEY (id)"
+    },
+    {
+     "name": "fk_fi_str_reports_reviewed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (reviewed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -8311,6 +10117,104 @@
    ]
   },
   {
+   "table": "geo_units",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "unit_type_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "name",
+     "type": "character varying(255)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "parent_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "census_year",
+     "type": "integer",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "population",
+     "type": "integer",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "geo_units_pkey",
+     "def": "CREATE UNIQUE INDEX geo_units_pkey ON public.geo_units USING btree (id)"
+    },
+    {
+     "name": "uq_geo_units_code",
+     "def": "CREATE UNIQUE INDEX uq_geo_units_code ON public.geo_units USING btree (org_id, unit_type_code, code) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "geo_units_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "geo_units_parent_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (parent_id) REFERENCES geo_units(id)"
+    },
+    {
+     "name": "geo_units_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
    "table": "gfin_share_record_status_log",
    "columns": [
     {
@@ -8706,9 +10610,18 @@
     {
      "name": "idx_id_verification_status_log_request",
      "def": "CREATE INDEX idx_id_verification_status_log_request ON public.id_verification_status_log USING btree (request_id, changed_at DESC)"
+    },
+    {
+     "name": "idx_id_verification_status_log_request_org",
+     "def": "CREATE INDEX idx_id_verification_status_log_request_org ON public.id_verification_status_log USING btree (org_id, request_id, changed_at DESC)"
     }
    ],
    "constraints": [
+    {
+     "name": "fk_id_verification_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "id_verification_status_log_pkey",
      "type": "p",
@@ -8718,6 +10631,285 @@
      "name": "id_verification_status_log_request_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (request_id) REFERENCES id_verification_requests(id)"
+    }
+   ]
+  },
+  {
+   "table": "incident_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "incident_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_incident_status_log_i",
+     "def": "CREATE INDEX idx_incident_status_log_i ON public.incident_status_log USING btree (org_id, incident_id, changed_at)"
+    },
+    {
+     "name": "incident_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX incident_status_log_pkey ON public.incident_status_log USING btree (status_log_id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "incident_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "incident_status_log_incident_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (incident_id) REFERENCES incidents(id)"
+    },
+    {
+     "name": "incident_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "incident_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
+    }
+   ]
+  },
+  {
+   "table": "incident_timeline_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "incident_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "event_type_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "note",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "actor_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_incident_timeline_events_i",
+     "def": "CREATE INDEX idx_incident_timeline_events_i ON public.incident_timeline_events USING btree (org_id, incident_id, created_at)"
+    },
+    {
+     "name": "incident_timeline_events_pkey",
+     "def": "CREATE UNIQUE INDEX incident_timeline_events_pkey ON public.incident_timeline_events USING btree (id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "incident_timeline_events_actor_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (actor_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "incident_timeline_events_incident_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (incident_id) REFERENCES incidents(id)"
+    },
+    {
+     "name": "incident_timeline_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "incident_timeline_events_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "incidents",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "incident_type_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "severity_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "application_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "title",
+     "type": "character varying(500)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "detected_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reported_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_incidents_status",
+     "def": "CREATE INDEX idx_incidents_status ON public.incidents USING btree (org_id, status, detected_at) WHERE (deleted_at IS NULL)"
+    },
+    {
+     "name": "incidents_pkey",
+     "def": "CREATE UNIQUE INDEX incidents_pkey ON public.incidents USING btree (id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "incidents_application_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (application_id) REFERENCES sandbox_applications(id)"
+    },
+    {
+     "name": "incidents_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "incidents_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "name": "incidents_reported_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (reported_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -8780,6 +10972,11 @@
     }
    ],
    "constraints": [
+    {
+     "name": "fk_institution_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "institution_status_log_institution_id_fkey",
      "type": "f",
@@ -9660,6 +11857,10 @@
      "def": "CREATE INDEX idx_listing_conformance_results_listing ON public.listing_conformance_results USING btree (listing_id, created_at DESC) WHERE (deleted_at IS NULL)"
     },
     {
+     "name": "idx_listing_conformance_results_listing_org",
+     "def": "CREATE INDEX idx_listing_conformance_results_listing_org ON public.listing_conformance_results USING btree (org_id, listing_id, created_at DESC) WHERE (deleted_at IS NULL)"
+    },
+    {
      "name": "listing_conformance_results_pkey",
      "def": "CREATE UNIQUE INDEX listing_conformance_results_pkey ON public.listing_conformance_results USING btree (id)"
     }
@@ -9739,6 +11940,10 @@
     {
      "name": "idx_listing_openapi_validations_listing",
      "def": "CREATE INDEX idx_listing_openapi_validations_listing ON public.listing_openapi_validations USING btree (listing_id, created_at DESC) WHERE (deleted_at IS NULL)"
+    },
+    {
+     "name": "idx_listing_openapi_validations_listing_org",
+     "def": "CREATE INDEX idx_listing_openapi_validations_listing_org ON public.listing_openapi_validations USING btree (org_id, listing_id, created_at DESC) WHERE (deleted_at IS NULL)"
     },
     {
      "name": "listing_openapi_validations_pkey",
@@ -9903,6 +12108,11 @@
    ],
    "constraints": [
     {
+     "name": "fk_managed_key_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
      "name": "managed_key_status_log_key_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (key_id) REFERENCES managed_key(id)"
@@ -9971,6 +12181,11 @@
     }
    ],
    "constraints": [
+    {
+     "name": "fk_managed_key_use_log_performed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (performed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "managed_key_use_log_key_id_fkey",
      "type": "f",
@@ -10130,6 +12345,11 @@
    ],
    "constraints": [
     {
+     "name": "fk_marketplace_listing_invoice_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
      "name": "marketplace_listing_invoice_status_log_invoice_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (invoice_id) REFERENCES marketplace_listing_invoices(id)"
@@ -10229,11 +12449,20 @@
      "def": "CREATE INDEX idx_marketplace_listing_invoices_listing ON public.marketplace_listing_invoices USING btree (listing_id, status) WHERE (deleted_at IS NULL)"
     },
     {
+     "name": "idx_marketplace_listing_invoices_listing_org",
+     "def": "CREATE INDEX idx_marketplace_listing_invoices_listing_org ON public.marketplace_listing_invoices USING btree (org_id, listing_id, status) WHERE (deleted_at IS NULL)"
+    },
+    {
      "name": "marketplace_listing_invoices_pkey",
      "def": "CREATE UNIQUE INDEX marketplace_listing_invoices_pkey ON public.marketplace_listing_invoices USING btree (id)"
     }
    ],
    "constraints": [
+    {
+     "name": "fk_marketplace_listing_invoices_paid_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (paid_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "marketplace_listing_invoices_fee_schedule_id_fkey",
      "type": "f",
@@ -10310,6 +12539,11 @@
     }
    ],
    "constraints": [
+    {
+     "name": "fk_marketplace_listing_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "marketplace_listing_status_log_listing_id_fkey",
      "type": "f",
@@ -10648,6 +12882,11 @@
    ],
    "constraints": [
     {
+     "name": "fk_ml_sandbox_scorecards_reviewer_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (reviewer_user_id) REFERENCES users(id)"
+    },
+    {
      "name": "ml_sandbox_scorecards_pkey",
      "type": "p",
      "def": "PRIMARY KEY (id)"
@@ -10718,6 +12957,11 @@
     }
    ],
    "constraints": [
+    {
+     "name": "fk_ml_sandbox_session_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "ml_sandbox_session_status_log_pkey",
      "type": "p",
@@ -12670,6 +14914,301 @@
    ]
   },
   {
+   "table": "nprs_death_signal_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "nprs_identity_record_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "signalled_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_nprs_death_signal_events_r",
+     "def": "CREATE INDEX idx_nprs_death_signal_events_r ON public.nprs_death_signal_events USING btree (org_id, nprs_identity_record_id)"
+    },
+    {
+     "name": "nprs_death_signal_events_pkey",
+     "def": "CREATE UNIQUE INDEX nprs_death_signal_events_pkey ON public.nprs_death_signal_events USING btree (id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "nprs_death_signal_events_nprs_identity_record_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (nprs_identity_record_id) REFERENCES nprs_identity_records(id)"
+    },
+    {
+     "name": "nprs_death_signal_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "nprs_death_signal_events_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "nprs_identity_record_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "nprs_identity_record_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_nprs_identity_record_status_log_r",
+     "def": "CREATE INDEX idx_nprs_identity_record_status_log_r ON public.nprs_identity_record_status_log USING btree (org_id, nprs_identity_record_id, changed_at)"
+    },
+    {
+     "name": "nprs_identity_record_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX nprs_identity_record_status_log_pkey ON public.nprs_identity_record_status_log USING btree (status_log_id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "nprs_identity_record_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "nprs_identity_record_status_log_nprs_identity_record_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (nprs_identity_record_id) REFERENCES nprs_identity_records(id)"
+    },
+    {
+     "name": "nprs_identity_record_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "nprs_identity_record_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
+    }
+   ]
+  },
+  {
+   "table": "nprs_identity_records",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "synthetic_party_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "national_id_hash",
+     "type": "character(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "nprs_identity_records_pkey",
+     "def": "CREATE UNIQUE INDEX nprs_identity_records_pkey ON public.nprs_identity_records USING btree (id)"
+    },
+    {
+     "name": "uq_nprs_identity_records_hash",
+     "def": "CREATE UNIQUE INDEX uq_nprs_identity_records_hash ON public.nprs_identity_records USING btree (org_id, national_id_hash) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "nprs_identity_records_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "nprs_identity_records_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "nprs_match_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "nprs_identity_record_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "id_verification_request_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "result_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_nprs_match_events_r",
+     "def": "CREATE INDEX idx_nprs_match_events_r ON public.nprs_match_events USING btree (org_id, nprs_identity_record_id, created_at)"
+    },
+    {
+     "name": "nprs_match_events_pkey",
+     "def": "CREATE UNIQUE INDEX nprs_match_events_pkey ON public.nprs_match_events USING btree (id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "nprs_match_events_id_verification_request_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (id_verification_request_id) REFERENCES id_verification_requests(id)"
+    },
+    {
+     "name": "nprs_match_events_nprs_identity_record_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (nprs_identity_record_id) REFERENCES nprs_identity_records(id)"
+    },
+    {
+     "name": "nprs_match_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "nprs_match_events_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
    "table": "nps_roadmap_commitments",
    "columns": [
     {
@@ -12994,6 +15533,10 @@
      "def": "CREATE INDEX idx_oauth_access_tokens_token ON public.oauth_access_tokens USING btree (access_token)"
     },
     {
+     "name": "idx_oauth_access_tokens_token_org",
+     "def": "CREATE INDEX idx_oauth_access_tokens_token_org ON public.oauth_access_tokens USING btree (org_id, access_token)"
+    },
+    {
      "name": "oauth_access_tokens_access_token_key",
      "def": "CREATE UNIQUE INDEX oauth_access_tokens_access_token_key ON public.oauth_access_tokens USING btree (access_token)"
     },
@@ -13187,6 +15730,11 @@
     }
    ],
    "constraints": [
+    {
+     "name": "fk_oauth_client_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "oauth_client_status_log_oauth_client_id_fkey",
      "type": "f",
@@ -13569,6 +16117,11 @@
     }
    ],
    "constraints": [
+    {
+     "name": "fk_ob_payment_order_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "ob_payment_order_status_log_payment_order_id_fkey",
      "type": "f",
@@ -14012,6 +16565,11 @@
    ],
    "constraints": [
     {
+     "name": "fk_org_export_artifacts_requested_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (requested_by_user_id) REFERENCES users(id)"
+    },
+    {
      "name": "org_export_artifacts_pkey",
      "type": "p",
      "def": "PRIMARY KEY (id)"
@@ -14056,6 +16614,10 @@
     {
      "name": "idx_organization_members_user",
      "def": "CREATE INDEX idx_organization_members_user ON public.organization_members USING btree (user_id) WHERE (deleted_at IS NULL)"
+    },
+    {
+     "name": "idx_organization_members_user_org",
+     "def": "CREATE INDEX idx_organization_members_user_org ON public.organization_members USING btree (org_id, user_id) WHERE (deleted_at IS NULL)"
     },
     {
      "name": "organization_members_pkey",
@@ -14138,6 +16700,11 @@
    ],
    "constraints": [
     {
+     "name": "fk_organization_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
      "name": "organization_status_log_org_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
@@ -14217,6 +16784,10 @@
     {
      "name": "idx_organizations_active",
      "def": "CREATE INDEX idx_organizations_active ON public.organizations USING btree (org_type, status) WHERE (deleted_at IS NULL)"
+    },
+    {
+     "name": "idx_organizations_active_org",
+     "def": "CREATE INDEX idx_organizations_active_org ON public.organizations USING btree (org_id, org_type, status) WHERE (deleted_at IS NULL)"
     },
     {
      "name": "organizations_pkey",
@@ -14309,6 +16880,11 @@
     }
    ],
    "constraints": [
+    {
+     "name": "fk_pii_attestations_requested_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (requested_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "pii_attestations_pkey",
      "type": "p",
@@ -14577,6 +17153,270 @@
    "constraints": [
     {
      "name": "policy_evaluations_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "proof_of_life_check_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "proof_of_life_check_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_proof_of_life_check_status_log_c",
+     "def": "CREATE INDEX idx_proof_of_life_check_status_log_c ON public.proof_of_life_check_status_log USING btree (org_id, proof_of_life_check_id, changed_at)"
+    },
+    {
+     "name": "proof_of_life_check_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX proof_of_life_check_status_log_pkey ON public.proof_of_life_check_status_log USING btree (status_log_id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "proof_of_life_check_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "proof_of_life_check_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "proof_of_life_check_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "proof_of_life_check_status_log_proof_of_life_check_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (proof_of_life_check_id) REFERENCES proof_of_life_checks(id)"
+    }
+   ]
+  },
+  {
+   "table": "proof_of_life_checks",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "nprs_identity_record_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "method_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "template_hash",
+     "type": "character(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_proof_of_life_checks_r",
+     "def": "CREATE INDEX idx_proof_of_life_checks_r ON public.proof_of_life_checks USING btree (org_id, nprs_identity_record_id) WHERE (deleted_at IS NULL)"
+    },
+    {
+     "name": "proof_of_life_checks_pkey",
+     "def": "CREATE UNIQUE INDEX proof_of_life_checks_pkey ON public.proof_of_life_checks USING btree (id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "proof_of_life_checks_nprs_identity_record_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (nprs_identity_record_id) REFERENCES nprs_identity_records(id)"
+    },
+    {
+     "name": "proof_of_life_checks_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "proof_of_life_checks_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "rail_participants",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "rail_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "participant_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "display_name",
+     "type": "character varying(255)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "role_code",
+     "type": "character varying(64)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "country_code",
+     "type": "character(2)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "active",
+     "type": "boolean",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "metadata",
+     "type": "jsonb",
+     "nullable": false,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "rail_participants_pkey",
+     "def": "CREATE UNIQUE INDEX rail_participants_pkey ON public.rail_participants USING btree (id)"
+    },
+    {
+     "name": "uq_rail_participants_code",
+     "def": "CREATE UNIQUE INDEX uq_rail_participants_code ON public.rail_participants USING btree (org_id, rail_code, participant_code) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "rail_participants_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "rail_participants_pkey",
      "type": "p",
      "def": "PRIMARY KEY (id)"
     }
@@ -14991,6 +17831,425 @@
    ]
   },
   {
+   "table": "reglens_corpus_chunks",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "provision_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "chunk_index",
+     "type": "integer",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "content",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "content_hash",
+     "type": "character(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "reglens_corpus_chunks_pkey",
+     "def": "CREATE UNIQUE INDEX reglens_corpus_chunks_pkey ON public.reglens_corpus_chunks USING btree (id)"
+    },
+    {
+     "name": "uq_reglens_corpus_chunks",
+     "def": "CREATE UNIQUE INDEX uq_reglens_corpus_chunks ON public.reglens_corpus_chunks USING btree (org_id, provision_id, chunk_index) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "reglens_corpus_chunks_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "reglens_corpus_chunks_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "name": "reglens_corpus_chunks_provision_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (provision_id) REFERENCES buffr_reglens_provisions(id)"
+    }
+   ]
+  },
+  {
+   "table": "reglens_finding_citation_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "finding_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "chunk_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "quote_hash",
+     "type": "character(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_reglens_finding_citation_events_f",
+     "def": "CREATE INDEX idx_reglens_finding_citation_events_f ON public.reglens_finding_citation_events USING btree (org_id, finding_id)"
+    },
+    {
+     "name": "reglens_finding_citation_events_pkey",
+     "def": "CREATE UNIQUE INDEX reglens_finding_citation_events_pkey ON public.reglens_finding_citation_events USING btree (id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "reglens_finding_citation_events_chunk_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (chunk_id) REFERENCES reglens_corpus_chunks(id)"
+    },
+    {
+     "name": "reglens_finding_citation_events_finding_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (finding_id) REFERENCES buffr_reglens_findings(id)"
+    },
+    {
+     "name": "reglens_finding_citation_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "reglens_finding_citation_events_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "reglens_publication_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "finding_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "approved_by_user_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "publication_ref",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "reglens_publication_events_pkey",
+     "def": "CREATE UNIQUE INDEX reglens_publication_events_pkey ON public.reglens_publication_events USING btree (id)"
+    },
+    {
+     "name": "uq_reglens_publication_events_finding",
+     "def": "CREATE UNIQUE INDEX uq_reglens_publication_events_finding ON public.reglens_publication_events USING btree (org_id, finding_id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "reglens_publication_events_approved_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (approved_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "reglens_publication_events_finding_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (finding_id) REFERENCES buffr_reglens_findings(id)"
+    },
+    {
+     "name": "reglens_publication_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "reglens_publication_events_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "reglens_review_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "finding_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "decision_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "decided_by_user_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "mfa_verified_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_reglens_review_events_f",
+     "def": "CREATE INDEX idx_reglens_review_events_f ON public.reglens_review_events USING btree (org_id, finding_id, created_at)"
+    },
+    {
+     "name": "reglens_review_events_pkey",
+     "def": "CREATE UNIQUE INDEX reglens_review_events_pkey ON public.reglens_review_events USING btree (id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "reglens_review_events_decided_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (decided_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "reglens_review_events_finding_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (finding_id) REFERENCES buffr_reglens_findings(id)"
+    },
+    {
+     "name": "reglens_review_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "reglens_review_events_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "regulator_decision_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "application_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "regulator_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "decision_type_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "decision_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "instrument_ref",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "decided_by_user_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "mfa_verified_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_regulator_decision_events_app",
+     "def": "CREATE INDEX idx_regulator_decision_events_app ON public.regulator_decision_events USING btree (org_id, application_id, created_at)"
+    },
+    {
+     "name": "regulator_decision_events_pkey",
+     "def": "CREATE UNIQUE INDEX regulator_decision_events_pkey ON public.regulator_decision_events USING btree (id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "regulator_decision_events_application_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (application_id) REFERENCES sandbox_applications(id)"
+    },
+    {
+     "name": "regulator_decision_events_decided_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (decided_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "regulator_decision_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "regulator_decision_events_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "name": "regulator_decision_events_regulator_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (regulator_id) REFERENCES regulators(id)"
+    }
+   ]
+  },
+  {
    "table": "regulator_directive_status_log",
    "columns": [
     {
@@ -15049,6 +18308,11 @@
     }
    ],
    "constraints": [
+    {
+     "name": "fk_regulator_directive_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "regulator_directive_status_log_directive_id_fkey",
      "type": "f",
@@ -15148,6 +18412,11 @@
     }
    ],
    "constraints": [
+    {
+     "name": "fk_regulator_directives_created_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (created_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "regulator_directives_application_id_fkey",
      "type": "f",
@@ -15352,6 +18621,11 @@
    ],
    "constraints": [
     {
+     "name": "fk_regulator_mou_commitment_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
      "name": "regulator_mou_commitment_status_log_commitment_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (commitment_id) REFERENCES regulator_mou_commitments(id)"
@@ -15523,11 +18797,20 @@
      "def": "CREATE INDEX idx_regulator_mou_status_log_mou ON public.regulator_mou_status_log USING btree (mou_id, changed_at DESC)"
     },
     {
+     "name": "idx_regulator_mou_status_log_mou_org",
+     "def": "CREATE INDEX idx_regulator_mou_status_log_mou_org ON public.regulator_mou_status_log USING btree (org_id, mou_id, changed_at DESC)"
+    },
+    {
      "name": "regulator_mou_status_log_pkey",
      "def": "CREATE UNIQUE INDEX regulator_mou_status_log_pkey ON public.regulator_mou_status_log USING btree (status_log_id)"
     }
    ],
    "constraints": [
+    {
+     "name": "fk_regulator_mou_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "regulator_mou_status_log_mou_id_fkey",
      "type": "f",
@@ -15537,6 +18820,91 @@
      "name": "regulator_mou_status_log_pkey",
      "type": "p",
      "def": "PRIMARY KEY (status_log_id)"
+    }
+   ]
+  },
+  {
+   "table": "regulator_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "regulator_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_regulator_status_log_reg",
+     "def": "CREATE INDEX idx_regulator_status_log_reg ON public.regulator_status_log USING btree (org_id, regulator_id, changed_at)"
+    },
+    {
+     "name": "regulator_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX regulator_status_log_pkey ON public.regulator_status_log USING btree (status_log_id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "regulator_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "regulator_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "regulator_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "regulator_status_log_regulator_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (regulator_id) REFERENCES regulators(id)"
     }
    ]
   },
@@ -15759,11 +19127,20 @@
      "def": "CREATE INDEX idx_regulatory_status_fixture_status_log_fixture ON public.regulatory_status_fixture_status_log USING btree (fixture_id, changed_at DESC)"
     },
     {
+     "name": "idx_regulatory_status_fixture_status_log_fixture_org",
+     "def": "CREATE INDEX idx_regulatory_status_fixture_status_log_fixture_org ON public.regulatory_status_fixture_status_log USING btree (org_id, fixture_id, changed_at DESC)"
+    },
+    {
      "name": "regulatory_status_fixture_status_log_pkey",
      "def": "CREATE UNIQUE INDEX regulatory_status_fixture_status_log_pkey ON public.regulatory_status_fixture_status_log USING btree (status_log_id)"
     }
    ],
    "constraints": [
+    {
+     "name": "fk_regulatory_status_fixture_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "regulatory_status_fixture_status_log_fixture_id_fkey",
      "type": "f",
@@ -16599,6 +19976,11 @@
    ],
    "constraints": [
     {
+     "name": "fk_sandbox_application_item_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
      "name": "sandbox_application_item_status_log_item_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (item_id) REFERENCES sandbox_application_items(id)"
@@ -16782,11 +20164,20 @@
      "def": "CREATE INDEX idx_sandbox_application_status_log_app ON public.sandbox_application_status_log USING btree (application_id, changed_at DESC)"
     },
     {
+     "name": "idx_sandbox_application_status_log_app_org",
+     "def": "CREATE INDEX idx_sandbox_application_status_log_app_org ON public.sandbox_application_status_log USING btree (org_id, application_id, changed_at DESC)"
+    },
+    {
      "name": "sandbox_application_status_log_pkey",
      "def": "CREATE UNIQUE INDEX sandbox_application_status_log_pkey ON public.sandbox_application_status_log USING btree (status_log_id)"
     }
    ],
    "constraints": [
+    {
+     "name": "fk_sandbox_application_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "sandbox_application_status_log_application_id_fkey",
      "type": "f",
@@ -16899,6 +20290,10 @@
      "def": "CREATE INDEX idx_sandbox_applications_applicant ON public.sandbox_applications USING btree (applicant_org_id) WHERE (deleted_at IS NULL)"
     },
     {
+     "name": "idx_sandbox_applications_applicant_org",
+     "def": "CREATE INDEX idx_sandbox_applications_applicant_org ON public.sandbox_applications USING btree (org_id, applicant_org_id) WHERE (deleted_at IS NULL)"
+    },
+    {
      "name": "idx_sandbox_applications_org",
      "def": "CREATE INDEX idx_sandbox_applications_org ON public.sandbox_applications USING btree (org_id, status) WHERE (deleted_at IS NULL)"
     },
@@ -16908,6 +20303,11 @@
     }
    ],
    "constraints": [
+    {
+     "name": "fk_sandbox_applications_assigned_case_officer_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (assigned_case_officer_user_id) REFERENCES users(id)"
+    },
     {
      "name": "sandbox_applications_pkey",
      "type": "p",
@@ -16974,6 +20374,11 @@
     }
    ],
    "constraints": [
+    {
+     "name": "fk_sandbox_exit_certificate_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "sandbox_exit_certificate_status_log_certificate_id_fkey",
      "type": "f",
@@ -17231,6 +20636,11 @@
    ],
    "constraints": [
     {
+     "name": "fk_sandbox_progress_report_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
      "name": "sandbox_progress_report_status_log_pkey",
      "type": "p",
      "def": "PRIMARY KEY (status_log_id)"
@@ -17484,6 +20894,194 @@
    ]
   },
   {
+   "table": "synthetic_card_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "synthetic_card_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_synthetic_card_status_log_p",
+     "def": "CREATE INDEX idx_synthetic_card_status_log_p ON public.synthetic_card_status_log USING btree (org_id, synthetic_card_id, changed_at)"
+    },
+    {
+     "name": "synthetic_card_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX synthetic_card_status_log_pkey ON public.synthetic_card_status_log USING btree (status_log_id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "synthetic_card_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "synthetic_card_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "synthetic_card_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "synthetic_card_status_log_synthetic_card_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (synthetic_card_id) REFERENCES synthetic_cards(id)"
+    }
+   ]
+  },
+  {
+   "table": "synthetic_cards",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "party_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "account_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "scheme_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "token_hash",
+     "type": "character(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "expires_on",
+     "type": "date",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "synthetic_cards_pkey",
+     "def": "CREATE UNIQUE INDEX synthetic_cards_pkey ON public.synthetic_cards USING btree (id)"
+    },
+    {
+     "name": "uq_synthetic_cards_token",
+     "def": "CREATE UNIQUE INDEX uq_synthetic_cards_token ON public.synthetic_cards USING btree (org_id, token_hash) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "synthetic_cards_account_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (account_id) REFERENCES bank_accounts(id)"
+    },
+    {
+     "name": "synthetic_cards_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "synthetic_cards_party_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (party_id) REFERENCES synthetic_parties(id)"
+    },
+    {
+     "name": "synthetic_cards_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
    "table": "synthetic_customers",
    "columns": [
     {
@@ -17556,6 +21154,270 @@
      "name": "synthetic_customers_pkey",
      "type": "p",
      "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "synthetic_parties",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "party_type_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "institution_code",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "external_ref",
+     "type": "character varying(100)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "display_name",
+     "type": "character varying(255)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "segment",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "parent_party_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "metadata",
+     "type": "jsonb",
+     "nullable": false,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "synthetic_parties_pkey",
+     "def": "CREATE UNIQUE INDEX synthetic_parties_pkey ON public.synthetic_parties USING btree (id)"
+    },
+    {
+     "name": "uq_synthetic_parties_ref",
+     "def": "CREATE UNIQUE INDEX uq_synthetic_parties_ref ON public.synthetic_parties USING btree (org_id, institution_code, external_ref) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "synthetic_parties_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "synthetic_parties_parent_party_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (parent_party_id) REFERENCES synthetic_parties(id)"
+    },
+    {
+     "name": "synthetic_parties_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "synthetic_programmes",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "programme_type_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "code",
+     "type": "character varying(100)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "name",
+     "type": "character varying(255)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "metadata",
+     "type": "jsonb",
+     "nullable": false,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "synthetic_programmes_pkey",
+     "def": "CREATE UNIQUE INDEX synthetic_programmes_pkey ON public.synthetic_programmes USING btree (id)"
+    },
+    {
+     "name": "uq_synthetic_programmes_code",
+     "def": "CREATE UNIQUE INDEX uq_synthetic_programmes_code ON public.synthetic_programmes USING btree (org_id, code) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "synthetic_programmes_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "synthetic_programmes_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "testing_agreement_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "testing_agreement_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_testing_agreement_status_log_ta",
+     "def": "CREATE INDEX idx_testing_agreement_status_log_ta ON public.testing_agreement_status_log USING btree (org_id, testing_agreement_id, changed_at)"
+    },
+    {
+     "name": "testing_agreement_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX testing_agreement_status_log_pkey ON public.testing_agreement_status_log USING btree (status_log_id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "testing_agreement_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "testing_agreement_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "testing_agreement_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "testing_agreement_status_log_testing_agreement_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (testing_agreement_id) REFERENCES testing_agreements(id)"
     }
    ]
   },
@@ -17687,6 +21549,12 @@
      "type": "integer",
      "nullable": false,
      "default": "0"
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": "'DRAFT'::character varying"
     }
    ],
    "indexes": [
@@ -18022,6 +21890,113 @@
      "name": "tokenisation_mint_status_log_pkey",
      "type": "p",
      "def": "PRIMARY KEY (status_log_id)"
+    }
+   ]
+  },
+  {
+   "table": "track_assignment_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "application_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "regulator_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "track_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "assigned_by_org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "assigned_by_user_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "instrument_ref",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_track_assignment_events_app",
+     "def": "CREATE INDEX idx_track_assignment_events_app ON public.track_assignment_events USING btree (org_id, application_id, created_at)"
+    },
+    {
+     "name": "track_assignment_events_pkey",
+     "def": "CREATE UNIQUE INDEX track_assignment_events_pkey ON public.track_assignment_events USING btree (id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "track_assignment_events_application_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (application_id) REFERENCES sandbox_applications(id)"
+    },
+    {
+     "name": "track_assignment_events_assigned_by_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (assigned_by_org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "track_assignment_events_assigned_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (assigned_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "track_assignment_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "track_assignment_events_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "name": "track_assignment_events_regulator_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (regulator_id) REFERENCES regulators(id)"
     }
    ]
   },
@@ -18676,11 +22651,20 @@
      "def": "CREATE INDEX idx_usf_subsidy_disbursement_status_log_disbursement ON public.usf_subsidy_disbursement_status_log USING btree (disbursement_id, changed_at DESC)"
     },
     {
+     "name": "idx_usf_subsidy_disbursement_status_log_disbursement_org",
+     "def": "CREATE INDEX idx_usf_subsidy_disbursement_status_log_disbursement_org ON public.usf_subsidy_disbursement_status_log USING btree (org_id, disbursement_id, changed_at DESC)"
+    },
+    {
      "name": "usf_subsidy_disbursement_status_log_pkey",
      "def": "CREATE UNIQUE INDEX usf_subsidy_disbursement_status_log_pkey ON public.usf_subsidy_disbursement_status_log USING btree (status_log_id)"
     }
    ],
    "constraints": [
+    {
+     "name": "fk_usf_subsidy_disbursement_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "usf_subsidy_disbursement_status_log_disbursement_id_fkey",
      "type": "f",
@@ -18850,11 +22834,20 @@
      "def": "CREATE INDEX idx_usf_tower_status_log_tower ON public.usf_tower_status_log USING btree (tower_id, changed_at DESC)"
     },
     {
+     "name": "idx_usf_tower_status_log_tower_org",
+     "def": "CREATE INDEX idx_usf_tower_status_log_tower_org ON public.usf_tower_status_log USING btree (org_id, tower_id, changed_at DESC)"
+    },
+    {
      "name": "usf_tower_status_log_pkey",
      "def": "CREATE UNIQUE INDEX usf_tower_status_log_pkey ON public.usf_tower_status_log USING btree (status_log_id)"
     }
    ],
    "constraints": [
+    {
+     "name": "fk_usf_tower_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "usf_tower_status_log_pkey",
      "type": "p",
@@ -18983,6 +22976,190 @@
    ]
   },
   {
+   "table": "vendor_register_entries",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "vendor_kind_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "name",
+     "type": "character varying(255)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "purpose",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "data_categories",
+     "type": "jsonb",
+     "nullable": false,
+     "default": "'[]'::jsonb"
+    },
+    {
+     "name": "contract_ref",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "review_due_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_vendor_register_entries_status",
+     "def": "CREATE INDEX idx_vendor_register_entries_status ON public.vendor_register_entries USING btree (org_id, status) WHERE (deleted_at IS NULL)"
+    },
+    {
+     "name": "vendor_register_entries_pkey",
+     "def": "CREATE UNIQUE INDEX vendor_register_entries_pkey ON public.vendor_register_entries USING btree (id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "vendor_register_entries_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "vendor_register_entries_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "vendor_register_entry_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "vendor_register_entry_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_vendor_register_entry_status_log_e",
+     "def": "CREATE INDEX idx_vendor_register_entry_status_log_e ON public.vendor_register_entry_status_log USING btree (org_id, vendor_register_entry_id, changed_at)"
+    },
+    {
+     "name": "vendor_register_entry_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX vendor_register_entry_status_log_pkey ON public.vendor_register_entry_status_log USING btree (status_log_id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "vendor_register_entry_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "vendor_register_entry_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "vendor_register_entry_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "vendor_register_entry_status_log_vendor_register_entry_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (vendor_register_entry_id) REFERENCES vendor_register_entries(id)"
+    }
+   ]
+  },
+  {
    "table": "vendor_scorecards",
    "columns": [
     {
@@ -19084,6 +23261,79 @@
    ]
   },
   {
+   "table": "workspace_reset_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "workspace_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "requested_by_user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_workspace_reset_events_w",
+     "def": "CREATE INDEX idx_workspace_reset_events_w ON public.workspace_reset_events USING btree (org_id, workspace_id, created_at)"
+    },
+    {
+     "name": "workspace_reset_events_pkey",
+     "def": "CREATE UNIQUE INDEX workspace_reset_events_pkey ON public.workspace_reset_events USING btree (id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "workspace_reset_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "workspace_reset_events_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "name": "workspace_reset_events_requested_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (requested_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "workspace_reset_events_workspace_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (workspace_id) REFERENCES workspaces(id)"
+    }
+   ]
+  },
+  {
    "table": "workspace_status_log",
    "columns": [
     {
@@ -19142,6 +23392,11 @@
     }
    ],
    "constraints": [
+    {
+     "name": "fk_workspace_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "workspace_status_log_pkey",
      "type": "p",

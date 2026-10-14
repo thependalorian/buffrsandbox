@@ -13,7 +13,7 @@ The active phase plan. A phase starts when its entry gate is met and ends when i
 | Phase | Content | State (2026-10-14) | Exit check |
 |---|---|---|---|
 | 0 Inventory | Read and inventory the repository: services, routes, tables, columns, indexes, dependencies, secrets, dead code, duplication, naming | Done: `docs/audits/` holds the code audit, service, schema, dependency, secret, dead-code, duplication, naming inventories and the route inventory | Each audit file has command, timestamp, tool version, scope, count, owner, gap |
-| 1 Target database | Target schema, domains, conformance, map, composition, sign-off pack | Drafted and verified (`DATABASE.md`); **unsigned** (G-024) | `npm run db:target:verify` all zero; `db:table-map:check` 217 of 217; Database owner signs |
+| 1 Target database | Target schema, domains, conformance, map, composition, sign-off pack | Done for M1 and M2: signed by delegation (DEC-17), migrations 0095 to 0107 applied; M3 to M5 and the permanent owner open (G-024) | `npm run db:target:verify` all zero; `db:table-map:check` 260 of 260; conformance 23 of 25 views zero |
 | 2 Target structure | Target tree, service and package boundaries, dependency direction | Drafted (`ARCHITECTURE.md`); layout move unapproved (G-025) | Owner decisions DEC-05 to DEC-08 recorded |
 | 3 Current-to-target migration plan | Per-table map and phases M0 to M6 | Drafted (`DATABASE.md` sections 11, 12) | Plan approved with the sign-off |
 | 4 Exposure close | Header trust off, boot guard, MFA, service auth, audit write protection, scans | Mostly done (RegLens human gate tested, 18 of 18, G-008): G-006, G-007, G-016, G-019 closed; MFA rejection test (G-017) and identity-service classification (G-021) open; secret entropy scan (G-028) | `ci:static`, `sweep:routes` 696 of 696, MFA rejection test passing |
@@ -26,4 +26,4 @@ The active phase plan. A phase starts when its entry gate is met and ends when i
 
 Rules: Phases 1 to 3 gate everything after them. NPRS and NSA porting (G-023) and layout moves wait for sign-off. No feature work starts on a table the target schema redesigns until its migration phase has run.
 
-Next: Database owner answers the 11 questions in `docs/signoff/database-owner-pack.md`; then M0 to M2 (additive tables, integrity), then Phase 7 begins service by service.
+Next: assign the permanent Database owner (G-001) to confirm the pack; then M3 (renames and merges, behind the services that use them), M4 (UUID keys), M5 (retire). Service work on the new tables (Phase 7) needs API contracts and fixtures first.
