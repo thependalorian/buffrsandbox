@@ -35,4 +35,5 @@ for f in .env .env.local; do
   [ -f "$f" ] && { git check-ignore -q "$f" && echo "  $f present, gitignored" || { echo "  $f present, NOT ignored"; fail=1; }; }
 done
 echo "tracked env files: $(git ls-files | grep -Ec '(^|/)\.env($|\.local$)')"
+node scripts/entropy-scan.mjs || fail=1
 exit $fail

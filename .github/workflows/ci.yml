@@ -1,0 +1,34 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: buffr
+          POSTGRES_PASSWORD: buffr
+          POSTGRES_DB: buffrsandbox
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U buffr" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm config set ignore-scripts true
+      - run: npm ci
+      - run: npm run ci:static
+      - run: npx turbo run build
+      - run: npx turbo run test --force
+      - run: npm run sweep:routes
+      - run: npm run db:target:verify
