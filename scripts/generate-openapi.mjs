@@ -72,6 +72,10 @@ function operation(service, method, path, handler, auth) {
   for (const m of handler.matchAll(/@Query\(\s*'([^']+)'\s*\)/g)) params.push({ name: m[1], in: "query", required: false, schema: { type: "string" } });
   for (const m of handler.matchAll(/@Headers\(\s*'([^']+)'\s*\)/g)) params.push({ name: m[1], in: "header", required: false, schema: { type: "string" } });
   const op = { operationId: `${service}_${method.toLowerCase()}_${path.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") || "root"}`, tags: [service], summary: `${method} ${path}`, "x-auth": auth };
+  if (method === "GET" && /return \{\s*\w+:\s*(rows|[a-z]+\.rows)\b/.test(handler)) {
+    params.push({ name: "limit", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 200, default: 200 } });
+    params.push({ name: "offset", in: "query", required: false, schema: { type: "integer", minimum: 0, default: 0 } });
+  }
   if (params.length) op.parameters = params;
   const b = handler.match(/@Body\(\s*\)\s*[A-Za-z_]+\??\s*:\s*/);
   if (b) {

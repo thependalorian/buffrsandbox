@@ -37,7 +37,7 @@ Target: one error object `{ "error": "<code>", "message": "<human text>", "reque
 
 | Topic | Current | Target rule |
 |---|---|---|
-| Pagination | `limit` and `offset` query parameters on list routes that have them (audit-service); other lists return all rows | Every list route takes `limit` (default 50, max 200) and `offset`; response carries `total` |
+| Pagination | Built in `createTenantMiddleware` (`packages/auth/src/pagination.ts`): any GET body with exactly one array member is sliced by `limit` (default 200, max 200) and `offset` and carries `total`, `limit`, `offset`, `has_more`. The slice happens after the query, so large tables still need a SQL `LIMIT` in the handler (audit-service has one). | Push `LIMIT`/`OFFSET` into the SQL of the heavy lists (audit events, ledger entries, traces) |
 | Idempotency | Payment writes accept `idempotency_key` in the body and replay the cached response (`bank_payment_idempotency`) | `Idempotency-Key` header on every money-moving POST, stored per `(org_id, key)`; shared `idempotency` package |
 | Rate limits | None in application code | Gateway-level limits per API key and per IP; values are configuration (`type_definition`), not constants (SECURITY.md abuse controls) |
 | Validation | Per handler | Request schemas in `@buffrsandbox/schemas`; unknown fields rejected; 422 with field errors |
