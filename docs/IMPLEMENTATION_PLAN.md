@@ -27,3 +27,23 @@ The active phase plan. A phase starts when its entry gate is met and ends when i
 Rules: Phases 1 to 3 gate everything after them. NPRS and NSA porting (G-023) and layout moves wait for sign-off. No feature work starts on a table the target schema redesigns until its migration phase has run.
 
 M3 (renames and merges) is authorised under DEC-19 and runs one capability at a time: consent, RegLens, rail participants, synthetic parties, access grants, then the identity-service workspace read path; each ends with all gates green and its own commit. Next after M3: assign the permanent Database owner (G-001) to confirm the pack; then M3 (renames and merges, behind the services that use them), M4 (UUID keys), M5 (retire). Service work on the new tables (Phase 7) needs API contracts and fixtures first.
+
+## Production build workstreams (W0 to W12), state 2026-10-15
+
+Approved plan, executed in order; each workstream ends with all gates green and its own commit.
+
+| Workstream | Content | State | Evidence |
+|---|---|---|---|
+| W0 | Production security foundation: service-token inter-service calls, fail-closed audit, SSRF guard, tenant-scoped lookups, CRAN-only accreditation decisions, entropy scan, CI workflow | Done; G-017, G-021, G-028, G-031, G-035 closed | `guard:tenant-lookup`, `guard:secrets`, `.github/workflows/ci.yml`, 197 tests |
+| W1 | Contracts: OpenAPI for 400 of 400 routes, blocking guard, error codes to HTTP statuses, list pagination | Done except typed response schemas and idempotency adoption (moves into W8 with the payment lifecycle) | `scripts/generate-openapi.mjs`, `packages/auth/src/error-status.ts`, `pagination.ts` |
+| W2 | M4 UUID keys, M5 retire frozen objects, M6 layout renames, descriptions (G-027), dead code (G-010) | Not started | |
+| W3 | oidc-service and consent-service port (refresh tokens, JWKS, DCR, receipts) | Not started | |
+| W4 | NPRS, NSA, proof-of-life services | Not started | |
+| W5 | NAMFISA Cohort 2, crowdfunding and P2P rule packs | Not started | |
+| W6 | Services for the M1 tables, governance-service, reconciliation-service | Not started | |
+| W7 | RegLens detection pipeline | Not started | |
+| W8 | Payment lifecycle, idempotency | Not started | |
+| W9 | Design system v2 and UX gates | Not started | |
+| W10 | National simulation scenarios | Not started | |
+| W11 | Governance documents, restore drill | Not started | |
+| W12 | Release gate | Not started | |
