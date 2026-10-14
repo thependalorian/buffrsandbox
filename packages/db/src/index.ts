@@ -82,4 +82,7 @@ export const MIGRATION_FILES = [
   "0088_schema_conformance_views.sql",
   "0089_mfa_factors.sql",
   "0090_applicant_transition_targets.sql",
+  "0091_conformance_reference_columns_exclude_keys.sql",
+  "0092_conformance_classification.sql",
+  "0093_niss_queue_no_transitions.sql",
 ] as const;

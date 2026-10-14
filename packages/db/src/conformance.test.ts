@@ -41,4 +41,17 @@ describe("schema conformance views", () => {
       expect(r.rows[0].c).toBe(0);
     }
   });
+
+  it("every accepted exception has a reason, an owner and a future review date", async () => {
+    const { rows } = await getPool().query(
+      `SELECT code, label, metadata FROM type_definition WHERE domain = 'conformance_exception' AND active = true`,
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    const today = new Date().toISOString().slice(0, 10);
+    const bad = rows.filter((r) => {
+      const m = r.metadata ?? {};
+      return !String(r.label ?? "").trim() || !m.owner || !m.review_by || String(m.review_by) < today;
+    });
+    expect(bad.map((r) => r.code)).toEqual([]);
+  });
 });

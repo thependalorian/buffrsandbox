@@ -38,6 +38,11 @@ class AppController {
        VALUES ($1, $2, $3, $4, $5, 'DRAFT')`,
       [id, org, body.asset_code.toUpperCase(), body.display_name, body.currency_code || 'NAD'],
     );
+    await getPool().query(
+      `INSERT INTO tokenisation_asset_status_log (status_log_id, org_id, asset_id, old_status, new_status, reason)
+       VALUES ($1, $2, $3, NULL, 'DRAFT', 'created')`,
+      [randomUUID(), org, id],
+    );
     return { id, asset_code: body.asset_code.toUpperCase(), status: 'DRAFT' };
   }
 
@@ -68,6 +73,11 @@ class AppController {
     await pool.query(
       `UPDATE tokenisation_assets SET status = 'ACTIVE', updated_at = now() WHERE id = $1`,
       [id],
+    );
+    await pool.query(
+      `INSERT INTO tokenisation_asset_status_log (status_log_id, org_id, asset_id, old_status, new_status, reason)
+       VALUES ($1, $2, $3, 'DRAFT', 'ACTIVE', 'activated')`,
+      [randomUUID(), org, id],
     );
     return { id, status: 'ACTIVE' };
   }

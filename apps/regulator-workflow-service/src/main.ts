@@ -582,6 +582,11 @@ class AppController {
         JSON.stringify(body.metadata || {}),
       ],
     );
+    await getPool().query(
+      `INSERT INTO gfin_share_record_status_log (status_log_id, org_id, share_id, old_status, new_status, reason)
+       VALUES ($1, $2, $3, NULL, 'DRAFT', 'created')`,
+      [randomUUID(), org, id],
+    );
     return { id, status: 'DRAFT', peer_jurisdiction: body.peer_jurisdiction };
   }
 
@@ -600,6 +605,11 @@ class AppController {
     await pool.query(
       `UPDATE gfin_share_records SET status = 'SHARED', updated_at = now() WHERE id = $1`,
       [id],
+    );
+    await pool.query(
+      `INSERT INTO gfin_share_record_status_log (status_log_id, org_id, share_id, old_status, new_status, reason)
+       VALUES ($1, $2, $3, 'DRAFT', 'SHARED', 'shared')`,
+      [randomUUID(), org, id],
     );
     return { id, status: 'SHARED' };
   }
