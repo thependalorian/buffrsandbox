@@ -1,3 +1,11 @@
+---
+status: audit
+owner: Platform lead
+last_reviewed: 2026-10-14
+supersedes:
+superseded_by: 
+---
+
 # Schema conformance report, Phase 2 (2026-10-14)
 
 Measured on the dev database (Neon project `buffrsandbox`) after migrations `0091`, `0092` and `0093`.
@@ -74,3 +82,18 @@ the actor, and `Never trust client-supplied actor IDs` is enforced by binding th
 3. Fix the view if it is wrong (as for primary keys), with the reason in the migration.
 
 Then lower the number in `packages/db/conformance-baseline.json`.
+
+## Against the target schema (2026-10-14)
+
+Target design: `docs/architecture/target-database-design.md`; views and counts for all 25 rules: `docs/architecture/schema-conformance-rules.md`. Measured with `node scripts/measure-target-views-on-current.mjs` (current) and `node scripts/verify-target-schema.mjs` (target, scratch schema, rolled back).
+
+| Current finding | Count now | Target outcome | Phase |
+|---|---:|---|---|
+| missing_org_id: `users`, `sessions` | 2 | Registered GLOBAL_IDENTITY (decision D-03) | M2 |
+| unconstrained_reference_columns: actor columns | 55 | 54 foreign keys to `users`; `audit_events.actor_user_id` registered | M2 |
+| machine_decisions: `policy_evaluations` | 1 | Registered MACHINE_EVALUATION | M2 |
+| operational_table_without_tenant_index | 40 | 10 registered (unique global identifiers), 30 rebuilt `org_id`-first | M2 |
+| money_without_currency | 0 | none | |
+| the 14 new views whose tables do not exist yet | n/a | Zero by construction; tables arrive in M1 | M1 |
+
+The earlier `missing_status_log` figure of 0 and `missing_deleted_at` of 0 are unchanged by the target.

@@ -20,15 +20,25 @@
     "guard:naming": "bash scripts/naming-unbundle-audit.sh",
     "guard:security": "bash scripts/security-audit.sh",
     "guard:copy": "bash scripts/copy-snake-case-guard.sh",
-    "ci:static": "bash scripts/schema-audit.sh && bash scripts/never-auto-licence-audit.sh && bash scripts/nampost-boundary-guard.sh && bash scripts/naming-unbundle-audit.sh && bash scripts/security-audit.sh && bash scripts/copy-snake-case-guard.sh && npm run migrate:check && npm run guard:openapi-coverage && npm run duplication && npm run deadcode",
+    "ci:static": "bash scripts/schema-audit.sh && bash scripts/never-auto-licence-audit.sh && bash scripts/nampost-boundary-guard.sh && bash scripts/naming-unbundle-audit.sh && bash scripts/security-audit.sh && bash scripts/copy-snake-case-guard.sh && npm run migrate:check && npm run guard:openapi-coverage && npm run guard:secrets && npm run db:table-map:check && npm run docs:check && npm run duplication && npm run deadcode",
     "duplication": "jscpd --threshold 1",
     "deadcode": "node scripts/deadcode-check.mjs",
     "guard:openapi-coverage": "node scripts/route-inventory.mjs --check",
-    "test": "turbo run test"
+    "guard:secrets": "bash scripts/secret-scan.sh",
+    "db:inventory": "node scripts/schema-inventory.mjs",
+    "db:table-map": "node scripts/table-map.mjs",
+    "db:table-map:check": "node scripts/table-map.mjs --check",
+    "db:target:build": "node db/target/compose-target-schema.mjs",
+    "db:target:verify": "node scripts/verify-target-schema.mjs",
+    "db:target:measure-current": "node scripts/measure-target-views-on-current.mjs",
+    "audit:architecture": "node scripts/architecture-inventory.mjs",
+    "test": "turbo run test",
+    "docs:check": "node scripts/doc-canon-check.mjs"
   },
   "devDependencies": {
     "jscpd": "4.0.5",
     "knip": "6.40.0",
+    "pg": "8.13.1",
     "turbo": "2.10.12",
     "typescript": "5.7.2",
     "vitest": "4.1.11"
