@@ -62,7 +62,7 @@ function routesOf(service) {
           service,
           method: m[1].toUpperCase(),
           path,
-          source: `apps/${service}/src/${file}:${i + 1}`,
+          source: `apps/${service}/src/${file}`,
           auth: authOf(source, handler, service, m[1].toUpperCase(), path),
           owner_role: "API owner",
         });
