@@ -128,7 +128,7 @@ Phases: M1 additive; M2 reindex and register exceptions; M3 renames and merges; 
 | institution_status_log | 16 Synthetic institutions | institution_status_log | 16 Synthetic institutions | keep | Immutable status log; key type to UUID | M4 | no |
 | institutions | 16 Synthetic institutions | institutions | 16 Synthetic institutions | keep | Conforms; key type to UUID | M4 | no |
 | ips_confirmations | 33 IPS simulation | ips_confirmations | 33 IPS simulation | keep | Conforms; key type to UUID | M4 | no |
-| ips_participants | 33 IPS simulation | rail_participants | 31-34 NPS rail participants | merge | rail_code IPS | M3 | yes (D-09) |
+| ips_participants | 33 IPS simulation | rail_participants | 31-34 NPS rail participants | merge | rail_code IPS. Done in 0110 (M3-3): rows copied, services read the target, old table frozen, compat view; dropped in M5 | M3 done; M5 drop | yes (D-09) |
 | ips_payment_instruction_status_log | 33 IPS simulation | ips_payment_instruction_status_log | 33 IPS simulation | keep | Immutable status log; key type to UUID | M4 | no |
 | ips_payment_instructions | 33 IPS simulation | ips_payment_instructions | 33 IPS simulation | keep | Conforms; key type to UUID | M4 | no |
 | ledger_accounts | 39 Ledger accounts | ledger_accounts | 39 Ledger accounts | keep | Conforms; key type to UUID | M4 | no |
@@ -155,7 +155,7 @@ Phases: M1 additive; M2 reindex and register exceptions; M3 renames and merges; 
 | namclear_clearing_instruction_status_log | 31 Namclear simulation | namclear_clearing_instruction_status_log | 31 Namclear simulation | keep | Immutable status log; key type to UUID | M4 | no |
 | namclear_clearing_instructions | 31 Namclear simulation | namclear_clearing_instructions | 31 Namclear simulation | keep | Conforms; key type to UUID | M4 | no |
 | namclear_net_positions | 31 Namclear simulation | namclear_net_positions | 31 Namclear simulation | keep | Conforms; key type to UUID | M4 | no |
-| namclear_participants | 31 Namclear simulation | rail_participants | 31-34 NPS rail participants | merge | Rail participants are one kind of thing with rail_code NAMCLEAR | M3 | yes (D-09) |
+| namclear_participants | 31 Namclear simulation | rail_participants | 31-34 NPS rail participants | merge | Rail participants are one kind of thing with rail_code NAMCLEAR. Done in 0110 (M3-3): rows copied, services read the target, old table frozen, compat view; dropped in M5 | M3 done; M5 drop | yes (D-09) |
 | namclear_settlement_cycle_status_log | 31 Namclear simulation | namclear_settlement_cycle_status_log | 31 Namclear simulation | keep | Immutable status log; key type to UUID | M4 | no |
 | namclear_settlement_cycles | 31 Namclear simulation | namclear_settlement_cycles | 31 Namclear simulation | keep | Conforms; key type to UUID | M4 | no |
 | namqr_payloads | 37 QR simulation | namqr_payloads | 37 QR simulation | keep | Conforms; key type to UUID | M4 | no |
@@ -166,7 +166,7 @@ Phases: M1 additive; M2 reindex and register exceptions; M3 renames and merges; 
 | niss_collateral_positions | 32 NISS simulation | niss_collateral_positions | 32 NISS simulation | keep | Conforms; key type to UUID | M4 | no |
 | niss_liquidity_draws | 32 NISS simulation | niss_liquidity_draws | 32 NISS simulation | keep | Conforms; key type to UUID | M4 | no |
 | niss_mrr_positions | 32 NISS simulation | niss_mrr_positions | 32 NISS simulation | keep | Conforms; key type to UUID | M4 | no |
-| niss_participants | 32 NISS simulation | rail_participants | 31-34 NPS rail participants | merge | rail_code NISS (role_code kept) | M3 | yes (D-09) |
+| niss_participants | 32 NISS simulation | rail_participants | 31-34 NPS rail participants | merge | rail_code NISS (role_code kept). Done in 0110 (M3-3): rows copied, services read the target, old table frozen, compat view; dropped in M5 | M3 done; M5 drop | yes (D-09) |
 | niss_settlement_accounts | 32 NISS simulation | niss_settlement_accounts | 32 NISS simulation | keep | Conforms; key type to UUID | M4 | no |
 | niss_settlement_entries | 32 NISS simulation | niss_settlement_entries | 32 NISS simulation | keep | Conforms; key type to UUID | M4 | no |
 | niss_settlement_queue | 32 NISS simulation | niss_settlement_queue | 32 NISS simulation | keep | Conforms; key type to UUID | M4 | no |
@@ -234,7 +234,7 @@ Phases: M1 additive; M2 reindex and register exceptions; M3 renames and merges; 
 | risk_case_status_log | Beyond the 69: risk and policy | risk_case_status_log | Beyond the 69: risk and policy | keep | Immutable status log; key type to UUID | M4 | no |
 | risk_cases | Beyond the 69: risk and policy | risk_cases | Beyond the 69: risk and policy | keep | Conforms; key type to UUID | M4 | no |
 | sadc_rtgs_messages | 34 SADC-RTGS simulation | sadc_rtgs_messages | 34 SADC-RTGS simulation | keep | Conforms; key type to UUID | M4 | no |
-| sadc_rtgs_participants | 34 SADC-RTGS simulation | rail_participants | 31-34 NPS rail participants | merge | rail_code SADC_RTGS (country_code kept) | M3 | yes (D-09) |
+| sadc_rtgs_participants | 34 SADC-RTGS simulation | rail_participants | 31-34 NPS rail participants | merge | rail_code SADC_RTGS (country_code kept). Done in 0110 (M3-3): rows copied, services read the target, old table frozen, compat view; dropped in M5 | M3 done; M5 drop | yes (D-09) |
 | sadc_rtgs_settlement_status_log | 34 SADC-RTGS simulation | sadc_rtgs_settlement_status_log | 34 SADC-RTGS simulation | keep | Immutable status log; key type to UUID | M4 | no |
 | sadc_rtgs_settlements | 34 SADC-RTGS simulation | sadc_rtgs_settlements | 34 SADC-RTGS simulation | keep | Conforms; key type to UUID | M4 | no |
 | sandbox_activity_logs | 4 Sandbox applications | sandbox_activity_logs | 4 Sandbox applications | keep | Conforms; key type to UUID | M4 | no |

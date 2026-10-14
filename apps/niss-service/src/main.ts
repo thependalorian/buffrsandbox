@@ -243,7 +243,7 @@ class AppController {
   async participants(@Headers('x-org-id') orgId?: string) {
     const { rows } = await getPool().query(
       `SELECT participant_code, display_name, role_code, active, metadata
-       FROM niss_participants WHERE org_id = $1 AND deleted_at IS NULL
+       FROM rail_participants WHERE org_id = $1 AND rail_code = 'NISS' AND deleted_at IS NULL
        ORDER BY participant_code`,
       [orgId || PLATFORM_OPERATOR_ORG_ID],
     );

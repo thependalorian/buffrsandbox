@@ -56,8 +56,8 @@ class AppController {
   async participants(@Headers('x-org-id') orgId?: string) {
     const { rows } = await getPool().query(
       `SELECT participant_code, display_name, active, metadata
-       FROM namclear_participants
-       WHERE org_id = $1 AND deleted_at IS NULL
+       FROM rail_participants
+       WHERE org_id = $1 AND rail_code = 'NAMCLEAR' AND deleted_at IS NULL
        ORDER BY participant_code`,
       [orgId || PLATFORM_OPERATOR_ORG_ID],
     );
@@ -434,7 +434,7 @@ async function bootstrap() {
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(3026, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3026, '0.0.0.0');
   console.log('namclear-service listening on 3026');
 }
 bootstrap();

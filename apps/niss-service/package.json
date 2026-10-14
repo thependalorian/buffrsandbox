@@ -6,7 +6,8 @@
     "build": "tsc -p tsconfig.json",
     "dev": "tsx watch src/main.ts",
     "start": "node dist/main.js",
-    "test": "vitest run --exclude '**/{dist,build,.next,out,coverage,node_modules}/**'"
+    "test": "vitest run --testTimeout=60000 --hookTimeout=240000 --exclude '**/{dist,build,.next,out,coverage,node_modules}/**'",
+    "pretest": "bash ../../scripts/provision-test-db.sh"
   },
   "dependencies": {
     "@buffrsandbox/db": "0.1.0",
