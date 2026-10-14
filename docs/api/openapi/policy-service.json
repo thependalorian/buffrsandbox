@@ -1,0 +1,254 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "policy-service",
+    "version": "0.1.0",
+    "description": "Generated from apps/policy-service/src by scripts/generate-openapi.mjs."
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "policy-service_get_health",
+        "tags": [
+          "policy-service"
+        ],
+        "summary": "GET /health",
+        "x-auth": "open (health probe)",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/definitions": {
+      "get": {
+        "operationId": "policy-service_get_definitions",
+        "tags": [
+          "policy-service"
+        ],
+        "summary": "GET /definitions",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/evaluations": {
+      "post": {
+        "operationId": "policy-service_post_evaluations",
+        "tags": [
+          "policy-service"
+        ],
+        "summary": "POST /evaluations",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "policy_name": {
+                    "type": "string"
+                  },
+                  "policy_version": {
+                    "type": "string"
+                  },
+                  "decision_code": {
+                    "type": "string"
+                  },
+                  "reason_codes": {
+                    "type": "array",
+                    "items": {}
+                  },
+                  "subject_ref": {
+                    "type": "string"
+                  },
+                  "transaction_ref": {
+                    "type": "string"
+                  },
+                  "quote_id": {
+                    "type": "string"
+                  },
+                  "payment_order_id": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "currency_code": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "subject_ref"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/microlending/product-checks": {
+      "post": {
+        "operationId": "policy-service_post_microlending_product_checks",
+        "tags": [
+          "policy-service"
+        ],
+        "summary": "POST /microlending/product-checks",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/evaluations/{id}": {
+      "get": {
+        "operationId": "policy-service_get_evaluations_id",
+        "tags": [
+          "policy-service"
+        ],
+        "summary": "GET /evaluations/:id",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          }
+        }
+      }
+    }
+  }
+}

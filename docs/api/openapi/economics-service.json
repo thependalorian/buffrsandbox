@@ -1,0 +1,695 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "economics-service",
+    "version": "0.1.0",
+    "description": "Generated from apps/economics-service/src by scripts/generate-openapi.mjs."
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "economics-service_get_health",
+        "tags": [
+          "economics-service"
+        ],
+        "summary": "GET /health",
+        "x-auth": "open (health probe)",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/standards": {
+      "get": {
+        "operationId": "economics-service_get_standards",
+        "tags": [
+          "economics-service"
+        ],
+        "summary": "GET /standards",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/observations": {
+      "post": {
+        "operationId": "economics-service_post_observations",
+        "tags": [
+          "economics-service"
+        ],
+        "summary": "POST /observations",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "service_code": {
+                    "type": "string"
+                  },
+                  "observed_fee": {
+                    "type": "number"
+                  },
+                  "amount_context": {
+                    "type": "number"
+                  },
+                  "currency_code": {
+                    "type": "string"
+                  },
+                  "quote_id": {
+                    "type": "string"
+                  },
+                  "payment_order_id": {
+                    "type": "string"
+                  },
+                  "institution_code": {
+                    "type": "string"
+                  },
+                  "raise_alert": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "service_code",
+                  "observed_fee"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      },
+      "get": {
+        "operationId": "economics-service_get_observations",
+        "tags": [
+          "economics-service"
+        ],
+        "summary": "GET /observations",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/fee-checks": {
+      "post": {
+        "operationId": "economics-service_post_fee_checks",
+        "tags": [
+          "economics-service"
+        ],
+        "summary": "POST /fee-checks",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "service_code": {
+                    "type": "string"
+                  },
+                  "observed_fee": {
+                    "type": "number"
+                  },
+                  "amount_context": {
+                    "type": "number"
+                  },
+                  "currency_code": {
+                    "type": "string"
+                  },
+                  "quote_id": {
+                    "type": "string"
+                  },
+                  "persist": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "service_code",
+                  "observed_fee"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/alerts": {
+      "get": {
+        "operationId": "economics-service_get_alerts",
+        "tags": [
+          "economics-service"
+        ],
+        "summary": "GET /alerts",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/conformance-runs": {
+      "post": {
+        "operationId": "economics-service_post_conformance_runs",
+        "tags": [
+          "economics-service"
+        ],
+        "summary": "POST /conformance-runs",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "period_label": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      },
+      "get": {
+        "operationId": "economics-service_get_conformance_runs",
+        "tags": [
+          "economics-service"
+        ],
+        "summary": "GET /conformance-runs",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/capital-snapshots": {
+      "post": {
+        "operationId": "economics-service_post_capital_snapshots",
+        "tags": [
+          "economics-service"
+        ],
+        "summary": "POST /capital-snapshots",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "capital_held": {
+                    "type": "number"
+                  },
+                  "capital_required": {
+                    "type": "number"
+                  },
+                  "currency_code": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "capital_held",
+                  "capital_required"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/licence-obligations": {
+      "get": {
+        "operationId": "economics-service_get_licence_obligations",
+        "tags": [
+          "economics-service"
+        ],
+        "summary": "GET /licence-obligations",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/licence-obligations/{id}/alert-if-due": {
+      "post": {
+        "operationId": "economics-service_post_licence_obligations_id_alert_if_due",
+        "tags": [
+          "economics-service"
+        ],
+        "summary": "POST /licence-obligations/:id/alert-if-due",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          }
+        }
+      }
+    },
+    "/wallet-limit-checks": {
+      "post": {
+        "operationId": "economics-service_post_wallet_limit_checks",
+        "tags": [
+          "economics-service"
+        ],
+        "summary": "POST /wallet-limit-checks",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tier_code": {
+                    "type": "string"
+                  },
+                  "daily_volume": {
+                    "type": "number"
+                  },
+                  "balance": {
+                    "type": "number"
+                  },
+                  "wallet_id": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    }
+  }
+}

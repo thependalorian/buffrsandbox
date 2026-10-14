@@ -1,0 +1,585 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "pki-service",
+    "version": "0.1.0",
+    "description": "Generated from apps/pki-service/src by scripts/generate-openapi.mjs."
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "pki-service_get_health",
+        "tags": [
+          "pki-service"
+        ],
+        "summary": "GET /health",
+        "x-auth": "open (health probe)",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/accreditations": {
+      "post": {
+        "operationId": "pki-service_post_accreditations",
+        "tags": [
+          "pki-service"
+        ],
+        "summary": "POST /accreditations",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "applicant_name": {
+                    "type": "string"
+                  },
+                  "accreditation_class": {
+                    "type": "string"
+                  },
+                  "product_or_service_name": {
+                    "type": "string"
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "applicant_org_id": {
+                    "type": "string"
+                  },
+                  "claimed_by_applicant": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "applicant_name",
+                  "accreditation_class",
+                  "product_or_service_name",
+                  "purpose"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      },
+      "get": {
+        "operationId": "pki-service_get_accreditations",
+        "tags": [
+          "pki-service"
+        ],
+        "summary": "GET /accreditations",
+        "x-auth": "tenant middleware",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/accreditations/{id}": {
+      "get": {
+        "operationId": "pki-service_get_accreditations_id",
+        "tags": [
+          "pki-service"
+        ],
+        "summary": "GET /accreditations/:id",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          }
+        }
+      }
+    },
+    "/accreditations/{id}/certificate": {
+      "get": {
+        "operationId": "pki-service_get_accreditations_id_certificate",
+        "tags": [
+          "pki-service"
+        ],
+        "summary": "GET /accreditations/:id/certificate",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          }
+        }
+      }
+    },
+    "/accreditations/{id}/accredit": {
+      "post": {
+        "operationId": "pki-service_post_accreditations_id_accredit",
+        "tags": [
+          "pki-service"
+        ],
+        "summary": "POST /accreditations/:id/accredit",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          },
+          "409": {
+            "description": "State does not allow this action"
+          }
+        }
+      }
+    },
+    "/accreditations/{id}/suspend": {
+      "post": {
+        "operationId": "pki-service_post_accreditations_id_suspend",
+        "tags": [
+          "pki-service"
+        ],
+        "summary": "POST /accreditations/:id/suspend",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          },
+          "409": {
+            "description": "State does not allow this action"
+          }
+        }
+      }
+    },
+    "/accreditations/{id}/revoke": {
+      "post": {
+        "operationId": "pki-service_post_accreditations_id_revoke",
+        "tags": [
+          "pki-service"
+        ],
+        "summary": "POST /accreditations/:id/revoke",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  },
+                  "notice_reference": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "notice_reference"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          },
+          "409": {
+            "description": "State does not allow this action"
+          }
+        }
+      }
+    },
+    "/accreditations/{id}/unsuspend": {
+      "post": {
+        "operationId": "pki-service_post_accreditations_id_unsuspend",
+        "tags": [
+          "pki-service"
+        ],
+        "summary": "POST /accreditations/:id/unsuspend",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          },
+          "409": {
+            "description": "State does not allow this action"
+          }
+        }
+      }
+    },
+    "/accreditations/expire-due": {
+      "post": {
+        "operationId": "pki-service_post_accreditations_expire_due",
+        "tags": [
+          "pki-service"
+        ],
+        "summary": "POST /accreditations/expire-due",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/accreditations/{id}/expire": {
+      "post": {
+        "operationId": "pki-service_post_accreditations_id_expire",
+        "tags": [
+          "pki-service"
+        ],
+        "summary": "POST /accreditations/:id/expire",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          },
+          "409": {
+            "description": "State does not allow this action"
+          }
+        }
+      }
+    }
+  }
+}

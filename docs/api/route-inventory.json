@@ -1,6 +1,6 @@
 {
   "total": 400,
-  "documented": 0,
+  "documented": 400,
   "routes": [
     {
       "service": "ais-service",
@@ -9,7 +9,7 @@
       "source": "apps/ais-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ais-service",
@@ -18,7 +18,7 @@
       "source": "apps/ais-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ais-service",
@@ -27,7 +27,7 @@
       "source": "apps/ais-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ais-service",
@@ -36,7 +36,7 @@
       "source": "apps/ais-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "atm-service",
@@ -45,7 +45,7 @@
       "source": "apps/atm-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "atm-service",
@@ -54,7 +54,7 @@
       "source": "apps/atm-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "atm-service",
@@ -63,7 +63,7 @@
       "source": "apps/atm-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "atm-service",
@@ -72,7 +72,7 @@
       "source": "apps/atm-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "atm-service",
@@ -81,7 +81,7 @@
       "source": "apps/atm-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "atm-service",
@@ -90,7 +90,7 @@
       "source": "apps/atm-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "audit-service",
@@ -99,7 +99,7 @@
       "source": "apps/audit-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "audit-service",
@@ -108,7 +108,7 @@
       "source": "apps/audit-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "audit-service",
@@ -117,7 +117,7 @@
       "source": "apps/audit-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "bank-simulator-service",
@@ -126,7 +126,7 @@
       "source": "apps/bank-simulator-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "bank-simulator-service",
@@ -135,7 +135,7 @@
       "source": "apps/bank-simulator-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "bank-simulator-service",
@@ -144,7 +144,7 @@
       "source": "apps/bank-simulator-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "bank-simulator-service",
@@ -153,7 +153,7 @@
       "source": "apps/bank-simulator-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "bank-simulator-service",
@@ -162,7 +162,7 @@
       "source": "apps/bank-simulator-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "bank-simulator-service",
@@ -171,7 +171,7 @@
       "source": "apps/bank-simulator-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "bank-simulator-service",
@@ -180,7 +180,7 @@
       "source": "apps/bank-simulator-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "bank-simulator-service",
@@ -189,7 +189,7 @@
       "source": "apps/bank-simulator-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "bank-simulator-service",
@@ -198,7 +198,7 @@
       "source": "apps/bank-simulator-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "bank-simulator-service",
@@ -207,7 +207,7 @@
       "source": "apps/bank-simulator-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "bank-simulator-service",
@@ -216,7 +216,7 @@
       "source": "apps/bank-simulator-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "bank-simulator-service",
@@ -225,7 +225,7 @@
       "source": "apps/bank-simulator-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "bank-simulator-service",
@@ -234,7 +234,7 @@
       "source": "apps/bank-simulator-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "buffr-reglens-service",
@@ -243,7 +243,7 @@
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "buffr-reglens-service",
@@ -252,7 +252,7 @@
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "buffr-reglens-service",
@@ -261,7 +261,7 @@
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "buffr-reglens-service",
@@ -270,7 +270,7 @@
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "buffr-reglens-service",
@@ -279,7 +279,7 @@
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "buffr-reglens-service",
@@ -288,7 +288,7 @@
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "buffr-reglens-service",
@@ -297,7 +297,7 @@
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "buffr-reglens-service",
@@ -306,7 +306,7 @@
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "buffr-reglens-service",
@@ -315,7 +315,7 @@
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "buffr-reglens-service",
@@ -324,7 +324,7 @@
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "buffr-reglens-service",
@@ -333,7 +333,7 @@
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "buffr-reglens-service",
@@ -342,7 +342,7 @@
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "buffr-reglens-service",
@@ -351,7 +351,7 @@
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "buffr-reglens-service",
@@ -360,7 +360,7 @@
       "source": "apps/buffr-reglens-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "card-service",
@@ -369,7 +369,7 @@
       "source": "apps/card-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "card-service",
@@ -378,7 +378,7 @@
       "source": "apps/card-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "card-service",
@@ -387,7 +387,7 @@
       "source": "apps/card-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "card-service",
@@ -396,7 +396,7 @@
       "source": "apps/card-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "card-service",
@@ -405,7 +405,7 @@
       "source": "apps/card-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "card-service",
@@ -414,7 +414,7 @@
       "source": "apps/card-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "certificate-service",
@@ -423,7 +423,7 @@
       "source": "apps/certificate-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "certificate-service",
@@ -432,7 +432,7 @@
       "source": "apps/certificate-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "certificate-service",
@@ -441,7 +441,7 @@
       "source": "apps/certificate-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "certificate-service",
@@ -450,7 +450,7 @@
       "source": "apps/certificate-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "certificate-service",
@@ -459,7 +459,7 @@
       "source": "apps/certificate-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "certificate-service",
@@ -468,7 +468,7 @@
       "source": "apps/certificate-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "certificate-service",
@@ -477,7 +477,7 @@
       "source": "apps/certificate-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "certificate-service",
@@ -486,7 +486,7 @@
       "source": "apps/certificate-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "certificate-service",
@@ -495,7 +495,7 @@
       "source": "apps/certificate-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "channel-service",
@@ -504,7 +504,7 @@
       "source": "apps/channel-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "channel-service",
@@ -513,7 +513,7 @@
       "source": "apps/channel-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "channel-service",
@@ -522,7 +522,7 @@
       "source": "apps/channel-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "channel-service",
@@ -531,7 +531,7 @@
       "source": "apps/channel-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "channel-service",
@@ -540,7 +540,7 @@
       "source": "apps/channel-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "channel-service",
@@ -549,7 +549,7 @@
       "source": "apps/channel-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "channel-service",
@@ -558,7 +558,7 @@
       "source": "apps/channel-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "cof-service",
@@ -567,7 +567,7 @@
       "source": "apps/cof-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "cof-service",
@@ -576,7 +576,7 @@
       "source": "apps/cof-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "consent-manager-service",
@@ -585,7 +585,7 @@
       "source": "apps/consent-manager-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "consent-manager-service",
@@ -594,7 +594,7 @@
       "source": "apps/consent-manager-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "consent-manager-service",
@@ -603,7 +603,7 @@
       "source": "apps/consent-manager-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "consent-manager-service",
@@ -612,7 +612,7 @@
       "source": "apps/consent-manager-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "consent-manager-service",
@@ -621,7 +621,7 @@
       "source": "apps/consent-manager-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "consent-manager-service",
@@ -630,7 +630,7 @@
       "source": "apps/consent-manager-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "consent-manager-service",
@@ -639,7 +639,7 @@
       "source": "apps/consent-manager-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "consent-manager-service",
@@ -648,7 +648,7 @@
       "source": "apps/consent-manager-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "consent-manager-service",
@@ -657,7 +657,7 @@
       "source": "apps/consent-manager-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "cop-service",
@@ -666,7 +666,7 @@
       "source": "apps/cop-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "cop-service",
@@ -675,7 +675,7 @@
       "source": "apps/cop-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "digital-id-service",
@@ -684,7 +684,7 @@
       "source": "apps/digital-id-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "digital-id-service",
@@ -693,7 +693,7 @@
       "source": "apps/digital-id-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "digital-id-service",
@@ -702,7 +702,7 @@
       "source": "apps/digital-id-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "digital-id-service",
@@ -711,7 +711,7 @@
       "source": "apps/digital-id-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "digital-id-service",
@@ -720,7 +720,7 @@
       "source": "apps/digital-id-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "digital-id-service",
@@ -729,7 +729,7 @@
       "source": "apps/digital-id-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "dispute-service",
@@ -738,7 +738,7 @@
       "source": "apps/dispute-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "dispute-service",
@@ -747,7 +747,7 @@
       "source": "apps/dispute-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "dispute-service",
@@ -756,7 +756,7 @@
       "source": "apps/dispute-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "dispute-service",
@@ -765,7 +765,7 @@
       "source": "apps/dispute-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "dispute-service",
@@ -774,7 +774,7 @@
       "source": "apps/dispute-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "dispute-service",
@@ -783,7 +783,7 @@
       "source": "apps/dispute-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "distributed-ledger-sandbox-service",
@@ -792,7 +792,7 @@
       "source": "apps/distributed-ledger-sandbox-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "distributed-ledger-sandbox-service",
@@ -801,7 +801,7 @@
       "source": "apps/distributed-ledger-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "distributed-ledger-sandbox-service",
@@ -810,7 +810,7 @@
       "source": "apps/distributed-ledger-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "distributed-ledger-sandbox-service",
@@ -819,7 +819,7 @@
       "source": "apps/distributed-ledger-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "distributed-ledger-sandbox-service",
@@ -828,7 +828,7 @@
       "source": "apps/distributed-ledger-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "distributed-ledger-sandbox-service",
@@ -837,7 +837,7 @@
       "source": "apps/distributed-ledger-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "distributed-ledger-sandbox-service",
@@ -846,7 +846,7 @@
       "source": "apps/distributed-ledger-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "economics-service",
@@ -855,7 +855,7 @@
       "source": "apps/economics-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "economics-service",
@@ -864,7 +864,7 @@
       "source": "apps/economics-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "economics-service",
@@ -873,7 +873,7 @@
       "source": "apps/economics-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "economics-service",
@@ -882,7 +882,7 @@
       "source": "apps/economics-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "economics-service",
@@ -891,7 +891,7 @@
       "source": "apps/economics-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "economics-service",
@@ -900,7 +900,7 @@
       "source": "apps/economics-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "economics-service",
@@ -909,7 +909,7 @@
       "source": "apps/economics-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "economics-service",
@@ -918,7 +918,7 @@
       "source": "apps/economics-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "economics-service",
@@ -927,7 +927,7 @@
       "source": "apps/economics-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "economics-service",
@@ -936,7 +936,7 @@
       "source": "apps/economics-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "economics-service",
@@ -945,7 +945,7 @@
       "source": "apps/economics-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "economics-service",
@@ -954,7 +954,7 @@
       "source": "apps/economics-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "emoney-service",
@@ -963,7 +963,7 @@
       "source": "apps/emoney-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "emoney-service",
@@ -972,7 +972,7 @@
       "source": "apps/emoney-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "emoney-service",
@@ -981,7 +981,7 @@
       "source": "apps/emoney-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "emoney-service",
@@ -990,7 +990,7 @@
       "source": "apps/emoney-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "emoney-service",
@@ -999,7 +999,7 @@
       "source": "apps/emoney-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "emoney-service",
@@ -1008,7 +1008,7 @@
       "source": "apps/emoney-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "emoney-service",
@@ -1017,7 +1017,7 @@
       "source": "apps/emoney-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "esignature-service",
@@ -1026,7 +1026,7 @@
       "source": "apps/esignature-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "esignature-service",
@@ -1035,7 +1035,7 @@
       "source": "apps/esignature-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "esignature-service",
@@ -1044,7 +1044,7 @@
       "source": "apps/esignature-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "esignature-service",
@@ -1053,7 +1053,7 @@
       "source": "apps/esignature-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "esignature-service",
@@ -1062,7 +1062,7 @@
       "source": "apps/esignature-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "esignature-service",
@@ -1071,7 +1071,7 @@
       "source": "apps/esignature-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "esignature-service",
@@ -1080,7 +1080,7 @@
       "source": "apps/esignature-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "financial-intelligence-service",
@@ -1089,7 +1089,7 @@
       "source": "apps/financial-intelligence-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "financial-intelligence-service",
@@ -1098,7 +1098,7 @@
       "source": "apps/financial-intelligence-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "financial-intelligence-service",
@@ -1107,7 +1107,7 @@
       "source": "apps/financial-intelligence-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "financial-intelligence-service",
@@ -1116,7 +1116,7 @@
       "source": "apps/financial-intelligence-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "financial-intelligence-service",
@@ -1125,7 +1125,7 @@
       "source": "apps/financial-intelligence-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "financial-intelligence-service",
@@ -1134,7 +1134,7 @@
       "source": "apps/financial-intelligence-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "financial-intelligence-service",
@@ -1143,7 +1143,7 @@
       "source": "apps/financial-intelligence-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "financial-intelligence-service",
@@ -1152,7 +1152,7 @@
       "source": "apps/financial-intelligence-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "financial-intelligence-service",
@@ -1161,7 +1161,7 @@
       "source": "apps/financial-intelligence-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "financial-intelligence-service",
@@ -1170,7 +1170,7 @@
       "source": "apps/financial-intelligence-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "gateway",
@@ -1179,7 +1179,7 @@
       "source": "apps/gateway/src/main.ts",
       "auth": "public (documented)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "gateway",
@@ -1188,7 +1188,7 @@
       "source": "apps/gateway/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1197,7 +1197,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "session (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1206,7 +1206,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "session (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1215,7 +1215,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "public (documented)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1224,7 +1224,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "session (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1233,7 +1233,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "session (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1242,7 +1242,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "service token (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1251,7 +1251,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "session (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1260,7 +1260,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "session (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1269,7 +1269,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "session (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1278,7 +1278,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1287,7 +1287,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "session (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1296,7 +1296,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "session (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1305,7 +1305,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "session (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1314,7 +1314,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "session (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1323,7 +1323,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "session (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1332,7 +1332,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "session (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1341,7 +1341,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "session (handler)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1350,7 +1350,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "public (documented)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1359,7 +1359,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "public (documented)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1368,7 +1368,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "public (documented)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "identity-service",
@@ -1377,7 +1377,7 @@
       "source": "apps/identity-service/src/main.ts",
       "auth": "public (documented)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "infrastructure-service",
@@ -1386,7 +1386,7 @@
       "source": "apps/infrastructure-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "infrastructure-service",
@@ -1395,7 +1395,7 @@
       "source": "apps/infrastructure-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "infrastructure-service",
@@ -1404,7 +1404,7 @@
       "source": "apps/infrastructure-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "infrastructure-service",
@@ -1413,7 +1413,7 @@
       "source": "apps/infrastructure-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "infrastructure-service",
@@ -1422,7 +1422,7 @@
       "source": "apps/infrastructure-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "infrastructure-service",
@@ -1431,7 +1431,7 @@
       "source": "apps/infrastructure-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "infrastructure-service",
@@ -1440,7 +1440,7 @@
       "source": "apps/infrastructure-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "institution-service",
@@ -1449,7 +1449,7 @@
       "source": "apps/institution-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "institution-service",
@@ -1458,7 +1458,7 @@
       "source": "apps/institution-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "institution-service",
@@ -1467,7 +1467,7 @@
       "source": "apps/institution-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "institution-service",
@@ -1476,7 +1476,7 @@
       "source": "apps/institution-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ips-service",
@@ -1485,7 +1485,7 @@
       "source": "apps/ips-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ips-service",
@@ -1494,7 +1494,7 @@
       "source": "apps/ips-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ips-service",
@@ -1503,7 +1503,7 @@
       "source": "apps/ips-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ips-service",
@@ -1512,7 +1512,7 @@
       "source": "apps/ips-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ips-service",
@@ -1521,7 +1521,7 @@
       "source": "apps/ips-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "key-management-service",
@@ -1530,7 +1530,7 @@
       "source": "apps/key-management-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "key-management-service",
@@ -1539,7 +1539,7 @@
       "source": "apps/key-management-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "key-management-service",
@@ -1548,7 +1548,7 @@
       "source": "apps/key-management-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "key-management-service",
@@ -1557,7 +1557,7 @@
       "source": "apps/key-management-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "key-management-service",
@@ -1566,7 +1566,7 @@
       "source": "apps/key-management-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "key-management-service",
@@ -1575,7 +1575,7 @@
       "source": "apps/key-management-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "key-management-service",
@@ -1584,7 +1584,7 @@
       "source": "apps/key-management-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ledger-service",
@@ -1593,7 +1593,7 @@
       "source": "apps/ledger-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ledger-service",
@@ -1602,7 +1602,7 @@
       "source": "apps/ledger-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ledger-service",
@@ -1611,7 +1611,7 @@
       "source": "apps/ledger-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ledger-service",
@@ -1620,7 +1620,7 @@
       "source": "apps/ledger-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ledger-service",
@@ -1629,7 +1629,7 @@
       "source": "apps/ledger-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ledger-service",
@@ -1638,7 +1638,7 @@
       "source": "apps/ledger-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1647,7 +1647,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1656,7 +1656,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1665,7 +1665,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1674,7 +1674,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1683,7 +1683,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1692,7 +1692,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1701,7 +1701,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1710,7 +1710,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1719,7 +1719,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1728,7 +1728,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1737,7 +1737,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1746,7 +1746,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1755,7 +1755,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1764,7 +1764,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1773,7 +1773,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1782,7 +1782,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1791,7 +1791,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1800,7 +1800,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1809,7 +1809,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1818,7 +1818,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1827,7 +1827,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "marketplace-service",
@@ -1836,7 +1836,7 @@
       "source": "apps/marketplace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ml-sandbox-service",
@@ -1845,7 +1845,7 @@
       "source": "apps/ml-sandbox-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ml-sandbox-service",
@@ -1854,7 +1854,7 @@
       "source": "apps/ml-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ml-sandbox-service",
@@ -1863,7 +1863,7 @@
       "source": "apps/ml-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ml-sandbox-service",
@@ -1872,7 +1872,7 @@
       "source": "apps/ml-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ml-sandbox-service",
@@ -1881,7 +1881,7 @@
       "source": "apps/ml-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ml-sandbox-service",
@@ -1890,7 +1890,7 @@
       "source": "apps/ml-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ml-sandbox-service",
@@ -1899,7 +1899,7 @@
       "source": "apps/ml-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ml-sandbox-service",
@@ -1908,7 +1908,7 @@
       "source": "apps/ml-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "ml-sandbox-service",
@@ -1917,7 +1917,7 @@
       "source": "apps/ml-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namclear-service",
@@ -1926,7 +1926,7 @@
       "source": "apps/namclear-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namclear-service",
@@ -1935,7 +1935,7 @@
       "source": "apps/namclear-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namclear-service",
@@ -1944,7 +1944,7 @@
       "source": "apps/namclear-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namclear-service",
@@ -1953,7 +1953,7 @@
       "source": "apps/namclear-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namclear-service",
@@ -1962,7 +1962,7 @@
       "source": "apps/namclear-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namclear-service",
@@ -1971,7 +1971,7 @@
       "source": "apps/namclear-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namclear-service",
@@ -1980,7 +1980,7 @@
       "source": "apps/namclear-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namclear-service",
@@ -1989,7 +1989,7 @@
       "source": "apps/namclear-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namclear-service",
@@ -1998,7 +1998,7 @@
       "source": "apps/namclear-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namibia-qr-service",
@@ -2007,7 +2007,7 @@
       "source": "apps/namibia-qr-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namibia-qr-service",
@@ -2016,7 +2016,7 @@
       "source": "apps/namibia-qr-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namibia-qr-service",
@@ -2025,7 +2025,7 @@
       "source": "apps/namibia-qr-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namibia-qr-service",
@@ -2034,7 +2034,7 @@
       "source": "apps/namibia-qr-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namibia-qr-service",
@@ -2043,7 +2043,7 @@
       "source": "apps/namibia-qr-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namibia-qr-service",
@@ -2052,7 +2052,7 @@
       "source": "apps/namibia-qr-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namibia-qr-service",
@@ -2061,7 +2061,7 @@
       "source": "apps/namibia-qr-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namibia-qr-service",
@@ -2070,7 +2070,7 @@
       "source": "apps/namibia-qr-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "namibia-qr-service",
@@ -2079,7 +2079,7 @@
       "source": "apps/namibia-qr-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "niss-service",
@@ -2088,7 +2088,7 @@
       "source": "apps/niss-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "niss-service",
@@ -2097,7 +2097,7 @@
       "source": "apps/niss-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "niss-service",
@@ -2106,7 +2106,7 @@
       "source": "apps/niss-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "niss-service",
@@ -2115,7 +2115,7 @@
       "source": "apps/niss-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "niss-service",
@@ -2124,7 +2124,7 @@
       "source": "apps/niss-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "niss-service",
@@ -2133,7 +2133,7 @@
       "source": "apps/niss-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "niss-service",
@@ -2142,7 +2142,7 @@
       "source": "apps/niss-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "niss-service",
@@ -2151,7 +2151,7 @@
       "source": "apps/niss-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "niss-service",
@@ -2160,7 +2160,7 @@
       "source": "apps/niss-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "niss-service",
@@ -2169,7 +2169,7 @@
       "source": "apps/niss-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "niss-service",
@@ -2178,7 +2178,7 @@
       "source": "apps/niss-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "niss-service",
@@ -2187,7 +2187,7 @@
       "source": "apps/niss-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "niss-service",
@@ -2196,7 +2196,7 @@
       "source": "apps/niss-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "notification-service",
@@ -2205,7 +2205,7 @@
       "source": "apps/notification-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "notification-service",
@@ -2214,7 +2214,7 @@
       "source": "apps/notification-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "notification-service",
@@ -2223,7 +2223,7 @@
       "source": "apps/notification-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "notification-service",
@@ -2232,7 +2232,7 @@
       "source": "apps/notification-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "nps-roadmap-service",
@@ -2241,7 +2241,7 @@
       "source": "apps/nps-roadmap-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "nps-roadmap-service",
@@ -2250,7 +2250,7 @@
       "source": "apps/nps-roadmap-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "nps-roadmap-service",
@@ -2259,7 +2259,7 @@
       "source": "apps/nps-roadmap-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "nps-roadmap-service",
@@ -2268,7 +2268,7 @@
       "source": "apps/nps-roadmap-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "nps-roadmap-service",
@@ -2277,7 +2277,7 @@
       "source": "apps/nps-roadmap-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "nps-roadmap-service",
@@ -2286,7 +2286,7 @@
       "source": "apps/nps-roadmap-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "nps-roadmap-service",
@@ -2295,7 +2295,7 @@
       "source": "apps/nps-roadmap-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "nps-roadmap-service",
@@ -2304,7 +2304,7 @@
       "source": "apps/nps-roadmap-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "observation-deck-service",
@@ -2313,7 +2313,7 @@
       "source": "apps/observation-deck-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "observation-deck-service",
@@ -2322,7 +2322,7 @@
       "source": "apps/observation-deck-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "observation-deck-service",
@@ -2331,7 +2331,7 @@
       "source": "apps/observation-deck-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "observation-deck-service",
@@ -2340,7 +2340,7 @@
       "source": "apps/observation-deck-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "observation-deck-service",
@@ -2349,7 +2349,7 @@
       "source": "apps/observation-deck-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "observation-deck-service",
@@ -2358,7 +2358,7 @@
       "source": "apps/observation-deck-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "observation-deck-service",
@@ -2367,7 +2367,7 @@
       "source": "apps/observation-deck-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "open-banking-service",
@@ -2376,7 +2376,7 @@
       "source": "apps/open-banking-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "open-banking-service",
@@ -2385,7 +2385,7 @@
       "source": "apps/open-banking-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "open-banking-service",
@@ -2394,7 +2394,7 @@
       "source": "apps/open-banking-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "open-banking-service",
@@ -2403,7 +2403,7 @@
       "source": "apps/open-banking-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "open-banking-service",
@@ -2412,7 +2412,7 @@
       "source": "apps/open-banking-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "open-banking-service",
@@ -2421,7 +2421,7 @@
       "source": "apps/open-banking-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "open-banking-service",
@@ -2430,7 +2430,7 @@
       "source": "apps/open-banking-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "open-banking-service",
@@ -2439,7 +2439,7 @@
       "source": "apps/open-banking-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pis-service",
@@ -2448,7 +2448,7 @@
       "source": "apps/pis-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pis-service",
@@ -2457,7 +2457,7 @@
       "source": "apps/pis-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pis-service",
@@ -2466,7 +2466,7 @@
       "source": "apps/pis-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pis-service",
@@ -2475,7 +2475,7 @@
       "source": "apps/pis-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pis-service",
@@ -2484,7 +2484,7 @@
       "source": "apps/pis-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pis-service",
@@ -2493,7 +2493,7 @@
       "source": "apps/pis-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pki-service",
@@ -2502,7 +2502,7 @@
       "source": "apps/pki-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pki-service",
@@ -2511,7 +2511,7 @@
       "source": "apps/pki-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pki-service",
@@ -2520,7 +2520,7 @@
       "source": "apps/pki-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pki-service",
@@ -2529,7 +2529,7 @@
       "source": "apps/pki-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pki-service",
@@ -2538,7 +2538,7 @@
       "source": "apps/pki-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pki-service",
@@ -2547,7 +2547,7 @@
       "source": "apps/pki-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pki-service",
@@ -2556,7 +2556,7 @@
       "source": "apps/pki-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pki-service",
@@ -2565,7 +2565,7 @@
       "source": "apps/pki-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pki-service",
@@ -2574,7 +2574,7 @@
       "source": "apps/pki-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pki-service",
@@ -2583,7 +2583,7 @@
       "source": "apps/pki-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "pki-service",
@@ -2592,7 +2592,7 @@
       "source": "apps/pki-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "policy-service",
@@ -2601,7 +2601,7 @@
       "source": "apps/policy-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "policy-service",
@@ -2610,7 +2610,7 @@
       "source": "apps/policy-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "policy-service",
@@ -2619,7 +2619,7 @@
       "source": "apps/policy-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "policy-service",
@@ -2628,7 +2628,7 @@
       "source": "apps/policy-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "policy-service",
@@ -2637,7 +2637,7 @@
       "source": "apps/policy-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2646,7 +2646,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2655,7 +2655,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2664,7 +2664,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2673,7 +2673,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2682,7 +2682,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2691,7 +2691,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2700,7 +2700,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2709,7 +2709,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2718,7 +2718,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2727,7 +2727,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2736,7 +2736,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2745,7 +2745,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2754,7 +2754,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2763,7 +2763,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2772,7 +2772,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2781,7 +2781,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2790,7 +2790,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2799,7 +2799,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2808,7 +2808,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2817,7 +2817,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2826,7 +2826,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2835,7 +2835,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2844,7 +2844,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2853,7 +2853,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2862,7 +2862,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2871,7 +2871,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2880,7 +2880,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2889,7 +2889,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulator-workflow-service",
@@ -2898,7 +2898,7 @@
       "source": "apps/regulator-workflow-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulatory-status-service",
@@ -2907,7 +2907,7 @@
       "source": "apps/regulatory-status-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulatory-status-service",
@@ -2916,7 +2916,7 @@
       "source": "apps/regulatory-status-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulatory-status-service",
@@ -2925,7 +2925,7 @@
       "source": "apps/regulatory-status-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulatory-status-service",
@@ -2934,7 +2934,7 @@
       "source": "apps/regulatory-status-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "regulatory-status-service",
@@ -2943,7 +2943,7 @@
       "source": "apps/regulatory-status-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "risk-service",
@@ -2952,7 +2952,7 @@
       "source": "apps/risk-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "risk-service",
@@ -2961,7 +2961,7 @@
       "source": "apps/risk-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "risk-service",
@@ -2970,7 +2970,7 @@
       "source": "apps/risk-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "risk-service",
@@ -2979,7 +2979,7 @@
       "source": "apps/risk-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "risk-service",
@@ -2988,7 +2988,7 @@
       "source": "apps/risk-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "risk-service",
@@ -2997,7 +2997,7 @@
       "source": "apps/risk-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "risk-service",
@@ -3006,7 +3006,7 @@
       "source": "apps/risk-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sadc-rtgs-service",
@@ -3015,7 +3015,7 @@
       "source": "apps/sadc-rtgs-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sadc-rtgs-service",
@@ -3024,7 +3024,7 @@
       "source": "apps/sadc-rtgs-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sadc-rtgs-service",
@@ -3033,7 +3033,7 @@
       "source": "apps/sadc-rtgs-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sadc-rtgs-service",
@@ -3042,7 +3042,7 @@
       "source": "apps/sadc-rtgs-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3051,7 +3051,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3060,7 +3060,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3069,7 +3069,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3078,7 +3078,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3087,7 +3087,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3096,7 +3096,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3105,7 +3105,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3114,7 +3114,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3123,7 +3123,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3132,7 +3132,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3141,7 +3141,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3150,7 +3150,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3159,7 +3159,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3168,7 +3168,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3177,7 +3177,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3186,7 +3186,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3195,7 +3195,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3204,7 +3204,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3213,7 +3213,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3222,7 +3222,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3231,7 +3231,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3240,7 +3240,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3249,7 +3249,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3258,7 +3258,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3267,7 +3267,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3276,7 +3276,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3285,7 +3285,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3294,7 +3294,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3303,7 +3303,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3312,7 +3312,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3321,7 +3321,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3330,7 +3330,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3339,7 +3339,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3348,7 +3348,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3357,7 +3357,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3366,7 +3366,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3375,7 +3375,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "sandbox-lifecycle-service",
@@ -3384,7 +3384,7 @@
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "synthetic-data-service",
@@ -3393,7 +3393,7 @@
       "source": "apps/synthetic-data-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "synthetic-data-service",
@@ -3402,7 +3402,7 @@
       "source": "apps/synthetic-data-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "synthetic-data-service",
@@ -3411,7 +3411,7 @@
       "source": "apps/synthetic-data-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "synthetic-data-service",
@@ -3420,7 +3420,7 @@
       "source": "apps/synthetic-data-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "synthetic-data-service",
@@ -3429,7 +3429,7 @@
       "source": "apps/synthetic-data-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "tokenisation-sandbox-service",
@@ -3438,7 +3438,7 @@
       "source": "apps/tokenisation-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "tokenisation-sandbox-service",
@@ -3447,7 +3447,7 @@
       "source": "apps/tokenisation-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "tokenisation-sandbox-service",
@@ -3456,7 +3456,7 @@
       "source": "apps/tokenisation-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "tokenisation-sandbox-service",
@@ -3465,7 +3465,7 @@
       "source": "apps/tokenisation-sandbox-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "tokenisation-sandbox-service",
@@ -3474,7 +3474,7 @@
       "source": "apps/tokenisation-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "tokenisation-sandbox-service",
@@ -3483,7 +3483,7 @@
       "source": "apps/tokenisation-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "tokenisation-sandbox-service",
@@ -3492,7 +3492,7 @@
       "source": "apps/tokenisation-sandbox-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "workspace-service",
@@ -3501,7 +3501,7 @@
       "source": "apps/workspace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "workspace-service",
@@ -3510,7 +3510,7 @@
       "source": "apps/workspace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "workspace-service",
@@ -3519,7 +3519,7 @@
       "source": "apps/workspace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "workspace-service",
@@ -3528,7 +3528,7 @@
       "source": "apps/workspace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "workspace-service",
@@ -3537,7 +3537,7 @@
       "source": "apps/workspace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "workspace-service",
@@ -3546,7 +3546,7 @@
       "source": "apps/workspace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "workspace-service",
@@ -3555,7 +3555,7 @@
       "source": "apps/workspace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "workspace-service",
@@ -3564,7 +3564,7 @@
       "source": "apps/workspace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "workspace-service",
@@ -3573,7 +3573,7 @@
       "source": "apps/workspace-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "workspace-service",
@@ -3582,7 +3582,7 @@
       "source": "apps/workspace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "workspace-service",
@@ -3591,7 +3591,7 @@
       "source": "apps/workspace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     },
     {
       "service": "workspace-service",
@@ -3600,7 +3600,7 @@
       "source": "apps/workspace-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
-      "documented": false
+      "documented": true
     }
   ]
 }

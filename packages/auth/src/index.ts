@@ -1,5 +1,6 @@
 import { headerTrustAllowed } from "./boot-guard.js";
 import { MFA_REQUIRED_ROLES, stepUpViolation } from "./mfa.js";
+import { applyErrorStatus } from "./error-status.js";
 import { isServiceCall } from "./service-token.js";
 export * from "./boot-guard.js";
 
@@ -160,10 +161,13 @@ export function createTenantMiddleware() {
       path?: string;
     },
     res: {
+      statusCode?: number;
       status: (code: number) => { json: (body: unknown) => void };
+      json?: (body: unknown) => unknown;
     },
     next: (err?: unknown) => void,
   ) => {
+    applyErrorStatus(res);
     const auth = String(req.headers["authorization"] || "");
     const orgHdr = String(req.headers["x-org-id"] || "");
     // Health stays open for compose probes
@@ -292,6 +296,7 @@ export function roleViolation(
 }
 export * from "./service-token.js";
 export * from "./service-fetch.js";
+export * from "./error-status.js";
 export * from "./safe-fetch.js";
 export * from "./mfa.js";
 

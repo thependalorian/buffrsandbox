@@ -224,7 +224,7 @@ describe('MFA enforcement for privileged roles (G-017)', () => {
     const stepUp = ['sandbox-lifecycle-service', 'POST', `/exit-certificates/${NIL}/issue`] as const;
     const hitl = ['buffr-reglens-service', 'POST', `/findings/${NIL}/hitl`] as const;
     const fresh = await call(stepUp[0], stepUp[1], stepUp[2], { token: admin.token });
-    expect(fresh.status).toBe(201);
+    expect(fresh.status).toBe(404);
     expect(fresh.json.error).toBe('certificate_not_found');
     await ageMfa(admin);
     for (const [svc, method, path] of [stepUp, hitl]) {
@@ -262,7 +262,7 @@ describe('MFA enforcement for privileged roles (G-017)', () => {
   it('an applicant may still submit or withdraw their own application', async () => {
     for (const status of ['SUBMITTED', 'WITHDRAWN']) {
       const r = await call('sandbox-lifecycle-service', 'POST', `/applications/${NIL}/transition`, { token: innovator.token, body: { status } });
-      expect(r.status).toBe(201);
+      expect(r.status).toBe(404);
       expect(r.json.error).toBe('application_not_found');
     }
   });
