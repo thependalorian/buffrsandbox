@@ -1,6 +1,6 @@
 {
- "tables": 260,
- "migrations": 94,
+ "tables": 261,
+ "migrations": 95,
  "exceptions": [
   {
    "code": "machine_decisions:policy_evaluations",
@@ -309,6 +309,15 @@
    }
   },
   {
+   "code": "missing_status_log:consent_requests",
+   "label": "Frozen by M3-1: its log now belongs to consent_records; the table is dropped in M5",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "FROZEN_PENDING_DROP",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
    "code": "missing_status_log:fmi_penalty_notices",
    "label": "No code changes status after insert. Add a log before any transition is built",
    "metadata": {
@@ -500,6 +509,15 @@
   {
    "code": "ref:cof_audit_logs.consent_id",
    "label": "The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "CROSS_SERVICE_REFERENCE",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "ref:consent_records.oauth_client_id",
+   "label": "Cross-service: oauth clients are owned by open-banking-service",
    "metadata": {
     "owner": "Database owner",
     "category": "CROSS_SERVICE_REFERENCE",
@@ -4505,7 +4523,7 @@
      "default": null
     },
     {
-     "name": "consent_request_id",
+     "name": "consent_id",
      "type": "character varying(36)",
      "nullable": false,
      "default": null
@@ -4536,23 +4554,186 @@
     },
     {
      "name": "idx_consent_data_shares_request",
-     "def": "CREATE INDEX idx_consent_data_shares_request ON public.consent_data_shares USING btree (consent_request_id, shared_at DESC)"
+     "def": "CREATE INDEX idx_consent_data_shares_request ON public.consent_data_shares USING btree (consent_id, shared_at DESC)"
     },
     {
      "name": "idx_consent_data_shares_request_org",
-     "def": "CREATE INDEX idx_consent_data_shares_request_org ON public.consent_data_shares USING btree (org_id, consent_request_id, shared_at DESC)"
+     "def": "CREATE INDEX idx_consent_data_shares_request_org ON public.consent_data_shares USING btree (org_id, consent_id, shared_at DESC)"
     }
    ],
    "constraints": [
     {
-     "name": "consent_data_shares_consent_request_id_fkey",
+     "name": "consent_data_shares_consent_id_fkey",
      "type": "f",
-     "def": "FOREIGN KEY (consent_request_id) REFERENCES consent_requests(id)"
+     "def": "FOREIGN KEY (consent_id) REFERENCES consent_records(id)"
     },
     {
      "name": "consent_data_shares_pkey",
      "type": "p",
      "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "consent_records",
+   "columns": [
+    {
+     "name": "id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "character varying(36)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "consent_type_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "subject_ref",
+     "type": "character varying(255)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "user_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "grantee_org_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "oauth_client_id",
+     "type": "character varying(36)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "institution_code",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "scope_code",
+     "type": "character varying(64)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "scopes",
+     "type": "jsonb",
+     "nullable": false,
+     "default": "'[]'::jsonb"
+    },
+    {
+     "name": "purpose",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "requested_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "authorized_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "decided_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "decided_reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "metadata",
+     "type": "jsonb",
+     "nullable": false,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "consent_records_pkey",
+     "def": "CREATE UNIQUE INDEX consent_records_pkey ON public.consent_records USING btree (id)"
+    },
+    {
+     "name": "idx_consent_records_status",
+     "def": "CREATE INDEX idx_consent_records_status ON public.consent_records USING btree (org_id, consent_type_code, status) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "consent_records_grantee_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (grantee_org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "consent_records_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "consent_records_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "name": "consent_records_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -4688,7 +4869,7 @@
      "default": null
     },
     {
-     "name": "request_id",
+     "name": "consent_id",
      "type": "character varying(36)",
      "nullable": false,
      "default": null
@@ -4731,19 +4912,19 @@
     },
     {
      "name": "idx_consent_status_log_request",
-     "def": "CREATE INDEX idx_consent_status_log_request ON public.consent_status_log USING btree (request_id, changed_at DESC)"
+     "def": "CREATE INDEX idx_consent_status_log_request ON public.consent_status_log USING btree (consent_id, changed_at DESC)"
     }
    ],
    "constraints": [
     {
+     "name": "consent_status_log_consent_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (consent_id) REFERENCES consent_records(id)"
+    },
+    {
      "name": "consent_status_log_pkey",
      "type": "p",
      "def": "PRIMARY KEY (status_log_id)"
-    },
-    {
-     "name": "consent_status_log_request_id_fkey",
-     "type": "f",
-     "def": "FOREIGN KEY (request_id) REFERENCES consent_requests(id)"
     }
    ]
   },
@@ -15554,7 +15735,7 @@
     {
      "name": "oauth_access_tokens_consent_id_fkey",
      "type": "f",
-     "def": "FOREIGN KEY (consent_id) REFERENCES open_banking_consents(id)"
+     "def": "FOREIGN KEY (consent_id) REFERENCES consent_records(id)"
     },
     {
      "name": "oauth_access_tokens_oauth_client_id_fkey",
@@ -15657,7 +15838,7 @@
     {
      "name": "oauth_authorization_codes_consent_id_fkey",
      "type": "f",
-     "def": "FOREIGN KEY (consent_id) REFERENCES open_banking_consents(id)"
+     "def": "FOREIGN KEY (consent_id) REFERENCES consent_records(id)"
     },
     {
      "name": "oauth_authorization_codes_oauth_client_id_fkey",

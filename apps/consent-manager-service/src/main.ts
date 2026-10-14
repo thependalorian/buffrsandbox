@@ -15,7 +15,8 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * (identity document, verification result, tax certificate, land record)
  * so a subject can grant a relying-party org access, revoke it, and every
  * actual data share under that grant is recorded.
- * Owns: consent_requests, consent_status_log, consent_data_shares (0070).
+ * Owns: consent_records rows of type DATA_SHARE, consent_status_log, consent_data_shares (0070, merged into consent_records by 0108).
+ * Canonical capability name: consent-service (docs/migrations/M3-1-consent-merge.md); the directory is renamed in M6.
  */
 const SERVICE_NAME = 'consent-manager-service';
 const UPSTREAM_AUDIT = process.env.UPSTREAM_AUDIT || 'http://127.0.0.1:3012';
@@ -59,7 +60,7 @@ async function writeStatusLog(
 ) {
   await getPool().query(
     `INSERT INTO consent_status_log
-       (status_log_id, org_id, request_id, old_status, new_status, reason)
+       (status_log_id, org_id, consent_id, old_status, new_status, reason)
      VALUES ($1, $2, $3, $4, $5, $6)`,
     [randomUUID(), orgId, requestId, oldStatus, newStatus, reason],
   );
@@ -92,9 +93,9 @@ class AppController {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const id = randomUUID();
     await getPool().query(
-      `INSERT INTO consent_requests
-         (id, org_id, subject_ref, grantee_org_id, scope_code, purpose, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'REQUESTED')`,
+      `INSERT INTO consent_records
+         (id, org_id, consent_type_code, subject_ref, grantee_org_id, scope_code, purpose, status, requested_at)
+       VALUES ($1, $2, 'DATA_SHARE', $3, $4, $5, $6, 'REQUESTED', now())`,
       [id, org, body.subject_ref, body.grantee_org_id, body.scope_code, body.purpose],
     );
     await writeStatusLog(org, id, null, 'REQUESTED', 'consent_requested');
@@ -107,8 +108,8 @@ class AppController {
     const { rows } = await getPool().query(
       `SELECT id, subject_ref, grantee_org_id, scope_code, purpose, status,
               requested_at, decided_at, expires_at, created_at
-       FROM consent_requests
-       WHERE org_id = $1 AND deleted_at IS NULL
+       FROM consent_records
+       WHERE org_id = $1 AND consent_type_code = 'DATA_SHARE' AND deleted_at IS NULL
        ORDER BY created_at DESC`,
       [org],
     );
@@ -119,7 +120,7 @@ class AppController {
   async get(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const { rows } = await getPool().query(
-      `SELECT * FROM consent_requests WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      `SELECT * FROM consent_records WHERE id = $1 AND org_id = $2 AND consent_type_code = 'DATA_SHARE' AND deleted_at IS NULL`,
       [id, org],
     );
     if (rows.length === 0) return { error: 'consent_not_found' };
@@ -134,7 +135,7 @@ class AppController {
   ) {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const current = await getPool().query(
-      `SELECT status, scope_code FROM consent_requests WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      `SELECT status, scope_code FROM consent_records WHERE id = $1 AND org_id = $2 AND consent_type_code = 'DATA_SHARE' AND deleted_at IS NULL`,
       [id, org],
     );
     if (current.rowCount === 0) return { error: 'consent_not_found' };
@@ -179,7 +180,7 @@ class AppController {
 
     const expiresAt = new Date(Date.now() + NINETY_DAYS_MS).toISOString();
     await getPool().query(
-      `UPDATE consent_requests
+      `UPDATE consent_records
        SET status = 'GRANTED', decided_at = now(), expires_at = $1, updated_at = now()
        WHERE id = $2`,
       [expiresAt, id],
@@ -202,7 +203,7 @@ class AppController {
     if (!body?.reason) return { error: 'reason_required' };
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const current = await getPool().query(
-      `SELECT status FROM consent_requests WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      `SELECT status FROM consent_records WHERE id = $1 AND org_id = $2 AND consent_type_code = 'DATA_SHARE' AND deleted_at IS NULL`,
       [id, org],
     );
     if (current.rowCount === 0) return { error: 'consent_not_found' };
@@ -210,7 +211,7 @@ class AppController {
       return { error: 'invalid_transition', current_status: current.rows[0].status, expected: 'REQUESTED' };
     }
     await getPool().query(
-      `UPDATE consent_requests
+      `UPDATE consent_records
        SET status = 'DENIED', decided_at = now(), decided_reason = $1, updated_at = now()
        WHERE id = $2`,
       [body.reason, id],
@@ -229,7 +230,7 @@ class AppController {
     if (!body?.reason) return { error: 'reason_required' };
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const current = await getPool().query(
-      `SELECT status FROM consent_requests WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      `SELECT status FROM consent_records WHERE id = $1 AND org_id = $2 AND consent_type_code = 'DATA_SHARE' AND deleted_at IS NULL`,
       [id, org],
     );
     if (current.rowCount === 0) return { error: 'consent_not_found' };
@@ -237,7 +238,7 @@ class AppController {
       return { error: 'invalid_transition', current_status: current.rows[0].status, expected: 'GRANTED' };
     }
     await getPool().query(
-      `UPDATE consent_requests SET status = 'REVOKED', updated_at = now() WHERE id = $1`,
+      `UPDATE consent_records SET status = 'REVOKED', updated_at = now() WHERE id = $1`,
       [id],
     );
     await writeStatusLog(org, id, 'GRANTED', 'REVOKED', body.reason);
@@ -259,7 +260,7 @@ class AppController {
     }
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const current = await getPool().query(
-      `SELECT status, expires_at, scope_code FROM consent_requests WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      `SELECT status, expires_at, scope_code FROM consent_records WHERE id = $1 AND org_id = $2 AND consent_type_code = 'DATA_SHARE' AND deleted_at IS NULL`,
       [id, org],
     );
     if (current.rowCount === 0) return { error: 'consent_not_found' };
@@ -307,7 +308,7 @@ class AppController {
 
     const shareId = randomUUID();
     await getPool().query(
-      `INSERT INTO consent_data_shares (id, org_id, consent_request_id, shared_resource_type, shared_resource_ref)
+      `INSERT INTO consent_data_shares (id, org_id, consent_id, shared_resource_type, shared_resource_ref)
        VALUES ($1, $2, $3, $4, $5)`,
       [shareId, org, id, body.shared_resource_type, resolvedRef],
     );
@@ -324,7 +325,7 @@ class AppController {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const { rows } = await getPool().query(
       `SELECT id, shared_resource_type, shared_resource_ref, shared_at
-       FROM consent_data_shares WHERE consent_request_id = $1 AND org_id = $2
+       FROM consent_data_shares WHERE consent_id = $1 AND org_id = $2
        ORDER BY shared_at DESC`,
       [id, org],
     );
@@ -341,7 +342,7 @@ async function bootstrap() {
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(3048, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3048, '0.0.0.0');
   console.log('consent-manager-service listening on 3048');
 }
 bootstrap();

@@ -99,4 +99,5 @@ export const MIGRATION_FILES = [
   "0105_conformance_exceptions_target.sql",
   "0106_log_table_grants.sql",
   "0107_table_comments_existing.sql",
+  "0108_consent_records_compatibility.sql",
 ] as const;

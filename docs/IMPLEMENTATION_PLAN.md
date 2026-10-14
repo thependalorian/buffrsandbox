@@ -26,4 +26,4 @@ The active phase plan. A phase starts when its entry gate is met and ends when i
 
 Rules: Phases 1 to 3 gate everything after them. NPRS and NSA porting (G-023) and layout moves wait for sign-off. No feature work starts on a table the target schema redesigns until its migration phase has run.
 
-Next: assign the permanent Database owner (G-001) to confirm the pack; then M3 (renames and merges, behind the services that use them), M4 (UUID keys), M5 (retire). Service work on the new tables (Phase 7) needs API contracts and fixtures first.
+M3 (renames and merges) is authorised under DEC-19 and runs one capability at a time: consent, RegLens, rail participants, synthetic parties, access grants, then the identity-service workspace read path; each ends with all gates green and its own commit. Next after M3: assign the permanent Database owner (G-001) to confirm the pack; then M3 (renames and merges, behind the services that use them), M4 (UUID keys), M5 (retire). Service work on the new tables (Phase 7) needs API contracts and fixtures first.

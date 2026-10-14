@@ -14,7 +14,7 @@ A requirement is done only when a test, scan, query or probe proves it. "Looks g
 
 | Command | What it proves |
 |---|---|
-| `npm run test` (`turbo run test`) | Unit and integration tests in every workspace; `pretest` provisions the database (`scripts/provision-test-db.sh`) and applies pending migrations. Floor: the passing count only grows (149 on 2026-10-14 across 9 workspaces, 0 skipped) |
+| `npm run test` (`turbo run test`) | Unit and integration tests in every workspace; `pretest` provisions the database (`scripts/provision-test-db.sh`) and applies pending migrations. Floor: the passing count only grows (156 on 2026-10-14 across 10 workspaces, 0 skipped) |
 | `npm run ci:static` | Static gates (see SECURITY.md section 4) |
 | `npm run sweep:routes` | Starts 44 services, sends every non-health route a no-credentials and a forged-role request, expects refusal |
 | `bash scripts/service-auth-smoke.sh` | Gateway, identity-service and audit-service refusal and token checks (48 of 48) |

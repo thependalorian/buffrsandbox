@@ -11,10 +11,10 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const explicit = {
   break_glass_grant: { target: "access_grants", action: "merge", why: "Break-glass is an access grant with grant_type_code BREAK_GLASS", phase: "M3", decision: "D-01" },
   break_glass_grant_status_log: { target: "access_grant_status_log", action: "merge", why: "Companion of access_grants", phase: "M3" },
-  consent_requests: { target: "consent_records", action: "merge", why: "Same kind of thing as open_banking_consents; consent_type_code DATA_SHARE", phase: "M3", decision: "D-01" },
-  open_banking_consents: { target: "consent_records", action: "merge", why: "Same kind of thing as consent_requests; consent_type_code OPEN_BANKING", phase: "M3", decision: "D-01" },
-  consent_status_log: { target: "consent_status_log", action: "merge", why: "Surviving consent log; request_id becomes consent_id", phase: "M3" },
-  open_banking_consent_status_log: { target: "consent_status_log", action: "merge", why: "Merged into the one consent log", phase: "M3" },
+  consent_requests: { target: "consent_records", action: "merge", why: "Same kind of thing as open_banking_consents; consent_type_code DATA_SHARE. Done in 0108 (M3-1): rows copied, service writes the target, frozen, view consent_requests_compat; dropped in M5", phase: "M3 done; M5 drop", decision: "D-01" },
+  open_banking_consents: { target: "consent_records", action: "merge", why: "Same kind of thing as consent_requests; consent_type_code OPEN_BANKING. Done in 0108 (M3-1): rows copied, service writes the target, frozen, view open_banking_consents_compat; dropped in M5", phase: "M3 done; M5 drop", decision: "D-01" },
+  consent_status_log: { target: "consent_status_log", action: "merge", why: "Surviving consent log; request_id became consent_id in 0108 (M3-1)", phase: "M3 done" },
+  open_banking_consent_status_log: { target: "consent_status_log", action: "merge", why: "Merged into the one consent log in 0108 (M3-1); frozen, dropped in M5", phase: "M3 done; M5 drop" },
   namclear_participants: { target: "rail_participants", action: "merge", why: "Rail participants are one kind of thing with rail_code NAMCLEAR", phase: "M3", decision: "D-09" },
   niss_participants: { target: "rail_participants", action: "merge", why: "rail_code NISS (role_code kept)", phase: "M3", decision: "D-09" },
   ips_participants: { target: "rail_participants", action: "merge", why: "rail_code IPS", phase: "M3", decision: "D-09" },
@@ -185,6 +185,7 @@ export const allowedActions = ["keep", "rename", "split", "merge", "deprecate", 
 
 // Stateful tables without a status log companion, each registered in docs/schema-conformance-exceptions.md.
 export const logExempt = {
+  consent_requests: "consent_status_log (frozen by M3-1; log moved to consent_records)",
   fmi_penalty_notices: "none (NO_TRANSITIONS, registered; log added with the first transition)",
   namqr_payloads: "none (NO_TRANSITIONS, registered)",
   vendor_scorecards: "none (NO_TRANSITIONS, registered)",

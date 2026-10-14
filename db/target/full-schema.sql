@@ -3800,7 +3800,7 @@ ALTER TABLE channel_session_status_log ADD CONSTRAINT channel_session_status_log
 ALTER TABLE channel_session_steps ADD CONSTRAINT channel_session_steps_session_id_fkey FOREIGN KEY (session_id) REFERENCES channel_sessions (id);
 ALTER TABLE committee_meeting_status_log ADD CONSTRAINT committee_meeting_status_log_meeting_id_fkey FOREIGN KEY (meeting_id) REFERENCES committee_meetings (id);
 ALTER TABLE committee_meeting_status_log ADD CONSTRAINT fk_committee_meeting_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
-ALTER TABLE consent_data_shares ADD CONSTRAINT consent_data_shares_consent_request_id_fkey FOREIGN KEY (consent_id) REFERENCES consent_records (id);
+ALTER TABLE consent_data_shares ADD CONSTRAINT consent_data_shares_consent_id_fkey FOREIGN KEY (consent_id) REFERENCES consent_records (id);
 ALTER TABLE corporate_challenge_status_log ADD CONSTRAINT corporate_challenge_status_log_challenge_id_fkey FOREIGN KEY (challenge_id) REFERENCES corporate_challenges (id);
 ALTER TABLE corporate_challenge_status_log ADD CONSTRAINT fk_corporate_challenge_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
 ALTER TABLE csp_accreditation_status_log ADD CONSTRAINT csp_accreditation_status_log_accreditation_id_fkey FOREIGN KEY (accreditation_id) REFERENCES csp_accreditations (id);

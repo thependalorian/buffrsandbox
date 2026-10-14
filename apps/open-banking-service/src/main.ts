@@ -19,7 +19,7 @@ import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
- * Owns: oauth_clients, open_banking_consents, oauth_* (PAR/codes/tokens).
+ * Owns: oauth_clients, consent_records rows of type OPEN_BANKING (merged by 0108), oauth_* (PAR/codes/tokens).
  * Unbundled 2026-08-28: AIS / PIS / CoF live in ais-service, pis-service,
  * ais-service / pis-service / cof-service / cop-service — those call GET /introspect
  * here instead of reading oauth tables.
@@ -167,7 +167,7 @@ class AppController {
     const tokenRow = await pool.query(
       `SELECT t.consent_id, t.scope, t.oauth_client_id, t.expires_at, c.institution_code, c.org_id, c.status AS consent_status
        FROM oauth_access_tokens t
-       JOIN open_banking_consents c ON c.id = t.consent_id
+       JOIN consent_records c ON c.id = t.consent_id
        WHERE t.access_token = $1 AND t.revoked_at IS NULL AND t.expires_at > now()`,
       [accessToken],
     );
@@ -343,9 +343,9 @@ class AppController {
 
     const consentId = randomUUID();
     await pool.query(
-      `INSERT INTO open_banking_consents
-         (id, org_id, oauth_client_id, institution_code, scopes, status, metadata)
-       VALUES ($1, $2, $3, $4, $5, 'AWAITING_AUTHORIZATION', $6)`,
+      `INSERT INTO consent_records
+         (id, org_id, consent_type_code, oauth_client_id, institution_code, scopes, status, metadata, requested_at)
+       VALUES ($1, $2, 'OPEN_BANKING', $3, $4, $5, 'AWAITING_AUTHORIZATION', $6, now())`,
       [
         consentId,
         PLATFORM_OPERATOR_ORG_ID,
@@ -374,7 +374,7 @@ class AppController {
   ) {
     const pool = getPool();
     const consent = await pool.query(
-      `SELECT id, oauth_client_id, institution_code, metadata, status, scopes FROM open_banking_consents WHERE id = $1`,
+      `SELECT id, oauth_client_id, institution_code, metadata, status, scopes FROM consent_records WHERE id = $1 AND consent_type_code = 'OPEN_BANKING'`,
       [id],
     );
     if (consent.rowCount === 0) {
@@ -457,13 +457,13 @@ class AppController {
     const nextMeta = diginamEvidence ? { ...prevMeta, diginam_evidence: diginamEvidence } : prevMeta;
 
     await pool.query(
-      `UPDATE open_banking_consents
+      `UPDATE consent_records
        SET status = 'AUTHORIZED', authorized_at = now(), updated_at = now(), metadata = $2
        WHERE id = $1`,
       [id, JSON.stringify(nextMeta)],
     );
     await pool.query(
-      `INSERT INTO open_banking_consent_status_log (status_log_id, org_id, consent_id, old_status, new_status, reason)
+      `INSERT INTO consent_status_log (status_log_id, org_id, consent_id, old_status, new_status, reason)
        VALUES ($1, $2, $3, 'AWAITING_AUTHORIZATION', 'AUTHORIZED', 'sandbox_authorize')`,
       [randomUUID(), PLATFORM_OPERATOR_ORG_ID, id],
     );
@@ -521,7 +521,7 @@ class AppController {
     }
     await pool.query(`UPDATE oauth_authorization_codes SET consumed_at = now() WHERE id = $1`, [row.id]);
 
-    const consent = await pool.query(`SELECT scopes FROM open_banking_consents WHERE id = $1`, [
+    const consent = await pool.query(`SELECT scopes FROM consent_records WHERE id = $1`, [
       row.consent_id,
     ]);
     const scopesRaw = consent.rows[0]?.scopes;
@@ -563,7 +563,7 @@ async function bootstrap() {
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(3004, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3004, '0.0.0.0');
   console.log('open-banking-service listening on 3004 (consent/oauth only)');
 }
 bootstrap();

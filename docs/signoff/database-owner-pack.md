@@ -189,4 +189,4 @@ Answer Approve, Approve with change (state it) or Reject.
 
 Also decide D-09 (rail participants), D-10 (synthetic parties), D-11 (principals by type) and D-05 (UUID keys as a separate gated phase M4).
 
-Signed: Delegated sign-off under DEC-17 (George Nekwaya authorises the executing agent as Database owner for M1 and M2 only)   Date: 2026-10-14   Recorded in G-024 evidence. A named permanent Database owner is still to be assigned (G-001); D-05 (UUID keys, M4), D-09, D-10 and D-11 remain DEFERRED to that owner.
+Signed: Delegated sign-off under DEC-17 and, for M3, DEC-19 (2026-10-14) (George Nekwaya authorises the executing agent as Database owner for M1 and M2 only)   Date: 2026-10-14   Recorded in G-024 evidence. A named permanent Database owner is still to be assigned (G-001); D-05 (UUID keys, M4), D-09, D-10 and D-11 remain DEFERRED to that owner.

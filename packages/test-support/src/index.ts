@@ -16,7 +16,16 @@ export { waitForService };
  */
 export const NIL = '00000000-0000-4000-8000-000000000000';
 /** A service to start. Without a port, a free one is chosen when the stack starts. */
-export type ServiceSpec = { name: string; port?: number };
+export type ServiceSpec = {
+  name: string;
+  port?: number;
+  /**
+   * Start this service with SANDBOX_ALLOW_HEADER_TRUST=true. Only for flows that cannot carry a
+   * session (OAuth redirects, service-to-service calls without credentials). Never used for the
+   * services whose isolation a test is proving.
+   */
+  headerTrust?: boolean;
+};
 export type Res = { status: number; json: any };
 type Pool = ReturnType<typeof getPool>;
 
@@ -72,6 +81,7 @@ export class Stack {
     const env: Record<string, string | undefined> = { ...process.env, ...this.resolvedEnv(), PORT: String(this.port(spec.name)) };
     delete env.SANDBOX_ALLOW_HEADER_TRUST;
     delete env.NODE_ENV;
+    if (spec.headerTrust) env.SANDBOX_ALLOW_HEADER_TRUST = 'true';
     const child = spawn('npx', ['tsx', 'src/main.ts'], { cwd: join(this.root, 'apps', spec.name), env: env as NodeJS.ProcessEnv, stdio: 'ignore' });
     this.children.set(spec.name, child);
   }

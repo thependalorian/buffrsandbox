@@ -239,7 +239,7 @@ async function bootstrap() {
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(3040, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3040, '0.0.0.0');
   console.log('regulatory-status-service listening on 3040');
 }
 bootstrap();
