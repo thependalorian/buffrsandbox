@@ -149,8 +149,8 @@ class AppController {
         ],
       );
       await pool.query(
-        `UPDATE ledger_accounts SET balance_available = $1, updated_at = now() WHERE id = $2`,
-        [after, p.accountId],
+        `UPDATE ledger_accounts SET balance_available = $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
+        [after, p.accountId, org],
       );
     }
 

@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module, Query } from '@nestjs/common';
@@ -96,8 +96,8 @@ async function ensureLiquidity(
     if (drawn > 0) {
       await client.query(
         `UPDATE niss_settlement_accounts
-         SET balance = balance + $1, updated_at = now() WHERE id = $2`,
-        [drawn.toFixed(2), acct.rows[0].id],
+         SET balance = balance + $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
+        [drawn.toFixed(2), acct.rows[0].id, orgId],
       );
       return { ok: true, drawn };
     }
@@ -287,8 +287,8 @@ class AppController {
       await client.query(
         `UPDATE niss_settlements
          SET status = $1, settled_at = CASE WHEN $1 = 'SETTLED' THEN now() ELSE NULL END
-         WHERE id = $2`,
-        [result.status, settlementId],
+         WHERE id = $2 AND org_id = $3`,
+        [result.status, settlementId, org],
       );
       await logSettlementStatus(client, org, settlementId, 'QUEUED', result.status, result.detail || 'applied');
       await client.query('COMMIT');
@@ -327,7 +327,7 @@ class AppController {
 
     if (body.cross_border) {
       try {
-        const r = await fetch(`${UPSTREAM_SADC}/payments`, {
+        const r = await serviceFetch(`${UPSTREAM_SADC}/payments`, {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-org-id': org },
           body: JSON.stringify(body),
@@ -369,8 +369,8 @@ class AppController {
       await client.query(
         `UPDATE niss_settlements
          SET status = $1, settled_at = CASE WHEN $1 = 'SETTLED' THEN now() ELSE NULL END
-         WHERE id = $2`,
-        [result.status, settlementId],
+         WHERE id = $2 AND org_id = $3`,
+        [result.status, settlementId, org],
       );
       await logSettlementStatus(client, org, settlementId, 'QUEUED', result.status, result.detail || 'rtgs');
       await client.query('COMMIT');
@@ -464,8 +464,8 @@ class AppController {
         );
         await client.query(
           `UPDATE niss_settlement_accounts
-           SET balance = balance + $1, updated_at = now() WHERE id = $2`,
-          [amount.toFixed(2), acct.rows[0].id],
+           SET balance = balance + $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
+          [amount.toFixed(2), acct.rows[0].id, org],
         );
         await client.query('COMMIT');
         return { id, status: 'DRAWN', amount };

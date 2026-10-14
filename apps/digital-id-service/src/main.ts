@@ -1,4 +1,5 @@
-import { corsOptions, enforceBootGuard, serviceAuthHeaders } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch } from '@buffrsandbox/auth';
+import { recordAuditEvent } from '@buffrsandbox/audit';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
@@ -18,7 +19,6 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * Owns: id_verification_requests, id_verification_status_log (0069).
  */
 const SERVICE_NAME = 'digital-id-service';
-const UPSTREAM_AUDIT = process.env.UPSTREAM_AUDIT || 'http://127.0.0.1:3012';
 const DOCUMENT_TYPES = ['NAMIBIAN_E_ID', 'NAMIBIAN_ID_BOOK', 'PASSPORT', 'VOTER_CARD'];
 const VERIFICATION_METHODS = ['DOCUMENT', 'BIOMETRIC', 'OTP'];
 const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
@@ -34,20 +34,7 @@ function syntheticOutcome(documentNumberHash: string): 'VERIFIED' | 'REJECTED' {
 }
 
 async function logAuditEvent(orgId: string, resourceId: string, payload: Record<string, unknown>) {
-  try {
-    await fetch(`${UPSTREAM_AUDIT}/events`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-org-id': orgId, ...serviceAuthHeaders() },
-      body: JSON.stringify({
-        event_type: 'ID_VERIFICATION_STATUS_CHANGE',
-        resource_type: 'id_verification_request',
-        resource_id: resourceId,
-        payload,
-      }),
-    });
-  } catch {
-    // audit-service optional during rollout
-  }
+  await recordAuditEvent({ orgId, eventType: 'ID_VERIFICATION_STATUS_CHANGE', resourceType: 'id_verification_request', resourceId, payload });
 }
 
 async function writeStatusLog(
@@ -100,6 +87,7 @@ class AppController {
     const outcome = syntheticOutcome(documentNumberHash);
     const expiresAt = new Date(Date.now() + ONE_YEAR_MS).toISOString();
 
+    await logAuditEvent(org, id, { old_status: 'SUBMITTED', new_status: outcome });
     await getPool().query(
       `INSERT INTO id_verification_requests
          (id, org_id, applicant_ref, full_name, document_type, document_number_hash, method,
@@ -121,7 +109,6 @@ class AppController {
     );
     await writeStatusLog(org, id, null, 'SUBMITTED', 'application_submitted');
     await writeStatusLog(org, id, 'SUBMITTED', outcome, 'synthetic_verification');
-    await logAuditEvent(org, id, { old_status: 'SUBMITTED', new_status: outcome });
     return { id, status: outcome, expires_at: outcome === 'VERIFIED' ? expiresAt : null };
   }
 
@@ -196,12 +183,12 @@ class AppController {
     if (current.rows[0].status !== 'VERIFIED') {
       return { error: 'invalid_transition', current_status: current.rows[0].status, expected: 'VERIFIED' };
     }
+    await logAuditEvent(org, id, { old_status: 'VERIFIED', new_status: 'REVOKED', reason: body.reason });
     await getPool().query(
-      `UPDATE id_verification_requests SET status = 'REVOKED', updated_at = now() WHERE id = $1`,
-      [id],
+      `UPDATE id_verification_requests SET status = 'REVOKED', updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     await writeStatusLog(org, id, 'VERIFIED', 'REVOKED', body.reason);
-    await logAuditEvent(org, id, { old_status: 'VERIFIED', new_status: 'REVOKED', reason: body.reason });
     return { id, status: 'REVOKED' };
   }
 }

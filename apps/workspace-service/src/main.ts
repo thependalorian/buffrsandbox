@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard, isServiceCall } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, isServiceCall, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module, UnauthorizedException } from '@nestjs/common';
@@ -131,7 +131,7 @@ const DIGITAL_ID_REQUIRED = process.env.DIGITAL_ID_REQUIRED === '1';
 
 async function notify(orgId: string, template: string, to: string, payload: Record<string, unknown>) {
   try {
-    await fetch(`${UPSTREAM_NOTIFICATIONS}/send`, {
+    await serviceFetch(`${UPSTREAM_NOTIFICATIONS}/send`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-org-id': orgId },
       body: JSON.stringify({ channel: 'EMAIL', template, to, payload }),
@@ -202,7 +202,7 @@ class AppController {
         };
       }
       try {
-        const r = await fetch(`${UPSTREAM_DIGITAL_ID}/verifications/${body.id_verification_id}/check`, {
+        const r = await serviceFetch(`${UPSTREAM_DIGITAL_ID}/verifications/${body.id_verification_id}/check`, {
           headers: { 'x-org-id': org, 'x-requester-ref': 'workspace-provision' },
         });
         const data = (await r.json()) as { status?: string; error?: string };
@@ -265,9 +265,9 @@ class AppController {
   }
 
   @Get(':id')
-  async get(@Param('id') id: string) {
+  async get(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
-    const { rows } = await pool.query(`SELECT * FROM workspaces WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const { rows } = await pool.query(`SELECT * FROM workspaces WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, (orgId || PLATFORM_OPERATOR_ORG_ID)]);
     if (rows.length === 0) {
       return { error: 'workspace_not_found' };
     }
@@ -279,12 +279,12 @@ class AppController {
    *  every sandbox service; a workspace's own UI/session-keepalive is expected to
    *  call this, same as the pattern deferred in docs/open-questions.md U141. */
   @Post(':id/touch')
-  async touch(@Param('id') id: string) {
+  async touch(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
     const { rowCount } = await pool.query(
       `UPDATE workspaces SET last_active_at = now(), idle_warned_at = NULL
-       WHERE id = $1 AND deleted_at IS NULL AND status = 'READY'`,
-      [id],
+       WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL AND status = 'READY'`,
+      [id, (orgId || PLATFORM_OPERATOR_ORG_ID)],
     );
     if (!rowCount) {
       return { error: 'workspace_not_found_or_not_ready' };
@@ -296,9 +296,9 @@ class AppController {
    *  the participant wrote is gone. Usage records stay, because they are immutable. Recorded in the
    *  status log with the reason. */
   @Post(':id/reset')
-  async reset(@Param('id') id: string, @Body() body: { reason?: string }, @Headers('x-user-id') userId?: string) {
+  async reset(@Param('id') id: string, @Body() body: { reason?: string }, @Headers('x-user-id') userId?: string, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
-    const cur = await pool.query(`SELECT org_id, status, container_id FROM workspaces WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const cur = await pool.query(`SELECT org_id, status, container_id FROM workspaces WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, (orgId || PLATFORM_OPERATOR_ORG_ID)]);
     if (cur.rowCount === 0) {
       return { error: 'workspace_not_found' };
     }
@@ -328,8 +328,8 @@ class AppController {
     );
     if (rebuilt) {
       await pool.query(
-        `UPDATE workspaces SET container_id = $2, host_port = $3, endpoint_url = $4, last_active_at = now(), updated_at = now() WHERE id = $1`,
-        [id, containerId, hostPort, `http://localhost:${hostPort}`],
+        `UPDATE workspaces SET container_id = $2, host_port = $3, endpoint_url = $4, last_active_at = now(), updated_at = now() WHERE id = $1 AND org_id = $5`,
+        [id, containerId, hostPort, `http://localhost:${hostPort}`, w.org_id],
       );
     }
     return { id, reset: true, environment_rebuilt: rebuilt, compute_error: computeError };
@@ -338,9 +338,9 @@ class AppController {
   /** Usage metering. Records one immutable usage row. A record which would take the metric
    *  past its limit is refused and records nothing. Warns at the configured percent. */
   @Post(':id/usage')
-  async recordUsage(@Param('id') id: string, @Body() body: { metric_code: string; quantity: number; note?: string }) {
+  async recordUsage(@Param('id') id: string, @Body() body: { metric_code: string; quantity: number; note?: string }, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
-    const ws = await pool.query(`SELECT org_id FROM workspaces WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const ws = await pool.query(`SELECT org_id FROM workspaces WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, (orgId || PLATFORM_OPERATOR_ORG_ID)]);
     if (ws.rowCount === 0) {
       return { error: 'workspace_not_found' };
     }
@@ -351,7 +351,7 @@ class AppController {
     if (typeof body.quantity !== 'number' || !(body.quantity > 0)) {
       return { error: 'quantity_must_be_positive' };
     }
-    const used = await this.usedInWindow(pool, id, metric);
+    const used = await this.usedInWindow(pool, id, metric, ws.rows[0].org_id);
     if (wouldExceed(used, body.quantity, metric)) {
       return { error: 'quota_exceeded', metric_code: metric.code, used, limit: metric.limit, unit: metric.unit };
     }
@@ -365,9 +365,9 @@ class AppController {
 
   /** Usage against every configured limit, so a participant sees a warning before a limit bites. */
   @Get(':id/usage')
-  async usage(@Param('id') id: string) {
+  async usage(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
-    const ws = await pool.query(`SELECT 1 FROM workspaces WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const ws = await pool.query(`SELECT 1 FROM workspaces WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, (orgId || PLATFORM_OPERATOR_ORG_ID)]);
     if (ws.rowCount === 0) {
       return { error: 'workspace_not_found' };
     }
@@ -375,7 +375,7 @@ class AppController {
     const metrics = [];
     for (const row of rows) {
       const m = metricFromRow(row);
-      const used = await this.usedInWindow(pool, id, m);
+      const used = await this.usedInWindow(pool, id, m, orgId || PLATFORM_OPERATOR_ORG_ID);
       metrics.push({ metric_code: m.code, used, limit: Number.isFinite(m.limit) ? m.limit : null, unit: m.unit, period: m.period, state: quotaState(used, m) });
     }
     return { workspace_id: id, metrics };
@@ -386,10 +386,10 @@ class AppController {
     return rows.length ? metricFromRow(rows[0]) : null;
   }
 
-  private async usedInWindow(pool: ReturnType<typeof getPool>, id: string, metric: ReturnType<typeof metricFromRow>): Promise<number> {
+  private async usedInWindow(pool: ReturnType<typeof getPool>, id: string, metric: ReturnType<typeof metricFromRow>, org: string): Promise<number> {
     const { rows } = await pool.query(
-      `SELECT COALESCE(SUM(quantity), 0) AS used FROM workspace_usage_event WHERE workspace_id = $1 AND metric_code = $2 AND recorded_at >= $3`,
-      [id, metric.code, windowStart(new Date(), metric)],
+      `SELECT COALESCE(SUM(quantity), 0) AS used FROM workspace_usage_event WHERE workspace_id = $1 AND org_id = $4 AND metric_code = $2 AND recorded_at >= $3`,
+      [id, metric.code, windowStart(new Date(), metric), org],
     );
     return Number(rows[0].used);
   }
@@ -431,7 +431,7 @@ class AppController {
         // for "this session was stopped"; a pause failure must not block that.
       }
     }
-    await pool.query(`UPDATE workspaces SET status = 'SUSPENDED', updated_at = now() WHERE id = $1`, [id]);
+    await pool.query(`UPDATE workspaces SET status = 'SUSPENDED', updated_at = now() WHERE id = $1 AND org_id = $2`, [id, orgId]);
     return { id, status: 'SUSPENDED', note: 'Emergency stop — audit-logged with actor and role, real session paused' };
   }
 
@@ -441,7 +441,10 @@ class AppController {
    *  invoked periodically by an external scheduler (no in-process cron exists in
    *  this stack) — see docs/open-questions.md M90/M91. */
   @Post('sweep-idle')
-  async sweepIdle() {
+  async sweepIdle(@Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    if (!isServiceCall(headers) && !requirePlatformAdmin(headers['x-member-role'])) {
+      throw new UnauthorizedException({ error: 'scheduler_or_platform_admin_required' });
+    }
     const pool = getPool();
     const toWarn = await pool.query(
       `SELECT id, org_id, application_id, idle_timeout_minutes FROM workspaces
@@ -449,7 +452,7 @@ class AppController {
          AND now() - last_active_at > (idle_timeout_minutes * 0.8) * interval '1 minute'`,
     );
     for (const w of toWarn.rows) {
-      await pool.query(`UPDATE workspaces SET idle_warned_at = now() WHERE id = $1`, [w.id]);
+      await pool.query(`UPDATE workspaces SET idle_warned_at = now() WHERE id = $1 AND org_id = $2`, [w.id, w.org_id]);
       await notify(w.org_id, 'workspace_idle_warning', w.application_id || w.id, {
         workspace_id: w.id,
         idle_timeout_minutes: w.idle_timeout_minutes,
@@ -467,7 +470,7 @@ class AppController {
          VALUES ($1, $2, $3, 'READY', 'ABANDONED', 'idle_timeout')`,
         [randomUUID(), w.org_id, w.id],
       );
-      await pool.query(`UPDATE workspaces SET status = 'ABANDONED', updated_at = now() WHERE id = $1`, [w.id]);
+      await pool.query(`UPDATE workspaces SET status = 'ABANDONED', updated_at = now() WHERE id = $1 AND org_id = $2`, [w.id, w.org_id]);
       await notify(w.org_id, 'workspace_abandoned', w.application_id || w.id, { workspace_id: w.id });
     }
 
@@ -475,9 +478,9 @@ class AppController {
   }
 
   @Post(':id/transition')
-  async transition(@Param('id') id: string, @Body() body: { status: string; reason?: string }) {
+  async transition(@Param('id') id: string, @Body() body: { status: string; reason?: string }, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
-    const current = await pool.query(`SELECT org_id, status FROM workspaces WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const current = await pool.query(`SELECT org_id, status FROM workspaces WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, callerOrg || PLATFORM_OPERATOR_ORG_ID]);
     if (current.rowCount === 0) {
       return { error: 'workspace_not_found' };
     }
@@ -493,7 +496,7 @@ class AppController {
     );
     // Data destroyed, not archived, on termination — clear the endpoint so it can't be reused.
     if (body.status === 'DESTROYED') {
-      const current2 = await pool.query(`SELECT container_id FROM workspaces WHERE id = $1`, [id]);
+      const current2 = await pool.query(`SELECT container_id FROM workspaces WHERE id = $1 AND org_id = $2`, [id, orgId]);
       const containerId = current2.rows[0]?.container_id as string | null;
       if (containerId) {
         try {
@@ -503,13 +506,13 @@ class AppController {
         }
       }
       await pool.query(
-        `UPDATE workspaces SET status = $1, endpoint_url = NULL, container_id = NULL, host_port = NULL, updated_at = now() WHERE id = $2`,
-        [body.status, id],
+        `UPDATE workspaces SET status = $1, endpoint_url = NULL, container_id = NULL, host_port = NULL, updated_at = now() WHERE id = $2 AND org_id = $3`,
+        [body.status, id, orgId],
       );
     } else if (body.status === 'SUSPENDED' || body.status === 'ABANDONED') {
       // Pause the real container (docker stop, not remove) so a later READY
       // resume is a cheap restart on the same container/port, not a re-provision.
-      const current2 = await pool.query(`SELECT container_id FROM workspaces WHERE id = $1`, [id]);
+      const current2 = await pool.query(`SELECT container_id FROM workspaces WHERE id = $1 AND org_id = $2`, [id, orgId]);
       const containerId = current2.rows[0]?.container_id as string | null;
       if (containerId) {
         try {
@@ -518,9 +521,9 @@ class AppController {
           // Best-effort — pause failure must not block the status transition itself.
         }
       }
-      await pool.query(`UPDATE workspaces SET status = $1, updated_at = now() WHERE id = $2`, [body.status, id]);
+      await pool.query(`UPDATE workspaces SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [body.status, id, orgId]);
     } else if (body.status === 'READY' && (fromStatus === 'SUSPENDED' || fromStatus === 'ABANDONED')) {
-      const current2 = await pool.query(`SELECT container_id FROM workspaces WHERE id = $1`, [id]);
+      const current2 = await pool.query(`SELECT container_id FROM workspaces WHERE id = $1 AND org_id = $2`, [id, orgId]);
       const containerId = current2.rows[0]?.container_id as string | null;
       if (containerId) {
         try {
@@ -531,9 +534,9 @@ class AppController {
           // a future provision cycle addresses that (not exercised by this pass).
         }
       }
-      await pool.query(`UPDATE workspaces SET status = $1, updated_at = now() WHERE id = $2`, [body.status, id]);
+      await pool.query(`UPDATE workspaces SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [body.status, id, orgId]);
     } else {
-      await pool.query(`UPDATE workspaces SET status = $1, updated_at = now() WHERE id = $2`, [body.status, id]);
+      await pool.query(`UPDATE workspaces SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [body.status, id, orgId]);
     }
     return { id, status: body.status };
   }

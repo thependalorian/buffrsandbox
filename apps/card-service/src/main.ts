@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
@@ -114,8 +114,8 @@ class AppController {
     await logStatus(org, id, null, 'RECEIVED', 'authorization_received');
 
     await pool.query(
-      `UPDATE card_authorizations SET status = 'CLASSIFIED', updated_at = now() WHERE id = $1`,
-      [id],
+      `UPDATE card_authorizations SET status = 'CLASSIFIED', updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     await logStatus(org, id, 'RECEIVED', 'CLASSIFIED', `jurisdiction_${jurisdiction}`);
 
@@ -124,8 +124,8 @@ class AppController {
       await pool.query(
         `UPDATE card_authorizations
          SET status = 'DECLINED', decline_reason_code = 'POLICY_ROUTE', updated_at = now()
-         WHERE id = $1`,
-        [id],
+         WHERE id = $1 AND org_id = $2`,
+        [id, org],
       );
       await logStatus(org, id, 'CLASSIFIED', 'DECLINED', 'POLICY_ROUTE');
       return {
@@ -141,7 +141,7 @@ class AppController {
     let challenge = presentment === 'CNP' && (body.risk_score ?? 0.35) >= 0.5;
     if (presentment === 'CNP') {
       try {
-        const rr = await fetch(`${UPSTREAM_RISK}/alerts`, {
+        const rr = await serviceFetch(`${UPSTREAM_RISK}/alerts`, {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-org-id': org },
           body: JSON.stringify({
@@ -161,8 +161,8 @@ class AppController {
               `UPDATE card_authorizations
                SET status = 'DECLINED', decline_reason_code = 'RISK_BLOCK',
                    risk_alert_id = $2, updated_at = now()
-               WHERE id = $1`,
-              [id, riskAlertId],
+               WHERE id = $1 AND org_id = $3`,
+              [id, riskAlertId, org],
             );
             await logStatus(org, id, 'CLASSIFIED', 'DECLINED', 'RISK_BLOCK');
             return {
@@ -183,7 +183,7 @@ class AppController {
 
     let policyEvaluationId: string | null = null;
     try {
-      const pr = await fetch(`${UPSTREAM_POLICY}/evaluations`, {
+      const pr = await serviceFetch(`${UPSTREAM_POLICY}/evaluations`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-org-id': org },
         body: JSON.stringify({
@@ -201,8 +201,8 @@ class AppController {
             `UPDATE card_authorizations
              SET status = 'DECLINED', decline_reason_code = 'POLICY_UNAVAILABLE',
                  updated_at = now()
-             WHERE id = $1`,
-            [id],
+             WHERE id = $1 AND org_id = $2`,
+            [id, org],
           );
           await logStatus(org, id, 'CLASSIFIED', 'DECLINED', 'POLICY_FAIL_CLOSED');
           return {
@@ -222,8 +222,8 @@ class AppController {
             `UPDATE card_authorizations
              SET status = 'DECLINED', decline_reason_code = 'LIMITS',
                  policy_evaluation_id = $2, updated_at = now()
-             WHERE id = $1`,
-            [id, policyEvaluationId],
+             WHERE id = $1 AND org_id = $3`,
+            [id, policyEvaluationId, org],
           );
           await logStatus(org, id, 'CLASSIFIED', 'DECLINED', 'LIMITS');
           return {
@@ -243,8 +243,8 @@ class AppController {
           `UPDATE card_authorizations
            SET status = 'DECLINED', decline_reason_code = 'POLICY_UNAVAILABLE',
                updated_at = now()
-           WHERE id = $1`,
-          [id],
+           WHERE id = $1 AND org_id = $2`,
+          [id, org],
         );
         await logStatus(org, id, 'CLASSIFIED', 'DECLINED', 'POLICY_FAIL_CLOSED');
         return {
@@ -263,8 +263,8 @@ class AppController {
         `UPDATE card_authorizations
          SET status = 'CHALLENGED', challenge_required = true,
              risk_alert_id = $2, policy_evaluation_id = $3, updated_at = now()
-         WHERE id = $1`,
-        [id, riskAlertId, policyEvaluationId],
+         WHERE id = $1 AND org_id = $4`,
+        [id, riskAlertId, policyEvaluationId, org],
       );
       await logStatus(org, id, 'CLASSIFIED', 'CHALLENGED', 'cnp_or_policy_step_up');
       return {
@@ -282,8 +282,8 @@ class AppController {
     await pool.query(
       `UPDATE card_authorizations
        SET status = 'APPROVED', risk_alert_id = $2, policy_evaluation_id = $3, updated_at = now()
-       WHERE id = $1`,
-      [id, riskAlertId, policyEvaluationId],
+       WHERE id = $1 AND org_id = $4`,
+      [id, riskAlertId, policyEvaluationId, org],
     );
     await logStatus(org, id, 'CLASSIFIED', 'APPROVED', 'authorized');
     return {
@@ -318,15 +318,15 @@ class AppController {
       await pool.query(
         `UPDATE card_authorizations
          SET status = 'DECLINED', decline_reason_code = 'RISK_BLOCK', updated_at = now()
-         WHERE id = $1`,
-        [id],
+         WHERE id = $1 AND org_id = $2`,
+        [id, org],
       );
       await logStatus(org, id, 'CHALLENGED', 'DECLINED', 'challenge_failed');
       return { id, status: 'DECLINED', decline_reason_code: 'RISK_BLOCK' };
     }
     await pool.query(
-      `UPDATE card_authorizations SET status = 'APPROVED', updated_at = now() WHERE id = $1`,
-      [id],
+      `UPDATE card_authorizations SET status = 'APPROVED', updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     await logStatus(org, id, 'CHALLENGED', 'APPROVED', 'challenge_passed');
     return { id, status: 'APPROVED' };
@@ -345,8 +345,8 @@ class AppController {
       return { error: 'invalid_transition', current_status: rows[0].status, expected: 'APPROVED' };
     }
     await pool.query(
-      `UPDATE card_authorizations SET status = 'CAPTURED', updated_at = now() WHERE id = $1`,
-      [id],
+      `UPDATE card_authorizations SET status = 'CAPTURED', updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     await logStatus(org, id, 'APPROVED', 'CAPTURED', 'capture');
     return { id, status: 'CAPTURED', note: 'Sandbox capture stub — not scheme clearing' };
@@ -366,8 +366,8 @@ class AppController {
       return { error: 'invalid_transition', current_status: from };
     }
     await pool.query(
-      `UPDATE card_authorizations SET status = 'REVERSED', updated_at = now() WHERE id = $1`,
-      [id],
+      `UPDATE card_authorizations SET status = 'REVERSED', updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     await logStatus(org, id, from, 'REVERSED', 'reverse');
     return { id, status: 'REVERSED' };

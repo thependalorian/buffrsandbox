@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Query, Headers, Module, Res } from '@nestjs/common';
@@ -29,7 +29,7 @@ const UPSTREAM_NOTIFICATIONS = process.env.UPSTREAM_NOTIFICATIONS || 'http://127
  *  review. Best-effort: a notification failure must never block the bank response. */
 async function notifyFaultFired(orgId: string, institution: string, accountId: string, scenarioCode: string) {
   try {
-    await fetch(`${UPSTREAM_NOTIFICATIONS}/send`, {
+    await serviceFetch(`${UPSTREAM_NOTIFICATIONS}/send`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-org-id': orgId },
       body: JSON.stringify({
@@ -626,8 +626,8 @@ export class AppController {
         [randomUUID(), org, txnId],
       );
       const refreshed = await client.query(
-        `SELECT balance FROM bank_accounts WHERE id = $1`,
-        [body.account_id],
+        `SELECT balance FROM bank_accounts WHERE id = $1 AND org_id = $2`,
+        [body.account_id, org],
       );
       const responseBody = {
         payment_ref: paymentRef,

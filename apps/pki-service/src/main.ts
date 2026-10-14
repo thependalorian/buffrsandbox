@@ -1,7 +1,8 @@
-import { corsOptions, enforceBootGuard, serviceAuthHeaders } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch } from '@buffrsandbox/auth';
+import { recordAuditEvent } from '@buffrsandbox/audit';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Headers, Module, ForbiddenException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
@@ -15,25 +16,11 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * GET /accreditations and GET /accreditations/:id are not org-scoped.
  */
 const SERVICE_NAME = 'pki-service';
-const UPSTREAM_AUDIT = process.env.UPSTREAM_AUDIT || 'http://127.0.0.1:3012';
 const ACCREDITATION_CLASSES = ['PRODUCT', 'SERVICE', 'PROVIDER', 'RENDERER'];
 const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
 
 async function logAuditEvent(orgId: string, resourceId: string, payload: Record<string, unknown>) {
-  try {
-    await fetch(`${UPSTREAM_AUDIT}/events`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-org-id': orgId, ...serviceAuthHeaders() },
-      body: JSON.stringify({
-        event_type: 'CSP_ACCREDITATION_STATUS_CHANGE',
-        resource_type: 'csp_accreditation',
-        resource_id: resourceId,
-        payload,
-      }),
-    });
-  } catch {
-    // audit-service optional during rollout
-  }
+  await recordAuditEvent({ orgId, eventType: 'CSP_ACCREDITATION_STATUS_CHANGE', resourceType: 'csp_accreditation', resourceId, payload });
 }
 
 async function writeStatusLog(
@@ -49,6 +36,18 @@ async function writeStatusLog(
      VALUES ($1, $2, $3, $4, $5, $6)`,
     [randomUUID(), orgId, accreditationId, oldStatus, newStatus, reason],
   );
+}
+
+/** Accreditation decisions belong to CRAN (ETA 2019 s.41-46): a human caller in a CRAN supervisor org, never a service call. */
+async function requireCran(orgId: string, headers: Record<string, string | undefined>) {
+  if (!headers['x-user-id'] || headers['x-auth-trust-mode'] === 'service') {
+    throw new ForbiddenException('accreditation_decision_requires_named_user');
+  }
+  const { rowCount } = await getPool().query(
+    `SELECT 1 FROM organizations WHERE org_id = $1 AND metadata->>'regulator_code' = 'CRAN' AND deleted_at IS NULL`,
+    [orgId],
+  );
+  if (!rowCount) throw new ForbiddenException('accreditation_decision_requires_cran');
 }
 
 @Controller()
@@ -153,8 +152,9 @@ class AppController {
   }
 
   @Post('accreditations/:id/accredit')
-  async accredit(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+  async accredit(@Param('id') id: string, @Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | undefined> = {}) {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    await requireCran(org, headers);
     const current = await getPool().query(
       `SELECT status FROM csp_accreditations WHERE id = $1 AND deleted_at IS NULL`,
       [id],
@@ -165,6 +165,11 @@ class AppController {
     }
     const certificateNumber = `CRAN-${id.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
     const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    await logAuditEvent(org, id, {
+      old_status: 'PENDING',
+      new_status: 'ACCREDITED',
+      certificate_number: certificateNumber,
+    });
     await getPool().query(
       `UPDATE csp_accreditations
        SET status = 'ACCREDITED', certificate_number = $1, issued_at = now(),
@@ -173,11 +178,6 @@ class AppController {
       [certificateNumber, expiresAt, id],
     );
     await writeStatusLog(org, id, 'PENDING', 'ACCREDITED', 'accredited');
-    await logAuditEvent(org, id, {
-      old_status: 'PENDING',
-      new_status: 'ACCREDITED',
-      certificate_number: certificateNumber,
-    });
     return { id, status: 'ACCREDITED', certificate_number: certificateNumber, expires_at: expiresAt };
   }
 
@@ -186,9 +186,11 @@ class AppController {
     @Param('id') id: string,
     @Body() body: { reason: string },
     @Headers('x-org-id') orgId?: string,
+    @Headers() headers: Record<string, string | undefined> = {},
   ) {
     if (!body?.reason) return { error: 'reason_required' };
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    await requireCran(org, headers);
     const current = await getPool().query(
       `SELECT status FROM csp_accreditations WHERE id = $1 AND deleted_at IS NULL`,
       [id],
@@ -198,6 +200,7 @@ class AppController {
       return { error: 'invalid_transition', current_status: current.rows[0].status, expected: 'ACCREDITED' };
     }
     const suspendedUntil = new Date(Date.now() + NINETY_DAYS_MS).toISOString();
+    await logAuditEvent(org, id, { old_status: 'ACCREDITED', new_status: 'SUSPENDED_90_DAY', reason: body.reason });
     await getPool().query(
       `UPDATE csp_accreditations
        SET status = 'SUSPENDED_90_DAY', suspended_until = $1, updated_at = now()
@@ -205,7 +208,6 @@ class AppController {
       [suspendedUntil, id],
     );
     await writeStatusLog(org, id, 'ACCREDITED', 'SUSPENDED_90_DAY', body.reason);
-    await logAuditEvent(org, id, { old_status: 'ACCREDITED', new_status: 'SUSPENDED_90_DAY', reason: body.reason });
     return { id, status: 'SUSPENDED_90_DAY', suspended_until: suspendedUntil, note: 'ETA 2019 s.46(3) 90-day immediate suspension' };
   }
 
@@ -228,6 +230,12 @@ class AppController {
       return { error: 'invalid_transition', current_status: current.rows[0].status };
     }
     const fromStatus = current.rows[0].status;
+    await logAuditEvent(org, id, {
+      old_status: fromStatus,
+      new_status: 'REVOKED',
+      reason: body.reason,
+      notice_reference: body.notice_reference,
+    });
     await getPool().query(
       `UPDATE csp_accreditations
        SET status = 'REVOKED', revoked_reason = $1, notice_reference = $2, updated_at = now()
@@ -235,12 +243,6 @@ class AppController {
       [body.reason, body.notice_reference, id],
     );
     await writeStatusLog(org, id, fromStatus, 'REVOKED', body.reason);
-    await logAuditEvent(org, id, {
-      old_status: fromStatus,
-      new_status: 'REVOKED',
-      reason: body.reason,
-      notice_reference: body.notice_reference,
-    });
     return { id, status: 'REVOKED' };
   }
 
@@ -250,8 +252,10 @@ class AppController {
     @Param('id') id: string,
     @Body() body: { reason?: string },
     @Headers('x-org-id') orgId?: string,
+    @Headers() headers: Record<string, string | undefined> = {},
   ) {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    await requireCran(org, headers);
     const current = await getPool().query(
       `SELECT status FROM csp_accreditations WHERE id = $1 AND deleted_at IS NULL`,
       [id],
@@ -264,22 +268,23 @@ class AppController {
         expected: 'SUSPENDED_90_DAY',
       };
     }
+    const reason = body?.reason || 'suspension_lifted';
+    await logAuditEvent(org, id, { old_status: 'SUSPENDED_90_DAY', new_status: 'ACCREDITED', reason });
     await getPool().query(
       `UPDATE csp_accreditations
        SET status = 'ACCREDITED', suspended_until = NULL, updated_at = now()
        WHERE id = $1`,
       [id],
     );
-    const reason = body?.reason || 'suspension_lifted';
     await writeStatusLog(org, id, 'SUSPENDED_90_DAY', 'ACCREDITED', reason);
-    await logAuditEvent(org, id, { old_status: 'SUSPENDED_90_DAY', new_status: 'ACCREDITED', reason });
     return { id, status: 'ACCREDITED' };
   }
 
   /** Mark ACCREDITED rows past expires_at as EXPIRED (operator-triggered sweep). */
   @Post('accreditations/expire-due')
-  async expireDue(@Headers('x-org-id') orgId?: string) {
+  async expireDue(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | undefined> = {}) {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    await requireCran(org, headers);
     const { rows } = await getPool().query(
       `SELECT id FROM csp_accreditations
        WHERE status = 'ACCREDITED'
@@ -289,20 +294,21 @@ class AppController {
     );
     const expired: string[] = [];
     for (const row of rows) {
+      await logAuditEvent(org, row.id, { old_status: 'ACCREDITED', new_status: 'EXPIRED' });
       await getPool().query(
         `UPDATE csp_accreditations SET status = 'EXPIRED', updated_at = now() WHERE id = $1`,
         [row.id],
       );
       await writeStatusLog(org, row.id, 'ACCREDITED', 'EXPIRED', 'past_expires_at');
-      await logAuditEvent(org, row.id, { old_status: 'ACCREDITED', new_status: 'EXPIRED' });
       expired.push(row.id);
     }
     return { expired_count: expired.length, expired_ids: expired };
   }
 
   @Post('accreditations/:id/expire')
-  async expire(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+  async expire(@Param('id') id: string, @Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | undefined> = {}) {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    await requireCran(org, headers);
     const current = await getPool().query(
       `SELECT status FROM csp_accreditations WHERE id = $1 AND deleted_at IS NULL`,
       [id],
@@ -311,12 +317,12 @@ class AppController {
     if (current.rows[0].status !== 'ACCREDITED') {
       return { error: 'invalid_transition', current_status: current.rows[0].status, expected: 'ACCREDITED' };
     }
+    await logAuditEvent(org, id, { old_status: 'ACCREDITED', new_status: 'EXPIRED' });
     await getPool().query(
       `UPDATE csp_accreditations SET status = 'EXPIRED', updated_at = now() WHERE id = $1`,
       [id],
     );
     await writeStatusLog(org, id, 'ACCREDITED', 'EXPIRED', 'expired');
-    await logAuditEvent(org, id, { old_status: 'ACCREDITED', new_status: 'EXPIRED' });
     return { id, status: 'EXPIRED' };
   }
 }
@@ -330,7 +336,7 @@ async function bootstrap() {
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(3041, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3041, '0.0.0.0');
   console.log('pki-service listening on 3041');
 }
 bootstrap();

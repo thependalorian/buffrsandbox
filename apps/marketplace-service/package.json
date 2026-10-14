@@ -8,6 +8,7 @@
     "start": "node dist/main.js"
   },
   "dependencies": {
+    "@buffrsandbox/audit": "0.1.0",
     "@buffrsandbox/auth": "0.1.0",
     "@buffrsandbox/db": "0.1.0",
     "@buffrsandbox/telemetry": "0.1.0",

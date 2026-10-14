@@ -126,8 +126,8 @@ class AppController {
     await pool.query(
       `UPDATE regulator_mou_commitments
        SET status = $1, evidence_reference = COALESCE($2, evidence_reference), updated_at = now()
-       WHERE id = $3`,
-      [body.status, body.evidence_reference || null, commitmentId],
+       WHERE id = $3 AND org_id = $4`,
+      [body.status, body.evidence_reference || null, commitmentId, org],
     );
     return { id: commitmentId, status: body.status };
   }
@@ -190,7 +190,7 @@ class AppController {
   private async transitionDirective(id: string, from: string, to: string, orgId?: string) {
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
-    const current = await pool.query(`SELECT status FROM regulator_directives WHERE id = $1`, [id]);
+    const current = await pool.query(`SELECT status FROM regulator_directives WHERE id = $1 AND org_id = $2`, [id, org]);
     if (current.rowCount === 0) {
       return { error: 'directive_not_found' };
     }
@@ -202,7 +202,7 @@ class AppController {
        VALUES ($1, $2, $3, $4, $5, 'transition')`,
       [randomUUID(), org, id, from, to],
     );
-    await pool.query(`UPDATE regulator_directives SET status = $1, updated_at = now() WHERE id = $2`, [to, id]);
+    await pool.query(`UPDATE regulator_directives SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [to, id, org]);
     return { id, status: to };
   }
 
@@ -241,7 +241,7 @@ class AppController {
   async cancelMeeting(@Param('id') id: string, @Body() body: { reason?: string }, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
-    const current = await pool.query(`SELECT status FROM committee_meetings WHERE id = $1`, [id]);
+    const current = await pool.query(`SELECT status FROM committee_meetings WHERE id = $1 AND org_id = $2`, [id, org]);
     if (current.rowCount === 0) {
       return { error: 'meeting_not_found' };
     }
@@ -254,8 +254,8 @@ class AppController {
       [randomUUID(), org, id, body.reason || null],
     );
     await pool.query(
-      `UPDATE committee_meetings SET status = 'CANCELLED', cancelled_at = now(), cancellation_reason = $1, updated_at = now() WHERE id = $2`,
-      [body.reason || null, id],
+      `UPDATE committee_meetings SET status = 'CANCELLED', cancelled_at = now(), cancellation_reason = $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
+      [body.reason || null, id, org],
     );
     return { id, status: 'CANCELLED' };
   }
@@ -323,8 +323,8 @@ class AppController {
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const current = await pool.query(
-      `SELECT status FROM fmi_authorisation_applications WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
+      `SELECT status FROM fmi_authorisation_applications WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      [id, org],
     );
     if (current.rowCount === 0) return { error: 'application_not_found' };
     if (current.rows[0].status !== from) {
@@ -337,8 +337,8 @@ class AppController {
       [randomUUID(), org, id, from, to],
     );
     await pool.query(
-      `UPDATE fmi_authorisation_applications SET status = $1, updated_at = now() WHERE id = $2`,
-      [to, id],
+      `UPDATE fmi_authorisation_applications SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
+      [to, id, org],
     );
     return { id, status: to, note: to === 'APPROVED_SANDBOX' ? 'sandbox_only_not_live_licence' : undefined };
   }
@@ -603,8 +603,8 @@ class AppController {
       return { error: 'invalid_transition', status: current.rows[0].status };
     }
     await pool.query(
-      `UPDATE gfin_share_records SET status = 'SHARED', updated_at = now() WHERE id = $1`,
-      [id],
+      `UPDATE gfin_share_records SET status = 'SHARED', updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     await pool.query(
       `INSERT INTO gfin_share_record_status_log (status_log_id, org_id, share_id, old_status, new_status, reason)

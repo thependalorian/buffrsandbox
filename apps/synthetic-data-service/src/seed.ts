@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { serviceFetch } from '@buffrsandbox/auth';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 
 type BankProduct = { name: string; category: string };
@@ -196,7 +197,7 @@ async function createAccount(
     metadata?: Record<string, unknown>;
   },
 ): Promise<{ id: string }> {
-  const r = await fetch(`${UPSTREAM_BANK}/${institution}/accounts`, {
+  const r = await serviceFetch(`${UPSTREAM_BANK}/${institution}/accounts`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-org-id': PLATFORM_OPERATOR_ORG_ID },
     body: JSON.stringify(body),
@@ -216,7 +217,7 @@ async function createTransaction(
     booked_at?: string;
   },
 ): Promise<void> {
-  await fetch(`${UPSTREAM_BANK}/${institution}/accounts/${accountId}/transactions`, {
+  await serviceFetch(`${UPSTREAM_BANK}/${institution}/accounts/${accountId}/transactions`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-org-id': PLATFORM_OPERATOR_ORG_ID },
     body: JSON.stringify(body),
@@ -234,7 +235,7 @@ async function createTransaction(
 async function waitForBank(maxAttempts = 30, delayMs = 2000): Promise<void> {
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     try {
-      const r = await fetch(`${UPSTREAM_BANK}/health`);
+      const r = await serviceFetch(`${UPSTREAM_BANK}/health`);
       if (r.ok) return;
     } catch {
       // not up yet

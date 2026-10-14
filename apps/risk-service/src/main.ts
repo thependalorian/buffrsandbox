@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
@@ -215,8 +215,8 @@ class AppController {
        SET status = $1, disposition_code = COALESCE($2, disposition_code),
            disposition_rationale = COALESCE($3, disposition_rationale),
            updated_at = now()${closed}
-       WHERE id = $4`,
-      [body.status, body.disposition_code || null, body.disposition_rationale || null, id],
+       WHERE id = $4 AND org_id = $5`,
+      [body.status, body.disposition_code || null, body.disposition_rationale || null, id, org],
     );
     return { id, status: body.status };
   }
@@ -241,7 +241,7 @@ class AppController {
       return { error: 'case_must_be_escalated_aml', case_type_code: rows[0].case_type_code, status: rows[0].status };
     }
     try {
-      const r = await fetch(`${UPSTREAM_FINANCIAL_INTELLIGENCE}/str-reports`, {
+      const r = await serviceFetch(`${UPSTREAM_FINANCIAL_INTELLIGENCE}/str-reports`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',

@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, ForbiddenException, Get, Post, Body, Param, Headers, Query, Module, Res } from '@nestjs/common';
@@ -6,6 +6,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import type { Response } from 'express';
 import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware, requirePlatformAdmin } from '@buffrsandbox/auth';
+import { authorizedApplication, authorizedChild, isSupervisorFor } from './access.js';
 
 const UPSTREAM_WORKSPACES = process.env.UPSTREAM_WORKSPACES || 'http://127.0.0.1:3010';
 
@@ -97,7 +98,7 @@ async function markLateReports(pool: Queryable, applicationId: string) {
        VALUES ($1, $2, $3, 'DUE', 'LATE', 'past_due_not_submitted')`,
       [randomUUID(), r.org_id, r.id],
     );
-    await pool.query(`UPDATE sandbox_progress_reports SET status = 'LATE', updated_at = now() WHERE id = $1`, [r.id]);
+    await pool.query(`UPDATE sandbox_progress_reports SET status = 'LATE', updated_at = now() WHERE id = $1 AND org_id = $2`, [r.id, r.org_id]);
   }
 }
 
@@ -175,9 +176,9 @@ class AppController {
   }
 
   @Get('applications/:id')
-  async detail(@Param('id') id: string) {
+  async detail(@Param('id') id: string, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
-    const app = await pool.query(`SELECT * FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const app = await authorizedApplication(pool, id, callerOrg, 'read');
     if (app.rowCount === 0) {
       return { error: 'application_not_found' };
     }
@@ -213,9 +214,9 @@ class AppController {
 
   /** Stage 1 checklist: every requirement for the assigned regulators, with evidence status. */
   @Get('applications/:id/requirements')
-  async requirements(@Param('id') id: string) {
+  async requirements(@Param('id') id: string, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
-    const app = await pool.query(`SELECT org_id FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const app = await authorizedApplication(pool, id, callerOrg, 'read');
     if (app.rowCount === 0) return { error: 'application_not_found' };
     const regulatorCodes = await assignedRegulatorCodes(pool, id);
     const { rows } = await pool.query(
@@ -249,10 +250,10 @@ class AppController {
     @Param('id') id: string,
     @Body() body: { requirement_code: string; storage_uri?: string; content_sha256?: string; note?: string },
     @Headers('x-user-id') userId?: string,
-  ) {
+   @Headers('x-org-id') callerOrg?: string) {
     if (!body?.requirement_code) return { error: 'requirement_code_required' };
     const pool = getPool();
-    const app = await pool.query(`SELECT org_id FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const app = await authorizedApplication(pool, id, callerOrg, 'applicant');
     if (app.rowCount === 0) return { error: 'application_not_found' };
     const valid = await domainCodes(pool, 'sandbox_application_requirement');
     if (!valid.includes(body.requirement_code)) {
@@ -275,8 +276,8 @@ class AppController {
       await pool.query(
         `UPDATE sandbox_application_items
          SET status = 'PROVIDED', storage_uri = $2, content_sha256 = $3, note = $4, provided_at = now(), updated_at = now()
-         WHERE id = $1`,
-        [itemId, body.storage_uri || null, body.content_sha256 || null, body.note || null],
+         WHERE id = $1 AND org_id = $5`,
+        [itemId, body.storage_uri || null, body.content_sha256 || null, body.note || null, app.rows[0].org_id],
       );
     } else {
       itemId = randomUUID();
@@ -303,15 +304,12 @@ class AppController {
     @Body() body: { status: string; reason?: string },
     @Headers('x-user-id') userId?: string,
     @Headers() headers: Record<string, string | string[] | undefined> = {},
-  ) {
+   @Headers('x-org-id') callerOrg?: string) {
     await requireDecision(headers);
     const pool = getPool();
     const valid = (await domainCodes(pool, 'sandbox_application_item_status')).filter((c) => c !== 'PROVIDED');
     if (!valid.includes(body?.status)) return { error: 'invalid_status', valid };
-    const item = await pool.query(
-      `SELECT org_id, status FROM sandbox_application_items WHERE id = $1 AND deleted_at IS NULL`,
-      [itemId],
-    );
+    const item = await authorizedChild(pool, 'sandbox_application_items', itemId, callerOrg, 'supervisor');
     if (item.rowCount === 0) return { error: 'item_not_found' };
     await pool.query(
       `INSERT INTO sandbox_application_item_status_log
@@ -319,18 +317,17 @@ class AppController {
        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [randomUUID(), item.rows[0].org_id, itemId, item.rows[0].status, body.status, body.reason || null, userId || null],
     );
-    await pool.query(`UPDATE sandbox_application_items SET status = $1, updated_at = now() WHERE id = $2`, [
+    await pool.query(`UPDATE sandbox_application_items SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [
       body.status,
-      itemId,
-    ]);
+      itemId, item.rows[0].org_id]);
     return { id: itemId, status: body.status };
   }
 
   @Post('applications/:id/regulators')
-  async assignRegulator(@Param('id') id: string, @Body() body: { regulator_code: string }, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+  async assignRegulator(@Param('id') id: string, @Body() body: { regulator_code: string }, @Headers() headers: Record<string, string | string[] | undefined> = {}, @Headers('x-org-id') callerOrg?: string) {
     await requireDecision(headers);
     const pool = getPool();
-    const app = await pool.query(`SELECT org_id FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const app = await authorizedApplication(pool, id, callerOrg, 'read');
     if (app.rowCount === 0) {
       return { error: 'application_not_found' };
     }
@@ -360,9 +357,10 @@ class AppController {
     @Body() body: { review_status: string; reason?: string },
     @Headers('x-user-id') userId?: string,
     @Headers() headers: Record<string, string | string[] | undefined> = {},
-  ) {
+   @Headers('x-org-id') callerOrg?: string) {
     await requireDecision(headers);
     const pool = getPool();
+    if (!(await isSupervisorFor(pool, regulatorId, callerOrg))) return { error: 'assignment_not_found' };
     const reviewStatuses = await domainCodes(pool, 'application_regulator_review_status');
     if (!reviewStatuses.includes(body.review_status)) {
       return { error: 'invalid_review_status', valid: reviewStatuses };
@@ -383,8 +381,8 @@ class AppController {
       [randomUUID(), assignment.org_id, assignment.id, assignment.review_status, body.review_status, body.reason || null, userId || null],
     );
     await pool.query(
-      `UPDATE application_regulators SET review_status = $1, reviewed_at = now(), updated_at = now() WHERE id = $2`,
-      [body.review_status, assignment.id],
+      `UPDATE application_regulators SET review_status = $1, reviewed_at = now(), updated_at = now() WHERE id = $2 AND org_id = $3`,
+      [body.review_status, assignment.id, assignment.org_id],
     );
     return { application_id: id, regulator_id: regulatorId, review_status: body.review_status };
   }
@@ -393,9 +391,9 @@ class AppController {
    *  reason. Two supervisors who disagree are shown side by side. The platform computes no
    *  combined verdict and names no lead. */
   @Get('applications/:id/supervisor-positions')
-  async supervisorPositions(@Param('id') id: string) {
+  async supervisorPositions(@Param('id') id: string, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
-    const app = await pool.query(`SELECT 1 FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const app = await authorizedApplication(pool, id, callerOrg, 'read');
     if (app.rowCount === 0) {
       return { error: 'application_not_found' };
     }
@@ -412,9 +410,9 @@ class AppController {
   }
 
   @Post('applications/:id/rail-products')
-  async attachRailProduct(@Param('id') id: string, @Body() body: { rail_code: string }) {
+  async attachRailProduct(@Param('id') id: string, @Body() body: { rail_code: string }, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
-    const app = await pool.query(`SELECT org_id FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const app = await authorizedApplication(pool, id, callerOrg, 'applicant');
     if (app.rowCount === 0) {
       return { error: 'application_not_found' };
     }
@@ -470,9 +468,9 @@ class AppController {
     @Param('id') id: string,
     @Body() body: { scores: Record<string, number>; regulator_code?: string },
     @Query('regulator_code') regulatorQuery?: string,
-  ) {
+   @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
-    const app = await pool.query(`SELECT org_id FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const app = await authorizedApplication(pool, id, callerOrg, 'read');
     if (app.rowCount === 0) {
       return { error: 'application_not_found' };
     }
@@ -530,23 +528,19 @@ class AppController {
       advisory_note:
         'This score is advisory input to the assigned regulator\'s own decision. It is never used to set or change sandbox_applications.track, and does not itself approve, reject, or license anything.',
     };
-    await pool.query(`UPDATE sandbox_applications SET eligibility_snapshot = $1, updated_at = now() WHERE id = $2`, [
+    await pool.query(`UPDATE sandbox_applications SET eligibility_snapshot = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [
       JSON.stringify(snapshot),
-      id,
-    ]);
+      id, app.rows[0].org_id]);
     return snapshot;
   }
 
   @Post('applications/:id/transition')
-  async transition(@Param('id') id: string, @Body() body: { status: string; reason?: string; reason_code?: string }, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+  async transition(@Param('id') id: string, @Body() body: { status: string; reason?: string; reason_code?: string }, @Headers() headers: Record<string, string | string[] | undefined> = {}, @Headers('x-org-id') callerOrg?: string) {
     const applicantTargets = (await getPool().query(`SELECT code FROM type_definition WHERE domain = 'applicant_transition_target' AND active = true`)).rows.map((r: { code: string }) => r.code);
     // Submitting or withdrawing is the applicant's own act. Every other status is a regulator decision.
     if (!applicantTargets.includes(String(body?.status))) await requireDecision(headers);
     const pool = getPool();
-    const current = await pool.query(
-      `SELECT org_id, status FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
-    );
+    const current = await authorizedApplication(pool, id, callerOrg, applicantTargets.includes(String(body?.status)) ? 'applicant' : 'supervisor');
     if (current.rowCount === 0) {
       return { error: 'application_not_found' };
     }
@@ -619,8 +613,8 @@ class AppController {
     );
     const submittedAtClause = body.status === 'SUBMITTED' ? ', submitted_at = now()' : '';
     await pool.query(
-      `UPDATE sandbox_applications SET status = $1, updated_at = now()${submittedAtClause} WHERE id = $2`,
-      [body.status, id],
+      `UPDATE sandbox_applications SET status = $1, updated_at = now()${submittedAtClause} WHERE id = $2 AND org_id = $3`,
+      [body.status, id, current.rows[0].org_id],
     );
 
     // U140: withdrawal suspends any linked workspace (audit trail preserved) rather
@@ -628,13 +622,13 @@ class AppController {
     // stays a deliberate human action.
     if (body.status === 'WITHDRAWN') {
       try {
-        const wsResp = await fetch(`${UPSTREAM_WORKSPACES}?application_id=${id}`, {
+        const wsResp = await serviceFetch(`${UPSTREAM_WORKSPACES}?application_id=${id}`, {
           headers: { 'x-org-id': orgId },
         });
         const wsList = wsResp.ok ? await wsResp.json() : { workspaces: [] };
         const active = (wsList.workspaces || []).filter((w: { status: string }) => w.status === 'READY');
         for (const w of active) {
-          await fetch(`${UPSTREAM_WORKSPACES}/${w.id}/transition`, {
+          await serviceFetch(`${UPSTREAM_WORKSPACES}/${w.id}/transition`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', 'x-org-id': orgId },
             body: JSON.stringify({ status: 'SUSPENDED', reason: 'application_withdrawn' }),
@@ -656,17 +650,17 @@ class AppController {
    *  the SLA reporting math treats time spent info_requested as excluded once
    *  info-received clears it (see the note on sla_due_at below). */
   @Post('applications/:id/request-info')
-  async requestInfo(@Param('id') id: string, @Body() body: { note?: string }, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+  async requestInfo(@Param('id') id: string, @Body() body: { note?: string }, @Headers() headers: Record<string, string | string[] | undefined> = {}, @Headers('x-org-id') callerOrg?: string) {
     await requireDecision(headers);
     const pool = getPool();
-    const app = await pool.query(`SELECT org_id, info_requested_at FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const app = await authorizedApplication(pool, id, callerOrg, 'supervisor');
     if (app.rowCount === 0) {
       return { error: 'application_not_found' };
     }
     if (app.rows[0].info_requested_at) {
       return { error: 'info_already_requested', since: app.rows[0].info_requested_at };
     }
-    await pool.query(`UPDATE sandbox_applications SET info_requested_at = now(), updated_at = now() WHERE id = $1`, [id]);
+    await pool.query(`UPDATE sandbox_applications SET info_requested_at = now(), updated_at = now() WHERE id = $1 AND org_id = $2`, [id, app.rows[0].org_id]);
     await pool.query(
       `INSERT INTO sandbox_activity_logs (id, org_id, application_id, activity_type, summary)
        VALUES ($1, $2, $3, 'INFO_REQUESTED', $4)`,
@@ -676,16 +670,16 @@ class AppController {
   }
 
   @Post('applications/:id/info-received')
-  async infoReceived(@Param('id') id: string) {
+  async infoReceived(@Param('id') id: string, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
-    const app = await pool.query(`SELECT org_id, info_requested_at FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const app = await authorizedApplication(pool, id, callerOrg, 'applicant');
     if (app.rowCount === 0) {
       return { error: 'application_not_found' };
     }
     if (!app.rows[0].info_requested_at) {
       return { error: 'info_not_currently_requested' };
     }
-    await pool.query(`UPDATE sandbox_applications SET info_requested_at = NULL, updated_at = now() WHERE id = $1`, [id]);
+    await pool.query(`UPDATE sandbox_applications SET info_requested_at = NULL, updated_at = now() WHERE id = $1 AND org_id = $2`, [id, app.rows[0].org_id]);
     await pool.query(
       `INSERT INTO sandbox_activity_logs (id, org_id, application_id, activity_type, summary)
        VALUES ($1, $2, $3, 'INFO_RECEIVED', NULL)`,
@@ -703,12 +697,12 @@ class AppController {
     @Param('id') id: string,
     @Body() body: { user_id?: string },
     @Headers('x-member-role') memberRole?: string,
-  ) {
+   @Headers('x-org-id') callerOrg?: string) {
     if (!requirePlatformAdmin(memberRole)) {
       return { error: 'forbidden', detail: 'PLATFORM_ADMIN role required' };
     }
     const pool = getPool();
-    const app = await pool.query(`SELECT org_id, status FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const app = await authorizedApplication(pool, id, callerOrg, 'operator');
     if (app.rowCount === 0) {
       return { error: 'application_not_found' };
     }
@@ -731,10 +725,9 @@ class AppController {
       }
       userId = rows[0].id;
     }
-    await pool.query(`UPDATE sandbox_applications SET assigned_case_officer_user_id = $1, updated_at = now() WHERE id = $2`, [
+    await pool.query(`UPDATE sandbox_applications SET assigned_case_officer_user_id = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [
       userId,
-      id,
-    ]);
+      id, app.rows[0].org_id]);
     await pool.query(
       `INSERT INTO sandbox_application_status_log (status_log_id, org_id, application_id, old_status, new_status, reason, changed_by_user_id)
        VALUES ($1, $2, $3, $4, $4, $5, $6)`,
@@ -775,13 +768,10 @@ class AppController {
       participant_consent_count?: number;
     },
     @Headers() headers: Record<string, string | string[] | undefined> = {},
-  ) {
+   @Headers('x-org-id') callerOrg?: string) {
     await requireDecision(headers);
     const pool = getPool();
-    const app = await pool.query(
-      `SELECT org_id, status FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
-    );
+    const app = await authorizedApplication(pool, id, callerOrg, 'supervisor');
     if (app.rowCount === 0) {
       return { error: 'application_not_found' };
     }
@@ -885,9 +875,9 @@ class AppController {
   async createProgressReport(
     @Param('id') id: string,
     @Body() body: { report_type_code?: string; due_at?: string; period_start?: string; period_end?: string; regulator_code?: string },
-  ) {
+   @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
-    const app = await pool.query(`SELECT org_id, status FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const app = await authorizedApplication(pool, id, callerOrg, 'supervisor');
     if (app.rowCount === 0) return { error: 'application_not_found' };
     if (!['TESTING', 'REPORTING'].includes(app.rows[0].status)) {
       return { error: 'invalid_state', expected: ['TESTING', 'REPORTING'], current: app.rows[0].status };
@@ -914,8 +904,9 @@ class AppController {
   }
 
   @Get('applications/:id/progress-reports')
-  async listProgressReports(@Param('id') id: string) {
+  async listProgressReports(@Param('id') id: string, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
+    if ((await authorizedApplication(pool, id, callerOrg, 'read')).rowCount === 0) return { error: 'application_not_found' };
     await markLateReports(pool, id);
     const { rows } = await pool.query(
       `SELECT id, regulator_code, report_type_code, status, period_start, period_end, due_at, submitted_at,
@@ -942,12 +933,9 @@ class AppController {
     @Param('reportId') reportId: string,
     @Body() body: { sections?: Record<string, string>; kpi_results?: unknown[]; complaints_count?: number },
     @Headers('x-user-id') userId?: string,
-  ) {
+   @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
-    const report = await pool.query(
-      `SELECT org_id, application_id, status FROM sandbox_progress_reports WHERE id = $1 AND deleted_at IS NULL`,
-      [reportId],
-    );
+    const report = await authorizedChild(pool, 'sandbox_progress_reports', reportId, callerOrg, 'applicant');
     if (report.rowCount === 0) return { error: 'report_not_found' };
     const r = report.rows[0];
     if (!['DUE', 'LATE', 'RETURNED'].includes(r.status)) {
@@ -974,8 +962,8 @@ class AppController {
     await pool.query(
       `UPDATE sandbox_progress_reports
        SET status = 'SUBMITTED', submitted_at = now(), sections = $2, kpi_results = $3, complaints_count = $4, updated_at = now()
-       WHERE id = $1`,
-      [reportId, JSON.stringify(provided), JSON.stringify(body.kpi_results || []), body.complaints_count ?? null],
+       WHERE id = $1 AND org_id = $5`,
+      [reportId, JSON.stringify(provided), JSON.stringify(body.kpi_results || []), body.complaints_count ?? null, report.rows[0].org_id],
     );
     return { id: reportId, status: 'SUBMITTED', submitted_late: r.status === 'LATE' };
   }
@@ -987,16 +975,13 @@ class AppController {
     @Body() body: { status: string; reviewer_note?: string },
     @Headers('x-user-id') userId?: string,
     @Headers() headers: Record<string, string | string[] | undefined> = {},
-  ) {
+   @Headers('x-org-id') callerOrg?: string) {
     await requireDecision(headers);
     if (!['ACCEPTED', 'RETURNED'].includes(body?.status)) {
       return { error: 'invalid_status', valid: ['ACCEPTED', 'RETURNED'] };
     }
     const pool = getPool();
-    const report = await pool.query(
-      `SELECT org_id, status FROM sandbox_progress_reports WHERE id = $1 AND deleted_at IS NULL`,
-      [reportId],
-    );
+    const report = await authorizedChild(pool, 'sandbox_progress_reports', reportId, callerOrg, 'supervisor');
     if (report.rowCount === 0) return { error: 'report_not_found' };
     if (report.rows[0].status !== 'SUBMITTED') {
       return { error: 'invalid_state', expected: 'SUBMITTED', current: report.rows[0].status };
@@ -1008,8 +993,8 @@ class AppController {
       [randomUUID(), report.rows[0].org_id, reportId, body.status, body.reviewer_note || null, userId || null],
     );
     await pool.query(
-      `UPDATE sandbox_progress_reports SET status = $1, reviewer_note = $2, updated_at = now() WHERE id = $3`,
-      [body.status, body.reviewer_note || null, reportId],
+      `UPDATE sandbox_progress_reports SET status = $1, reviewer_note = $2, updated_at = now() WHERE id = $3 AND org_id = $4`,
+      [body.status, body.reviewer_note || null, reportId, report.rows[0].org_id],
     );
     return { id: reportId, status: body.status };
   }
@@ -1018,9 +1003,9 @@ class AppController {
   async logActivity(
     @Param('id') id: string,
     @Body() body: { activity_type: string; summary?: string; metrics?: Record<string, unknown> },
-  ) {
+   @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
-    const app = await pool.query(`SELECT org_id FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const app = await authorizedApplication(pool, id, callerOrg, 'applicant');
     if (app.rowCount === 0) {
       return { error: 'application_not_found' };
     }
@@ -1034,8 +1019,9 @@ class AppController {
   }
 
   @Get('applications/:id/activity-summary')
-  async activitySummary(@Param('id') id: string) {
+  async activitySummary(@Param('id') id: string, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
+    if ((await authorizedApplication(pool, id, callerOrg, 'read')).rowCount === 0) return { error: 'application_not_found' };
     const { rows } = await pool.query(
       `SELECT
          COALESCE(SUM((metrics->>'consumer_count')::numeric), 0) AS consumer_count,
@@ -1060,7 +1046,7 @@ class AppController {
     @Param('id') id: string,
     @Body() body: { onward_path: string; evidence?: Record<string, unknown> },
     @Headers() headers: Record<string, string | string[] | undefined> = {},
-  ) {
+   @Headers('x-org-id') callerOrg?: string) {
     await requireDecision(headers);
     const pool = getPool();
     const onwardPaths = await domainCodes(pool, 'exit_onward_path');
@@ -1071,10 +1057,7 @@ class AppController {
         note: 'Exit evidence only. Never a licence.',
       };
     }
-    const app = await pool.query(
-      `SELECT org_id, status FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
-    );
+    const app = await authorizedApplication(pool, id, callerOrg, 'supervisor');
     if (app.rowCount === 0) {
       return { error: 'application_not_found' };
     }
@@ -1102,13 +1085,10 @@ class AppController {
   }
 
   @Post('exit-certificates/:id/issue')
-  async issueExitCertificate(@Param('id') id: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+  async issueExitCertificate(@Param('id') id: string, @Headers() headers: Record<string, string | string[] | undefined> = {}, @Headers('x-org-id') callerOrg?: string) {
     await requireDecision(headers);
     const pool = getPool();
-    const cert = await pool.query(
-      `SELECT org_id, status FROM sandbox_exit_certificates WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
-    );
+    const cert = await authorizedChild(pool, 'sandbox_exit_certificates', id, callerOrg, 'supervisor');
     if (cert.rowCount === 0) {
       return { error: 'certificate_not_found' };
     }
@@ -1121,8 +1101,8 @@ class AppController {
       [randomUUID(), cert.rows[0].org_id, id],
     );
     await pool.query(
-      `UPDATE sandbox_exit_certificates SET status = 'ISSUED', issued_at = now(), updated_at = now() WHERE id = $1`,
-      [id],
+      `UPDATE sandbox_exit_certificates SET status = 'ISSUED', issued_at = now(), updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, cert.rows[0].org_id],
     );
     return {
       id,
@@ -1136,13 +1116,10 @@ class AppController {
     @Param('id') id: string,
     @Body() body: { reason?: string },
     @Headers() headers: Record<string, string | string[] | undefined> = {},
-  ) {
+   @Headers('x-org-id') callerOrg?: string) {
     await requireDecision(headers);
     const pool = getPool();
-    const cert = await pool.query(
-      `SELECT org_id, status FROM sandbox_exit_certificates WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
-    );
+    const cert = await authorizedChild(pool, 'sandbox_exit_certificates', id, callerOrg, 'supervisor');
     if (cert.rowCount === 0) {
       return { error: 'certificate_not_found' };
     }
@@ -1155,8 +1132,8 @@ class AppController {
       [randomUUID(), cert.rows[0].org_id, id, body.reason || 'revoked'],
     );
     await pool.query(
-      `UPDATE sandbox_exit_certificates SET status = 'REVOKED', updated_at = now() WHERE id = $1`,
-      [id],
+      `UPDATE sandbox_exit_certificates SET status = 'REVOKED', updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, cert.rows[0].org_id],
     );
     return { id, status: 'REVOKED', note: 'Certificate revoked after issue. Sandbox evidence only.' };
   }
@@ -1166,17 +1143,14 @@ class AppController {
     @Param('id') id: string,
     @Body() body: { reject_reason_code: string; reject_notes?: string },
     @Headers() headers: Record<string, string | string[] | undefined> = {},
-  ) {
+   @Headers('x-org-id') callerOrg?: string) {
     await requireDecision(headers);
     const pool = getPool();
     const allowed = await domainCodes(pool, 'exit_reject_reason');
     if (!body.reject_reason_code || !allowed.includes(body.reject_reason_code)) {
       return { error: 'reject_reason_code_required', allowed };
     }
-    const cert = await pool.query(
-      `SELECT org_id, status FROM sandbox_exit_certificates WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
-    );
+    const cert = await authorizedChild(pool, 'sandbox_exit_certificates', id, callerOrg, 'supervisor');
     if (cert.rowCount === 0) {
       return { error: 'certificate_not_found' };
     }
@@ -1187,8 +1161,8 @@ class AppController {
     await pool.query(
       `UPDATE sandbox_exit_certificates
        SET status = 'REVOKED', reject_reason_code = $2, reject_notes = $3, updated_at = now()
-       WHERE id = $1`,
-      [id, body.reject_reason_code, body.reject_notes || null],
+       WHERE id = $1 AND org_id = $4`,
+      [id, body.reject_reason_code, body.reject_notes || null, cert.rows[0].org_id],
     );
     await pool.query(
       `INSERT INTO sandbox_exit_certificate_status_log (status_log_id, org_id, certificate_id, old_status, new_status, reason)
@@ -1210,9 +1184,9 @@ class AppController {
   }
 
   @Get('applications/:id/exit-pack')
-  async exitPack(@Param('id') id: string, @Res() res: Response) {
+  async exitPack(@Param('id') id: string, @Res() res: Response, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
-    const app = await pool.query(`SELECT * FROM sandbox_applications WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const app = await authorizedApplication(pool, id, callerOrg, 'read');
     if (app.rowCount === 0) {
       res.status(404).json({ error: 'application_not_found' });
       return;
@@ -1318,6 +1292,9 @@ class AppController {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const id = randomUUID();
     const pool = getPool();
+    if (body.application_id && (await authorizedApplication(pool, body.application_id, org, 'read')).rowCount === 0) {
+      return { error: 'application_not_found' };
+    }
     await pool.query(
       `INSERT INTO evidence_packs
          (id, org_id, title, capability_code, status, application_id, nps_2030_theme_code,
@@ -1418,8 +1395,8 @@ class AppController {
       [randomUUID(), org, id, from, to],
     );
     await pool.query(
-      `UPDATE evidence_packs SET status = $1, updated_at = now() WHERE id = $2`,
-      [to, id],
+      `UPDATE evidence_packs SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
+      [to, id, org],
     );
     return { id, status: to };
   }

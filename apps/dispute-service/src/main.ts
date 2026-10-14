@@ -164,8 +164,8 @@ class AppController {
     await pool.query(
       `UPDATE dispute_cases
        SET status = $1, outcome_code = COALESCE($2, outcome_code), updated_at = now()${closed}
-       WHERE id = $3`,
-      [body.status, body.outcome_code || null, id],
+       WHERE id = $3 AND org_id = $4`,
+      [body.status, body.outcome_code || null, id, org],
     );
     return { id, status: body.status };
   }

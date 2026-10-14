@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Headers, Module } from '@nestjs/common';
@@ -34,7 +34,7 @@ function hasScope(scope: string | undefined, required: string): boolean {
 async function introspect(auth?: string): Promise<TokenCtx> {
   if (!auth) return { active: false, error: 'unauthorized' };
   try {
-    const r = await fetch(`${UPSTREAM_OB}/introspect`, {
+    const r = await serviceFetch(`${UPSTREAM_OB}/introspect`, {
       headers: { authorization: auth },
     });
     return (await r.json()) as TokenCtx;
@@ -75,7 +75,7 @@ class AppController {
     let matchedAccountMasked: string | null = body.account_number_masked || null;
 
     try {
-      const r = await fetch(
+      const r = await serviceFetch(
         `${UPSTREAM_BANK}/${token.institution_code}/payee-check`,
         {
           method: 'POST',

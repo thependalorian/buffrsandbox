@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Query, Headers, Module } from '@nestjs/common';
@@ -130,10 +130,9 @@ class AppController {
       [id, org],
     );
     if (current.rowCount === 0) return { error: 'terminal_not_found' };
-    await getPool().query(`UPDATE atm_terminals SET status = $1, updated_at = now() WHERE id = $2`, [
+    await getPool().query(`UPDATE atm_terminals SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [
       body.status,
-      id,
-    ]);
+      id, org]);
     await writeTerminalStatusLog(org, id, current.rows[0].status, body.status, body.reason || 'status_update');
     return { id, status: body.status };
   }
@@ -175,7 +174,7 @@ class AppController {
 
     if (CASH_TYPES.includes(body.transaction_type) && body.account_ref && body.institution_code) {
       try {
-        const r = await fetch(
+        const r = await serviceFetch(
           `${UPSTREAM_BANK}/${body.institution_code}/accounts/${body.account_ref}/transactions`,
           {
             method: 'POST',

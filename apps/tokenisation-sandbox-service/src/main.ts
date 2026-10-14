@@ -71,8 +71,8 @@ class AppController {
       return { error: 'invalid_transition', status: current.rows[0].status };
     }
     await pool.query(
-      `UPDATE tokenisation_assets SET status = 'ACTIVE', updated_at = now() WHERE id = $1`,
-      [id],
+      `UPDATE tokenisation_assets SET status = 'ACTIVE', updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     await pool.query(
       `INSERT INTO tokenisation_asset_status_log (status_log_id, org_id, asset_id, old_status, new_status, reason)
@@ -135,8 +135,8 @@ class AppController {
       [quantity, assetId, org],
     );
     await pool.query(
-      `UPDATE tokenisation_mint_requests SET status = 'MINTED', updated_at = now() WHERE id = $1`,
-      [id],
+      `UPDATE tokenisation_mint_requests SET status = 'MINTED', updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     await pool.query(
       `INSERT INTO tokenisation_mint_status_log (status_log_id, org_id, mint_request_id, old_status, new_status, reason)
@@ -144,8 +144,8 @@ class AppController {
       [randomUUID(), org, id],
     );
     const supply = await pool.query(
-      `SELECT total_supply FROM tokenisation_assets WHERE id = $1`,
-      [assetId],
+      `SELECT total_supply FROM tokenisation_assets WHERE id = $1 AND org_id = $2`,
+      [assetId, org],
     );
     return {
       id,

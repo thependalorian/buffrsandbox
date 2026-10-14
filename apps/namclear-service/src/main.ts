@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module, Query } from '@nestjs/common';
@@ -173,8 +173,8 @@ class AppController {
       for (const row of instructions.rows) {
         await client.query(
           `UPDATE namclear_clearing_instructions
-           SET status = 'BATCHED', batch_id = $1 WHERE id = $2`,
-          [batchId, row.id],
+           SET status = 'BATCHED', batch_id = $1 WHERE id = $2 AND org_id = $3`,
+          [batchId, row.id, org],
         );
         await client.query(
           `INSERT INTO namclear_clearing_instruction_status_log
@@ -231,8 +231,8 @@ class AppController {
       }
 
       await client.query(
-        `UPDATE namclear_batches SET status = 'NETTED' WHERE id = $1`,
-        [batchId],
+        `UPDATE namclear_batches SET status = 'NETTED' WHERE id = $1 AND org_id = $2`,
+        [batchId, org],
       );
       await client.query(
         `INSERT INTO namclear_batch_status_log
@@ -243,8 +243,8 @@ class AppController {
 
       for (const row of instructions.rows) {
         await client.query(
-          `UPDATE namclear_clearing_instructions SET status = 'CLEARED' WHERE id = $1`,
-          [row.id],
+          `UPDATE namclear_clearing_instructions SET status = 'CLEARED' WHERE id = $1 AND org_id = $2`,
+          [row.id, org],
         );
         await client.query(
           `INSERT INTO namclear_clearing_instruction_status_log
@@ -258,7 +258,7 @@ class AppController {
 
       let nissSettlementId: string | null = null;
       try {
-        const r = await fetch(`${UPSTREAM_NISS}/settlements/from-clearing`, {
+        const r = await serviceFetch(`${UPSTREAM_NISS}/settlements/from-clearing`, {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-org-id': org },
           body: JSON.stringify({
@@ -274,25 +274,24 @@ class AppController {
           await pool.query(
             `UPDATE namclear_batches
              SET status = 'SUBMITTED_TO_NISS', niss_settlement_id = $1, closed_at = now()
-             WHERE id = $2`,
-            [nissSettlementId, batchId],
+             WHERE id = $2 AND org_id = $3`,
+            [nissSettlementId, batchId, org],
           );
           await logBatchStatus(org, batchId, 'NETTED', 'SUBMITTED_TO_NISS', 'submitted_to_niss');
           if (data.status === 'SETTLED') {
             await pool.query(
-              `UPDATE namclear_batches SET status = 'SETTLED' WHERE id = $1`,
-              [batchId],
+              `UPDATE namclear_batches SET status = 'SETTLED' WHERE id = $1 AND org_id = $2`,
+              [batchId, org],
             );
             await logBatchStatus(org, batchId, 'SUBMITTED_TO_NISS', 'SETTLED', 'niss_settled');
           }
         } else {
-          await pool.query(`UPDATE namclear_batches SET status = 'FAILED' WHERE id = $1`, [
-            batchId,
-          ]);
+          await pool.query(`UPDATE namclear_batches SET status = 'FAILED' WHERE id = $1 AND org_id = $2`, [
+            batchId, org]);
           await logBatchStatus(org, batchId, 'NETTED', 'FAILED', data.error || 'niss_failed');
         }
       } catch (e: unknown) {
-        await pool.query(`UPDATE namclear_batches SET status = 'FAILED' WHERE id = $1`, [batchId]);
+        await pool.query(`UPDATE namclear_batches SET status = 'FAILED' WHERE id = $1 AND org_id = $2`, [batchId, org]);
         await logBatchStatus(
           org,
           batchId,
@@ -412,8 +411,8 @@ class AppController {
       );
       await pool.query(
         `UPDATE namclear_settlement_cycles
-         SET status = 'CLOSED', closed_at = now() WHERE id = $1`,
-        [id],
+         SET status = 'CLOSED', closed_at = now() WHERE id = $1 AND org_id = $2`,
+        [id, org],
       );
       return { id, status: 'CLOSED' };
     } catch (e: unknown) {

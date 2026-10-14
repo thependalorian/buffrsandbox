@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard, isServiceCall, serviceAuthHeaders } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, isServiceCall, serviceAuthHeaders, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, HttpException, HttpStatus, Module, NotFoundException, Post, Body, Param, Headers, Query, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
@@ -129,7 +129,7 @@ const UPSTREAM_WORKSPACES = process.env.UPSTREAM_WORKSPACES || 'http://127.0.0.1
 /** Ask workspace-service, the owner of workspaces, whether a workspace exists in an organisation. null = could not ask. */
 async function workspaceExistsInOrg(orgId: string, workspaceId: string): Promise<boolean | null> {
   try {
-    const r = await fetch(`${UPSTREAM_WORKSPACES}/internal/orgs/${encodeURIComponent(orgId)}/workspaces/${encodeURIComponent(workspaceId)}`, { headers: serviceAuthHeaders() });
+    const r = await serviceFetch(`${UPSTREAM_WORKSPACES}/internal/orgs/${encodeURIComponent(orgId)}/workspaces/${encodeURIComponent(workspaceId)}`, { headers: serviceAuthHeaders() });
     if (!r.ok) return null;
     return ((await r.json()) as { exists?: boolean }).exists === true;
   } catch {
@@ -341,8 +341,8 @@ class AppController {
     const expiresAt = next === 'APPROVED' ? grantExpiry(new Date(), policy) : null;
     await logGrant(pool, g.org_id, id, g.status, next, body?.reason || null, userId);
     await pool.query(
-      `UPDATE access_grants SET status = $2, decided_by_user_id = $3, decided_at = now(), expires_at = COALESCE($4, expires_at), updated_at = now() WHERE id = $1`,
-      [id, next, userId, expiresAt],
+      `UPDATE access_grants SET status = $2, decided_by_user_id = $3, decided_at = now(), expires_at = COALESCE($4, expires_at), updated_at = now() WHERE id = $1 AND org_id = $5`,
+      [id, next, userId, expiresAt, g.org_id],
     );
     return { id, status: next, expires_at: expiresAt };
   }
@@ -654,8 +654,8 @@ class AppController {
     const userId = who.userId;
     const orgId = await orgScope(pool, who, headerOrg, true);
     const cur = await pool.query(
-      `SELECT id, org_id, label, status, expires_at, workspace_id FROM api_keys WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
+      `SELECT id, org_id, label, status, expires_at, workspace_id FROM api_keys WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      [id, orgId],
     );
     if (cur.rowCount === 0) {
       return { error: 'api_key_not_found' };
@@ -683,7 +683,7 @@ class AppController {
        VALUES ($1, $2, $3, 'ACTIVE', 'ROTATED', $4, $5)`,
       [randomUUID(), old.org_id, id, `replaced by ${newId}, valid until ${graceEnd.toISOString()}`, userId || null],
     );
-    await pool.query(`UPDATE api_keys SET status = 'ROTATED', expires_at = $2 WHERE id = $1`, [id, graceEnd]);
+    await pool.query(`UPDATE api_keys SET status = 'ROTATED', expires_at = $2 WHERE id = $1 AND org_id = $3`, [id, graceEnd, old.org_id]);
     return { id: newId, rotated_from: id, key_prefix: prefix, token, expires_at: next.expiresAt, old_key_valid_until: graceEnd, note: 'Store this now — it is not shown again' };
   }
 
@@ -718,7 +718,7 @@ class AppController {
        VALUES ($1, $2, $3, 'ACTIVE', 'REVOKED', 'revoked', $4)`,
       [randomUUID(), current.rows[0].org_id, id, userId || null],
     );
-    await pool.query(`UPDATE api_keys SET status = 'REVOKED', revoked_at = now() WHERE id = $1`, [id]);
+    await pool.query(`UPDATE api_keys SET status = 'REVOKED', revoked_at = now() WHERE id = $1 AND org_id = $2`, [id, orgId]);
     return { id, status: 'REVOKED' };
   }
 
@@ -750,7 +750,7 @@ class AppController {
     if (!scope.ok) {
       return { error: scope.error };
     }
-    await pool.query(`UPDATE api_keys SET last_used_at = now() WHERE id = $1`, [rows[0].id]);
+    await pool.query(`UPDATE api_keys SET last_used_at = now() WHERE id = $1 AND org_id = $2`, [rows[0].id, rows[0].org_id]);
     return { api_key_id: rows[0].id, org_id: rows[0].org_id, label: rows[0].label, workspace_id: rows[0].workspace_id, dataset_codes: datasets, auth_method: 'api_key' };
   }
 

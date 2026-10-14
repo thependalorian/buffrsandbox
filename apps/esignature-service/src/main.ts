@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
@@ -70,7 +70,7 @@ class AppController {
         return { error: 'certificate_serial_required', note: `${level} requires a currently-ISSUED digital certificate` };
       }
       try {
-        const r = await fetch(`${UPSTREAM_CERTIFICATES}/certificates/${body.certificate_serial}`);
+        const r = await serviceFetch(`${UPSTREAM_CERTIFICATES}/certificates/${body.certificate_serial}`);
         const data = (await r.json()) as { id?: string; status?: string; error?: string };
         if (!r.ok || data.error) {
           return { error: 'certificate_not_found', certificate_serial: body.certificate_serial };
@@ -197,7 +197,7 @@ class AppController {
     let result: 'VALID' | 'INVALID' | 'INDETERMINATE' = 'VALID';
     if (CERTIFICATE_REQUIRED_LEVELS.includes(row.signature_level) && certificateSerial) {
       try {
-        const r = await fetch(`${UPSTREAM_CERTIFICATES}/certificates/${certificateSerial}`);
+        const r = await serviceFetch(`${UPSTREAM_CERTIFICATES}/certificates/${certificateSerial}`);
         const data = (await r.json()) as { status?: string; error?: string };
         result = !r.ok || data.error ? 'INDETERMINATE' : data.status === 'ISSUED' ? 'VALID' : 'INVALID';
       } catch {
@@ -213,10 +213,9 @@ class AppController {
 
     const newStatus = result === 'VALID' ? 'VERIFIED' : result === 'INVALID' ? 'INVALID' : row.status;
     if (newStatus !== row.status) {
-      await getPool().query(`UPDATE electronic_signatures SET status = $1, updated_at = now() WHERE id = $2`, [
+      await getPool().query(`UPDATE electronic_signatures SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [
         newStatus,
-        id,
-      ]);
+        id, org]);
       await writeStatusLog(org, id, row.status, newStatus, `verification_result_${result}`);
     }
 
@@ -224,12 +223,12 @@ class AppController {
   }
 
   @Get('signatures/:id/verifications')
-  async verifications(@Param('id') id: string) {
+  async verifications(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const { rows } = await getPool().query(
       `SELECT id, result, verifier_ref, verified_at
        FROM electronic_signature_verifications
-       WHERE signature_id = $1 ORDER BY verified_at DESC`,
-      [id],
+       WHERE signature_id = $1 AND org_id = $2 ORDER BY verified_at DESC`,
+      [id, (orgId || PLATFORM_OPERATOR_ORG_ID)],
     );
     return { verifications: rows };
   }

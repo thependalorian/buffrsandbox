@@ -232,8 +232,8 @@ class AppController {
       [randomUUID(), org, id],
     );
     await getPool().query(
-      `UPDATE nps_roadmap_reviews SET status = 'IN_REVIEW', updated_at = now() WHERE id = $1`,
-      [id],
+      `UPDATE nps_roadmap_reviews SET status = 'IN_REVIEW', updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     return { id, status: 'IN_REVIEW' };
   }
@@ -257,8 +257,8 @@ class AppController {
     );
     await getPool().query(
       `UPDATE nps_roadmap_reviews
-       SET status = 'APPROVED', hitl_approved = true, updated_at = now() WHERE id = $1`,
-      [id],
+       SET status = 'APPROVED', hitl_approved = true, updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     return {
       id,

@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
@@ -34,7 +34,7 @@ type FixtureRow = {
 
 async function hydrateRegulatorsFromMou(mouId: string): Promise<Array<Record<string, unknown>>> {
   try {
-    const r = await fetch(`${UPSTREAM_REGULATORS}/mous/${mouId}`);
+    const r = await serviceFetch(`${UPSTREAM_REGULATORS}/mous/${mouId}`);
     if (!r.ok) return [];
     const data = (await r.json()) as { regulator_a_code?: string; regulator_b_code?: string };
     const out: Array<Record<string, unknown>> = [];
@@ -167,7 +167,7 @@ class AppController {
         `UPDATE regulatory_status_fixtures
          SET status = $1, regulators = $2, permissions = $3, valid_until = $4,
              simulation_hint = $5, metadata = $6, updated_at = now()
-         WHERE id = $7`,
+         WHERE id = $7 AND org_id = $8`,
         [
           status,
           JSON.stringify(body.regulators || []),
@@ -175,8 +175,7 @@ class AppController {
           body.valid_until || null,
           body.simulation_hint || DEFAULT_SIMULATION_HINT,
           JSON.stringify(body.metadata || {}),
-          fixtureId,
-        ],
+          fixtureId, org],
       );
     } else {
       fixtureId = randomUUID();

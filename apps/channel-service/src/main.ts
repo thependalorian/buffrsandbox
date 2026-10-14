@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
@@ -116,7 +116,7 @@ class AppController {
         ],
       );
       try {
-        await fetch(`${UPSTREAM_RISK}/alerts`, {
+        await serviceFetch(`${UPSTREAM_RISK}/alerts`, {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-org-id': org },
           body: JSON.stringify({
@@ -133,7 +133,7 @@ class AppController {
     }
 
     try {
-      await fetch(`${UPSTREAM_POLICY}/evaluations`, {
+      await serviceFetch(`${UPSTREAM_POLICY}/evaluations`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-org-id': org },
         body: JSON.stringify({
@@ -186,8 +186,8 @@ class AppController {
     }
     if (new Date(s.rows[0].expires_at).getTime() < Date.now()) {
       await pool.query(
-        `UPDATE channel_sessions SET status = 'TIMED_OUT', updated_at = now() WHERE id = $1`,
-        [id],
+        `UPDATE channel_sessions SET status = 'TIMED_OUT', updated_at = now() WHERE id = $1 AND org_id = $2`,
+        [id, org],
       );
       await logStatus(org, id, s.rows[0].status, 'TIMED_OUT', 'ttl_elapsed');
       await pool.query(
@@ -217,8 +217,8 @@ class AppController {
     if (body.step_kind_code === 'FEE_PRESENT' || body.step_kind_code === 'CONFIRM') {
       if (s.rows[0].status === 'OPEN') {
         await pool.query(
-          `UPDATE channel_sessions SET status = 'AWAITING_CONFIRM', updated_at = now() WHERE id = $1`,
-          [id],
+          `UPDATE channel_sessions SET status = 'AWAITING_CONFIRM', updated_at = now() WHERE id = $1 AND org_id = $2`,
+          [id, org],
         );
         await logStatus(org, id, 'OPEN', 'AWAITING_CONFIRM', body.step_kind_code);
       }
@@ -259,8 +259,8 @@ class AppController {
       `UPDATE channel_sessions
        SET status = 'COMPLETED', payment_order_id = COALESCE($2, payment_order_id),
            quote_id = COALESCE($3, quote_id), updated_at = now()
-       WHERE id = $1`,
-      [id, body.payment_order_id || null, body.quote_id || null],
+       WHERE id = $1 AND org_id = $4`,
+      [id, body.payment_order_id || null, body.quote_id || null, org],
     );
     await logStatus(org, id, from, 'COMPLETED', 'playbook_complete');
     return { id, status: 'COMPLETED' };
@@ -276,8 +276,8 @@ class AppController {
     if (s.rows.length === 0) return { error: 'session_not_found' };
     const from = String(s.rows[0].status);
     await getPool().query(
-      `UPDATE channel_sessions SET status = 'ABANDONED', updated_at = now() WHERE id = $1`,
-      [id],
+      `UPDATE channel_sessions SET status = 'ABANDONED', updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     await logStatus(org, id, from, 'ABANDONED', 'abandoned');
     return { id, status: 'ABANDONED' };

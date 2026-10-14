@@ -1,4 +1,5 @@
-import { corsOptions, enforceBootGuard, serviceAuthHeaders } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch } from '@buffrsandbox/auth';
+import { recordAuditEvent } from '@buffrsandbox/audit';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
@@ -19,7 +20,6 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * Canonical capability name: consent-service (docs/migrations/M3-1-consent-merge.md); the directory is renamed in M6.
  */
 const SERVICE_NAME = 'consent-manager-service';
-const UPSTREAM_AUDIT = process.env.UPSTREAM_AUDIT || 'http://127.0.0.1:3012';
 const UPSTREAM_DIGITAL_ID = process.env.UPSTREAM_DIGITAL_ID || 'http://127.0.0.1:3047';
 const UPSTREAM_ESIGNATURES = process.env.UPSTREAM_ESIGNATURES || 'http://127.0.0.1:3043';
 /** When true, GRANT on high-assurance scopes requires DigiNam ADVANCED/RECOGNISED evidence. */
@@ -35,20 +35,7 @@ const CONSENT_SCOPES = [
 const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
 
 async function logAuditEvent(orgId: string, resourceId: string, payload: Record<string, unknown>) {
-  try {
-    await fetch(`${UPSTREAM_AUDIT}/events`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-org-id': orgId, ...serviceAuthHeaders() },
-      body: JSON.stringify({
-        event_type: 'CONSENT_STATUS_CHANGE',
-        resource_type: 'consent_request',
-        resource_id: resourceId,
-        payload,
-      }),
-    });
-  } catch {
-    // audit-service optional during rollout
-  }
+  await recordAuditEvent({ orgId, eventType: 'CONSENT_STATUS_CHANGE', resourceType: 'consent_record', resourceId, payload });
 }
 
 async function writeStatusLog(
@@ -156,7 +143,7 @@ class AppController {
       }
       // DigiNam level rules owned by esignature-service (unbundle) — not re-implemented here.
       try {
-        const r = await fetch(
+        const r = await serviceFetch(
           `${UPSTREAM_ESIGNATURES}/signatures/${body.electronic_signature_id}/evidence-check`,
           { headers: { 'x-org-id': org, 'x-requester-ref': `consent-grant:${id}` } },
         );
@@ -179,18 +166,18 @@ class AppController {
     }
 
     const expiresAt = new Date(Date.now() + NINETY_DAYS_MS).toISOString();
-    await getPool().query(
-      `UPDATE consent_records
-       SET status = 'GRANTED', decided_at = now(), expires_at = $1, updated_at = now()
-       WHERE id = $2`,
-      [expiresAt, id],
-    );
-    await writeStatusLog(org, id, 'REQUESTED', 'GRANTED', 'consent_granted');
     await logAuditEvent(org, id, {
       old_status: 'REQUESTED',
       new_status: 'GRANTED',
       diginam_evidence: diginamEvidence,
     });
+    await getPool().query(
+      `UPDATE consent_records
+       SET status = 'GRANTED', decided_at = now(), expires_at = $1, updated_at = now()
+       WHERE id = $2 AND org_id = $3`,
+      [expiresAt, id, org],
+    );
+    await writeStatusLog(org, id, 'REQUESTED', 'GRANTED', 'consent_granted');
     return { id, status: 'GRANTED', expires_at: expiresAt, diginam_evidence: diginamEvidence };
   }
 
@@ -210,14 +197,14 @@ class AppController {
     if (current.rows[0].status !== 'REQUESTED') {
       return { error: 'invalid_transition', current_status: current.rows[0].status, expected: 'REQUESTED' };
     }
+    await logAuditEvent(org, id, { old_status: 'REQUESTED', new_status: 'DENIED', reason: body.reason });
     await getPool().query(
       `UPDATE consent_records
        SET status = 'DENIED', decided_at = now(), decided_reason = $1, updated_at = now()
-       WHERE id = $2`,
-      [body.reason, id],
+       WHERE id = $2 AND org_id = $3`,
+      [body.reason, id, org],
     );
     await writeStatusLog(org, id, 'REQUESTED', 'DENIED', body.reason);
-    await logAuditEvent(org, id, { old_status: 'REQUESTED', new_status: 'DENIED', reason: body.reason });
     return { id, status: 'DENIED' };
   }
 
@@ -237,12 +224,12 @@ class AppController {
     if (current.rows[0].status !== 'GRANTED') {
       return { error: 'invalid_transition', current_status: current.rows[0].status, expected: 'GRANTED' };
     }
+    await logAuditEvent(org, id, { old_status: 'GRANTED', new_status: 'REVOKED', reason: body.reason });
     await getPool().query(
-      `UPDATE consent_records SET status = 'REVOKED', updated_at = now() WHERE id = $1`,
-      [id],
+      `UPDATE consent_records SET status = 'REVOKED', updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     await writeStatusLog(org, id, 'GRANTED', 'REVOKED', body.reason);
-    await logAuditEvent(org, id, { old_status: 'GRANTED', new_status: 'REVOKED', reason: body.reason });
     return { id, status: 'REVOKED' };
   }
 
@@ -279,7 +266,7 @@ class AppController {
       body.shared_resource_type === 'ID_VERIFICATION_RESULT'
     ) {
       try {
-        const r = await fetch(`${UPSTREAM_DIGITAL_ID}/verifications/${body.shared_resource_ref}/check`, {
+        const r = await serviceFetch(`${UPSTREAM_DIGITAL_ID}/verifications/${body.shared_resource_ref}/check`, {
           headers: { 'x-org-id': org, 'x-requester-ref': `consent:${id}` },
         });
         const data = (await r.json()) as { status?: string; error?: string };

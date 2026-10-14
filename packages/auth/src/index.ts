@@ -1,5 +1,6 @@
 import { headerTrustAllowed } from "./boot-guard.js";
 import { MFA_REQUIRED_ROLES, stepUpViolation } from "./mfa.js";
+import { isServiceCall } from "./service-token.js";
 export * from "./boot-guard.js";
 
 export const PLATFORM_OPERATOR_ORG_ID =
@@ -15,7 +16,7 @@ export type OrgType =
 export type TenantContext = {
   orgId: string;
   userId: string | null;
-  trustMode: "session" | "header" | "operator_fallback";
+  trustMode: "session" | "header" | "operator_fallback" | "service";
   memberRole?: string | null;
   /** ISO time of the last MFA verification on this session; null when never verified. */
   mfaVerifiedAt?: string | null;
@@ -35,6 +36,8 @@ export async function resolveTenantContext(opts: {
   authorization?: string;
   orgIdHeader?: string;
   upstreamIdentity?: string;
+  /** True when the request carries a valid service token (see isServiceCall). */
+  serviceCall?: boolean;
 }): Promise<TenantContext | TenantError> {
   const allowHeader = headerTrustAllowed();
   const identity =
@@ -43,6 +46,12 @@ export async function resolveTenantContext(opts: {
     "http://127.0.0.1:3001";
   const auth = opts.authorization;
   const headerOrg = opts.orgIdHeader?.trim() || "";
+
+  // A platform service calling another on its own behalf: no session, no user, no role. The
+  // organisation is the one the caller names (platform-level lookups name none).
+  if (opts.serviceCall && !(auth && auth.startsWith("Bearer "))) {
+    return { orgId: headerOrg || PLATFORM_OPERATOR_ORG_ID, userId: null, trustMode: "service" };
+  }
 
   if (auth && auth.startsWith("Bearer ")) {
     try {
@@ -166,6 +175,7 @@ export function createTenantMiddleware() {
       const ctx = await resolveTenantContext({
         authorization: auth || undefined,
         orgIdHeader: orgHdr || undefined,
+        serviceCall: isServiceCall(req.headers),
       });
       if (isTenantError(ctx)) {
         res.status(401).json(ctx);
@@ -174,6 +184,7 @@ export function createTenantMiddleware() {
       req.headers["x-org-id"] = ctx.orgId;
       req.headers["x-auth-trust-mode"] = ctx.trustMode;
       if (ctx.userId) req.headers["x-user-id"] = ctx.userId;
+      else if (ctx.trustMode === "service") delete req.headers["x-user-id"];
       // Role is a privilege claim, not a tenant-scoping value like x-org-id —
       // it must never pass through unverified. Only a real Bearer session
       // (trustMode === "session") ever produces a resolved role; outside that,
@@ -280,6 +291,8 @@ export function roleViolation(
   return r.allowed ? null : { error: "role_not_permitted", detail: r.detail };
 }
 export * from "./service-token.js";
+export * from "./service-fetch.js";
+export * from "./safe-fetch.js";
 export * from "./mfa.js";
 
 /** Roles that may take regulator decisions (admit, review, issue, approve, publish). */

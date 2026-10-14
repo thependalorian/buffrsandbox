@@ -103,7 +103,7 @@ class AppController {
       `INSERT INTO managed_key_status_log (status_log_id, org_id, key_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1, $2, $3, 'ACTIVE', 'ROTATED', $4, $5)`,
       [randomUUID(), org, cur.rows[0].id, `replaced by version ${next}`, userId || null],
     );
-    await pool.query(`UPDATE managed_key SET status = 'ROTATED', updated_at = now() WHERE id = $1`, [cur.rows[0].id]);
+    await pool.query(`UPDATE managed_key SET status = 'ROTATED', updated_at = now() WHERE id = $1 AND org_id = $2`, [cur.rows[0].id, org]);
     return { id, purpose_code: purposeCode, version: next, status: 'ACTIVE' };
   }
 

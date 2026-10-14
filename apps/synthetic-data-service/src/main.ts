@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Query, Headers, Module } from '@nestjs/common';
@@ -11,7 +11,7 @@ const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
 
 async function fetchBankJson(path: string, orgId?: string): Promise<Record<string, unknown>> {
   try {
-    const r = await fetch(`${UPSTREAM_BANK}${path}`, {
+    const r = await serviceFetch(`${UPSTREAM_BANK}${path}`, {
       headers: { 'x-org-id': orgId || PLATFORM_OPERATOR_ORG_ID },
     });
     if (!r.ok) return { error: 'bank_upstream_error', status: r.status };

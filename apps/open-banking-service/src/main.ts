@@ -1,4 +1,5 @@
-import { corsOptions, enforceBootGuard, serviceAuthHeaders } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch } from '@buffrsandbox/auth';
+import { recordAuditEvent } from '@buffrsandbox/audit';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import {
@@ -35,7 +36,6 @@ const ALL_SANDBOX_SCOPES = `${SCOPE_AIS} ${SCOPE_COF} ${SCOPE_PIS} ${SCOPE_COP}`
 const SERVICE_NAME = 'open-banking-service';
 const UPSTREAM_REGULATORY_STATUS =
   process.env.UPSTREAM_REGULATORY_STATUS || 'http://127.0.0.1:3040';
-const UPSTREAM_AUDIT = process.env.UPSTREAM_AUDIT || 'http://127.0.0.1:3012';
 const UPSTREAM_ESIGNATURES = process.env.UPSTREAM_ESIGNATURES || 'http://127.0.0.1:3043';
 const UPSTREAM_CERTIFICATES = process.env.UPSTREAM_CERTIFICATES || 'http://127.0.0.1:3042';
 const UPSTREAM_DIGITAL_ID = process.env.UPSTREAM_DIGITAL_ID || 'http://127.0.0.1:3047';
@@ -51,32 +51,21 @@ async function checkRegulatoryStatus(
 ): Promise<{ status: string; [key: string]: unknown }> {
   const headers: Record<string, string> = {};
   if (simulateHeader) headers['x-simulate-regulatory-status'] = simulateHeader;
-  const r = await fetch(
+  const r = await serviceFetch(
     `${UPSTREAM_REGULATORY_STATUS}/checks/${tppRef}?requested_by_service=${SERVICE_NAME}`,
     { headers },
   );
   return (await r.json()) as { status: string };
 }
 
-function logRegulatoryStatusCheck(
+async function logRegulatoryStatusCheck(
   orgId: string,
   tppRef: string,
   result: Record<string, unknown>,
   denied: boolean,
   simulated: boolean,
 ) {
-  fetch(`${UPSTREAM_AUDIT}/events`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-org-id': orgId, ...serviceAuthHeaders() },
-    body: JSON.stringify({
-      event_type: 'REGULATORY_STATUS_CHECK',
-      resource_type: 'oauth_client',
-      resource_id: tppRef,
-      payload: { ...result, denied, simulated_via_header: simulated },
-    }),
-  }).catch(() => {
-    // audit-service optional during rollout
-  });
+  await recordAuditEvent({ orgId, eventType: 'REGULATORY_STATUS_CHECK', resourceType: 'oauth_client', resourceId: tppRef, payload: { ...result, denied, simulated_via_header: simulated } });
 }
 
 
@@ -210,7 +199,7 @@ class AppController {
         };
       }
       try {
-        const r = await fetch(`${UPSTREAM_DIGITAL_ID}/verifications/${body.id_verification_id}/check`, {
+        const r = await serviceFetch(`${UPSTREAM_DIGITAL_ID}/verifications/${body.id_verification_id}/check`, {
           headers: { 'x-org-id': org, 'x-requester-ref': 'tpp-register' },
         });
         const data = (await r.json()) as { status?: string; error?: string };
@@ -312,7 +301,7 @@ class AppController {
     }
     const pool = getPool();
     const par = await pool.query(
-      `SELECT id, oauth_client_id, code_challenge, code_challenge_method, redirect_uri, scope, state
+      `SELECT id, org_id, oauth_client_id, code_challenge, code_challenge_method, redirect_uri, scope, state
        FROM oauth_pushed_authorization_requests
        WHERE request_uri = $1 AND consumed_at IS NULL AND expires_at > now()`,
       [requestUri],
@@ -321,8 +310,9 @@ class AppController {
       return { error: 'invalid_or_expired_request_uri' };
     }
     const row = par.rows[0];
-    await pool.query(`UPDATE oauth_pushed_authorization_requests SET consumed_at = now() WHERE id = $1`, [
+    await pool.query(`UPDATE oauth_pushed_authorization_requests SET consumed_at = now() WHERE id = $1 AND org_id = $2`, [
       row.id,
+      row.org_id,
     ]);
 
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
@@ -333,13 +323,13 @@ class AppController {
       regStatus = { status: 'NOT_REGISTERED', simulation_hint: 'regulatory-status-service unavailable' };
     }
     if (regStatus.status !== 'AUTHORISED') {
-      logRegulatoryStatusCheck(org, row.oauth_client_id, regStatus, true, Boolean(simulateHeader));
+      await logRegulatoryStatusCheck(org, row.oauth_client_id, regStatus, true, Boolean(simulateHeader));
       throw new HttpException(
         { error: 'TPP_NOT_AUTHORISED', status: regStatus.status, tpp_ref: row.oauth_client_id },
         HttpStatus.FORBIDDEN,
       );
     }
-    logRegulatoryStatusCheck(org, row.oauth_client_id, regStatus, false, Boolean(simulateHeader));
+    await logRegulatoryStatusCheck(org, row.oauth_client_id, regStatus, false, Boolean(simulateHeader));
 
     const consentId = randomUUID();
     await pool.query(
@@ -374,8 +364,8 @@ class AppController {
   ) {
     const pool = getPool();
     const consent = await pool.query(
-      `SELECT id, oauth_client_id, institution_code, metadata, status, scopes FROM consent_records WHERE id = $1 AND consent_type_code = 'OPEN_BANKING'`,
-      [id],
+      `SELECT id, oauth_client_id, institution_code, metadata, status, scopes FROM consent_records WHERE id = $1 AND org_id = $2 AND consent_type_code = 'OPEN_BANKING'`,
+      [id, PLATFORM_OPERATOR_ORG_ID],
     );
     if (consent.rowCount === 0) {
       return { error: 'consent_not_found' };
@@ -398,7 +388,7 @@ class AppController {
       // DigiNam rules live on owning services (unbundle) — evidence-check endpoints.
       try {
         if (body.electronic_signature_id) {
-          const r = await fetch(
+          const r = await serviceFetch(
             `${UPSTREAM_ESIGNATURES}/signatures/${body.electronic_signature_id}/evidence-check`,
             {
               headers: {
@@ -418,7 +408,7 @@ class AppController {
           }
           diginamEvidence = data.evidence || { electronic_signature_id: body.electronic_signature_id };
         } else if (body.certificate_serial) {
-          const r = await fetch(
+          const r = await serviceFetch(
             `${UPSTREAM_CERTIFICATES}/certificates/${body.certificate_serial}/evidence-check`,
             {
               headers: {
@@ -459,8 +449,8 @@ class AppController {
     await pool.query(
       `UPDATE consent_records
        SET status = 'AUTHORIZED', authorized_at = now(), updated_at = now(), metadata = $2
-       WHERE id = $1`,
-      [id, JSON.stringify(nextMeta)],
+       WHERE id = $1 AND org_id = $3`,
+      [id, JSON.stringify(nextMeta), PLATFORM_OPERATOR_ORG_ID],
     );
     await pool.query(
       `INSERT INTO consent_status_log (status_log_id, org_id, consent_id, old_status, new_status, reason)
@@ -506,7 +496,7 @@ class AppController {
     }
     const pool = getPool();
     const codeRow = await pool.query(
-      `SELECT id, oauth_client_id, consent_id, code_challenge, code_challenge_method, redirect_uri
+      `SELECT id, org_id, oauth_client_id, consent_id, code_challenge, code_challenge_method, redirect_uri
        FROM oauth_authorization_codes
        WHERE code = $1 AND consumed_at IS NULL AND expires_at > now()`,
       [body.code],
@@ -519,10 +509,11 @@ class AppController {
     if (computedChallenge !== row.code_challenge) {
       return { error: 'invalid_grant', detail: 'pkce_verification_failed' };
     }
-    await pool.query(`UPDATE oauth_authorization_codes SET consumed_at = now() WHERE id = $1`, [row.id]);
+    await pool.query(`UPDATE oauth_authorization_codes SET consumed_at = now() WHERE id = $1 AND org_id = $2`, [row.id, row.org_id]);
 
-    const consent = await pool.query(`SELECT scopes FROM consent_records WHERE id = $1`, [
+    const consent = await pool.query(`SELECT scopes FROM consent_records WHERE id = $1 AND org_id = $2`, [
       row.consent_id,
+      row.org_id,
     ]);
     const scopesRaw = consent.rows[0]?.scopes;
     const scopes: string[] = Array.isArray(scopesRaw)

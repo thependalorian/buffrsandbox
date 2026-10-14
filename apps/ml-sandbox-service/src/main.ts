@@ -182,8 +182,8 @@ class AppController {
     await pool.query(
       `UPDATE ml_sandbox_sessions
        SET status = 'READY', endpoint_url = $1, updated_at = now()
-       WHERE id = $2`,
-      [endpointUrl, id],
+       WHERE id = $2 AND org_id = $3`,
+      [endpointUrl, id, org],
     );
     return {
       id,
@@ -209,15 +209,15 @@ class AppController {
   }
 
   @Get('sessions/:id')
-  async get(@Param('id') id: string) {
+  async get(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
-    const { rows } = await pool.query(`SELECT * FROM ml_sandbox_sessions WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const { rows } = await pool.query(`SELECT * FROM ml_sandbox_sessions WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, (orgId || PLATFORM_OPERATOR_ORG_ID)]);
     if (rows.length === 0) {
       return { error: 'session_not_found' };
     }
     const runs = await pool.query(
-      `SELECT count(*)::int AS n FROM ml_notebook_runs WHERE session_id = $1 AND deleted_at IS NULL`,
-      [id],
+      `SELECT count(*)::int AS n FROM ml_notebook_runs WHERE session_id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      [id, (orgId || PLATFORM_OPERATOR_ORG_ID)],
     );
     return { ...rows[0], run_count: runs.rows[0]?.n ?? 0 };
   }
@@ -284,22 +284,22 @@ class AppController {
   }
 
   @Get('sessions/:id/runs')
-  async listRuns(@Param('id') id: string) {
+  async listRuns(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const { rows } = await getPool().query(
       `SELECT id, notebook_name, status, input_payload, output_payload, created_at
        FROM ml_notebook_runs
-       WHERE session_id = $1 AND deleted_at IS NULL
+       WHERE session_id = $1 AND org_id = $2 AND deleted_at IS NULL
        ORDER BY created_at DESC
        LIMIT 50`,
-      [id],
+      [id, (orgId || PLATFORM_OPERATOR_ORG_ID)],
     );
     return { session_id: id, runs: rows };
   }
 
   @Post('sessions/:id/transition')
-  async transition(@Param('id') id: string, @Body() body: { status: string; reason?: string }) {
+  async transition(@Param('id') id: string, @Body() body: { status: string; reason?: string }, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
-    const current = await pool.query(`SELECT org_id, status FROM ml_sandbox_sessions WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const current = await pool.query(`SELECT org_id, status FROM ml_sandbox_sessions WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, callerOrg || PLATFORM_OPERATOR_ORG_ID]);
     if (current.rowCount === 0) {
       return { error: 'session_not_found' };
     }
@@ -313,7 +313,7 @@ class AppController {
        VALUES ($1, $2, $3, $4, $5, $6)`,
       [randomUUID(), orgId, id, fromStatus, body.status, body.reason || null],
     );
-    await pool.query(`UPDATE ml_sandbox_sessions SET status = $1, updated_at = now() WHERE id = $2`, [body.status, id]);
+    await pool.query(`UPDATE ml_sandbox_sessions SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [body.status, id, orgId]);
     return { id, status: body.status };
   }
 
@@ -329,9 +329,9 @@ class AppController {
       fairness_score?: number;
       notes?: string;
     },
-  ) {
+   @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
-    const session = await pool.query(`SELECT org_id FROM ml_sandbox_sessions WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const session = await pool.query(`SELECT org_id FROM ml_sandbox_sessions WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, (orgId || PLATFORM_OPERATOR_ORG_ID)]);
     if (session.rowCount === 0) {
       return { error: 'session_not_found' };
     }
@@ -356,12 +356,12 @@ class AppController {
   }
 
   @Get('sessions/:id/scorecards')
-  async listScorecards(@Param('id') id: string) {
+  async listScorecards(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
     const { rows } = await pool.query(
       `SELECT id, reviewer_user_id, explainability_score, robustness_score, privacy_score, fairness_score, notes, created_at
-       FROM ml_sandbox_scorecards WHERE session_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC`,
-      [id],
+       FROM ml_sandbox_scorecards WHERE session_id = $1 AND org_id = $2 AND deleted_at IS NULL ORDER BY created_at DESC`,
+      [id, (orgId || PLATFORM_OPERATOR_ORG_ID)],
     );
     return { session_id: id, scorecards: rows };
   }

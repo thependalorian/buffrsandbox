@@ -74,8 +74,8 @@ class AppController {
     await pool.query(
       `UPDATE dlt_sandbox_sessions
        SET status = 'READY', endpoint_url = $1, updated_at = now()
-       WHERE id = $2`,
-      [endpointUrl, id],
+       WHERE id = $2 AND org_id = $3`,
+      [endpointUrl, id, org],
     );
     return {
       id,
@@ -101,15 +101,15 @@ class AppController {
   }
 
   @Get('sessions/:id')
-  async get(@Param('id') id: string) {
+  async get(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
-    const { rows } = await pool.query(`SELECT * FROM dlt_sandbox_sessions WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const { rows } = await pool.query(`SELECT * FROM dlt_sandbox_sessions WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, (orgId || PLATFORM_OPERATOR_ORG_ID)]);
     if (rows.length === 0) {
       return { error: 'session_not_found' };
     }
     const blockCount = await pool.query(
-      `SELECT count(*)::int AS n FROM dlt_blocks WHERE session_id = $1`,
-      [id],
+      `SELECT count(*)::int AS n FROM dlt_blocks WHERE session_id = $1 AND org_id = $2`,
+      [id, (orgId || PLATFORM_OPERATOR_ORG_ID)],
     );
     return { ...rows[0], block_count: blockCount.rows[0]?.n ?? 0 };
   }
@@ -125,9 +125,9 @@ class AppController {
     const { rows } = await pool.query(
       `SELECT block_number, previous_hash, block_hash, payload, created_at
        FROM dlt_blocks
-       WHERE session_id = $1
+       WHERE session_id = $1 AND org_id = $2
        ORDER BY block_number ASC`,
-      [id],
+      [id, (orgId || PLATFORM_OPERATOR_ORG_ID)],
     );
     return { session_id: id, blocks: rows };
   }
@@ -169,9 +169,9 @@ class AppController {
   }
 
   @Post('sessions/:id/transition')
-  async transition(@Param('id') id: string, @Body() body: { status: string; reason?: string }) {
+  async transition(@Param('id') id: string, @Body() body: { status: string; reason?: string }, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
-    const current = await pool.query(`SELECT org_id, status FROM dlt_sandbox_sessions WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const current = await pool.query(`SELECT org_id, status FROM dlt_sandbox_sessions WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, callerOrg || PLATFORM_OPERATOR_ORG_ID]);
     if (current.rowCount === 0) {
       return { error: 'session_not_found' };
     }
@@ -185,7 +185,7 @@ class AppController {
        VALUES ($1, $2, $3, $4, $5, $6)`,
       [randomUUID(), orgId, id, fromStatus, body.status, body.reason || null],
     );
-    await pool.query(`UPDATE dlt_sandbox_sessions SET status = $1, updated_at = now() WHERE id = $2`, [body.status, id]);
+    await pool.query(`UPDATE dlt_sandbox_sessions SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [body.status, id, orgId]);
     return { id, status: body.status };
   }
 }

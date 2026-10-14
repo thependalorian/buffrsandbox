@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Query, Headers, Module } from '@nestjs/common';
@@ -202,8 +202,8 @@ class AppController {
     let signature: string | null = null;
     if (!tlv && body.payload_id) {
       const { rows } = await pool.query(
-        `SELECT tlv_payload, metadata FROM namqr_payloads WHERE id = $1 AND deleted_at IS NULL`,
-        [body.payload_id],
+        `SELECT tlv_payload, metadata FROM namqr_payloads WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+        [body.payload_id, org],
       );
       if (rows.length === 0) return { error: 'payload_not_found' };
       tlv = String(rows[0].tlv_payload);
@@ -382,7 +382,7 @@ class AppController {
 
     let bankTransactionId: string | null = null;
     try {
-      const r = await fetch(
+      const r = await serviceFetch(
         `${UPSTREAM_BANK}/${body.institution_code}/accounts/${body.account_id}/transactions`,
         {
           method: 'POST',

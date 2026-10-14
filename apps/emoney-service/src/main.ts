@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
@@ -33,7 +33,7 @@ async function softLedgerJournal(orgId: string, input: {
   amount: number;
 }) {
   try {
-    const r = await fetch(`${UPSTREAM_LEDGER}/journals`, {
+    const r = await serviceFetch(`${UPSTREAM_LEDGER}/journals`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-org-id': orgId },
       body: JSON.stringify({
@@ -205,7 +205,7 @@ class AppController {
     }
 
     try {
-      await fetch(`${UPSTREAM_POLICY}/evaluations`, {
+      await serviceFetch(`${UPSTREAM_POLICY}/evaluations`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-org-id': org },
         body: JSON.stringify({
@@ -248,8 +248,8 @@ class AppController {
       bal -= amount;
       const counterpartBal = Number(c.rows[0].balance) + amount;
       await pool.query(
-        `UPDATE emoney_wallets SET balance = $1, updated_at = now() WHERE id = $2`,
-        [counterpartBal, body.counterpart_wallet_id],
+        `UPDATE emoney_wallets SET balance = $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
+        [counterpartBal, body.counterpart_wallet_id, org],
       );
       const cMoveId = randomUUID();
       await pool.query(
@@ -282,14 +282,14 @@ class AppController {
       trustBalanceAfter = Number(trust.rows[0].balance) + trustDelta;
       if (trustBalanceAfter < -0.005) return { error: 'trust_float_would_go_negative' };
       await pool.query(
-        `UPDATE emoney_trust_accounts SET balance = $1, updated_at = now() WHERE id = $2`,
-        [trustBalanceAfter.toFixed(2), wallet.trust_account_id],
+        `UPDATE emoney_trust_accounts SET balance = $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
+        [trustBalanceAfter.toFixed(2), wallet.trust_account_id, org],
       );
     }
 
     await pool.query(
-      `UPDATE emoney_wallets SET balance = $1, updated_at = now() WHERE id = $2`,
-      [bal.toFixed(2), walletId],
+      `UPDATE emoney_wallets SET balance = $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
+      [bal.toFixed(2), walletId, org],
     );
 
     const moveId = randomUUID();

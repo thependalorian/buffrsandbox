@@ -154,7 +154,7 @@ async function bootstrap() {
   const tenant = createTenantMiddleware();
   // Internal writers carry the service token; every other caller needs a tenant session.
   app.use((req: any, res: any, next: any) => (isServiceCall(req.headers) ? next() : tenant(req, res, next)));
-  await app.listen(3012, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3012, '0.0.0.0');
   console.log('audit-service listening on 3012');
 }
 bootstrap();

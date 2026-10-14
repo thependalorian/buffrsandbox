@@ -116,8 +116,8 @@ class AppController {
     await getPool().query(
       `UPDATE usf_towers
        SET status = $1, commissioned_at = COALESCE($2, commissioned_at), updated_at = now()
-       WHERE id = $3`,
-      [body.status, commissionedAt, id],
+       WHERE id = $3 AND org_id = $4`,
+      [body.status, commissionedAt, id, org],
     );
     await writeTowerStatusLog(org, id, current.rows[0].status, body.status, body.reason || 'status_update');
     return { id, status: body.status };

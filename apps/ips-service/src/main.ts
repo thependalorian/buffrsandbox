@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
@@ -81,7 +81,7 @@ class AppController {
     let copResult: string | null = null;
     if (body.run_cop && body.payee_name && body.account_id && (auth || body.authorization)) {
       try {
-        const r = await fetch(`${UPSTREAM_COP}/verifications`, {
+        const r = await serviceFetch(`${UPSTREAM_COP}/verifications`, {
           method: 'POST',
           headers: {
             'content-type': 'application/json',
@@ -122,8 +122,8 @@ class AppController {
 
     // Auto-confirm + settle T+0 (sandbox happy path)
     await getPool().query(
-      `UPDATE ips_payment_instructions SET status = 'CONFIRMED' WHERE id = $1`,
-      [id],
+      `UPDATE ips_payment_instructions SET status = 'CONFIRMED' WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     await logStatus(org, id, 'RECEIVED', 'CONFIRMED', 'auto_confirm');
     await getPool().query(
@@ -133,15 +133,15 @@ class AppController {
     );
 
     await getPool().query(
-      `UPDATE ips_payment_instructions SET status = 'SETTLEMENT_SUBMITTED' WHERE id = $1`,
-      [id],
+      `UPDATE ips_payment_instructions SET status = 'SETTLEMENT_SUBMITTED' WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     await logStatus(org, id, 'CONFIRMED', 'SETTLEMENT_SUBMITTED', 'submit_niss');
 
     let nissId: string | null = null;
     let nissStatus = 'FAILED';
     try {
-      const r = await fetch(`${UPSTREAM_NISS}/settlements/rtgs`, {
+      const r = await serviceFetch(`${UPSTREAM_NISS}/settlements/rtgs`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-org-id': org },
         body: JSON.stringify({
@@ -164,8 +164,8 @@ class AppController {
     const finalStatus = nissStatus === 'SETTLED' ? 'SETTLED' : 'FAILED';
     await getPool().query(
       `UPDATE ips_payment_instructions
-       SET status = $1, niss_settlement_id = $2 WHERE id = $3`,
-      [finalStatus, nissId, id],
+       SET status = $1, niss_settlement_id = $2 WHERE id = $3 AND org_id = $4`,
+      [finalStatus, nissId, id, org],
     );
     await logStatus(org, id, 'SETTLEMENT_SUBMITTED', finalStatus, 'niss_result');
 
@@ -207,8 +207,8 @@ class AppController {
       return { error: 'invalid_status', status: rows[0].status };
     }
     await getPool().query(
-      `UPDATE ips_payment_instructions SET status = 'CONFIRMED' WHERE id = $1`,
-      [id],
+      `UPDATE ips_payment_instructions SET status = 'CONFIRMED' WHERE id = $1 AND org_id = $2`,
+      [id, org],
     );
     await logStatus(org, id, 'RECEIVED', 'CONFIRMED', 'manual_confirm');
     await getPool().query(

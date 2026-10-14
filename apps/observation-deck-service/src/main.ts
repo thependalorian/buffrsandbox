@@ -1,4 +1,4 @@
-import { corsOptions, createTenantMiddleware, enforceBootGuard, roleViolation } from '@buffrsandbox/auth';
+import { corsOptions, createTenantMiddleware, enforceBootGuard, roleViolation, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Param, Headers, Module, ForbiddenException } from '@nestjs/common';
@@ -23,7 +23,7 @@ const UPSTREAM_NOTIFICATIONS = process.env.UPSTREAM_NOTIFICATIONS || 'http://127
  *  instead of leaving cap-breach detection pull-only. Best-effort. */
 async function notifyBreach(orgId: string | undefined, applicationId: string, consumerCount: number, cap: number) {
   try {
-    await fetch(`${UPSTREAM_NOTIFICATIONS}/send`, {
+    await serviceFetch(`${UPSTREAM_NOTIFICATIONS}/send`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-org-id': orgId || '' },
       body: JSON.stringify({
@@ -40,7 +40,7 @@ async function notifyBreach(orgId: string | undefined, applicationId: string, co
 
 async function fetchJson(url: string, orgId?: string): Promise<any> {
   try {
-    const r = await fetch(url, { headers: orgId ? { 'x-org-id': orgId } : {} });
+    const r = await serviceFetch(url, { headers: orgId ? { 'x-org-id': orgId } : {} });
     return r.json();
   } catch (e: unknown) {
     return { error: 'upstream_unavailable', detail: e instanceof Error ? e.message : String(e) };

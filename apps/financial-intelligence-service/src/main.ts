@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module, Req, Res } from '@nestjs/common';
@@ -159,7 +159,7 @@ class AppController {
        VALUES ($1, $2, $3, 'POTENTIAL_MATCH', $4, $5, $6)`,
       [randomUUID(), org, id, body.status, body.reason, userId || null],
     );
-    await pool.query(`UPDATE fi_sanctions_screenings SET status = $1, updated_at = now() WHERE id = $2`, [body.status, id]);
+    await pool.query(`UPDATE fi_sanctions_screenings SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [body.status, id, org]);
     return { id, status: body.status };
   }
 
@@ -195,7 +195,7 @@ class AppController {
       // AML case is owned by risk-service: read over HTTP, never shared SQL.
       let caseData: any;
       try {
-        const r = await fetch(`${UPSTREAM_RISK}/cases/${body.risk_case_id}`, { headers: { 'x-org-id': org } });
+        const r = await serviceFetch(`${UPSTREAM_RISK}/cases/${body.risk_case_id}`, { headers: { 'x-org-id': org } });
         caseData = await r.json();
       } catch {
         res.status(502).json({ error: 'risk_service_unavailable' });
@@ -354,8 +354,8 @@ class AppController {
            simulated_reference = COALESCE($2, simulated_reference),
            reviewed_by_user_id = COALESCE($3, reviewed_by_user_id),
            narrative = COALESCE($4, narrative)
-       WHERE id = $5`,
-      [body.status, simulatedRef, body.status === 'HITL_APPROVED' ? userId || null : null, narrative, id],
+       WHERE id = $5 AND org_id = $6`,
+      [body.status, simulatedRef, body.status === 'HITL_APPROVED' ? userId || null : null, narrative, id, org],
     );
     res.json({ id, status: body.status, simulated_reference: simulatedRef, access_basis: access.basis, note: SIMULATION_NOTE });
   }

@@ -1,4 +1,5 @@
-import { corsOptions, enforceBootGuard, serviceAuthHeaders } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch } from '@buffrsandbox/auth';
+import { recordAuditEvent } from '@buffrsandbox/audit';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import {
@@ -38,7 +39,6 @@ const UPSTREAM_POLICY = process.env.UPSTREAM_POLICY || 'http://127.0.0.1:3033';
 const UPSTREAM_ECONOMICS = process.env.UPSTREAM_ECONOMICS || 'http://127.0.0.1:3038';
 const UPSTREAM_REGULATORY_STATUS =
   process.env.UPSTREAM_REGULATORY_STATUS || 'http://127.0.0.1:3040';
-const UPSTREAM_AUDIT = process.env.UPSTREAM_AUDIT || 'http://127.0.0.1:3012';
 const UPSTREAM_ESIGNATURES = process.env.UPSTREAM_ESIGNATURES || 'http://127.0.0.1:3043';
 const UPSTREAM_CERTIFICATES = process.env.UPSTREAM_CERTIFICATES || 'http://127.0.0.1:3042';
 /** When true, POST /payments requires DigiNam ADVANCED/RECOGNISED signature evidence. */
@@ -66,7 +66,7 @@ function hasScope(scope: string | undefined, required: string): boolean {
 async function introspect(auth?: string): Promise<TokenCtx> {
   if (!auth) return { active: false, error: 'unauthorized' };
   try {
-    const r = await fetch(`${UPSTREAM_OB}/introspect`, {
+    const r = await serviceFetch(`${UPSTREAM_OB}/introspect`, {
       headers: { authorization: auth },
     });
     return (await r.json()) as TokenCtx;
@@ -123,7 +123,7 @@ async function resolveDiginamEvidence(input: {
   };
   if (input.electronic_signature_id) {
     try {
-      const r = await fetch(
+      const r = await serviceFetch(
         `${UPSTREAM_ESIGNATURES}/signatures/${input.electronic_signature_id}/evidence-check`,
         { headers },
       );
@@ -149,7 +149,7 @@ async function resolveDiginamEvidence(input: {
   }
   if (input.certificate_serial) {
     try {
-      const r = await fetch(
+      const r = await serviceFetch(
         `${UPSTREAM_CERTIFICATES}/certificates/${input.certificate_serial}/evidence-check`,
         { headers },
       );
@@ -200,7 +200,7 @@ async function recordPolicyEvaluation(input: {
   amount?: number;
 }): Promise<'ok' | 'deny' | 'unavailable'> {
   try {
-    const r = await fetch(`${UPSTREAM_POLICY}/evaluations`, {
+    const r = await serviceFetch(`${UPSTREAM_POLICY}/evaluations`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-org-id': input.orgId },
       body: JSON.stringify({
@@ -229,32 +229,21 @@ async function checkRegulatoryStatus(
 ): Promise<{ status: string; [key: string]: unknown }> {
   const headers: Record<string, string> = {};
   if (simulateHeader) headers['x-simulate-regulatory-status'] = simulateHeader;
-  const r = await fetch(
+  const r = await serviceFetch(
     `${UPSTREAM_REGULATORY_STATUS}/checks/${tppRef}?requested_by_service=${SERVICE_NAME}`,
     { headers },
   );
   return (await r.json()) as { status: string };
 }
 
-function logRegulatoryStatusCheck(
+async function logRegulatoryStatusCheck(
   orgId: string,
   tppRef: string,
   result: Record<string, unknown>,
   denied: boolean,
   simulated: boolean,
 ) {
-  fetch(`${UPSTREAM_AUDIT}/events`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-org-id': orgId, ...serviceAuthHeaders() },
-    body: JSON.stringify({
-      event_type: 'REGULATORY_STATUS_CHECK',
-      resource_type: 'oauth_client',
-      resource_id: tppRef,
-      payload: { ...result, denied, simulated_via_header: simulated },
-    }),
-  }).catch(() => {
-    // audit-service optional during rollout
-  });
+  await recordAuditEvent({ orgId, eventType: 'REGULATORY_STATUS_CHECK', resourceType: 'oauth_client', resourceId: tppRef, payload: { ...result, denied, simulated_via_header: simulated } });
 }
 
 function economicsServiceCode(paymentType: string): string | null {
@@ -273,7 +262,7 @@ async function recordEconomicsFeeCheck(input: {
   const serviceCode = economicsServiceCode(input.paymentType);
   if (!serviceCode) return 'ok';
   try {
-    const r = await fetch(`${UPSTREAM_ECONOMICS}/fee-checks`, {
+    const r = await serviceFetch(`${UPSTREAM_ECONOMICS}/fee-checks`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-org-id': input.orgId },
       body: JSON.stringify({
@@ -406,7 +395,7 @@ class AppController {
     let channel_session_id: string | null = null;
     if (['USSD', 'AGENT', 'MOBILE', 'WEB'].includes(channel)) {
       try {
-        const cs = await fetch(`${UPSTREAM_CHANNEL}/sessions`, {
+        const cs = await serviceFetch(`${UPSTREAM_CHANNEL}/sessions`, {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-org-id': orgId },
           body: JSON.stringify({
@@ -483,7 +472,7 @@ class AppController {
       return { error: 'insufficient_scope', required_scope: SCOPE_PIS };
     }
     try {
-      const r = await fetch(
+      const r = await serviceFetch(
         `${UPSTREAM_SYNTHETIC}/merchants?institution_code=${encodeURIComponent(token.institution_code || '')}`,
         { headers: { 'x-org-id': token.org_id || PLATFORM_OPERATOR_ORG_ID } },
       );
@@ -542,13 +531,13 @@ class AppController {
         regStatus = { status: 'NOT_REGISTERED', simulation_hint: 'regulatory-status-service unavailable' };
       }
       if (regStatus.status !== 'AUTHORISED') {
-        logRegulatoryStatusCheck(orgForCheck, token.oauth_client_id, regStatus, true, Boolean(simulateHeader));
+        await logRegulatoryStatusCheck(orgForCheck, token.oauth_client_id, regStatus, true, Boolean(simulateHeader));
         throw new HttpException(
           { error: 'TPP_NOT_AUTHORISED', status: regStatus.status, tpp_ref: token.oauth_client_id },
           HttpStatus.FORBIDDEN,
         );
       }
-      logRegulatoryStatusCheck(orgForCheck, token.oauth_client_id, regStatus, false, Boolean(simulateHeader));
+      await logRegulatoryStatusCheck(orgForCheck, token.oauth_client_id, regStatus, false, Boolean(simulateHeader));
     }
     if (!body.quote_id) {
       return {
@@ -590,8 +579,8 @@ class AppController {
     }
     if (new Date(quote.expires_at).getTime() < Date.now()) {
       await pool.query(
-        `UPDATE ob_payment_quotes SET status = 'EXPIRED', updated_at = now() WHERE id = $1`,
-        [quote.id],
+        `UPDATE ob_payment_quotes SET status = 'EXPIRED', updated_at = now() WHERE id = $1 AND org_id = $2`,
+        [quote.id, orgId],
       );
       await writeQuoteStatusLog(orgId, quote.id, 'PRESENTED', 'EXPIRED', 'ttl_elapsed');
       return { error: 'quote_expired', quote_id: quote.id };
@@ -607,7 +596,7 @@ class AppController {
     // CARD (PSD-4) — never Namclear/IPS; authorize via card-service only.
     if (paymentType === 'CARD') {
       try {
-        const cr = await fetch(`${UPSTREAM_CARD}/authorizations`, {
+        const cr = await serviceFetch(`${UPSTREAM_CARD}/authorizations`, {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-org-id': orgId },
           body: JSON.stringify({
@@ -658,8 +647,8 @@ class AppController {
           await pool.query(
             `UPDATE ob_payment_quotes
              SET status = 'ACCEPTED', payment_order_id = $1, updated_at = now()
-             WHERE id = $2`,
-            [paymentId, quote.id],
+             WHERE id = $2 AND org_id = $3`,
+            [paymentId, quote.id, orgId],
           );
           await writeQuoteStatusLog(orgId, quote.id, 'PRESENTED', 'ACCEPTED', 'card_confirmed');
         }
@@ -690,7 +679,7 @@ class AppController {
       paymentType === 'INSTANT' ? 'NRTC' : paymentType === 'EnDo' ? 'EnCR' : paymentType;
 
     try {
-      const r = await fetch(`${UPSTREAM_BANK}/${token.institution_code}/payments`, {
+      const r = await serviceFetch(`${UPSTREAM_BANK}/${token.institution_code}/payments`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
@@ -745,7 +734,7 @@ class AppController {
 
       if (paymentType === 'EnCR' || paymentType === 'EnDo') {
         try {
-          const cr = await fetch(`${UPSTREAM_NAMCLEAR}/instructions`, {
+          const cr = await serviceFetch(`${UPSTREAM_NAMCLEAR}/instructions`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', 'x-org-id': orgId },
             body: JSON.stringify({
@@ -760,7 +749,7 @@ class AppController {
           });
           clearing = (await cr.json()) as Record<string, unknown>;
           if (cr.ok && clearing.id) {
-            const batch = await fetch(`${UPSTREAM_NAMCLEAR}/batches/run`, {
+            const batch = await serviceFetch(`${UPSTREAM_NAMCLEAR}/batches/run`, {
               method: 'POST',
               headers: { 'content-type': 'application/json', 'x-org-id': orgId },
               body: JSON.stringify({
@@ -779,7 +768,7 @@ class AppController {
         }
       } else if (paymentType === 'INSTANT') {
         try {
-          const ir = await fetch(`${UPSTREAM_IPS}/payments`, {
+          const ir = await serviceFetch(`${UPSTREAM_IPS}/payments`, {
             method: 'POST',
             headers: {
               'content-type': 'application/json',
@@ -839,8 +828,8 @@ class AppController {
       await pool.query(
         `UPDATE ob_payment_quotes
          SET status = 'ACCEPTED', payment_order_id = $1, updated_at = now()
-         WHERE id = $2`,
-        [paymentId, quote.id],
+         WHERE id = $2 AND org_id = $3`,
+        [paymentId, quote.id, orgId],
       );
       await writeQuoteStatusLog(orgId, quote.id, 'PRESENTED', 'ACCEPTED', 'payment_confirmed');
       await recordPolicyEvaluation({

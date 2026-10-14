@@ -7,8 +7,9 @@ import { Fixtures, Stack, type TestUser } from '../../../packages/test-support/s
 
 /**
  * M3-1 (DEC-19): open banking consents and data-share consents are one table, consent_records.
- * Runs the real consent-manager-service (session auth) and the real open-banking-service
- * (OAuth flow; header trust on for it and the regulatory-status lookup it makes without credentials).
+ * Runs the real consent-manager-service (session auth), the real open-banking-service (OAuth flow; header
+ * trust on for it only, because the OAuth endpoints are called by third parties with no platform session),
+ * regulatory-status-service and audit-service. Every status change must be audited before it happens.
  */
 const ROOT = join(process.cwd(), '../..');
 const SERVICE_TOKEN = `test-${randomBytes(16).toString('hex')}`;
@@ -18,7 +19,8 @@ const stack = new Stack(
   [
     { name: 'identity-service' },
     { name: 'consent-manager-service' },
-    { name: 'regulatory-status-service', headerTrust: true },
+    { name: 'regulatory-status-service' },
+    { name: 'audit-service' },
     { name: 'open-banking-service', headerTrust: true },
   ],
   {
@@ -26,7 +28,7 @@ const stack = new Stack(
     SANDBOX_SERVICE_TOKEN: SERVICE_TOKEN,
     UPSTREAM_IDENTITY: 'http://127.0.0.1:{identity-service}',
     UPSTREAM_REGULATORY_STATUS: 'http://127.0.0.1:{regulatory-status-service}',
-    UPSTREAM_AUDIT: 'http://127.0.0.1:1',
+    UPSTREAM_AUDIT: 'http://127.0.0.1:{audit-service}',
   },
 );
 const fx = new Fixtures(pool, stack);
@@ -76,7 +78,28 @@ describe('data-share consent through consent-manager-service', () => {
     expect(shares.json.shares).toHaveLength(1);
     expect((await stack.call(CM, 'POST', `/consents/${id}/revoke`, { ...asOrg(alice, aliceOrg), body: { reason: 'test' } })).json.status).toBe('REVOKED');
     expect((await logOf(id)).map((l) => l.new_status)).toEqual(['REQUESTED', 'GRANTED', 'REVOKED']);
+    const audited = await pool.query(`SELECT payload->>'new_status' AS s FROM audit_events WHERE resource_id = $1 AND event_type = 'CONSENT_STATUS_CHANGE' ORDER BY created_at`, [id]);
+    expect(audited.rows.map((r) => r.s)).toEqual(['GRANTED', 'REVOKED']);
   });
+
+  it('a change that cannot be audited does not happen', async () => {
+    const dead = new Stack(ROOT, [{ name: 'consent-manager-service' }], {
+      SANDBOX_SERVICE_TOKEN: SERVICE_TOKEN,
+      UPSTREAM_IDENTITY: `http://127.0.0.1:${stack.port('identity-service')}`,
+      UPSTREAM_AUDIT: 'http://127.0.0.1:1',
+    });
+    await dead.start();
+    try {
+      const made = await dead.call(CM, 'POST', '/consents', { ...asOrg(alice, aliceOrg), body: { subject_ref: `subj-${fx.runId}-b`, grantee_org_id: bobOrg, scope_code: 'TAX_CERTIFICATE', purpose: 'test' } });
+      expect(made.status).toBe(201);
+      const refused = await dead.call(CM, 'POST', `/consents/${made.json.id}/grant`, { ...asOrg(alice, aliceOrg) });
+      expect(refused.status).toBe(503);
+      expect(refused.json.error).toBe('audit_unavailable');
+      expect((await pool.query(`SELECT status FROM consent_records WHERE id = $1`, [made.json.id])).rows[0].status).toBe('REQUESTED');
+    } finally {
+      dead.stop();
+    }
+  }, 120_000);
 
   it('the old compatibility view returns the row in the old shape', async () => {
     const r = await pool.query(`SELECT scope_code, purpose, status, grantee_org_id FROM consent_requests_compat WHERE id = $1`, [id]);

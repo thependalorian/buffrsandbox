@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
@@ -60,7 +60,7 @@ class AppController {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
 
     try {
-      const r = await fetch(`${UPSTREAM_PKI}/accreditations/${body.csp_accreditation_id}`);
+      const r = await serviceFetch(`${UPSTREAM_PKI}/accreditations/${body.csp_accreditation_id}`);
       const data = (await r.json()) as { status?: string; error?: string };
       if (!r.ok || data.error) {
         return { error: 'accreditation_not_found', csp_accreditation_id: body.csp_accreditation_id };
@@ -208,8 +208,8 @@ class AppController {
     }
     const from = current.rows[0].status;
     await getPool().query(
-      `UPDATE digital_certificates SET status = 'EXPIRED', updated_at = now() WHERE id = $1`,
-      [current.rows[0].id],
+      `UPDATE digital_certificates SET status = 'EXPIRED', updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [current.rows[0].id, org],
     );
     await writeStatusLog(org, current.rows[0].id, from, 'EXPIRED', 'expired');
     return { serial_number: serial, status: 'EXPIRED' };
@@ -233,8 +233,8 @@ class AppController {
     await getPool().query(
       `UPDATE digital_certificates
        SET status = 'REVOKED', revocation_reason = $1, revoked_at = now(), updated_at = now()
-       WHERE id = $2`,
-      [body?.reason || null, current.rows[0].id],
+       WHERE id = $2 AND org_id = $3`,
+      [body?.reason || null, current.rows[0].id, org],
     );
     await writeStatusLog(org, current.rows[0].id, current.rows[0].status, 'REVOKED', body?.reason || 'revoked');
     return { serial_number: serial, status: 'REVOKED' };
@@ -256,10 +256,9 @@ class AppController {
     if (current.rows[0].status !== from) {
       return { error: 'invalid_transition', current_status: current.rows[0].status, expected: from };
     }
-    await getPool().query(`UPDATE digital_certificates SET status = $1, updated_at = now() WHERE id = $2`, [
+    await getPool().query(`UPDATE digital_certificates SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [
       to,
-      current.rows[0].id,
-    ]);
+      current.rows[0].id, org]);
     await writeStatusLog(org, current.rows[0].id, from, to, reason);
     return { serial_number: serial, status: to };
   }

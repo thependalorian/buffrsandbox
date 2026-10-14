@@ -1,4 +1,5 @@
-import { corsOptions, enforceBootGuard, serviceAuthHeaders } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch, safeFetchText, UnsafeUrlError } from '@buffrsandbox/auth';
+import { recordAuditEvent } from '@buffrsandbox/audit';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
@@ -7,18 +8,9 @@ import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware, requirePlatformAdmin } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
-const UPSTREAM_AUDIT = process.env.UPSTREAM_AUDIT || 'http://127.0.0.1:3012';
 
 async function logAuditEvent(orgId: string, eventType: string, resourceId: string, payload: Record<string, unknown>) {
-  try {
-    await fetch(`${UPSTREAM_AUDIT}/events`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-org-id': orgId, ...serviceAuthHeaders() },
-      body: JSON.stringify({ event_type: eventType, resource_type: 'marketplace', resource_id: resourceId, payload }),
-    });
-  } catch {
-    // Best-effort — an audit-log failure must never block the actual action.
-  }
+  await recordAuditEvent({ orgId, eventType, resourceType: 'marketplace', resourceId, payload });
 }
 
 const LISTING_TRANSITIONS: Record<string, string[]> = {
@@ -130,11 +122,11 @@ class AppController {
   }
 
   @Post('listings/:id/transition')
-  async transitionListing(@Param('id') id: string, @Body() body: { status: string; reason?: string }) {
+  async transitionListing(@Param('id') id: string, @Body() body: { status: string; reason?: string }, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
     const current = await pool.query(
-      `SELECT org_id, status FROM marketplace_listings WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
+      `SELECT org_id, status FROM marketplace_listings WHERE id = $1 AND (org_id = $2 OR vendor_org_id = $2) AND deleted_at IS NULL`,
+      [id, callerOrg || PLATFORM_OPERATOR_ORG_ID],
     );
     if (current.rowCount === 0) {
       return { error: 'listing_not_found' };
@@ -163,7 +155,7 @@ class AppController {
        VALUES ($1, $2, $3, $4, $5, $6)`,
       [randomUUID(), orgId, id, fromStatus, body.status, body.reason || null],
     );
-    await pool.query(`UPDATE marketplace_listings SET status = $1, updated_at = now() WHERE id = $2`, [body.status, id]);
+    await pool.query(`UPDATE marketplace_listings SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [body.status, id, orgId]);
     return { id, status: body.status };
   }
 
@@ -171,11 +163,11 @@ class AppController {
    *  A zero-amount resolved fee (e.g. a PROMO_FREE tier) auto-resolves to WAIVED —
    *  config decides that, not a code branch. */
   @Post('listings/:id/invoice')
-  async createInvoice(@Param('id') id: string) {
+  async createInvoice(@Param('id') id: string, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
     const listing = await pool.query(
-      `SELECT org_id, vendor_org_id, category FROM marketplace_listings WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
+      `SELECT org_id, vendor_org_id, category FROM marketplace_listings WHERE id = $1 AND (org_id = $2 OR vendor_org_id = $2) AND deleted_at IS NULL`,
+      [id, callerOrg || PLATFORM_OPERATOR_ORG_ID],
     );
     if (listing.rowCount === 0) {
       return { error: 'listing_not_found' };
@@ -199,22 +191,22 @@ class AppController {
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
       [id_, orgId, id, vendorOrgId, fee.id, fee.amount, fee.currency_code, status, status === 'WAIVED' ? new Date() : null],
     );
+    await logAuditEvent(orgId, 'MARKETPLACE_INVOICE_CREATED', id_, { listing_id: id, amount: fee.amount, status });
     await pool.query(
       `INSERT INTO marketplace_listing_invoice_status_log (status_log_id, org_id, invoice_id, old_status, new_status, reason)
        VALUES ($1, $2, $3, NULL, $4, 'created')`,
       [randomUUID(), orgId, id_, status],
     );
-    await logAuditEvent(orgId, 'MARKETPLACE_INVOICE_CREATED', id_, { listing_id: id, amount: fee.amount, status });
     return { id: id_, listing_id: id, amount: fee.amount, currency_code: fee.currency_code, status };
   }
 
   @Get('listings/:id/invoices')
-  async listInvoices(@Param('id') id: string) {
+  async listInvoices(@Param('id') id: string, @Headers('x-org-id') callerOrg?: string) {
     const { rows } = await getPool().query(
       `SELECT id, amount, currency_code, status, paid_at, created_at
-       FROM marketplace_listing_invoices WHERE listing_id = $1 AND deleted_at IS NULL
+       FROM marketplace_listing_invoices WHERE listing_id = $1 AND (org_id = $2 OR vendor_org_id = $2) AND deleted_at IS NULL
        ORDER BY created_at DESC`,
-      [id],
+      [id, callerOrg || PLATFORM_OPERATOR_ORG_ID],
     );
     return { listing_id: id, invoices: rows };
   }
@@ -245,15 +237,15 @@ class AppController {
     }
     await pool.query(
       `UPDATE marketplace_listing_invoices SET status = 'PAID', paid_at = now(), paid_by_user_id = $1, updated_at = now()
-       WHERE id = $2`,
-      [userId || null, id],
+       WHERE id = $2 AND org_id = $3`,
+      [userId || null, id, orgId],
     );
+    await logAuditEvent(orgId, 'MARKETPLACE_INVOICE_PAID', id, {});
     await pool.query(
       `INSERT INTO marketplace_listing_invoice_status_log (status_log_id, org_id, invoice_id, old_status, new_status, reason, changed_by_user_id)
        VALUES ($1, $2, $3, 'PENDING', 'PAID', 'manual_reconciliation', $4)`,
       [randomUUID(), orgId, id, userId || null],
     );
-    await logAuditEvent(orgId, 'MARKETPLACE_INVOICE_PAID', id, {});
     return { id, status: 'PAID' };
   }
 
@@ -264,7 +256,7 @@ class AppController {
     @Headers('x-org-id') orgId?: string,
   ) {
     const pool = getPool();
-    const listing = await pool.query(`SELECT org_id FROM marketplace_listings WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const listing = await pool.query(`SELECT org_id FROM marketplace_listings WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, orgId || PLATFORM_OPERATOR_ORG_ID]);
     if (listing.rowCount === 0) {
       return { error: 'listing_not_found' };
     }
@@ -275,12 +267,12 @@ class AppController {
        VALUES ($1, $2, $3, $4, $5, 'INVITED', $6)`,
       [inviteId, hostOrgId, id, body.vendor_org_id, hostOrgId, body.message || null],
     );
+    await logAuditEvent(hostOrgId, 'EVALUATION_INVITE_CREATED', inviteId, { listing_id: id, vendor_org_id: body.vendor_org_id });
     await pool.query(
       `INSERT INTO evaluation_invite_status_log (status_log_id, org_id, invite_id, old_status, new_status, reason)
        VALUES ($1, $2, $3, NULL, 'INVITED', 'created')`,
       [randomUUID(), hostOrgId, inviteId],
     );
-    await logAuditEvent(hostOrgId, 'EVALUATION_INVITE_CREATED', inviteId, { listing_id: id, vendor_org_id: body.vendor_org_id });
     return { id: inviteId, listing_id: id, vendor_org_id: body.vendor_org_id, status: 'INVITED' };
   }
 
@@ -311,11 +303,11 @@ class AppController {
   }
 
   @Post('evaluation-invites/:id/accept')
-  async acceptEvaluationInvite(@Param('id') id: string) {
+  async acceptEvaluationInvite(@Param('id') id: string, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
     const current = await pool.query(
-      `SELECT org_id, listing_id, status FROM evaluation_invites WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
+      `SELECT org_id, listing_id, status FROM evaluation_invites WHERE id = $1 AND vendor_org_id = $2 AND deleted_at IS NULL`,
+      [id, callerOrg || PLATFORM_OPERATOR_ORG_ID],
     );
     if (current.rowCount === 0) {
       return { error: 'invite_not_found' };
@@ -328,7 +320,7 @@ class AppController {
     let workspace: Record<string, unknown> | null = null;
     const upstream = process.env.UPSTREAM_WORKSPACES || 'http://127.0.0.1:3010';
     try {
-      const r = await fetch(`${upstream}/`, {
+      const r = await serviceFetch(`${upstream}/`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-org-id': orgId },
         body: JSON.stringify({ listing_id: listingId }),
@@ -340,27 +332,27 @@ class AppController {
     const workspaceId = (workspace?.id as string | undefined) || null;
 
     await pool.query(
-      `UPDATE evaluation_invites SET status = 'ACCEPTED', workspace_id = $1, updated_at = now() WHERE id = $2`,
-      [workspaceId, id],
+      `UPDATE evaluation_invites SET status = 'ACCEPTED', workspace_id = $1, updated_at = now() WHERE id = $2 AND vendor_org_id = $3`,
+      [workspaceId, id, callerOrg || PLATFORM_OPERATOR_ORG_ID],
     );
+    await logAuditEvent(orgId, 'EVALUATION_INVITE_ACCEPTED', id, { workspace_id: workspaceId });
     await pool.query(
       `INSERT INTO evaluation_invite_status_log (status_log_id, org_id, invite_id, old_status, new_status, reason)
        VALUES ($1, $2, $3, 'INVITED', 'ACCEPTED', 'accepted_by_vendor')`,
       [randomUUID(), orgId, id],
     );
-    await logAuditEvent(orgId, 'EVALUATION_INVITE_ACCEPTED', id, { workspace_id: workspaceId });
     return { id, status: 'ACCEPTED', workspace };
   }
 
   @Post('evaluation-invites/:id/decline')
-  async declineEvaluationInvite(@Param('id') id: string, @Body() body: { reason: string }) {
+  async declineEvaluationInvite(@Param('id') id: string, @Body() body: { reason: string }, @Headers('x-org-id') callerOrg?: string) {
     if (!body.reason) {
       return { error: 'reason_required' };
     }
     const pool = getPool();
     const current = await pool.query(
-      `SELECT org_id, status FROM evaluation_invites WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
+      `SELECT org_id, status FROM evaluation_invites WHERE id = $1 AND vendor_org_id = $2 AND deleted_at IS NULL`,
+      [id, callerOrg || PLATFORM_OPERATOR_ORG_ID],
     );
     if (current.rowCount === 0) {
       return { error: 'invite_not_found' };
@@ -370,27 +362,27 @@ class AppController {
       return { error: 'invalid_transition', from: fromStatus, to: 'DECLINED' };
     }
     await pool.query(
-      `UPDATE evaluation_invites SET status = 'DECLINED', decline_reason = $1, updated_at = now() WHERE id = $2`,
-      [body.reason, id],
+      `UPDATE evaluation_invites SET status = 'DECLINED', decline_reason = $1, updated_at = now() WHERE id = $2 AND vendor_org_id = $3`,
+      [body.reason, id, callerOrg || PLATFORM_OPERATOR_ORG_ID],
     );
+    await logAuditEvent(orgId, 'EVALUATION_INVITE_DECLINED', id, { reason: body.reason });
     await pool.query(
       `INSERT INTO evaluation_invite_status_log (status_log_id, org_id, invite_id, old_status, new_status, reason)
        VALUES ($1, $2, $3, 'INVITED', 'DECLINED', $4)`,
       [randomUUID(), orgId, id, body.reason],
     );
-    await logAuditEvent(orgId, 'EVALUATION_INVITE_DECLINED', id, { reason: body.reason });
     return { id, status: 'DECLINED' };
   }
 
   @Post('evaluation-invites/:id/cancel')
-  async cancelEvaluationInvite(@Param('id') id: string, @Body() body: { reason: string }) {
+  async cancelEvaluationInvite(@Param('id') id: string, @Body() body: { reason: string }, @Headers('x-org-id') callerOrg?: string) {
     if (!body.reason) {
       return { error: 'reason_required' };
     }
     const pool = getPool();
     const current = await pool.query(
-      `SELECT org_id, status, workspace_id FROM evaluation_invites WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
+      `SELECT org_id, status, workspace_id FROM evaluation_invites WHERE id = $1 AND host_org_id = $2 AND deleted_at IS NULL`,
+      [id, callerOrg || PLATFORM_OPERATOR_ORG_ID],
     );
     if (current.rowCount === 0) {
       return { error: 'invite_not_found' };
@@ -400,9 +392,10 @@ class AppController {
       return { error: 'invalid_transition', from: fromStatus, to: 'CANCELLED' };
     }
     await pool.query(
-      `UPDATE evaluation_invites SET status = 'CANCELLED', cancel_reason = $1, updated_at = now() WHERE id = $2`,
-      [body.reason, id],
+      `UPDATE evaluation_invites SET status = 'CANCELLED', cancel_reason = $1, updated_at = now() WHERE id = $2 AND host_org_id = $3`,
+      [body.reason, id, callerOrg || PLATFORM_OPERATOR_ORG_ID],
     );
+    await logAuditEvent(orgId, 'EVALUATION_INVITE_CANCELLED', id, { reason: body.reason, workspace_id: workspaceId });
     await pool.query(
       `INSERT INTO evaluation_invite_status_log (status_log_id, org_id, invite_id, old_status, new_status, reason)
        VALUES ($1, $2, $3, $4, 'CANCELLED', $5)`,
@@ -411,29 +404,28 @@ class AppController {
     if (workspaceId) {
       const upstream = process.env.UPSTREAM_WORKSPACES || 'http://127.0.0.1:3010';
       try {
-        await fetch(`${upstream}/${workspaceId}/transition`, {
+        await serviceFetch(`${upstream}/${workspaceId}/transition`, {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
+          headers: { 'content-type': 'application/json', 'x-org-id': orgId },
           body: JSON.stringify({ status: 'SUSPENDED', reason: 'evaluation_cancelled' }),
         });
       } catch {
         // Best-effort — cancellation itself still succeeds even if the workspace suspend call fails.
       }
     }
-    await logAuditEvent(orgId, 'EVALUATION_INVITE_CANCELLED', id, { reason: body.reason, workspace_id: workspaceId });
     return { id, status: 'CANCELLED' };
   }
 
   @Post('listings/:id/test-in-sandbox')
   async testInSandbox(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
-    const listing = await pool.query(`SELECT id FROM marketplace_listings WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const listing = await pool.query(`SELECT id FROM marketplace_listings WHERE id = $1 AND (org_id = $2 OR vendor_org_id = $2) AND deleted_at IS NULL`, [id, orgId || PLATFORM_OPERATOR_ORG_ID]);
     if (listing.rowCount === 0) {
       return { error: 'listing_not_found' };
     }
     const upstream = process.env.UPSTREAM_WORKSPACES || 'http://127.0.0.1:3010';
     try {
-      const r = await fetch(`${upstream}/`, {
+      const r = await serviceFetch(`${upstream}/`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-org-id': orgId || PLATFORM_OPERATOR_ORG_ID },
         body: JSON.stringify({ listing_id: id }),
@@ -451,8 +443,8 @@ class AppController {
   async validateListingOpenApi(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
     const listing = await pool.query(
-      `SELECT org_id, openapi_uri FROM marketplace_listings WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
+      `SELECT org_id, openapi_uri FROM marketplace_listings WHERE id = $1 AND (org_id = $2 OR vendor_org_id = $2) AND deleted_at IS NULL`,
+      [id, orgId || PLATFORM_OPERATOR_ORG_ID],
     );
     if (listing.rowCount === 0) {
       return { error: 'listing_not_found' };
@@ -464,15 +456,14 @@ class AppController {
       result = { status: 'INVALID', specFormat: null, pathCount: 0, findings: { reason: 'no_openapi_uri_on_listing' } };
     } else {
       try {
-        const r = await fetch(uri);
-        if (!r.ok) {
+        const r = await safeFetchText(uri);
+        if (r.status < 200 || r.status >= 300) {
           result = { status: 'UNREACHABLE', specFormat: null, pathCount: 0, findings: { http_status: r.status } };
         } else {
-          const doc = await r.json();
-          result = validateOpenApiDocument(doc);
+          result = validateOpenApiDocument(JSON.parse(r.text));
         }
       } catch (e: unknown) {
-        result = { status: 'UNREACHABLE', specFormat: null, pathCount: 0, findings: { detail: e instanceof Error ? e.message : String(e) } };
+        result = { status: 'UNREACHABLE', specFormat: null, pathCount: 0, findings: { detail: e instanceof UnsafeUrlError ? e.reason : e instanceof Error ? e.message : String(e) } };
       }
     }
     const recordId = randomUUID();
@@ -485,13 +476,13 @@ class AppController {
   }
 
   @Get('listings/:id/openapi/validations')
-  async listingOpenApiValidations(@Param('id') id: string) {
+  async listingOpenApiValidations(@Param('id') id: string, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
     const { rows } = await pool.query(
       `SELECT id, status, spec_format, path_count, findings, created_at
-       FROM listing_openapi_validations WHERE listing_id = $1 AND deleted_at IS NULL
+       FROM listing_openapi_validations WHERE listing_id = $1 AND org_id = $2 AND deleted_at IS NULL
        ORDER BY created_at DESC LIMIT 20`,
-      [id],
+      [id, callerOrg || PLATFORM_OPERATOR_ORG_ID],
     );
     return { listing_id: id, validations: rows };
   }
@@ -504,8 +495,8 @@ class AppController {
   async runConformanceTest(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
     const pool = getPool();
     const listing = await pool.query(
-      `SELECT org_id, category, openapi_uri FROM marketplace_listings WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
+      `SELECT org_id, category, openapi_uri FROM marketplace_listings WHERE id = $1 AND (org_id = $2 OR vendor_org_id = $2) AND deleted_at IS NULL`,
+      [id, orgId || PLATFORM_OPERATOR_ORG_ID],
     );
     if (listing.rowCount === 0) {
       return { error: 'listing_not_found' };
@@ -534,8 +525,8 @@ class AppController {
     let fetchError: string | null = null;
     if (uri) {
       try {
-        const r = await fetch(uri);
-        const doc = (await r.json()) as OpenApiSpecShape;
+        const r = await safeFetchText(uri);
+        const doc = JSON.parse(r.text) as OpenApiSpecShape;
         paths = doc?.paths ? Object.keys(doc.paths) : [];
       } catch (e: unknown) {
         fetchError = e instanceof Error ? e.message : String(e);
@@ -566,13 +557,13 @@ class AppController {
   }
 
   @Get('listings/:id/conformance-tests')
-  async listConformanceResults(@Param('id') id: string) {
+  async listConformanceResults(@Param('id') id: string, @Headers('x-org-id') callerOrg?: string) {
     const pool = getPool();
     const { rows } = await pool.query(
       `SELECT id, category_code, status, required_paths_total, required_paths_matched, findings, created_at
-       FROM listing_conformance_results WHERE listing_id = $1 AND deleted_at IS NULL
+       FROM listing_conformance_results WHERE listing_id = $1 AND org_id = $2 AND deleted_at IS NULL
        ORDER BY created_at DESC LIMIT 20`,
-      [id],
+      [id, callerOrg || PLATFORM_OPERATOR_ORG_ID],
     );
     return { listing_id: id, results: rows };
   }
