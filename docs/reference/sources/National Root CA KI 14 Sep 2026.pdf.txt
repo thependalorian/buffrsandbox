@@ -1,0 +1,103 @@
+National Root CA: Technical 
+Architecture, Implementation and 
+Operational Model
+14 September 2026
+Kristof Itana 
+ –
+ 
+Manager: Technology and Standards
+
+Contents
+❑Legal / Policy Foundations
+❑What is a National Root CA?
+❑The Role of the National Root CA
+❑National Root CA Technical Implementation 
+Requirements
+❑National Root CA Technical Architectural 
+Hierarchy
+❑National Root CA Operational Model
+❑National Root Implementation Journey
+❑Expected Outcomes and Impact
+❑Conclusion
+❑Q & A
+
+Legal Foundations
+Together,  these  instruments  create  the legislative  framework  for e-signatures,  digital  trust 
+services,  and accreditation  of Certification  Service  Providers  (CSPs)/CA .
+
+
+What is a National Root CA?
+A National Root CA is the ultimate trust anchor of a country’s PKI.
+❑Establishes the highest level of cryptographic trust ; 
+❑Issues and signs Accredited CSP/ CA certificates ; 
+❑Establishes trusted certificate chains ; 
+❑Provides sovereign control over national digital trust ; and  
+❑Supports secure electronic transactions and digital services .
+
+Role of the National Root CA
+Core  Functions :
+❑Generate  and protect  Root  CA cryptographic  keys; 
+❑Sign Accredited  CSP/CA certificates ; 
+❑Establish  and maintain  the national  trust hierarchy ;
+❑Sign and publish  Certificate  Revocation  Lists (CRLs ); 
+❑Manage  certificate  lifecycle  and trust relationships ; and 
+❑Support  national  and cross -border  interoperability .
+
+National Root CA Technical Implementation Requirements
+
+
+National Root CA Technical Architecture Hierarchy
+
+
+National Root CA Operational Model
+The model  is based  on the following  operational  layers :
+❑Offline  Root  CA Operations  – The National  Root  CA operates  in a highly  secure,  
+offline/air -gapped  environment,  with its private  key protected  within  an HSM . It is 
+activated  only for authorised  activities  such  as CSP/ CA certificate  signing,  Root  CRL 
+signing,  key rollover,  backup/recovery,  and emergency  revocation . 
+❑Controlled  Key Management  – Root  cryptographic  keys are generated,  activated,  
+backed  up, recovered,  and destroyed  through  formal  key ceremonies  using  multi -
+person  control,  dual  control,  and documented  authorisation .
+❑Trusted  Roles  & Access  Control  – Responsibilities  are separated  among  authorised  
+trusted  roles  such  as CA Administrators,  Security  Officers,  Key Custodians,  System  
+Administrators,  and Auditors . No single  individual  should  have  complete  control  over  
+a critical  Root  CA operation .
+ 
+❑Certificate  Lifecycle  Management  – The National  Root  CA manages  the lifecycle  of 
+subordinate  CA certificates  through  application  → verification  → approval  → signing  
+→ acceptance  → publication  → monitoring  → re-key/revocation .
+
+National Root CA Operational Model cont …
+❑Public  Trust Services  – Supporting  services  make  certificates  and status  information  
+available  to relying  parties  through  the public  repository , and CRL distribution  
+infrastructure . These  online  services  remain  logically  and physically  separated  from  
+the offline  Root  CA. 
+❑Security  Monitoring  & Audit  – Root  CA activities,  physical  access,  HSM  operations,  
+administrative  actions,  key ceremonies,  certificate  signing,  and security  events  are 
+logged  and independently  auditable . 
+❑Incident  Management  & Disaster  Recovery  – Documented  procedures  govern  
+security  incidents,  Root  key compromise,  system  failures,  disaster  recovery,  backup  
+restoration,  emergency  revocation,  and continuity  of critical  trust services . 
+❑Governance  & Compliance  – Operations  are governed  by the Certificate  Policy  
+(CP),  Certification  Practice  Statement  (CPS),  security  policies,  Standard  Operating  
+Procedure s (SOPs) , applicable  legislation,  risk management,  and audit  requirements,  
+with alignment  to relevant  international  PKI standards .
+
+National Root CA Implementation  Journey
+
+
+Conclusion
+❑The establishment of the National Root CA, marks a pivotal 
+step in Namibia’s journey toward a trusted digital economy.
+❑The Root CA as the national trust anchor, is positioned to lead 
+this transformation - ensuring secure, reliable, and inclusive 
+digital services for all Namibians.
+
+Q & A
++264 61 222 666Phone Number
+https://r ootca.cran
+.na                Website
+rootca @cran.na Email Address
+
+
+Thank You!

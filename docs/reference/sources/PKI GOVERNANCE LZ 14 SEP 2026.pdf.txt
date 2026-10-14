@@ -1,0 +1,496 @@
+14 SEPTEMBER 2026
+OVERVIEW OF NAMIBIA’S PKI ECOSYSTEM AND 
+LEGISLATVE FRAMEWORK
+MS. LUCHANDRE ZIMMER
+LEGAL ADVISOR: CORPORATE ADVICE
+
+1. Legislative Framework 
+2. Three Things to Know 
+3. Key Provisions of the Electronic Transactions Act
+4. Overview of the Electronic Signature Regulations 
+5. Basic // Recognised  Electronic Signatures
+6. Section 20 of the ETA
+7. Overview of Accreditation Regulations
+8. What constitutes a certification service, who may 
+apply and the application process
+9. Offences 
+10. Legal Status of Products Provided before 
+Commencement
+11. Key Take Aways for Players  TABLE OF CONTENTS
+
+
+Legislative Framework
+WHAT?
+HOW?
+WHY?
+(Execution)
+(Method)
+(Purpose)Technology alone cannot build legal trust; digital 
+security needs formal laws. A clear legislative 
+framework translates  technical assurance into 
+recognized legal trust.
+Define responsibilities for all PKI participants, 
+establish governance structures and oversight, 
+and protect consumers through clear rules, 
+remedies, and accountability.
+Grant legal recognition to electronic signatures, 
+enable secure cross -border interoperability, and 
+transform technical trust mechanisms into 
+enforceable, sustainable legal trust.Method/Action
+Mission/IdeaPhenomenon
+/Outcome
+
+
+The Legislative Framework
+2019
+ 2020 2025 2026
+The framework now operates in practice: recognized signatures, certification 
+services, accreditation/recognition and security obligations are no longer only 
+future architecture ETA 
+enactedMost ETA provisions 
+commencedElectronic Signature & 
+Accreditation 
+regulations madeSection 20 + Chapter 5 
+of the ETA commenced 
+
+
+Three Things ToKnow
+01VALIDITY
+Existing  electronic  signatures  and certificates  did not automatically  become  
+invalid  on 15 June  2026 . 
+02REGULATION
+The law formalises  the regulation of certification services and establishes 
+accreditation and recognition requirements for providers operating within 
+the regulated trust framework. 
+03STATUS
+A recognised  electronic  signature  relies  on a subscriber  certificate  issued  by an 
+accredited  or recognized  Certification  Service  Provider .  
+
+KEY PROVISIONS OF ELECTRONIC TRANSACTIONS ACT, 2019
+Scope and Purpose
+Excluded Laws 
+Legal Effect of 
+Electronic Agreements
+Establishes a general legal framework to promote and recognize electronic transactions as valid and 
+enforceable.
+Ensures that electronic agreements are treated with the same legal status as traditional paper -based 
+contracts.
+ETA do not apply to specific statutes: Wills Act 1953, Alienation of Land Act 1981, Stamp Duties Act 1993, and 
+Bills of Exchange Act 2003.
+Excludes any law requiring borrowers or credit recipients to sign written contracts or related documents.
+Confirms that contracts concluded through digital communications (e.g., email, online platforms) have full 
+legal validity.
+Facilitates secure and recognized electronic commerce while preserving traditional formalities where 
+specifically mandated by law.
+
+
+KEY PROVISIONS OF ELECTRONIC TRANSACTIONS ACT, 2019 (CONT.)
+Mandates clear disclosure of key terms, including pricing, terms 
+of sale, cancellation rights, and refund policies
+Promotes fairness by ensuring consumers receive sufficient 
+information before completing electronic transactions
+Enhances trust in e -commerce platforms by standardizing 
+disclosure obligations for suppliersEstablishes a framework for certifying security service products 
+used in electronic transactions
+Defines the liability of service providers offering certification 
+and security -related services
+Confers legal validity and enforceability on electronic 
+signatures and electronic records, aligning them with traditional 
+paper -based documentsConsumer Protection and Transparency in E -
+CommerceSection 47: Certification, Security Services, and E -
+Signatures
+01
+02
+
+
+OVERVIEW OF ELECTRONIC SIGNATURE REGULATIONS
+01
+Regulations are issued under section 20 of 
+the ETA, which mandates setting 
+requirements for advanced electronic 
+signatures to be legally recognised .
+Aim is to ensure that recognised 
+electronic signatures meet specific 
+technical and legal standards for validity 
+and reliability.
+02
+Establish the process for verifying that a 
+recognised  electronic signature was 
+applied by a specific, identifiable person.
+This verification framework supports 
+authenticity, accountability, and non -
+repudiation in electronic transactions.
+03
+Provides requirements and procedures for 
+applying a recognised electronic 
+signature to any data message.
+Prescribes how to determine whether a 
+recognised electronic signature is present 
+on a specific data message and whether 
+that data message has been altered after 
+the signature was applied.Legal Basis and Purpose Verification of Signatory Application to Data Messages
+
+
+BASIC ELECTRONIC SIGNATURE VS RECOGNISED ELECTRONIC SIGNATURES
+BASIC  SIGNATURE RECOGNISED  SIGNATURE
+▪A Basic electronic signature may include sounds, symbols, 
+processes, digitised signatures, biometric signatures, one -
+time passwords and other digital signature methods, 
+provided that the applicable validity and evidential 
+requirements are satisfied.
+▪Where parties to an electronic transaction have not agreed 
+on the type of electronic signature to be used, the 
+requirement for a signature may be satisfied where:
+➢the method used identifies the person and 
+indicates that person’s approval of the information 
+communicated; and
+➢the method is sufficiently reliable and appropriate 
+for the purpose and circumstances of the 
+transaction.
+▪Validity depends on the applicable legal and evidential 
+requirements.▪A recognized  electronic  signature  is an advanced  electronic  
+signature  that is created  with a subscriber  certificate  issued  by 
+an accredited  certification  service  provider .
+▪Used  where law orthe transaction calls specifically fora
+recognised electronic signature .
+▪It relies  onanadvanced signature and anapproved provider
+certificate .
+▪No person  may  represent,  advertise  or hold  out:
+a) an electronic  signature  as a recognised  electronic  
+signature ;
+b) a digital  certificate  as a recognised  subscriber  certificate ;
+c) a provider  as an accredited  or recognised  certification  
+service  provider ; or
+d) a product  or service  as approved  by the Authority,
+unless the applicable accreditation, recognition or approval 
+has been granted by the Authority.
+
+SECTION 20: FROM LEGAL REQUIREMENT TO BUSINESS PROCESS
+SECTION 20A reference to a signature or signing generally includes a RECOGNISED ELECTRONIC 
+SIGNATURE —subject to the Act’s exceptions.
+s20(2): non -recognised electronic signatures remain available where parties agree or law provides.
+1
+LEGAL TEST
+What requires a signature?
+Law
+Contract
+Internal policy / risk
+2
+DESIGN THE WORKFLOW
+What assurance is appropriate?
+Electronic
+Advanced
+Recognised
+3
+CONTROL & EVIDENCE
+Can the organisation prove it?
+Identity & authority
+Provider / certificate status
+Signed record + audit trail
+WHAT SHOULD CHANGE INSIDE THE 
+ORGANISATION?Map transactions  •  update approval/signing procedures  •  configure the right signature level  •  verify providers  •  trai n 
+users  •  retain evidence
+CRAN  |  Electronic Transactions Act, 2019 —Section 20
+
+OVERVIEW OF ACCREDITATION REGULATIONS
+Scope of Accreditation 
+Process
+Defines the accreditation 
+framework, including criteria for 
+Certification Service Providers 
+(CSPs), technical standards, 
+personnel qualifications, 
+financial capacity, and liability 
+coverageCompliance and 
+Enforcement
+Establishes offences and 
+penalties related to non -
+compliance with 
+accreditation requirementsAppeals and 
+Reconsideration
+Provides mechanisms for 
+review, appeal, and 
+reconsideration of 
+accreditation decisions to 
+ensure fairness and 
+transparencyInternational Alignment
+Aligns accreditation 
+requirements with international 
+and ISO standards to support 
+cross -border interoperability 
+and mutual recognition
+
+
+WHAT CONSTITUTES A CERTIFICATION SERVICE 
+1ISSUE
+A service  where  certificates  are issued  to 
+subscribers  for the purpose  of supporting  a 
+digital  signature  which  purports  to, confirm  the 
+identity  or other  significant  characteristics  of 
+the person  who  holds  a particular  key pair with 
+the aim of providing  trust or reliability .
+2VERIFY
+Verifying advanced electronic 
+signatures using subscriber certificates
+3SUSPEND / REVOKE
+Managing suspension, revocation or 
+certificate state of a  Subscriber .
+4 CONFIRM REVOCATION STATUS
+Whether a subscriber certificate has 
+been revoked
+5 CROSS -PAIR CERTIFICATES
+Issue cross -pair certificates  or operating 
+certificate - based trust relationships.
+6 RELATED PERIPHERAL SERVICES
+Certificate validation • certificate 
+revocation • support for certificates 
+already issued
+
+
+WHEN IS APPROVAL FOR ACCREDITATION NEEDED
+1
+ARE YOU SUPPLYING A SERVICE?
+Where a party is supplying a product or 
+service  that is used by another party  to 
+prove reliability or  repudiation 
+2
+DOES IT PERFORM A CERTIFICATION 
+FUNCTION?
+It issues, verifies, suspends, revokes or 
+confirms certificate status.
+3
+IS RECOGNISED STATUS CLAIMED?
+The signature, certificate, provider or 
+product is represented as a service 
+issued by an accredited service 
+provider or recognised service provider 
+in Namibia .
+YES TO THE CERTIFICATION TEST
+If the entity is Namibian, the entity must a pply for 
+accreditation  or where the provider is a foreign entity, it 
+must apply for recognition to be able to provide 
+certification service in Namibia that are recognized. UNCERTAIN?
+Where an entity is uncertain whether the services it is 
+providing ought to be certified, the entity may 
+submit written legal and factual representations to 
+CRAN for clarity.
+
+WHO MAY APPLY
+NAMIBIA -BASED PROVIDER
+NA▪Apply for accreditation 
+when issuing subscriber 
+certificates or supporting 
+recognised signatures.
+▪Both public CSP and  
+private CSP’s must 
+apply.  
+FOREIGN PROVIDER
+INTL▪Apply for recognition;
+▪show home -country 
+authorisation , 
+▪Namibian and 
+international compliance, 
+and 
+▪a qualified local agent.
+ORGANISATIONS, SUBSCRIBERS & RELYING PARTIES
+▪Organization,  subscribers  and relying  parties  do not need  toapply onthe
+provider’s behalf .
+▪Before  relying  on recognised  status,  organisations , subscribers  and relying  
+parties  should  verify  the provider’s  accreditation  or recognition  through  
+the CRAN  registers . 
+
+APPLICATION PROCESS OF ACCREDITATION AND RECOGNITION OF CSP’S
+EXISTING 
+PROVIDERSAll existing providers who intend 
+to continue providing accredited 
+services must apply within 12 
+months of the Notice’s 
+publication .
+NEW PROVIDERSAll new service providers who intend to 
+provide these services must obtain 
+approval before starting a regulated 
+certification service.
+1
+CLASSIFY
+Is this a service 
+that requires  
+certification? Is this 
+entity offering a 
+certification 
+service( digital 
+trust)
+2
+APPLY
+Accreditation or 
+foreign recognition
+3
+Evaluation and application 
+process 
+The evaluation process assesses 
+compliance with technical, 
+financial, and  legal criteria, 
+ensuring applicants meet 
+regulatory standards before 
+accreditation. Applications 
+require detailed documentation, 
+promoting transparency and 
+fairness
+4
+DECISION
+CRAN may 
+approve or deny 
+the application
+Target: 90 business 
+days from a 
+complete 
+application
+5
+ACCREDITED  
+Entity may provide 
+certification 
+service in Namibia 
+that can be relied 
+on for digital trust 
+subject to the 
+certificate 
+conditions 
+
+
+Documents required for accreditation 
+Certificate Policy  & Certification 
+Practice Statement (CPS)
+1.Certificate Policy (CP): Defines the 
+rules and standards governing the 
+issuance and management of 
+digital certificates.
+2.Certification Practice Statement 
+(CPS): Outlines the specific 
+procedures and operational 
+practices to implement the CP.
+Technical, Security, and 
+Continuity Requirements
+1.Technical specifications should 
+define hardware, software, 
+performance, and system 
+architecture needed to support 
+secure PKI operations
+2. Security Policies and Standards
+3.Incident Management Plan: For 
+incident response, recovery and 
+mitigation.
+4. Business Continuity Plan (BCP) 
+which includes:
+a)Continuity plans in the event of 
+key loss or compromise
+b)Named personnel in the recovery 
+team
+Certification, Accreditation, 
+and Compliance
+1.CRAN is responsible for issuing the 
+Public Key Certificate and verifying 
+the ownership of the associated 
+key pair
+2.The accreditation process for 
+CSPS ensures they meet defined 
+policy, technical, and security 
+requirements before being 
+authorized to operate
+3.Ongoing compliance monitoring 
+and periodic reviews maintain 
+trust and integrity in the 
+certification ecosystem
+
+
+OFFENCES RELATED TO ACCREDITATION (ETA)
+Providing security services or products 
+without proper accreditation undermines 
+trust and legal compliance.
+Offering services or products under a class 
+or category they are not prescribed or 
+accredited for constitutes 
+misrepresentation.Certification service providers must 
+maintain an up -to-date revocation list of 
+subscribers’ certificates.
+Failure to keep or update this revocation list 
+exposes users to ongoing security risks from 
+compromised or invalid certificates.Offenders are liable on conviction to a fine 
+not exceeding N$ 50 000 or imprisonment, or 
+both.
+These penalties aim to deter non -
+compliance and protect the integrity of 
+accredited security services.Unaccredited Security Services and 
+MisrepresentationCertification Service Provider 
+ObligationsLegal Consequences
+01
+03
+ 02
+
+
+LEGAL STATUS OF PRODUCTS PROVIDED BEFORE COMMENCEMENT 
+EXISTING ARRANGEMENTS 
+AND REGULARLISATION 
+PERIOD
+PREVIOUS STATUS VS 15 JUNE 2026
+▪Parties may continue their agreed electronic -signature arrangements, subject to 
+ordinary validity and evidential requirements.
+▪Existing contracts continue.
+▪All existing service providers are mandated to apply for accreditation within 12 
+months from the date CRAN will provide.
+▪The 12 month period is a regularisation period for all entities to apply.
+STATUTORY PROTECTION
+▪For an electronic  signature  to be equivalent  to the handwritten  signature  it must  
+be provided  by an accredited  certification  service  provider  who  can prove  the 
+same  evidentiary  weight  as a handwritten  signature .
+▪If a law specifically requires arecognised electronic signature  thesupporting
+certificate must come from anaccredited orrecognised provider .
+▪A provider,  certificate  or product  cannot  be marketed  as recognised  before  
+CRAN  grants  approval .
+▪To provide  accredited  security  products  and recognized  electronic  signature,  an 
+entity  must  be accredited  as a certification  service  provider .
+
+KEY TAKE AWAYS FOR PLAYERS
+PROVIDERS
+✓
+•Map every certificate -related 
+product and service.
+•Separate basic -signature tools 
+from certification services.
+•Ensure to regularise  issuance of 
+recognized electronic 
+signatures by applying for 
+accreditation.ORGANISATIONS
+✓
+▪Define whether each 
+transaction needs basic, 
+advanced electronic 
+signature  or recognised  
+assurance.
+▪Verify provider status in the 
+CRAN registers.PUBLIC & RELYING PARTIES
+✓
+•Askwhat signature level the 
+transaction requires .
+•Check the provider register 
+before relying on recognised
+status.
+•Keep evidence of the 
+signature process and 
+agreement.
+
+CONCLUSION
+•15 June 2026 marked a transition from a legal 
+framework on paper to an operational framework 
+for digital trust. 
+•The objective is simple: electronic transactions that 
+are legally valid, appropriately assured, and 
+capable of being trusted and defended. 
+•CRAN provides the regulatory oversight that 
+supports that trust.   
+
+Q & A
++264 61 222 666Phone Number
+www.cran.naWebsite
+communications@cran.na Email Address
+
+
+Thank you for your attention

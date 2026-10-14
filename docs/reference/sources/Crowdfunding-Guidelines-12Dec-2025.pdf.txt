@@ -1,0 +1,1087 @@
+Page 1 of 27 
+  
+ 
+ 
+ 
+ 
+ 
+Namibia Financial Institutions  Supervisory Authority   
+Regulatory Sandbox  Crowdfunding Guidelines  
+Effective Date: 28 November 2025  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+Page 2 of 27 
+ ARRANGEMENT OF GUIDELINES  
+PART 1 – DEFINITIONS AND APPLICATION  ................................ ................................ .....................  3 
+PART 2 — THE CROWDFUNDING PLATFORM OPERATOR  ................................ ........................  7 
+PART 3 — CROWDFUNDING PARTICIPANTS  ................................ ................................ ..................  9 
+PART 4 — THE CROWDFUNDING TRANSACTION  ................................ ................................ .......  11 
+PART 5 —TRADING FACILITY  ................................ ................................ ................................ ............  14 
+PART 6 — DUTIES OF A CROWDFUNDING PLATFORM OPERATOR  ................................ ..... 15 
+PART 7 — GENERAL PROVISIONS  ................................ ................................ ................................ ... 20 
+Annexure 1 – Offering Documents  ................................ ................................ ................................ .... 21 
+Annexure 2 – Risk Warnings to investors  ................................ ................................ .......................  24 
+Annexure 3 – Fit and Proper Requirements  ................................ ................................ ....................  25 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Page 3 of 27 
+ PART  1 – DEFINITIONS AND APPLICATION  
+ 
+1. In this guidelines unless the context otherwise requires - 
+“applicant ” means a natural or legal person that submits an application  to the Authority 
+for approval to be admitted to the Regulatory Sandbox as a Crowdfunding Platform 
+Operator  and includes any person providing the information, documents or declarations 
+required under these Guidelines for such application.  
+“conditions ” means the Determination of conditions in terms of section 4(1)(f) of the 
+Stock Exchanges Control Act, 1985 ; 
+“cooling off period ” means a contractual period within which an investor can withdraw 
+from a crowdfunding transaction without any restrictions;  
+“crowdfunding ” means the act of raising money from many individuals or entities to either 
+finance a project or business through a crowdfunding platform;  
+“crowdfunding platform ” means a website, internet based portal  or such other 
+technological application, which facilitates interactions  between investors and issuers and 
+other related interactions;  
+“crowdfunding platform operator ” means an entity admitted to the NAMFISA 
+Regulatory Sandbox to facilitate transactions involving the offer or sale of  investment 
+instruments through a crowdfunding platform;  
+“custodian ” means a bank licensed under the Banking Institutions Act, 2023 (Act No. 13 
+of 2023) and appointed by the Crowd funding Platform Operator to receive and hold  funds 
+raised through the crowd funding platform ; 
+“exit or liquidity events ” means any transaction, corporate action, or arrangement that 
+enables an investor to realise, convert, transfer, or otherwise dispose of their investment 
+instruments acquired through a crowdfunding platform, whether partially or fully. Exit or 
+liquidity eve nts include, but are not limited to — 
+  
+(a) secondary sales  of investment instruments to new or existing investors;  
+(b) share buybacks  or redemption of securities by the issuer;  
+(c) trade sales , including the sale of the issuer’s business or a material portion of its 
+assets;  
+(d) mergers and acquisitions  where investor holdings are exchanged or transferred;  
+(e) public offerings  or listings on an exchange where liquidity becomes available;  
+(f) conversion of debt -like instruments into equity , where applicable; and  
+
+Page 4 of 27 
+  
+(g) any other event approved by NAMFISA  that results in the monetization , transfer, or 
+realization  of the investor’s economic interest.  
+“funding period ” means the period during which an offering is open on a crowdfunding 
+platform for investors to subscribe to investment instruments, beginning on the date the 
+offer is first made available to investors on the platform and ending on the earlier of — 
+(a) the date on which the offer is closed as specified in the offering document;  
+(b) the date on which the target amount is fully subscribed; or  
+(c) the expiry of the maximum permitted duration for the funding round as provided 
+under these Guidelines.  
+“High Net Worth Individua l” a natural person who either has;  
+(a) an annual income in excess of N$2,000,000; or  
+ 
+(b) has net assets in excess of N$6,000,000 beyond their pension fund assets and 
+private residence . 
+“investment -based crowdfunding ” means crowdfunding in  exchange for shares, debt 
+securities or any other investment  instruments ; 
+“investor ” means any person or entity that seeks to make, or has  made an investment 
+through a crowdfunding platform;  
+“investment instrumen ts” means securities as defined under  either SECA or UTCA  
+depending on the nature of business model .  ; 
+“issuer ” means a   juristic person  who issues the security or  investment instrument, which 
+is hosted on the crowdfunding platform  for purposes of crowdfunding;  
+“key responsible person ” means a person with a significant ownership or decision -
+making role in the business and includes a director, controlling officer or any other person 
+responsible for managing or overseeing, either alone or together with other such 
+responsible persons, the a ctivities of the Crowdfunding operator or i ssuer  relating to the 
+rendering of any investment management services and for the  purpose of this definition 
+a person is regarded to have significant ownership if the person - 
+(a) owns or controls, directly or indirectly including through trusts or bearer share 
+holdings for  any person, 20 percent or more of the shares or voting rights of the 
+entity;  
+ 
+(b) together with an associate owns or controls, directly or indirectly, including through 
+trusts or  bearer share holdings for any person, 20 percent or more of the shares 
+or voting rights of the  entity;  or 
+ 
+
+Page 5 of 27 
+ (c) exercises control over the management of the person in his or her capacity as 
+executive  officer, non -executive director, independent non -executive director, 
+director, manager or  partner ; 
+“liquid capital ” means part of an entity’s assets that it holds as  cash or assets that can 
+easily be converted into cash;  
+“NAMFISA ” means Namibia Financial Supervisory Authority established by virtue of Act 
+No.3 of 2001;  
+“nominee company ” means a company that holds assets in its own name in trust on 
+behalf of another person such as  the beneficial owner and set up under a custodial 
+agreement  for the purposes of primarily holding and administering se curities or other 
+assets on behalf of their beneficial owners;  
+“Regulatory Sandbox ” means the NAMFISA Regulatory Sandbox as a tailored 
+regulatory environment where live tests of innovative products, services, solutions and 
+business models are conducted within a well -defined space and duration  
+“retail investor ” means a  natural person who is not a sophisticated  investor  or a high net 
+worth individual ; 
+“SECA ” means the Stock Exchanges Control Act, 1985 (Act No. 1 of 1985) ; 
+“SME ” means a private company incorporated in Namibia that has between 1 and 200 
+employees and an annual turnover o f up to N$10 million ;  
+“sophisticated investor ” means  a Natural person  who; 
+(a) Has been a director of a company turning over at least  N$1 million within the last 
+two years ; 
+(b) Has made more than one investment in an unlisted company in the last two years ; 
+(c) Has been a member of a network or syndicate of business angels for at least si x 
+months ; or 
+(d) Has worked in the past two years in a professional capacity in the private equity 
+sector or in the provision of finance for small and medium enterprises.  
+“start -up” means a   company or close corporation  incorporated in  Namibia that has been 
+in existence for less than five (5) years, is in an early stage of development, and is 
+primarily established for the purpose of developing or scaling a business model. A start -
+up may be pre -revenue or early -revenue and typically has limited operating history but 
+demonstrates potential for scalability and market expansion ; 
+“target amount ” means the minimum amount of capital that the issuer commits to raise 
+in a specific funding round under these Guidelines, below which the offer shall be deemed 
+unsuccessful and investor funds must be refunded.  
+“trading facility ” means system that facilitates the exchange of  crowdfunded investment 
+instruments between parties; and  
+
+Page 6 of 27 
+ “trust account ” means a bank account opened in trust by the  Crowdfunding Platform  
+Operator for the benefit of the issuers and  investors and managed and monitored by the 
+Custodian ; 
+“UTCA ” means the Unit Trusts Control  Act, 1981 (Act No. 54 of 1981 ) 
+“users ” means any natural or legal person who accesses, registers on, or interacts with 
+a crowdfunding  platform  for the purpose of offering , investing, or facilitating crowdfunding 
+transactions. This includes issuers, investors, intermediaries , custodians, and any other 
+participants engaged in the crowdfunding pr ocess as defined by the rules of the platform.  
+2. Where any law referred  to in th ese guidelines is repeal ed and replaced b y a new  law, 
+any reference  to such repealed law  shall, unless the contrary intention appears, be 
+construed as reference to  such  new law. 
+ 
+3. Scope of application : 
+ 
+(a) These guidelines apply to companies  seeking to be admitted to the NAMFISA 
+regulatory sandbox as a crowdfunding platform operator  and a person who intends 
+to raise capital using the services of a crowdfunding platform op erator . They aim 
+to regulate and facilitate investment based crowdfunding  platforms admitted to the 
+NAMFISA regulatory sandbox . Investment based crowdfunding provide s avenues 
+for individuals, businesses, and social initiatives to raise funds by issuing debt or 
+equity securities to a crowd of investors.  
+ 
+(b) The purpose of these guidelines  is to protect the interests of investors, promote 
+transparency, foster the growth of crowdfunding, and maintain appropriate investor 
+safeguards.  These guidelines do not apply to rewards -based or donations -based 
+crowdfunding activities.  
+ 
+(c) Where any doubt arises about the meaning of  any provision contained in these 
+guidelines, the same shall be referred to NAMFISA  and the interpretation provided 
+by the NAMFISA  shall be final.  
+ 
+ 
+ 
+ 
+ 
+ 
+
+Page 7 of 27 
+ PART 2 — THE CROWDFUNDING PLATFORM OPERATOR  
+ 
+4. A person who intends to be a crowdfunding platform operator shall apply to the 
+NAMFISA Regulatory Sandbox  in the form  prescribed by NAMFISA  accompanied by 
+the following documents — 
+ 
+(a)  certified copy of certificate of incorporation  or registration documents ; 
+ 
+(b) evidence of its financial soundness and capital adequacy confirming the financial 
+position of the company including audited financial statements, management 
+accounts , or certified  bank statements, where applicable;  
+ 
+(c) rules for the operation of its business setting out  at a minimum the items indicated 
+in provision  7; 
+ 
+(d) a comprehensive business plan that includes financial projections , organizational 
+structure, business model , profiles of the directors manageme nt and  key 
+responsible persons ; 
+ 
+(e) detailed information of the crowdfunding website or  application to be used 
+including system capacity and security  measures and evidence of its functionality;  
+ 
+(f) details of platform outsourcing arrangements, if any;  
+ 
+(g)  risk management framework that includes details of  its fraud detection and 
+prevention measures;  
+ 
+(h) the proposed standard offer document to be used;  
+ 
+(i) the application fee  as prescribed by  NAMFISA ; and  
+ 
+(j) any other additional documents or information as NAMFISA  may require.  
+ 
+5. An applicant shall be eligible for admission to the NAMFISA Regulatory Sandbox as 
+a crowdfunding platform operator, if that applicant — 
+ 
+(a) is a company limited by shares ; 
+(b) has minimum  liquid assets sufficient to cover three months of  its operating 
+expenses   
+
+Page 8 of 27 
+ 6. An applicant seeking admission to the NAMFISA Regulatory Sandbox as a 
+crowdfunding platform operator shall have  key personnel   who shall fulfil the following 
+requirements:  
+ 
+(a) Should demonstrate  an understanding of crowdfunding ; or 
+ 
+(b) Have at least 3 years’ professional experience in a relevant role, such as SME 
+finance, fund management, SME business development or acceleration or 
+incubation, investment transaction advisory, management consulting or business 
+law, or other field that is relevant to the proposed crowdfunding activities;  
+ 
+(c) Meet s NAMFISA’s  Fit and Proper Persons requirements  as outlined in Annexure 
+3. 
+ 
+7. The Rules of the crowdfunding platform operator shall provide for — 
+ 
+(a) criteria for on boarding its users including issuers and investors;  
+ 
+(b) procedure for transfer of proceeds for each funding round and monitoring of the 
+proceeds;  
+ 
+(c) code of conduct and ethics for its users including misconduct and proposed 
+penalties;  
+ 
+(d) general obligations and liability of its platform users;  
+ 
+(e) rules and procedure for their trading facility (if any);  
+ 
+(f) management of conflicts of interest that may arise including disclosures to be 
+made where the crowdfunding platform operator or its employees participate in a 
+crowdfunding transaction;  
+ 
+(g)  resolution of disputes and provision for appeal to NAMFISA ; 
+ 
+(h)  winding down procedures to provide for instances where the entity will no longer 
+continue as a going concern ; 
+ 
+(i) fees and associated costs to be charged to the crowdfunding platform users;  
+ 
+(j) ensure that provision  10(10) and 27(2) are provided for in the rules ; and 
+ 
+(k) any other matter as may be required by NAMFISA . 
+ 
+
+Page 9 of 27 
+ 8. A crowdfunding platform operator shall not cease to operate as such without prior thirty 
+days’ notice in writing to NAMFISA  who may impose any terms and conditions to 
+ensure orderly cessation of business of the crowdfunding platform operator.  
+ 
+9. (1) A crowdfunding platform operator  may establish a nominee company with the sole 
+object of being the registered holder and custodian of the investments of clients.  
+ 
+(2) The functions of the nominee company must be limited to its object as specified in 
+sub-provision  (1) and to such other functions as may be necessary to achieve the 
+object.  
+(3) The memorandum and articles of association of a nominee company must preclud e 
+it from incurring any liabilities other than those to persons on whose behalf it holds 
+assets and if any other liabilities are incurred in the name of the nominee company, the 
+crowdfunding platform operator  must meet  such liabilities.  
+(4) The nominee company must enter into an irrevocable agreement with the 
+crowdfunding platform operator  in terms of which the crowdfunding platform operator  
+must pay all expenses for and incidental to its formation, activities, management and 
+liquidation, unless the memorandum and articles of association of the nominee 
+company already provides for such an obligation.  
+ 
+ 
+PART 3 — CROWDFUNDING PARTICIPANTS  
+ 
+10. Issuers  
+(1) A juristic person incorporated in Namibia shall be eligible to raise funds through a 
+crowdfunding platform in exchange for the issuance of an investment instrument.  
+ 
+(2) Despite sub -provision  (1), start -ups younger than one year must be subject to 
+enhanced du e diligence and supported by accredited incubators or accelerators . 
+ 
+(3) The aggregate amount that may be raised by an eligible juristic person within  a 
+twelve -month  period shall be a maximum amount of N$10  million  and N$1 million 
+for a start -up.  
+ 
+(4) A crowdfunding platform operator may request  NAMFISA to  provide  a no-objection 
+letter where an issuer seeks to raise more than the set maximum amount within 
+the given duration.  
+ 
+(5)  NAMFISA  may issue a no -objection  letter  to raise additional funds subject to such 
+conditions as may be imposed from time to time.  
+ 
+
+Page 10 of 27 
+ (6) The Issuer shall notify investors promptly of all events relating to the investors’ 
+investments including significant changes or “pivots” in business model or strategy, 
+mergers, acquisitions,  transfers,  trade sales, listing on a stock exchange, issuance 
+of dividends, shareholder buybacks and repayment of loans, cessation of business 
+operations and liquidation of the Issuer.  
+ 
+(7) Issuers of Equity and Equity -like instruments shall  -  
+(a) Provide progress updates to investors through the Crowdfunding Platform 
+or other centralized means of communication at least once a quarter.  
+ 
+(b) The Issuer shall provide annual audited financial statements to investors 
+within ninety (90) days of the close of the financial  year, unless the issuer is 
+a start -up whereby,  they shall provide annual financial statements  that are 
+reviewed by a n independent  registered accountant  in the same time  frame.  
+ 
+(c) The Issuer shall hold a virtual or physical Annual General Meeting to which 
+all investors shall be invited  in accordance with provisions of the Companies 
+Act, 2004 (Act No. 28 of 2004) as amended.  
+ 
+(8)  NAMFISA  may request an Issuer or Crowdfunding Platform Operator to provide  
+investors, or to NAMFISA , additional information from time to time.  
+ 
+(9) The entities listed below are prohibited from raising funds through a crowdfunding 
+platform — 
+(a) public listed companies and their subsidiaries;  
+(b) entities with a poor governance record;   
+(c) Statutory bodies and Government entities;  
+(d) Associations; and  
+(e) any other entity as may be specified by NAMFISA . Prohibited issuers.  
+ 
+(10)  An issuer who fails to adhere to 6 to 8 shall not be eligible for further funding 
+rounds on the crowdfunding platform.  
+ 
+11. Investors  
+(1) The following investors  are subject to limits  — 
+(a) sophisticated investors  and High Net Worth Individuals  may invest up to ten 
+percent of their net worth ; and 
+ 
+(b) retail investors may  invest up to the l esser  of ten  percent of their net worth 
+or N$100,000  annually . 
+
+Page 11 of 27 
+ PART 4 — THE CROWDFUNDING TRANSACTION  
+ 
+12. Investment instruments allowed for purposes of crowdfunding under these guidelines  
+are investments as defined in Part 1 includ ing hybrid instruments such as convertible  
+notes . Debt instruments that convert into equity will be considered  as equity like 
+offerings.  
+ 
+13. Offering  Document  
+(1) A crowdfunding platform operator shall develop a standardized offering document 
+for entities offering securities, which shall have the disclosures set out in Annexure 
+1 and shall be submitted to NAMFISA  not later than forty -eight hours prior to 
+publication.  
+(2) The offering document shall contain provisions and modalities for the subscription 
+process including for the case where  the offering is oversubscribed.  
+(3) The crowdfunding platform operator shall make available the offering document 
+through the crowdfunding platform to the investors at least fourteen days before 
+the commencement of the offer period.  
+(4) In the case of a modification to the offering document during the funding period, 
+the issuer shall immediately inform investors.  
+(5) The issuer and the crowdfunding platform operator shall not avail the offering 
+document on any other communication medium other than the crowdfunding 
+platform on which the issuer intends to offer its securities.  
+ 
+14. An eligible issuer shall, in addition to any other obligations that may be imposed by a 
+crowdfunding platform operator — 
+(a) clearly outline, in the offering document, investors’ rights and ownership of 
+the investment instruments to be issued;  
+(b) file a duly completed standardi sed offering document with the crowdfunding 
+platform operator for approval to crowdfund on their platform; and  
+(c) provide the disclosures set out in Annexure 1 . 
+ 
+15. The duration of a funding round shall not exceed sixty (60) days and may be extended 
+for a further thirty (30) days subject to the approval of NAMFISA . 
+ 
+16. The issuer shall determine and disclose in the offering document — 
+(a) the period in which the offer shall remain open; and  
+(b) the threshold amount for the offer to be deemed a successful offer.  
+ 
+17. The crowdfunding platform operator sha ll adopt an IT System which limits the 
+acceptable amount to the target amount and reject additional subscriptions once the 
+
+Page 12 of 27 
+ target amount is reached except where the issuer makes provision to issue extra 
+securities to satisfy the oversubscription in the offer document.  
+ 
+18. Where an issuer is unable to meet the prescribed minimum threshold for the targeted 
+amount, the offer shall be withdrawn and the crowdfunding platform operator shall 
+effect a refund of the monies to the investors  from withdrawal of the offer  within forty -
+eight hours and the costs for such refunds shall be fully borne by the issuer.  
+ 
+19. Where any refund is not repaid to the investors within  forty-eight hours , the  
+Crowdfunding  Platform Operator  shall be jointly and severally liable to repay the 
+refunds with interest (calculated on a per annum basis) at the prevailing prime rate  
+for each day of default until the refund is made to the investors, unless the y  can prove 
+that the default in the repayment was not due to any misconduct or negligence on their 
+part. 
+ 
+20. Where an offer is withdrawn under provision  18, the issuer may only commence a 
+fresh crowdfunding offering not earlier  than ninety days after the said withdrawal.  
+ 
+21. Where the crowdfunding transaction is successful, the  crowdfunding platform operator 
+shall make the funds available to the  issuer within five business days after the close 
+of the offer.  
+ 
+22. The crowdfunding offer by the issuer shall include a contractual right of a cooling off 
+period allowing the investor to withdraw an offer or agreement to purchase the 
+investment instrument by delivering a notice in the manner prescribed by the 
+crowdfunding  platform operator within forty -eight hours from the date of investments 
+subscription, but no withdrawal shall be made after the close of the offer period.  
+ 
+23. The crowdfunding platform operator shall ensure that any changes made to the 
+offering documents prior to the close of the offer, must be communicated to the 
+investors and the investors shall be given an opportunity to withdraw the investments 
+within forty -eight hours of such communication.  
+ 
+24. Where there is a material adverse change to the issuer during the funding round 
+period, the issuer shall inform the investors who shall have the right to withdraw their 
+funds where the funding round is not yet com plete .  
+ 
+25. Where an investor cancels the offer or agreement to purchase investment 
+instruments, all funds of the investor shall be refunded or released  from the cancelled 
+offer within  forty-eight hours of the request to cancel.  
+ 
+
+Page 13 of 27 
+ 26. Where the subscription is in excess of  the target amount during the funding round, the 
+funding round is considered oversubscribed, and the issuer shall implement the 
+provisions and modalities for oversubscription detailed in its Offering document.  
+ 
+27. (1) The crowdfunding platform operator shall take  reasonable steps to ensure that the 
+funds raised through its platform are  used for the stated purpose.   
+ 
+(2) The crowdfunding platform operator shall prohi bit an issuer who uses the funds  
+for any other purpose other  than that stated or a purpose related thereto   from 
+conducting future  raises on the platform . 
+ 
+28. (1) A crowdfunding platform operator is prohibited from — 
+(a) offering investment advice ; 
+(b) handling investor funds;  
+(c) promising a guaranteed return to investors; and  
+ 
+(d) promising a guaranteed outcome of the offer to the issuer.  
+ 
+29. An issuer shall not  — 
+(a) host an offer concurrently on multiple  crowdfunding platforms ; 
+ 
+(b) Issue more than one investment instrument during a single offering period ; 
+and 
+ 
+(c) Offer more favorable  terms to another investor in the six (6) months prior to 
+the crowdfunding offering and in the twe lve (12) months following the 
+completion of a successful crowdfunding offering . 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Page 14 of 27 
+ PART 5 —TRADING FACILITY  
+ 
+30. (1) A crowdfunding platform operator may operate a trading facility for the transfer of 
+the crowdfunded investment instruments originally offered on the crowdfunding 
+platform.  
+(2) A crowdfunding platform operator providing such an additional facility shall comply 
+with the following requirements — 
+(a) have in place transparent rules and procedures for fair and orderly trading on 
+the crowdfunded investment instruments;  
+(b) inform its platform users on the nature of the facility, including applicable fees;  
+(c) provide prospective investor(s) intending to buy the investment instrument 
+availed on the facility with information that was availed to the earlier investors and 
+information on the performance of the investment availed on the facility; and  
+(d) ensure that the prospective investor(s) affirms to a risk acknowledgment . 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Page 15 of 27 
+ PART 6 — DUTIES OF A CROWDFUNDING PLATFORM  OPERATOR  
+ 
+31. A crowdfunding platform operator shall — 
+(a) discharge its duties as required by these guidelines  in relation to a 
+crowdfunding transaction;  
+(b) communicate to investors any material changes to an issuer’s proposal.  
+(c) disclose to the public if it holds any shares or interests in the issuers to 
+which it provides or intends to provide its services ; 
+(d) shall make transparent its fees and compensation structures to prospective 
+issuers and prospective investors ; and  
+(e) offer investor education to retail investors .  
+ 
+32. (1) Every crowdfunding platform operator shall disclose and display on its platform 
+relevant information relating to the platform and its use, including — 
+(a) how the platform operates;  
+(b) users rights and responsibilities;  
+(c) eligibility criteria for prospective issuers and investors;  
+(d) investor education materials;  
+(e) complaint handling and dispute resolution procedures;  
+(f) disclaimers and limitation of liability, highlighting the platforms legal liability 
+for damages incurred by its users; and  
+(g) related fees and charges for using the platform.  
+ 
+(2) In addition to the requirements set out in sub - provision  (1), a crowdfunding platform 
+operator shall undertake — 
+(a) to establish custodial arrangements as required by these guidelines ; 
+(b) to monitor and ensure compliance of its rules;  
+(c) to take reasonable steps to prevent fraud and ensure compliance with these 
+guidelines  and relevant laws;  
+(d) to maintain a register and records of all investors and issuers including 
+details of the management of all issuers and details of investor holdings;  
+(e) to avail any relevant document or information to the investor upon request;  
+(f) to notify NAMFISA  immediately of any material changes  to their business 
+model  that may occur during operations which would affect its eligibility to 
+the NAMFISA Regulatory Sandbox ; 
+(g) to comply with continuous reporting obligations as specified by these 
+guidelines ; and  
+(h) to perform any other obligation as may be required by these guidelines  or 
+NAMFISA . 
+
+Page 16 of 27 
+  
+33. A crowdfunding platform operator shall disclose  to investors  all risks associated with 
+the crowdfunding investment which includes information on — 
+(a) risk warning on investing through the platform  as per Annexure 2 ; 
+(b) restrictions on the ability to cancel the investment; and  
+(c) any other appropriate risk disclosures.  
+ 
+34. (1) A crowdfunding platform operator shall prominently display a cautionary statement  
+referred to in sub -provision (2) — 
+(a) to all visitors to the site of the home page of the platform;  
+(b) to every investor, on the subscription landing page of the issuer; and  
+(c) on all application forms for investing through the platform.  
+ 
+(2) The cautionary statement should caution and advise investors  that— 
+(a) investing in the issuers hosted on the platform may be high  risk investment;  
+(b)  investors must be in a position to bear the risk associated  with the loss of 
+investment without undue hardship; and  
+(c) investors must read the information carefully and may seek  independent 
+financial advice.  
+ 
+35.  (1) A crowdfunding platform operator shall require each  investor to affirm to a risk 
+acknowledgement form, prior to acceptance  of the offer, in which the investor affirms 
+that the investor — 
+(a) understands that the proposed investment is a risky  investment;  
+(b) has ability to absorb the complete loss of the amount  invested;  
+(c) understands that they may not be able to sell the securities,  or investment 
+instruments;  and  
+(d) has been provided with the required disclosures for the offer;  
+(2) The information in the risk acknowledgment form shall be provided in a manner 
+that is clear and easily understood by all investors.  
+(3) The information in the risk acknowledgment form shall be written in such a manner 
+as to be capable of being read with reasonable ease by the investor.  
+(4) The crowdfunding platform operator shall obtain and retain the self -declared risk 
+acknowledgement forms from the investors prior to them investing on a crowdfunding 
+platform.  
+
+Page 17 of 27 
+  
+36. (1) A crowdfunding platform operator shall carry out due diligence on prospective 
+issuers and investors intending to use its platform.  
+ 
+(2) The scope of the due diligence exercised by the crowdfunding platform operator 
+shall include taking reasonable steps to — 
+(a) conduct background checks on the issuer and investor;  
+(b) determine the level of sophistication of the investor;  
+(c) conduct fitness and pro priety checks on the directors , members  and 
+management  of issuers as per the criteria outlined in Annexure 3 ; 
+(d) interrogate the information in the issuer’s disclosure documents lodged 
+before they are made accessible to investors through the platform;  
+(e) ensure their compliance with  the Financial Intelligence Act ,2012 (Act No.13 
+of 2012  (FIA)  ; and  
+(f) ensure compliance with the disclosure requirements.  
+(g) verify the accuracy and assess the viability of the business proposition of 
+the issuer, the solvency of the issuer and whether  the business forecast is 
+based on sound assumptions.  
+ 
+37. A crowdfunding platform operator shall within 90 days of receipt of a complete Offering 
+document from the Issuer, review and communicate a decision to the Issuer. The 
+crowdfunding platform operator  shall also submit to NAMFISA ; 
+(a) a declaration that it has conducted due diligence on each issuer in line with 
+these Guidelines.  
+(b) a copy of the due diligence report on an issuer three weeks prior to the 
+launch of an offer  by the crowdfunding platform operator . 
+ 
+38. A crowdfunding platform operator shall review and approve the Offering document in 
+accordance with Annexure  1 of these Guidelines;  
+ 
+39. A crowdfunding platform operator shall make available the investment contracts or 
+agreements to eligible investors;  
+ 
+40. A crowdfunding platform operator shall facilitate and monitor interactions between 
+issuers and investors;  
+ 
+41. A crowdfunding platform operator shall conduct checks on prospective investors to 
+ensure their eligibility in accordance with  these Guidelines;  
+ 
+
+Page 18 of 27 
+ 42. A crowdfunding platform operator shall conduct a post -offer inspection within three 
+months after each funding round to ascertain whether funds have been used for the 
+intended purpose as stated in the Offer Document and submit a copy of the report 
+thereof to NAMFISA  within two weeks after completion of the inspection.  
+ 
+43. (1) A crowdfunding platform operator shall appoint a  custodian to hold in trust any 
+funds raised through the platform.  
+(2) The custodian shall establish and maintain a separate trust  account for each 
+funding round on its platform with a financial  institution duly licensed by the Bank of 
+Namibia . 
+44. The duties of a custodian shall include — 
+(a) opening and maintaining a segregated account in the name of  each issuer 
+for the exclusive benefit of each issue r; and  
+(b) conducting any other duty as shall be guided by the  crowdfunding platform 
+operator or NAMFISA . 
+ 
+45.  A crowdfunding platform operator — 
+(a) shall establish appropriate safeguards for ensuring the  integrity of the 
+information received and published;  
+(b) shall ensure security and confidentiality of information collected from both 
+the issuers and investor to facilitate a crowdfunding transaction;  
+(c) shall maintain reliable and secure operating systems;  
+(d) shall install and ensure the operation of suitable backup facilities;  
+(e) shall develop and implement a written identity theft prevention program;  
+(f) shall provide detailed information on the data privacy rights of users and a 
+description of the technical and organizational security measure taken to 
+ensure integrity , confidentiality  and availability  of the data; and  
+(g) shall comply with  international  Cybersecurity best practices . 
+ 
+46. (1) A crowdfunding platform operator shall keep a copy of all relevant documents, 
+including — 
+(a) a detailed list of all the issuers and investors;  
+(b) evidence of individual holdings of each investor;  
+(c) a record of past and present holders of the crowdfunded investments and 
+their holdings; and  
+(d) a transfer journal or log recording the transfer of the crowdfunded 
+investments ; 
+(e) all written agreements (or copies thereof) entered into by such 
+Crowdfunding Platform  Operator  relating to its business as such;  
+ 
+
+Page 19 of 27 
+ (2)  A crowdfunding platform operator sh all maintain all daily, monthly and quarterly 
+summaries of transactions effected through the Crowdfunding Platform, including : 
+(a) issuers in respect of which the target offering amount has been reached and funds 
+distributed;  
+(b) transaction volume, expressed in number of transactions, number of securities 
+involved in a transaction and total amounts raised by, and distributed to, issuers; 
+and 
+(c) a log reflecting the progress of each Issuer who offers or sells securities through 
+the crowd funding platform toward meeting the target offering amount.  
+ 
+(3) A Crowdfunding Operator  shall keep the following records:  
+(a) KYC documents for all investors who register to participate in crowdfunding 
+activities;  
+(b) documents relating to all issuers for which the crowdfunding platform 
+operator  prepares an Offering document;  
+(c) communications between issuers and prospective investors and investors 
+on the Crowdfunding Platform;  
+(d) logs of issuer and investor actions taken on the Crowdfunding Platform;  
+(e) number and volumes of transactions effected through the Crowdfunding 
+Platform;  
+(f) Terms and Conditions of the Crowdfunding Platform, Payment Services 
+Provider and any other technological applications used for the crowdfunding 
+transactions.  
+ 
+(4) The records required to be made and preserved pursuant to this section may be 
+prepared or maintained by a third party on behalf of a crowdfunding platform 
+operator  provided that:   
+(a) an agreement with a third party shall not relieve a crowdfundin g platform 
+operator  from the responsibility to prepare and maintain records as 
+specified under these Guidelines, and  
+(b) the contract between the Crowdfunding platform operator  and the third party 
+ensures that such records are the property of the Crowdfunding platform 
+operator  and will be surrendered to the same upon request.  
+ 
+(5) All records shall be kept for a period of at least seven (7) years from the date which 
+the information was lodged in the portal.  
+ 
+47. (1) A crowdfunding platform operator shall on a quarterly  basis report and provide 
+information to  NAMFISA  on— 
+(a) details of the issuers  and amounts raised through its platform;  
+(b) The total  number of investors who invested in issuers  per investor category ; 
+(c) statistics on investor profiles and investment trends ;  
+
+Page 20 of 27 
+ (d) The types of investment instrument used;  
+(e) Risk incidents or breaches of contr acts, and steps taken to address the 
+same;  
+(f) Complaints from investors or issuers which remain un resolved;  
+(g) a table consisting of unsuccessful issuances, the corresponding values and 
+the total of the corresponding values; and 
+(h) any other information as  NAMFISA may require from time to time.  
+ 
+(2) A crowdfunding platform operator shall submit to NAMFISA — 
+(a) on a quarterly basis management accounts for each quarter  containing 
+Statement of Profit or Loss and Balance Sheet ; and  
+(b) audited  annual financial statements within  three  months following the end 
+of its financial year  for company . 
+ 
+48. Where the crowdfunding platform operator  carries out part of its duties using third 
+party service providers, including a third -party crowdfunding platform, the 
+crowdfunding platform operator  will nonetheless be responsible for end -to-end 
+compliance of its crowdfunding activities with these Guidelines.  
+ 
+49. The crowdfunding platform operator shall put in place and maintain a written manual 
+of operational policies and procedures that are designed to achieve compliance with 
+these Guidelines.  
+ 
+50. The crowdfunding platform operator shall permit the examination and inspection of all 
+of its business  operations that relate to its activities, such as its premises, systems, 
+platforms, operational manuals and records by NAMFISA . 
+ 
+ 
+PART 7 — GENERAL PROVISIONS  
+ 
+51. NAMFISA  may carry out inspections on a crowdfunding platform operator or on any 
+of its facilities to satisfy itself as to the integrity of the platform, financial soundness and 
+stability, risk management, and its control systems.  
+52. Where the modalities listed in these guidelines prevent the crowdfunding platform 
+operator from effectively achieving the proposed crowdfunding model, the crowdfunding 
+platform operator may request a no objection  letter  from NAMFISA . 
+53. A crowdfunding platform operator shall comply with  FIA.  
+ 
+
+Page 21 of 27 
+ Annexure  1 – Offering Documents  
+ 
+Offering 
+Document 
+Sections  Equity and Equity -Like Crowdfunding Offerings  
+Presentation 
+of the 
+Crowdfunding  
+Platform 
+Operator  • Name, Surname of the Crowdfunding Platform  Operator  
+•  Registered address of the Crowdfunding Operator   
+• Contact phone number and email of the person responsible for the 
+information in this Offering document.  
+ 
+Presentation 
+of the Issuer  • Name of Company  
+• Type of Company  
+• Company Registration Number  
+• Company registration certificate  
+• Company registered address  
+• Contact phone number and email  
+• Website and/or social media links  
+• Ownership and capital structure  
+• Corporate Governance Structures  
+• CV’s of Management and Organizational chart  
+• Warning to Investors  
+ 
+Information 
+about the 
+business 
+activity  • Who manages the business and what is their background, experience and 
+qualifications?  
+• What problem is the business trying to solve?  
+• What has been the journey of the business to date?  
+• What is the business strategy?  
+ 
+• What information is known about the size of the addressable market?  
+• Who are the direct and indirect competitors?  
+• What are the key risks to the business  and what are the mitigation measures ? 
+• Financial projections for three years including any assumptions  
+• Two years audited financial statements  (where applicable)  
+• Financial ratios such as solvency, profitability, efficiency and liquidity ratios  
+• Schedule of outstanding debts including bank loans or any other off -balance 
+sheet liabilities  
+ 
+Information 
+about the  
+issuer  • How much capital is being raised and for what percentage of equity in the 
+company?  
+• What is the price and nature of Investment?  
+ 
+• Description of the activity to be financed.  
+• How will investors’ money be spent?  
+• What data, financial metrics and information about the business  progress will 
+be given to investors after they invest?  
+• What evidence is there today that the company can track the relevant data 
+and metrics and investors?  
+• What evidence is there today that the management team is committed to 
+good governance?  
+• How will the investors exit the investment?  
+ 
+
+Page 22 of 27 
+ Legal 
+information  • Contact details of the Company Secretary and/or transaction lawyer  
+• Terms of investment ( i.e. share price, class of shares…)  
+• Litigation history including ongoing court cases  
+• Company Articles and Shareholders Agreements, if applicable  
+• Capitalization table or shareholding structure before and after investment  
+•  Number of votes per share, decisions requiring a vote, majority and quorum 
+rules, modalities of annual general meetings  
+• Modalities of share subscription, distribution of proceeds, conditions of share 
+transferal or resale, and exit/liquidity events  
+• Investment contract or Agreement  
+• Formula used to calculate individual ownership stakes by each investor  
+ 
+ 
+ 
+Offering 
+Document 
+Sections  DEBT AND DEBT -LIKE CROWDFUNDING OFFERINGS  
+Presentation 
+of the 
+Crowdfunding 
+operator  • Name, Surname of the Crowdfunding Platform Operator  
+• Registered address of the Crowdfunding Operator   
+• Contact phone number and email of the person responsible for the 
+information in this Offering document.  
+ 
+Presentation 
+of the Issuer  • Name of Company  
+• Type of Company  
+• Company Registration Number  
+• Company registration certificate  
+• Company registered address  
+• Contact phone number and email  
+• Website and/or social media links  
+• Ownership and capital structure  
+• Corporate Governance Structures  
+• CV’s of Management and Organizational chart  
+• Credit Score (if applicable)  
+• Proof of Collateral  
+• Warning to Investors  
+ 
+Information 
+about the 
+business 
+activity  • Who manages the business and what is their background, experience and 
+qualifications?  
+• Brief company overview  
+• Two years audited financial statements  or two year independently reviewed 
+financial statements for start -ups other than other than companies  
+• Financial ratios such as solvency , profitability , efficiency and liquidity ratios  
+• Schedule of outstanding debts including bank loans or any other off -balance 
+sheet liabilities  
+ 
+Information 
+about the  
+issuer  • How much capital is being raised and why?  
+• How will investors’ money be spent?  
+• Are there existing loans or financial obligations that are senior or junior to this 
+loan or financial product?  
+• What evidence is there today that the company can meet its financial 
+obligations to investors?  
+
+Page 23 of 27 
+ • What happens to investors’ money if the company defaults or needs to 
+restructure its financial obligations?  
+• Are there any guarantees in place that benefit investors?  
+ 
+Legal 
+information  • Contact details of the Company Secretary and/or transaction lawyer  
+• Terms of investment  
+• Loan or investment Agreement  
+• Litigation history including ongoing court cases  
+• Company Articles and Shareholders Agreements, if applicable  
+• Capitalization table or shareholding structure before and after investment  
+•  Number of votes per share, decisions requiring a vote, majority and quorum 
+rules, modalities of annual general meetings  
+• Modalities of share subscription, distribution of proceeds, conditions of share 
+transferal or resale, and exit/liquidity events  
+• Investment contract or Agreement  
+• Formula used to calculate individual ownership stakes by each investor  
+ 
+Additional 
+requirements 
+for physical 
+assets  • Details on the overall project around the financing of the physical asset, 
+including a feasibility study if relevant;  
+• Details on risks specific to the physical asset and the monetization thereof;  
+• The financial plan, projections, profit formula, payment schedules and other 
+relevant financial information;  
+• The unit of measurement and the mathematical formula used to calculate 
+individual investor ownership or otherwise fractionalize the physical asset;  
+• The total units per physical asset;  
+• The geographical location of the physical asset and other information allowing 
+investors to inspect the physical asset;  
+• Insurance policies.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Page 24 of 27 
+ Annexure 2 – Risk Warnings  to investors  
+To be displayed on the 
+Crowdfunding platform website’s 
+home page.  Investing in early -stage and small businesses is risky. You should 
+only invest money that you can afford to lose. You are responsible 
+for conducting your own due diligence on the companies, for 
+diversifying your overall investment portfolio and for seeking  out 
+advice from qualified financial advisors.  
+ 
+To be displayed on the Issuer’s 
+Offering Document for  
+DEBT AND DEBT -LIKE 
+SECURITIES  Investing in debt securities of small businesses and early -stage 
+businesses is risky. Issuers may default and you may lose some or 
+all your money. Make sure that you diversify your investments and 
+only invest money that you can afford to lose.  
+ 
+To be displayed on the Issuer’s 
+Offering Document for  
+EQUITY AND EQUITY -LIKE 
+SECURITIES  The purchase of shares in small businesses involves the following 
+risks. You are responsible for diversifying your investment portfolio 
+across several asset classes. We recommend that you consult with 
+your financial planner prior to investing.  
+ 
+• Loss of capital: The initial amount of capital invested is not 
+guaranteed. This means that if the business does not 
+succeed in meeting growth targets or is forced to liquidate, 
+your shares can lose some or all of their value.  
+• Liquidity risk: shares in small businesses are not 
+immediately liquid. This means that they cannot readily be 
+resold or transferred to another investor and  could be 
+immobilized  for several years.  
+• Valuation risk: the valuation of shares in small businesses 
+is an estimation based on several factors and is never a 
+precise valuation.  
+• Risk of dilution of shares: small businesses are typically in 
+a phase of rapid expansion that might be financed by 
+several rounds of capital raising. This implies that your 
+initial share in the company might be diluted in subsequent 
+rounds as more shares a re issued.  
+ 
+Additional risk warnings  The Applicant shall provide to NAMFISA  additional risk warnings as 
+they pertain to the proposed crowdfunding model and underlying 
+physical assets, including agricultural commodities, and indicate 
+where the additional warnings will be displayed to prospective 
+investors.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Page 25 of 27 
+ Annexure 3 – Fit and Proper Requirements  
+ 
+1.  NAMFISA  exercises judgment and discretion in assessing fitness and propriety of 
+investment managers’ key responsible person and will take into account all relevant 
+matters including, but not limited to the -  
+(a) education and experience;  
+(b) competence and operational ability;  
+(c) honesty and integrity; and  
+(d) financial soundness,  
+to ensure that a key responsible person who is not fit and proper may not directly 
+or indirectly manage or control an investment management company.  
+2. Subject to an evaluation of the particular circumstances, NAMFISA  determines 
+whether a key responsible person meets the standard of fit and proper with reference to 
+the following criteria:  
+(a) a person is fit and proper if that person has met the required educational and 
+experience requirements; and  
+(b) competence and operational ability are demonstrated by a person who 
+possesses the relevant competence, experience and ability to understand the 
+technical requirements of the business, the inherent risks and the management 
+process required to perform hi s role as a key responsible person in the relevant 
+capacity effectively.  
+3. A person is fit and proper, if that person -  
+(a) is not disqualified from being a director of a company in terms of section 225 
+and section 226 of the Companies Act, 2004 (Act No. 28 of 2004);  
+(b) has not breached a fiduciary obligation;  
+(c) has not perpetrated or participated in grossly negligent, deceitful, or otherwise 
+discreditable business or professional practices;  
+(d) has not been reprimanded, disqualified or removed by a professional or 
+regulatory body in relation to matters relating to the person’s honesty, integrity or 
+business conduct;  
+(e) has not been substantially involved in the management of a business or 
+company which has failed, where that failure has been occasioned in part by 
+deficiencies of honesty, integrity, fairness or ethical behavior  in that management;  
+(f) is not of bad repute in any business or financial community or any market;  
+
+Page 26 of 27 
+ (g) was not the subject of civil or criminal proceedings or enforcement action, in 
+relation to the management of an entity, or commercial or professional activities, 
+which were determined adversely to the person, including by the person 
+consenting to an or der or direction, or giving an undertaking, not to engage in 
+unlawful or improper conduct, and which reflected adversely on the person’s 
+competence, diligence, judgment, honesty or integrity; and  
+(h) has been candid and truthful in all his dealings with any regulatory body and 
+whether the person demonstrates a readiness and willingness to comply with the 
+requirements and standards of the regulatory system and with other legal, 
+regulatory and profes sional requirements and standards.  
+4. Financial soundness is assessed on the following:  
+(a) whether there are any indicators that the person will not be able to meet 
+his/her debts as they fall due;  
+(b) whether relevant solvency requirements are met;  
+(c) whether the person has seriously or persistently failed to manage personal 
+debts or financial affairs satisfactorily in circumstances where such failure caused 
+loss to others;  
+(d) whether the person has been subject to any judgment debt or award that 
+remains outstanding or has not been satisfied within a reasonable period;  
+(e) whether the person has made arrangements with creditors, filed for 
+sequestration or liquidation or been adjudged bankrupt or had assets 
+sequestered; and  
+ (f) whether the person has been able to provide NAMFISA  with a satisfactory 
+credit reference.  
+5. A key responsible person  must demonstrate that he or  she meets  the fit and proper  
+requirements on authorisation and on an on -going basis.  
+6. Failure by a key responsible person to meet any one of the criteria set out in 
+provision s 2, 3, 4 and 5 does not need necessarily lead to an automatic refusal of an 
+application, revocation of an authorisation, revocation of an exemption or other 
+regulatory action by NAMFISA .  
+7. The significance and relevance of a specified person failing to satisfy NAMFISA  that 
+he or she meets a specific criterion depends on -  
+(a) the seriousness of, and surrounding circumstances resulting in, the specified 
+person not meeting the specific criteria;  
+
+Page 27 of 27 
+ (b) the relevance of the failure by the specified person to meet the specific criteria 
+to the duties that are, or are to be, performed and the responsibilities that are, or 
+are to be, assumed by the specified person; and  
+(c) the passage of time since the failure by the specified person to meet the 
+specific criteria  

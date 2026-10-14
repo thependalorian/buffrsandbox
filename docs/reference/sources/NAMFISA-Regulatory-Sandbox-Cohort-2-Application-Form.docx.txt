@@ -1,0 +1,1063 @@
+
+
+
+
+				       
+
+
+
+
+NAMFISA REGULATORY SANDBOX
+COHORT 2 APPLICATION FORM
+
+
+The NAMFISA Regulatory Sandbox is intended to allow for live testing of innovations that have the potential to contribute towards financial inclusion in the Namibian non-bank financial sector or that promotes innovation in a controlled environment. Natural persons or corporate entities may apply to participate in the NAMFISA Regulatory Sandbox if they meet the eligibility criteria as set forth in the NAMFISA Regulatory Sandbox Cohort 2 Guidance Note.
+
+The purpose of the application form is to assist NAMFISA in understanding the innovation you are proposing and in determining whether the innovation meets the set criteria as specified in the Guidance Note in order to allow participation in the NAMFISA Regulatory Sandbox.
+
+
+
+
+
+Namibia Financial Institutions Supervisory Authority
+Research, Policy and Statistics Division
+51-55 Werner List Street
+Gutenberg Plaza
+Windhoek – Namibia
+
+2025
+
+GENERAL INSTRUCTIONS
+
+The application process to be admitted into the regulatory sandbox will involve the following stages: 
+ 
+
+
+In making an application, the applicant must take into consideration the NAMFISA Regulatory Sandbox Cohort 2 Guidance Note for the Crowdfunding and Peer-to-Peer Lending, NAMFISA Crowdfunding Guidelines and regulations or laws applicable to your product and/or service.   
+
+Please ensure that the information provided in this application and appendices is complete, valid and accurate.  
+
+
+Please label supporting documents or annexures clearly to facilitate our assessment.
+ 
+All questions must be answered. If a question is not applicable, please mark ‘N.A’ in the space provided. Should there be insufficient space for your answers, please enlarge the space.  
+
+Please tick (x) in the relevant boxes where appropriate. 
+
+
+If there are any changes in the information furnished in the application prior to NAMFISA giving its approval, the applicant must notify the Authority immediately. 
+
+An applicant must inform the Authority in writing of their intention to withdraw its application for participation at any time prior to the Authority informing its decision on the application.
+
+The submission of a complete application does not automatically qualify an applicant to be admitted into the NAMFISA Regulatory Sandbox.    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PART A
+BUSINESS/CONTACT DETAILS
+
+
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+PART B
+DETAILS OF INNOVATION
+
+
+
+
+
+
+
+
+PART C
+REGULATORY SANDBOX PROCESS 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PART D 
+TECHNOLOGY, SYSTEMS & CYBERSECURITY
+
+
+
+
+
+
+
+
+
+
+
+
+
+PART E
+INFORMATION & HONESTY AND INTEGRITY QUESTIONNAIRE
+
+
+
+
+
+
+
+
+
+
+PART F
+ATTACHMENTS:
+All documents attached (except CVs) must be original or original certified copies. NAMFISA will not accept uncertified copies or copies of certified copies.
+
+
+
+
+
+
+
+
+
+
+
+Declaration:
+I / We [full name(s) and surname] ………………………………………………………………………. declare that all information as presented in this application form and in all documents attached is true, accurate and correct, as it pertains to the application for [name of entity or innovation] ……………………………………………………… to enter the NAMFISA Regulatory Sandbox testing environment. 
+
+Signatures:
+
+ 				
+					
+Name:		……………………………………………………………………
+Position:	……………………………………………………………………
+Signed on the ……………... day of ……………………………… 20……. in ………………...………
+
+
+
+					
+Name:		……………………………………………………………………
+Position:	……………………………………………………………………
+Signed on the ……………... day of ……………………………… 20……. in ………………...………
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Pre-consultation 
+Potential applicants intending to apply may send an email to regulatory.sandbox@namfisa.com.na to request for a pre-consultation session with Namibia Financial Institutions Supervisory Authority (NAMFISA).  
+ 
+The pre-consultation session with NAMFISA will not be considered as a formal application but merely an engagement session to ensure that the potential applicant is aware of the Authorities requirements, expectations and procedures. 
+ 
+The applicant must provide NAMFISA with sufficient information and documentation to ensure a meaningful discussion during the consultation session.  
+ 
+Submission 
+The applicant must submit the relevant sections as set out in this form together with a cover letter and necessary supporting documents. These documents must be submitted to NAMFISA in electronic form.  
+ 
+The electronic copy is to be submitted to regulatory.sandbox@namfisa.com.na .
+
+
+Assessment 
+Assessment by NAMFISA will commence upon the complete submission of all required documents and information by an applicant. Where necessary, NAMFISA may request for further clarification and other relevant or additional information and documentation to be submitted within such period as the Authority may specify. If NAMFISA does not receive an adequate response within the specified timeline, the Authority will not proceed with the assessment and return the application accordingly. 
+ 
+NAMFISA may also reject and/or return the application at any time where it deems that the application does not fulfil the relevant guidelines and requirements. 
+
+ 
+Name of Applicant (Corporate Name):
+
+Name of Main Contact Person:
+
+Contact Number:
+
+Email Address:
+
+Amount of start-up capital:
+
+Source of start-up capital: 
+
+All sources of funds used for the start-up capital must be properly and thoroughly supported with certified documentary evidence proving how the money was earned i.e., what activities were conducted to generate the funds, and how the funds were transferred from the source to the entities bank account.
+
+
+Sector of Business or Main Business Activity (tick appropriately):
+ Crowdfunding Platform Operator
+ Peer-to-Peer (P2P) Lending Platform
+ Other (specify): ___________________________                                       
+ 
+Business Website URL:
+
+Provide a detailed explanation of business model , platform and revenue streams (platform fees, listing fees, origination fees, servicing fees, etc.) :
+
+Attach:
+Financial Model with assumptions
+Organogram, profiles and CV’s of key-responsible persons
+Include system screenshots or architectural diagrams 
+
+
+Describe the key significant activities associated with the operations of the innovation (select and explain):
+
+Equity Crowdfunding
+ Debt/Note-Based Crowdfunding
+ P2P Consumer Lending
+ P2P SME Lending
+ Other………………
+
+(indicate what investment instrument will be provided to investors / lenders)
+
+
+Describe the current stage of development of the innovation i.e., describe how market ready the innovation is and whether it is ready for testing:
+
+Explain what market inefficiency or gap the innovation addresses and how it is planned to be addressed
+
+Explain how this innovation differs from existing offerings:
+
+Explain how will the product or service promote financial inclusion:
+
+Describe what benefit will the product or service provide to the ecosystem, the consumers and other stakeholders:
+
+Explain whether the innovation meets the Six pillars as set out in Stage 2 of the NAMFISA Regulatory Sandbox Guidance Note Crowdfunding and Peer-to-Peer (P2P) Lending – Cohort 2025;
+
+
+Identify any other entity or partners that you are currently working with or plan to work with during participation in the Regulatory Sandbox testing environment:
+
+Identify the specific legal and regulatory requirements that prohibit you from currently being registered under the laws administered by NAMFISA:
+
+If applicable, describe how you would overcome the legal and regulatory challenges identified in (B10 previous) above:
+
+Describe the key inherent risks associated with the operation of the innovation (this includes risk relating to consumer protection, market conduct, financial stability, and any other relevant risks, excluding risks related to cybersecurity):
+
+
+Identify the controls that will be implemented to mitigate the potential risks? This should be in the form of a risk management framework for management of risks, associated with the proposed products and services.
+
+
+Describe the purpose for applying to participate in the Regulatory Sandbox, as well as what you aim to achieve at the end of the testing period:
+	
+State the target market:
+
+Describe the scope (e.g. size of the target market, geographical area, transaction volumes and values, etc.) of the test?
+
+
+Indicate the key deliverables/ Key Performance Indicators of the test:
+
+Describe in detail the control measures and limits that will be implemented in the test (this includes the testing period, number of consumers and the range of the transaction values or volumes, amongst others):
+
+
+Describe in detail the consumer marketing strategy and communication plans that will be used during the test i.e., describe how you will advertise to and update your clients on information about your product, service, or solution on a regular basis:
+
+
+
+
+
+
+
+
+
+
+
+Describe in detail how consumer inquiries and complaints will be handled during the test:
+
+Describe the plan for unwinding the entity in the event of an unsuccessful test:
+
+Provide details on the technology stack, platform architecture, hosting environment, redundancies, APIs.
+
+
+Describe the data that you will collect from the consumers, as well as how this data will be collected:
+
+Describe how the data will be stored and / or transmitted:
+
+Is the data, to your knowledge, subject to any privacy laws and regulations?
+  Yes     No
+
+If yes, provide details and state how you plan to ensure the lawful and ethical use of collected data.
+
+Describe how you will deal with the aspects of confidentiality, integrity, and availability of data in terms of information security:
+
+List the security framework and guidelines applicable to your innovation and indicate whether your solution adheres to them.
+
+State what mechanisms are in place to track and manage security vulnerabilities:
+
+State what mechanisms are in place to detect, prevent and respond to data breaches:
+
+Describe what security protocols are implemented at the architectural level:
+
+Does the solution use encryption and secure communication protocols?
+ Yes     No
+
+If yes, provide details.
+
+
+State the access controls that are implemented to restrict unauthorised access to the platform:
+
+Annexure A : Natural Key Responsible Person Information & Honesty and Integrity Questionnaire (attached hereto) 
+
+NB: Separate copies of Annexure A must be completed and signed by every Natural Key Responsible Person. 
+
+In relation to a corporate entity or trust, a Natural Key Responsible Person includes:
+any natural person who employed in a senior management role in the business;
+any natural person who is a member, shareholder or trust beneficiary (or a person holding a similar position) directly holding ownership interest of five percent or more in the business;
+any natural person who is a member, shareholder or trust beneficiary (or a person holding a similar position) indirectly (through a corporate entity or trust) holding ownership interest of five percent or more in the business;
+any natural person who is a director or trustee (or a person holding a similar position) with a decision-making role in a corporate entity or trust holding ownership interest of five percent or more in the business
+
+Annexure B : Legal Person Information & Honesty and Integrity Questionnaire (attached hereto)
+
+NB: Separate copies of Annexure B must be completed and signed on behalf of the applicant and every other corporate entity or trust directly and / or indirectly holding ownership interest of five percent or more in the applicant
+
+Original certified copies of the applicant’s memorandum of association and articles of association and / or any other instrument constituting or defining the constitution of the company 
+
+Original certified copies of the memorandum of association and articles of association and / or any other instrument constituting or defining the constitution of the corporate entity / trust or other foundation documents of every corporate entity or trust directly and / or indirectly holding ownership interest of five percent or more in the applicant.
+
+
+Original certified copy of applicant’s income tax registration certificate 
+
+Original certified copy of applicant’s VAT registration certificate (if applicable)
+
+Original or original certified copies of documents disclosing and providing proof of the source of funds that will be used as start-up capital for the entity.
+
+NB:  Applicants are required to satisfy NAMFISA that the funds for capital emanate from a legitimate source and that these funds were obtained through lawful means and are still available.
+
+Such proof could include, for example, a copy of a pay slip in the instance of the owner’s salary being used a start-up capital and a bank statement clearly indicating the relevant transactions (i.e., the movement of the funds from the employer’s bank account to the owner’s bank account and from the owner’s bank account to the entity’ bank account).
+
+Bank statements evidencing the availability of the funds and the transfer of the funds should also be provided.
+
+
+Audited Annual Financial Statements or Management Accounts (for existing entities). Three months Bank Statements and Cashflow projections for newly formed entities.
+
+
+Financial Model with assumptions
+
+
+Organizational structure
+
+
+Rules for the operation of its business as per provision 4 (a) of the NAMFISA Crowdfunding Guidelines
+
+Risk Management Framework
+
+Proof of payment of N$500 application fee to account stipulated in the NAMFISA Regulatory Sandbox Cohort 2 Guidance Note
+
+Original certified copies of identity documents or passports of the Natural Key Responsible Persons 
+
+Original certified copies of the certificates of conduct / crime clearance certificates of Key Responsible Persons 
+
+NB: Certificates of conduct must be issued by the Namibian Police. Where a person has been resident outside of Namibia (e.g., for work or studies) in the 10 years preceding the application, a certificate of conduct from the relevant authority of that country must also be provided.
+
+Curriculum Vitae of Natural Key Responsible Persons.
+
+Original certified copies of educational qualifications of the Natural Key Responsible Persons employed in the entity.
+
+
+Original or original certified copies proof of relevant experience of Natural Key Responsible Persons employed in the entity.
+
+NB: This could include employment reference letter(s) / testimonial or certificate of service (confirming the relevant employment history).
+
+Copy of the applicant’s anti-money laundering compliance program
+
+Examples of NAMFISA approved anti-money laundering compliance program can be accessed on NAMFISA’s website at www.namfisa.com.na/regulatory-sandbox/
+
+
+ANNEXURE A: 
+
+NATURAL KEY RESPONSIBLE PERSON
+INFORMATION & HONESTY AND INTEGRITY QUESTIONNAIRE 
+
+All Natural Key Responsible Persons must personally complete and sign separate copies of Annexure A 
+
+
+ANNEXURE A: 
+
+NATURAL KEY RESPONSIBLE PERSON
+INFORMATION & HONESTY AND INTEGRITY QUESTIONNAIRE 
+
+All Natural Key Responsible Persons must personally complete and sign separate copies of Annexure A 
+
+
+ANNEXURE A: 
+
+NATURAL KEY RESPONSIBLE PERSON
+INFORMATION & HONESTY AND INTEGRITY QUESTIONNAIRE 
+
+All Natural Key Responsible Persons must personally complete and sign separate copies of Annexure A 
+
+Full name:
+Full name:
+Full name:
+
+
+
+Previous surname(s), if applicable: 
+Previous surname(s), if applicable: 
+Previous surname(s), if applicable: 
+
+
+
+Relation(s) to the applicant (i.e., shareholder or trust beneficiary, director or trustee etc.):
+Relation(s) to the applicant (i.e., shareholder or trust beneficiary, director or trustee etc.):
+Relation(s) to the applicant (i.e., shareholder or trust beneficiary, director or trustee etc.):
+
+
+
+Nature and extent of ownership or decision-making role:
+Nature and extent of ownership or decision-making role:
+Nature and extent of ownership or decision-making role:
+
+
+
+Residential address: 
+Residential address: 
+Residential address: 
+
+
+
+E-mail address: 
+E-mail address: 
+E-mail address: 
+
+
+
+Telephone number: 
+Telephone number: 
+Telephone number: 
+
+
+
+Mobile number: 
+Mobile number: 
+Mobile number: 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Honesty and Integrity Questionnaire
+
+NB: Every Natural Key Responsible Person, in relation to the applicant, must personally complete the Honesty and Integrity Questionnaire by ticking “yes” or “no” to the questions below.
+
+If the answer to any of the questions is “yes”, provide full details on a separate page and attach relevant certified documents thereto.
+
+Honesty and Integrity Questionnaire
+
+NB: Every Natural Key Responsible Person, in relation to the applicant, must personally complete the Honesty and Integrity Questionnaire by ticking “yes” or “no” to the questions below.
+
+If the answer to any of the questions is “yes”, provide full details on a separate page and attach relevant certified documents thereto.
+
+Honesty and Integrity Questionnaire
+
+NB: Every Natural Key Responsible Person, in relation to the applicant, must personally complete the Honesty and Integrity Questionnaire by ticking “yes” or “no” to the questions below.
+
+If the answer to any of the questions is “yes”, provide full details on a separate page and attach relevant certified documents thereto.
+Full name of the Natural Key Responsible Person completing this questionnaire:
+Full name of the Natural Key Responsible Person completing this questionnaire:
+Full name of the Natural Key Responsible Person completing this questionnaire:
+
+
+
+Has any adverse finding been made against you within a period of ten years preceding the date of application in any civil or criminal proceedings by a court of law (whether in Namibia or elsewhere), in which you were found to have acted fraudulently, dishonestly, unprofessionally, dishonorably or in breach of a fiduciary duty?
+Yes
+No
+Have you within a period of ten years preceding the date of application been found guilty by any professional, financial services industry or regulatory body (whether in Namibia or elsewhere), of an act of dishonesty, negligence, incompetence, or mismanagement?
+Yes
+No
+Have you, within a period of ten years preceding the date of application, been denied membership of anybody referred to in question 2 above on account of an act of dishonesty, negligence, incompetence, or mismanagement?
+Yes
+No
+Have you within a period of ten years preceding the date of application been found guilty by any regulatory or supervisory body (whether in Namibia or elsewhere), or has an authorization to carry on business been refused, suspended, or withdrawn by any such body on account of an act of dishonesty, negligence, incompetence, or mismanagement?
+Yes
+No
+Have you at any time prior to the date of application been disqualified or prohibited by any court of law (whether in Namibia or elsewhere) from taking part in the management of any corporate entity or other statutorily created, recognized, or regulated body, irrespective whether such disqualification has since been lifted or not?
+Yes
+No
+Have you been the subject of any investigation or disciplinary proceedings or has administrative action been taken or administrative penalties been imposed by any regulatory authority, professional or government body or agency, an exchange or self-regulatory organization (whether in Namibia, or elsewhere)?
+Yes
+No
+Have you ever been refused authorization to carry on business by any regulatory body (whether in Namibia or elsewhere), or has such authorization ever been suspended or revoked by any such body, because of negligence, incompetence, or mismanagement?
+Yes
+No
+Are you subject to an order of a competent court holding you to be mentally unfit or disordered?
+Yes
+No
+Have you within a period of ten years preceding the date of application been removed from office or left office on account of misconduct relating to fraud or the misappropriation of money, whether in Namibia or elsewhere?
+Yes
+No
+Have you within a period of ten years preceding the date of application received a grant of amnesty or free pardon for any offence?
+Yes
+No
+Has your estate ever been sequestrated?
+Yes
+No
+Have you ever been convicted of an offence or found to be liable under the Financial Intelligence Act, 2012 (Act No. 13 of 2012), and/or the Prevention of Organised Crime Act, 2004 (Act No. 29 of 2004), and/or the Prevention and Combating of Terrorist and Proliferation Activities Act, 2014 (Act No. 4 of 2014) and/or any other similar Acts describing similar offences and/or liability in any country?
+Yes
+No
+Have you within a period of five years preceding the date of application been adversely listed on a Credit Bureau (whether in Namibia or elsewhere)?
+Yes
+No
+Have you previously been appointed as a director (or in a similar position) in the financial services industry or in a management role? If yes, provide more information (i.e., position, which entity, duration etc.).
+Yes
+No
+Are you involved in other business entities as owner, shareholder, member, trust beneficiary, director, trustee, etc.? If yes, provide more information (i.e., position, which entity, duration etc.).
+Yes
+No
+Has any business entity in respect of which you are or were a owner, shareholder, member, trust beneficiary, director, trustee or officer ever been convicted or an offence or found to be liable under the Financial Intelligence Act, 2012 (Act No. 13 of 2012), and/or the Prevention of Organised Crime Act, 2004 (Act No. 29 of 2004), and/or the Prevention and Combating of Terrorist and Proliferation Activities Act, 2014 (Act No. 4 of 2014) and/or any other similar Acts describing similar offences and/or liability in any country?
+Yes
+No
+Do you have any additional information, which should be brought to NAMFISA’s attention, which may have an impact on the evaluation by NAMFISA of your good character and integrity?
+
+
+
+
+
+
+
+
+
+Yes
+No
+
+CONFIRMATION BY PERSON COMPLETING THIS QUESTIONNAIRE:
+
+By signing the document, I confirm that all the information contained in this questionnaire is true and correct and can be relied upon and I have disclosed all necessary material information that may be required by NAMFISA.
+
+Full Name:_________________________________________________________________
+
+Date:______________________________________________________________________
+
+
+
+_______________________________
+SIGNATURE
+
+CONFIRMATION BY PERSON COMPLETING THIS QUESTIONNAIRE:
+
+By signing the document, I confirm that all the information contained in this questionnaire is true and correct and can be relied upon and I have disclosed all necessary material information that may be required by NAMFISA.
+
+Full Name:_________________________________________________________________
+
+Date:______________________________________________________________________
+
+
+
+_______________________________
+SIGNATURE
+
+CONFIRMATION BY PERSON COMPLETING THIS QUESTIONNAIRE:
+
+By signing the document, I confirm that all the information contained in this questionnaire is true and correct and can be relied upon and I have disclosed all necessary material information that may be required by NAMFISA.
+
+Full Name:_________________________________________________________________
+
+Date:______________________________________________________________________
+
+
+
+_______________________________
+SIGNATURE
+
+ANNEXURE B: 
+
+LEGAL PERSON INFORMATION AND HONESTY AND INTEGRITY QUESTIONNAIRE 
+
+NB: Separate copies to be submitted on behalf of the applicant, and every company or trust directly and / or indirectly holding ownership interest of five present or more in the applicant.
+
+ANNEXURE B: 
+
+LEGAL PERSON INFORMATION AND HONESTY AND INTEGRITY QUESTIONNAIRE 
+
+NB: Separate copies to be submitted on behalf of the applicant, and every company or trust directly and / or indirectly holding ownership interest of five present or more in the applicant.
+
+ANNEXURE B: 
+
+LEGAL PERSON INFORMATION AND HONESTY AND INTEGRITY QUESTIONNAIRE 
+
+NB: Separate copies to be submitted on behalf of the applicant, and every company or trust directly and / or indirectly holding ownership interest of five present or more in the applicant.
+
+ANNEXURE B: 
+
+LEGAL PERSON INFORMATION AND HONESTY AND INTEGRITY QUESTIONNAIRE 
+
+NB: Separate copies to be submitted on behalf of the applicant, and every company or trust directly and / or indirectly holding ownership interest of five present or more in the applicant.
+Registered name:
+Registered name:
+Registered name:
+Registered name:
+
+
+
+
+Previously registered name, if applicable:
+Previously registered name, if applicable:
+Previously registered name, if applicable:
+Previously registered name, if applicable:
+
+
+
+
+Trading name(s), if different from the registered name:
+Trading name(s), if different from the registered name:
+Trading name(s), if different from the registered name:
+Trading name(s), if different from the registered name:
+
+
+
+
+Registration Number:
+Registration Number:
+Registration Number:
+Registration Number:
+
+
+
+
+Principal place of business: 
+Principal place of business: 
+Principal place of business: 
+Principal place of business: 
+
+
+
+
+Telephone number:  
+Telephone number:  
+Telephone number:  
+Telephone number:  
+
+
+
+
+Is the company subject to financial services regulation in a foreign country? If yes, provide the name of the foreign country(ies) and regulator(s):
+Is the company subject to financial services regulation in a foreign country? If yes, provide the name of the foreign country(ies) and regulator(s):
+Yes
+No
+
+
+
+
+List all the shareholders of the company and indicate the extent of the interest directly held by each of them in the company 
+(Complete table below. Add additional rows if necessary.):
+
+
+
+
+
+
+List all the shareholders of the company and indicate the extent of the interest directly held by each of them in the company 
+(Complete table below. Add additional rows if necessary.):
+
+
+
+
+
+
+List all the shareholders of the company and indicate the extent of the interest directly held by each of them in the company 
+(Complete table below. Add additional rows if necessary.):
+
+
+
+
+
+
+List all the shareholders of the company and indicate the extent of the interest directly held by each of them in the company 
+(Complete table below. Add additional rows if necessary.):
+
+
+
+
+
+
+Full names:
+Extent of interest held:
+Extent of interest held:
+Extent of interest held:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+List all the directors of the company (Complete table below. Add additional rows if necessary.):
+List all the directors of the company (Complete table below. Add additional rows if necessary.):
+List all the directors of the company (Complete table below. Add additional rows if necessary.):
+List all the directors of the company (Complete table below. Add additional rows if necessary.):
+Full names:
+Extent of interest held:
+Extent of interest held:
+Extent of interest held:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Provide details on the beneficial ownership structure of the company:
+
+NB: Provide an organogram of its entire beneficial ownership structure. The organogram should depict all individuals and corporate entities / trusts directly and / or indirectly holding an ownership interest in the company up to and including its ultimate owners. 
+
+The organogram should include the full names of, and the extent of the interest held by, such individuals and / or corporate entities / trusts. 
+
+If the space provided is not sufficient, provide the information on a separate page.
+Provide details on the beneficial ownership structure of the company:
+
+NB: Provide an organogram of its entire beneficial ownership structure. The organogram should depict all individuals and corporate entities / trusts directly and / or indirectly holding an ownership interest in the company up to and including its ultimate owners. 
+
+The organogram should include the full names of, and the extent of the interest held by, such individuals and / or corporate entities / trusts. 
+
+If the space provided is not sufficient, provide the information on a separate page.
+Provide details on the beneficial ownership structure of the company:
+
+NB: Provide an organogram of its entire beneficial ownership structure. The organogram should depict all individuals and corporate entities / trusts directly and / or indirectly holding an ownership interest in the company up to and including its ultimate owners. 
+
+The organogram should include the full names of, and the extent of the interest held by, such individuals and / or corporate entities / trusts. 
+
+If the space provided is not sufficient, provide the information on a separate page.
+Provide details on the beneficial ownership structure of the company:
+
+NB: Provide an organogram of its entire beneficial ownership structure. The organogram should depict all individuals and corporate entities / trusts directly and / or indirectly holding an ownership interest in the company up to and including its ultimate owners. 
+
+The organogram should include the full names of, and the extent of the interest held by, such individuals and / or corporate entities / trusts. 
+
+If the space provided is not sufficient, provide the information on a separate page.
+[Insert Organogram]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[Insert Organogram]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[Insert Organogram]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[Insert Organogram]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Honesty and Integrity Questionnaire
+
+NB: To be completed on behalf of the applicant, and every corporate entity or trust directly and / or indirectly holding ownership interest of five present or more in the applicant.
+
+If the answer to any of the questions is “yes”, provide full details on a separate page and attach relevant certified documents thereto.
+
+Honesty and Integrity Questionnaire
+
+NB: To be completed on behalf of the applicant, and every corporate entity or trust directly and / or indirectly holding ownership interest of five present or more in the applicant.
+
+If the answer to any of the questions is “yes”, provide full details on a separate page and attach relevant certified documents thereto.
+
+Honesty and Integrity Questionnaire
+
+NB: To be completed on behalf of the applicant, and every corporate entity or trust directly and / or indirectly holding ownership interest of five present or more in the applicant.
+
+If the answer to any of the questions is “yes”, provide full details on a separate page and attach relevant certified documents thereto.
+
+Honesty and Integrity Questionnaire
+
+NB: To be completed on behalf of the applicant, and every corporate entity or trust directly and / or indirectly holding ownership interest of five present or more in the applicant.
+
+If the answer to any of the questions is “yes”, provide full details on a separate page and attach relevant certified documents thereto.
+Name of the Corporate Entity / Trust on whose behalf this questionnaire is completed:
+Name of the Corporate Entity / Trust on whose behalf this questionnaire is completed:
+Name of the Corporate Entity / Trust on whose behalf this questionnaire is completed:
+Name of the Corporate Entity / Trust on whose behalf this questionnaire is completed:
+
+
+
+
+Has any adverse finding been made against the corporate entity within a period of ten years preceding the date of application in any civil or criminal proceedings by a court of law (whether in Namibia or elsewhere), in which the entity or trust has been found to have acted fraudulently, dishonestly, unprofessionally, dishonorably or in breach of a fiduciary duty?
+Has any adverse finding been made against the corporate entity within a period of ten years preceding the date of application in any civil or criminal proceedings by a court of law (whether in Namibia or elsewhere), in which the entity or trust has been found to have acted fraudulently, dishonestly, unprofessionally, dishonorably or in breach of a fiduciary duty?
+Yes
+No
+Has the corporate entity within a period of ten years preceding the date of application, been found guilty by any professional, financial services industry or regulatory body (whether in Namibia or elsewhere), of an act of dishonesty, negligence, incompetence, or mismanagement?
+Has the corporate entity within a period of ten years preceding the date of application, been found guilty by any professional, financial services industry or regulatory body (whether in Namibia or elsewhere), of an act of dishonesty, negligence, incompetence, or mismanagement?
+Yes
+No
+Has the corporate entity within a period of ten years preceding the date of application been denied membership of anybody referred to in question 2 above on account of an act of dishonesty, negligence, incompetence, or mismanagement?
+Has the corporate entity within a period of ten years preceding the date of application been denied membership of anybody referred to in question 2 above on account of an act of dishonesty, negligence, incompetence, or mismanagement?
+Yes
+No
+Has the corporate entity within a period of ten years preceding the date of application, been found guilty by any regulatory or supervisory body (whether in Namibia or elsewhere), or has an authorization to carry on business been refused, suspended, or withdrawn by any such body on account of an act of dishonesty, negligence, incompetence, or mismanagement?
+Has the corporate entity within a period of ten years preceding the date of application, been found guilty by any regulatory or supervisory body (whether in Namibia or elsewhere), or has an authorization to carry on business been refused, suspended, or withdrawn by any such body on account of an act of dishonesty, negligence, incompetence, or mismanagement?
+Yes
+No
+Has the corporate entity or trust at any time prior to the date of application been disqualified or prohibited by any court of law (whether in Namibia or elsewhere) from taking part in the management of any other corporate entity or other statutorily created, recognized, or regulated body, irrespective whether such disqualification has since been lifted or not?
+Has the corporate entity or trust at any time prior to the date of application been disqualified or prohibited by any court of law (whether in Namibia or elsewhere) from taking part in the management of any other corporate entity or other statutorily created, recognized, or regulated body, irrespective whether such disqualification has since been lifted or not?
+Yes
+No
+Has the corporate entity or trust been the subject of any investigation or disciplinary proceedings or has administrative action been taken or administrative penalties been imposed by any regulatory authority, professional or government body, agency, exchange, or self-regulatory organization (whether in Namibia or elsewhere)?
+Has the corporate entity or trust been the subject of any investigation or disciplinary proceedings or has administrative action been taken or administrative penalties been imposed by any regulatory authority, professional or government body, agency, exchange, or self-regulatory organization (whether in Namibia or elsewhere)?
+Yes
+No
+Has the corporate entity or trust ever been refused authorization to carry on business by any regulatory body (whether in Namibia or elsewhere), or has such authorization ever been suspended or revoked by any such body, because of negligence, incompetence, or mismanagement?
+Has the corporate entity or trust ever been refused authorization to carry on business by any regulatory body (whether in Namibia or elsewhere), or has such authorization ever been suspended or revoked by any such body, because of negligence, incompetence, or mismanagement?
+Yes
+No
+Has the corporate entity or trust ever been placed under judicial management, insolvency, liquidation, or any other processes of a similar nature?
+Has the corporate entity or trust ever been placed under judicial management, insolvency, liquidation, or any other processes of a similar nature?
+Yes
+No
+Has the corporate entity or trust ever been convicted of an offence or found to be liable under the Financial Intelligence Act, 2012 (Act No. 13 of 2012), and/or the Prevention of Organised Crime Act, 2004 (Act No. 29 of 2004) and/or the Prevention and Combating of Terrorist and Proliferation Activities Act, 2014 (Act No. 4 of 2014) and/or any other similar Acts describing similar offences and / or liability in any other country?
+Has the corporate entity or trust ever been convicted of an offence or found to be liable under the Financial Intelligence Act, 2012 (Act No. 13 of 2012), and/or the Prevention of Organised Crime Act, 2004 (Act No. 29 of 2004) and/or the Prevention and Combating of Terrorist and Proliferation Activities Act, 2014 (Act No. 4 of 2014) and/or any other similar Acts describing similar offences and / or liability in any other country?
+Yes
+No
+Does the corporate entity or trust have any additional information, which should be brought to NAMFISA’s attention, which may have an impact on the evaluation by NAMFISA of the corporate entity or trust’s conduct?
+
+
+
+
+
+
+
+
+
+
+Does the corporate entity or trust have any additional information, which should be brought to NAMFISA’s attention, which may have an impact on the evaluation by NAMFISA of the corporate entity or trust’s conduct?
+
+
+
+
+
+
+
+
+
+
+Yes
+No
+
+CONFIRMATION BY PERSON COMPLETING THIS QUESTIONNAIRE:
+
+By signing the document, I confirm that all the information contained in this questionnaire is true and correct and can be relied upon and I have disclosed all necessary material information that may be required by NAMFISA.
+
+Full Name:___________________________________________________________________
+
+Capacity:____________________________________________________________________
+
+Date:_______________________________________________________________________
+
+
+
+_______________________________
+SIGNATURE
+
+
+CONFIRMATION BY PERSON COMPLETING THIS QUESTIONNAIRE:
+
+By signing the document, I confirm that all the information contained in this questionnaire is true and correct and can be relied upon and I have disclosed all necessary material information that may be required by NAMFISA.
+
+Full Name:___________________________________________________________________
+
+Capacity:____________________________________________________________________
+
+Date:_______________________________________________________________________
+
+
+
+_______________________________
+SIGNATURE
+
+
+CONFIRMATION BY PERSON COMPLETING THIS QUESTIONNAIRE:
+
+By signing the document, I confirm that all the information contained in this questionnaire is true and correct and can be relied upon and I have disclosed all necessary material information that may be required by NAMFISA.
+
+Full Name:___________________________________________________________________
+
+Capacity:____________________________________________________________________
+
+Date:_______________________________________________________________________
+
+
+
+_______________________________
+SIGNATURE
+
+
+CONFIRMATION BY PERSON COMPLETING THIS QUESTIONNAIRE:
+
+By signing the document, I confirm that all the information contained in this questionnaire is true and correct and can be relied upon and I have disclosed all necessary material information that may be required by NAMFISA.
+
+Full Name:___________________________________________________________________
+
+Capacity:____________________________________________________________________
+
+Date:_______________________________________________________________________
+
+
+
+_______________________________
+SIGNATURE

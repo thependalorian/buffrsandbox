@@ -1,0 +1,657 @@
+Page 1 of 22 
+  
+ 
+ 
+ 
+ 
+ 
+NAMFISA REGULATORY SANDBOX   
+COHORT 2  GUIDANCE NOTE :  
+Crowdfunding  (CF) and Peer -to-Peer (P2P) 
+Lending   
+ 
+Effective Date: 28 November  2025  
+  
+ 
+
+
+Page 2 of 22 
+ Table of Contents  
+1. Definitions ................................ ................................ ................................ ................  3 
+2. Purpose  ................................ ................................ ................................ ...................  5 
+3. Scope  ................................ ................................ ................................ ......................  6 
+4. Legal and Regulatory Framework  ................................ ................................ ............  6 
+5. Participation in the Regulatory Sandbox  ................................ ................................ .. 7 
+6. Confidentiality and Data Protection  ................................ ................................ ..........  8 
+7. Regulatory Sandbox Process  ................................ ................................ ..................  9 
+8. Early Warnings and Compliance  ................................ ................................ ................................ ........  21 
+9. Annexure A:  ................................ ................................ ................................ ................................ ..................  22 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Page 3 of 22 
+ 1.  Definitions  
+For the purposes of this Guidance Note:  
+“Applicant”   means  a corporate entity1 that has applied for approval 
+to participate in the Regulatory Sandbox ; 
+“B2B”  means  business -to-business entities or solutions ; 
+“B2C”  means  business -to-consumer entities or solutions ; 
+“CPO”   means  Crowdfunding Platform Operator  which is  an 
+entity facilitating transactions between issuers and 
+investors as defined in the NAMFISA Crowdfunding 
+Guidelines.  
+“Exit Strategy”   means the plan that outlines how the Participant will 
+either scale or wind down operations at the end of the 
+testing period.  
+“Innovation”  means a product, service, or business model that 
+introduces a significant improvement or new approach 
+to financial service delivery in Namibia.  
+ 
+“NAMFISA”   Namibia Financial Institutions Supervisory Authority;  
+ 
+“NAMFISA Act”  means  the Namibia Financial Institutions Supervisory 
+Authority Act, 2021 (Act No. 3 of  2021); 
+ 
+“NBFIs”  Non-Bank Financial Institutions ; 
+ 
+1 Includes all public companies  and private companies.  
+
+Page 4 of 22 
+ “Participant”   means an applicant that has been admitted into the 
+Sandbox to conduct live testing.  
+“P2P  Platform”   means a  Peer -to-Peer Lending Platform which is a  digital 
+or non -digital platform that enables individuals or 
+businesses to lend and borrow directly without an 
+intermediary financial institution.  
+“Regulatory Sandbox”  means the NAMFISA Regulatory Sandbox as a tailored 
+regulatory environment where live tests of innovative 
+products, services, solutions and business models are 
+conducted within a well -defined space and duration ;   
+“Testing Agreement ”   means a binding agreement between NAMFISA and the 
+Participant setting out the conditions of testing, including 
+risk mitigation measures, reporting obligations, and exit 
+procedures.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Page 5 of 22 
+ 2.  Purpose  
+The Namibia Financial Institutions Supervisory Authority (NAMFISA) has 
+established the  NAMFISA  Regulatory Sandbox (Regulatory Sandbox) to promote 
+responsible financial innovation and financial inclusion within the Non -bank 
+Financial Institutions (NBFI) sector.  
+The Regulatory Sandbox is tailored to provide a live testing environment of 
+innovative products, services, solutions and business models within set limitations 
+and timeframes. This is to ensure that consumers are protected during the testing 
+phase and to h elp identify, assess and mitigate any risks that emerge from the 
+innovation in the NBFI   sector .  
+Lessons from the Regulatory Sandbox relating to the Crowdfunding and Peer -to-
+Peer Lending  Cohort 202 5 will be utilized to ensure that NAMFISA creates a 
+conducive regulatory environment in the Capital Markets  sector. In this regard, the 
+Regulatory Sandbox will improve NAMFISA’s understanding of emerging 
+technologies and ensure that legislative reforms are evidence -based. This is 
+intended to promote innovation and financial inclusion in the NBFI sector and to 
+contribute towards national efforts of creating a transformed financial sector that is 
+safe and inclusive.   
+This Guidance Note outlines the process, eligibility criteria, and requirements for 
+participation in the Crowdfunding and Peer -to-Peer (P2P) Lending Cohort 2025. It 
+aims  to: 
+• Test and evaluate innovative funding and lending mechanisms under 
+controlled conditions ; 
+• Identify regulatory and supervisory gaps in crowdfunding and P2P lending 
+markets;  
+• Promote investor and consumer protection through supervised 
+experimentation; and  
+• Support the development of policy and legal frameworks conducive to 
+financial innovation.  
+
+Page 6 of 22 
+ 3.  Scope  
+This Guidance Note applies to Crowdfunding Platform  Operators (CPO) and P2P 
+Platforms seeking admission to the Regulatory Sandbox to test Crowdfunding and 
+P2P Lending innovations that : 
+• Introduce new business models or technologies to enhance efficiency, 
+transparency, or access to finance.  
+• Operate within the NBFI sector; and  
+• Are not regulated in terms of  existing legal frameworks.  
+The scope covers business -to-consumer (B2C)  and business -to-business 
+(B2B)  models, including hybrid solutions combining investment -based 
+crowdfunding, debt -based crowdfunding, and peer -to-peer lending.  
+4.   Framework  
+ Participants in this cohort shall be subject to the following instruments:  
+COHORT CATEGORY    FRAMEWORK  
+CROWDFUNDING 
+PLATFORM 
+OPERATORS AND  
+USERS  Shall comply with  Namibia Financial Institutions 
+Supervisory Authority  Crowdfunding Guidelines . 
+ 
+ 
+  
+  
+PEER -TO-PEER (P2P) 
+LENDING PLATFORMS  Shall comply with the Usury Act, 1968 (Act No. 73 of 
+1968) , the Microlending Act, 2018 , and relevant 
+subordinate legislation  to the extent that it is  reasonably 
+possible  to do so within the Regulatory Sandbox . Where any 
+of the aforementioned law s are repealed and replaced by a 
+new law, the P2P lending platform  shall comply to such new 
+law. 
+ 
+NAMFISA may issue additional conditions, determinations, or clarifications during 
+the testing period where necessary to ensure investor and consumer protection.   
+
+Page 7 of 22 
+ 5.  Participation in the Regulatory Sandbox  
+Participation in the Regulatory Sandbox is subject to the submission of an 
+application and subsequent approval by NAMFISA . Admission will be determined 
+on a case -by-case basis following submission of a complete application , NAMFISA 
+reserves the right to determine on a case -by-case basis whether the proposed 
+innovation may be tested in the Regula tory Sandbox . NAMFISA’s decision 
+regarding admission, continuation, or termination of participation in the Regulatory 
+Sandbox is final.   
+Successful admission does not constitute licensing or permanent authorization. 
+Participants will be required to exit the Sandbox at the conclusion of the testing 
+period, subject to successful evaluation and transition to the appropriate regulatory 
+framewor k.  
+Special status is not given to a successful participant once they successfully exit 
+the Regulatory Sandbox and actively participate in the broader market, nor is there 
+any guarantee from NAMFISA that the participant will succeed in the broader 
+market after  testing in the Regulatory Sandbox has been completed. In this regard, 
+at the point of entry into the Regulatory Sandbox, participants must show how they 
+intend to deploy the innovation in the event of a successful test.  
+ 
+ 
+ 
+ 
+
+Page 8 of 22 
+ 6. Confidentiality and Data Protection  
+NAMFISA treats all proprietary and non -public information submitted by Applicants 
+as confidential. NAMFISA will not disclose such information to third parties, unless 
+required to do so by law or before  a court of law  or allowed in writing to do so by 
+the Applicant and/or Participant, h owever  the Authority  may disclose anonymized 
+data and findings from the Sandbox for policy and research purposes.  
+NAMFISA may keep internal records of all information  and documentation  received 
+during the Regulatory S andbox process for future internal use and reference. All 
+information and documentation, reports and results are treated by NAMFISA as 
+confidential, unless otherwise agreed with the Applicant and/or Participant in 
+writing.  
+ 
+NAMFISA may disclose data on the number and types of entities that have applied 
+to participate in the Regulatory Sandbox, the number of entities that were either 
+successfully admitted to the Regulatory Sandbox testing environment or denied 
+entry, and  the number of entities whose tests were either successful or 
+unsuccessful.  
+The Applicant and/or Participant is also responsible to take the necessary 
+measures to ensure that their intellectual property  rights  are protected.  
+Participants are required to:  
+• Comply with applicable data protection , privacy , and cybersecurity  best 
+practices ; 
+• Maintain adequate data security controls  and report any data breaches 
+within 72 hours ; and  
+• Ensure consumers are informed about the Regulatory Sandbox testing 
+nature of services and provide written consent by consumers prior to 
+commencement of participation.  
+
+Page 9 of 22 
+ 7.  Regulatory Sandbox Process  
+The Sandbox process consists of seven sequential stages:  
+Stage 1: Regulatory Sandbox Application  
+The Regulatory Sandbox follows a cohort system. The second cohort is for C PO 
+and P2P lending entities in relation to B2B and B2C solutions . An Applicant may 
+apply to test in the Regulatory Sandbox during specified periods as determined 
+and communicated by NAMFISA. The Regulatory Sandbox application form may 
+be downloaded from the Regulatory Sandbox portal on the NAMFISA website by 
+following this link: www.namfisa.com.na/regulatory -sandbox/. A duly completed 
+and signed application form together with all supporting documentation, as outlined 
+below, must be submitted via email to regulatory.sandbox@namfisa.com.na  . 
+CPO and P 2P lending  entities in relation to B2B and B2C solutions may apply to 
+test in the NAMFISA Regulatory Sandbox if:  
+1. The entity is a start -up or existing entity  that wishes to  operate in  the 
+NBFIs sector with its innovation , but does  not meet certain 
+requirements under current legislation ;  
+2. The entity is already registered  with NAMFISA or another regulatory 
+body in Namibia  and is launching  a new innovation  that achieves the 
+objectives of the Regulatory Sandbox, but does  not meet certain 
+requirements under current legislation;  
+3. The existing or start -up entity, on a B2B basis and in collaboration with 
+an existing NBFI, launches an innovation that achieves the objectives 
+of the Regulatory Sandbox. However, the existing or start -up entity 
+does not meet certain requirements under cur rent legislation or the 
+business model of the existing or start -up entity is not provided for 
+under existing legislation;  or 
+4. The entity is requested by NAMFISA to participate in the Regulatory 
+Sandbox  to test its innovation . 
+
+Page 10 of 22 
+ Information and Documents required for Application : 
+ 
+The following information and documentation is required to apply for admission to 
+the Regulatory Sandbox:  
+1. A completed application form inclusive of all annexures and supporting 
+documentation (as described in Annexure A to this document);  
+2. A business plan that includes the following:  
+a) Financial projections and viability;  
+b) An explanation about a problem that exists in the market that the 
+proposed innovation is intended to address and how it is going 
+to be addressed ; 
+c) Potential benefits of the proposed innovation to  consumers ;  
+d) An explanation of identified  limitations  in the current legislation 
+that hampers the launch ing of the innovation in the market;  
+e) An explanation regarding  how the obstacles or shortcomings 
+identified in b) above will be overcome  based on how the 
+innovation is developed ; 
+f) A description of comparable services or activities, if any, of the 
+innovation  that are already available in the market;  
+g) Explain whether the innovation meets the  Six pillars  as set out in 
+Stage 2 below;  
+h) Confirmation that the innovation is fully developed and ready to 
+be tested;  
+i) Proof that the  associated non-refundable  application fee of N$500 
+has been paid  to NAMFISA by the Applicant together with the 
+submission of the Application  Form;  
+ 
+ 
+ 
+ 
+ 
+
+Page 11 of 22 
+  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+j) The number of consumers needed as live participants for 
+testing. The Applicant may engage with NAMFISA to request 
+additional time to build up a customer base, but will only be 
+allowed to start testing once the number of consumers is 
+confirmed and captured in the Testing Agreement;  
+k) Potential risks that may arise during testing;  
+l) Proposed safeguards and risk mitigation measures relating to the 
+potential risks identified  above in k) ; and 
+m) Submit a copy of your complaints resolution process . 
+ 
+3. A comprehensive exit strategy inclusive of the following:  
+a) In the event of an unsuccessful test , explain  how operations will 
+be wound up; and  
+b) In the event of a successful test, explain how you intend to  deploy 
+the innovation  in the  market.  
+ 
+4. Any other relevant details considered important or necessary to 
+disclose.   
+ Amount of application fee   N$500 (non -refundable)  
+Reference  sndbx231 followed by business name  
+Bank Name  Standard Bank Namibia  
+Account Name   Namibia Financial Institutions 
+Supervisory Authority  
+Account Number  241440351  
+Branch Name  Gustav Voigts Centre  
+Branch Code  082772  
+Universal Branch Code  087373  
+Type of Account  Current Account  
+Account Currency  NAD  
+Swift Code  SBNMNANX    
+
+Page 12 of 22 
+  
+If the Applicant intends to conduct more than one cohort category  within the 
+Regulatory Sandbox, separate applications should be made for each category . 
+If an application is incomplete or contains information that lacks clarity , the 
+Applicant will be allowed to provide the missing information or clarity to NAMFISA 
+but within a specified timeframe . The completeness and clarity of the information 
+provided in the application form will determine the time that NAMFISA will take to 
+review the application.  
+If the Applicant is successful, NAMFISA will issue a letter of approval to participate 
+in the Regulatory Sandbox to the Applicant. Any decision by NAMFISA to deny an 
+Applicant entry into the Regulatory Sandbox will be supported by  written reasons.  
+Any enquiry in relation to the application process may be submitted via email to 
+regulatory.sandbox@namfisa.com.na . 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Page 13 of 22 
+ Stage 2: Evaluation and Admission  
+NAMFISA will assess each application based on the six pillars below  at the 
+selection stage to assess the viability of the Innovation of every Applicant that 
+applies  for admission to  the Regulatory S andbox testing environment.   
+PILLAR   EVALUATION FOCUS  KEY CONSIDERATIONS  
+1. INNOVATION AND 
+VALUE 
+PROPOSITION  Demonstrable novelty or 
+significant improvement in 
+financial service delivery  to 
+provide a general public 
+benefit2. 
+  The product or service must 
+introduce a new model or 
+materially improve efficiency, 
+access, or  enhance  inclusion.  
+  
+2. READINESS AND 
+FEASIBILITY  The stage of development 
+and operational capacity of 
+the innovation.  
+  The solution must be sufficiently 
+developed to undergo live 
+testing with minimal consumer 
+risk. 
+  
+3. CONSUMER 
+PROTECTION AND 
+MARKET INTEGRITY  Protection of consumers 
+and investors throughout 
+testing.  
+  Includes disclosure of sandbox 
+status, complaint handling, 
+consent forms, and appropriate 
+risk warnings.  
+  
+4. GOVERNANCE, 
+RISK, AND 
+COMPLIANCE 
+CAPACITY  The strength of 
+management, 
+governance, and internal 
+controls.  
+  Fit and proper management, 
+AML/CFT compliance, and risk 
+management framework are 
+mandatory.  
+5. FINANCIAL 
+SOUNDNESS AND 
+RESILIENCE  The ability to sustain 
+operations during testing 
+without systemic or 
+liquidity risks.  
+  Sufficient capital to meet 
+operational expenses and 
+consumer obligations for at 
+least 3 months.  
+6. REGULATORY 
+INSIGHT  The contribution of the test 
+to NAMFISA’s  supervisory 
+learning and the wider 
+market.   Innovations should provide 
+regulatory insights  and improve 
+market efficiency.  
+ 
+ 
+2 A general public benefit is defined as a material positive impact on society and the environment as a whole , as 
+benchmarked  against a third -party standard, from the business and operations of a  non -bank financial institution 
+in this case. Common considerations include whether the innovation addresses a current problem for consumers 
+and whether the Innovation increases consumer choice, reduces costs, provides better user experience or 
+provides en hanced efficiency.  
+ 
+
+Page 14 of 22 
+ Stage 3: Testing Agreement  
+Once a Participant is admitted to the Regulatory Sandbox, o n a case -by-case 
+basis, the parameters to be tested and key performance indicators will be 
+determined based on  the proposed Innovation. The Participant is not allowed to 
+commence with operations prior to the signing of the Testing Agreement by the 
+Participant  and NAMFISA . 
+In the process of t esting  in the Regulatory Sandbox , NAMFISA introduces 
+safeguard conditions as part of the key performance indicators. The following 
+safeguard conditions  will be included in the Testing Agreement and must be 
+adhered to by the Applicant : 
+ 
+1. Testing period : NAMFISA will stipulate the testing period based on 
+the Participant’s Innovation , as some Participants may  require a longer  
+testing period  before results can be determined. Therefore, the testing 
+period is agreed upon with the Participant beforehand, but should not 
+be longer than two years;  
+2. Number of consumers:  Acceptable limits in terms of the number of 
+consumers  are determined  according to the business plan presented ; 
+3. Transaction values or volumes3: Acceptable limits should be placed 
+on the total amount of transaction values or volumes allowed within 
+the Regulatory  Sandbox testing environment. These  limits are 
+determined on the basis of the  Participant’s Innovation ;  
+4. Risk identification and mitigation:  It is the responsibility of t he 
+Participant to identify risks and propose risk mitigation measures 
+which should be included as supporting documentation to the 
+Application Form;  
+ 
+3 In determining the case -by-case transaction values or volumes, t he business model  of the Innovation  is the key 
+determinant, with others being  the level of financial literacy or education in the target market. This is enforced in 
+order to avoid over exposure that cannot be contained while testing.  It is also  important to consider  the levels of 
+measures against the risks as it provides an understanding on how the model deals with risk factors. This is 
+especially important for consumer protection . 
+
+Page 15 of 22 
+ 5. Full and clear disclosures:  The Participants needs to ensure that 
+they take the necessary steps to inform their consumers that they will 
+be operating in a Regulatory S andbox testing environment and  must  
+disclose all pertinent information to the consumers clearly  before 
+signing the loan agreement and when any significant changes occur 
+during testing. The Participant must also ensure that the consumer 
+signs a consent letter4;  
+6. Capital safeguards:  Capital should be adequate , where relevant,  for 
+the specific Innovation that will be tested in the Regulatory S andbox 
+and adequate measures should be taken before commencing testing 
+to ensure that consumers remain protected ;   
+7. Other safeguards:  Additional safeguards may be applied on a case -
+by-case basis.  
+ 
+NAMFISA retains the right to require  and make  additional modifications to the 
+Testing Agreement as deemed necessary by observations from the Regulatory 
+Sandbox testing environment . This is to ensure that the consumers remain 
+protected, that financial viability  is maintained and that the objectives of th is 
+Guidance Note  are met. The Participant may also propose modifications  to the 
+Testing Agreement, which must be motivated with reasons  in writing  for 
+NAMFISA’s consideration .  
+Failure by the Participant to adhere to the safeguard conditions contained in the 
+Testing Agreement will constitute a violation of the safeguard conditions and may 
+result in the  suspension or  termination of participation in the Regulatory Sandbox 
+testing environment.  
+ 
+ 
+ 
+4 A letter that must be signed by a consumer to give his/her consent to participate in the Regulatory Sandbox 
+testing environment.  
+
+Page 16 of 22 
+ Stage 4: Testing and Monitoring  
+If a Participant is already registered  with NAMFISA, the legal requirements 
+applicable to the existing registration  continues to apply during the Regulatory 
+Sandbox testing phase to all activities not tested in the Regulatory S andbox.  
+Testing and monitoring is conducted through regular progress reporting by the 
+Participant as prescribed in the Testing Agreement. Although progress reporting 
+may be  done digitally  or face to face , the right to onsite monitoring remains the 
+discretion of NAMFISA.  
+A test may be considered a success once the objectives of the Regulatory 
+Sandbox are met and the predetermined key performance indicators identified and 
+captured in the Testing Agreement referred to in Stage 3 are met or exceeded.   
+ 
+A test may be considered unsuccessful if any of the following occurs:  
+1. If the Participant is in breach of the Testing Agreement;  
+2. If the Participant does not meet the key performance indicators as 
+agreed; or  
+3. If the Participant is removed from the Regulatory Sandbox 
+environment  for any other reason , regardless of  whether  or not  it was 
+on request by the Participant . 
+NAMFISA holds the right to remove or suspend a Participant from the  Regulatory  
+Sandbox testing environment at any time before the end of the testing period, if 
+the Participant is found guilty of any of the following:  
+1. The required safeguards and  the two key  measures as prescribed by 
+NAMFISA in the Testing Agreement are not implemented;  
+2. False, misleading or inaccurate information is submitted by the 
+Participant;  
+3. Significant material facts relating to the Innovation is  withheld or 
+concealed  during any stage of the Regulatory Sandbox process;  
+
+Page 17 of 22 
+ 4. Any applicable law is contravened ; 
+5. The Participant is in the process of being sequestrated, l iquidat ed or 
+is placed under judicial management or any processes of a similar 
+nature ; 
+6. Data security and confidentiality requirements are breached;  
+7. Business is conducted  in a manner that is considered to be harmful to 
+the consumers, other market participants or the public at large;  
+8. Failure to effectively address any  shortcoming, flaw or vulnerability in 
+the Innovation within a reasonable time; and  
+9. Any other reason determined by NAMFISA that is sufficiently 
+motivated.  
+If NAMFISA decides to remove or suspend a Participant from the  Regulatory 
+Sandbox at any stage, the decision will be provided in writing with accompanying 
+reasons for the removal or suspension. Prior to making the decision, NAMFISA 
+should offer the Partic ipant an opportunity to be heard.  
+The Participant, on the other hand, may request to exit the Regulatory Sandbox at 
+any stage of the Regulatory Sandbox process. In that event, the Participant is 
+required to make their request with reasons in writing. Furthermore, the Participant 
+must imple ment the exit strategy to ensure that consumers are treated fairly 
+throughout the process. If NAMFISA is satisfied with the request and written 
+reasons, the Participant will be removed from the Regulatory Sandbox and after 
+the Participant’s exit strategy i s implemented, the test will be considered 
+unsuccessful.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Page 18 of 22 
+ Stage 5: Progress  Reporting  
+These reports provide much -needed analyses informing the final regulatory 
+decision s to be made in the next stage s of the Regulatory Sandbox process . The 
+Participant is required to submit periodic progress reports to the designated 
+NAMFISA Regulatory Sandbox email address, which must  contain full disclosure 
+on the following:  
+1. Detailed progress made on the key performance indicators that have 
+been identified in the Testing Agreement  referred to  in Stage 3;  
+2. Key milestones reached and significant statistical information relevant 
+to testing;  
+3. Any issues relating to consumer complaints , misconduct or any other 
+matter that must be brought to the attention of NAMFISA ; 
+4. Proposed changes to be made to the organizational structure or 
+business plan of the Participa nt; 
+5. Emerging r isks identified during testing  and the a ppropriate risk 
+safeguards and mitigation measures  required  and implemented t o 
+mitigate the identified  emerging  risks;  
+6. Explanation of the risks identified in the Testing Agreement that 
+materialized;  
+7. Explanation of how the a ppropriate risk safeguards and mitigation 
+measures were implement ed to mitigate the identified risks  in the  
+Testing Agreement ; 
+8. Challenges and issues faced during testing specific to the testing 
+environment and any impact the challenges may have on consumers;  
+9. How the  challenges and issues faced  were resolved ; and  
+10. Any other relevant details that must be brought under NAMFISA’s 
+attention.    
+The frequency of the submission of the progress reports will be determined before 
+the test starts and will be captured in the Testing Agreement referred to in Stage 
+
+Page 19 of 22 
+ 3. If the Participant fails to submit the progress reports by the stipulated time, it 
+may result in the suspension or termination of participation in the Regulatory 
+Sandbox  testing environment . In the event that  the progress report is submitted 
+late, NAMFISA reserves the right to consider the late submission and to take 
+appropriate action.    
+The progress report on key performance indicators submitted during the testing 
+period enables NAMFISA to assess the benefits and risks of the Innovation and to 
+decide whether to permit the Participant to operate  in the market after exit from the 
+Regulatory S andbox. This periodic assessment of key performance indicators will 
+also help determine regulatory staffing and training necessary to supervise the  
+Participant  when they exit the Regulatory S andbox.  
+Stage 6: Final Progress Report  
+Before a final decision is made  on whether or not  the testing in the Regulatory 
+Sandbox is successful or unsuccessful , the Participant is required to submit a final 
+progress r eport once informed to do so by NAMFISA.  
+The Participant will be  granted a specified period of working days to submit their 
+final progress report. The final progress r eport should include a comprehensive 
+progress review in terms of the testing parameters as set out in the Testing 
+Agreement referred to in Stage 3, inclusive of the following:  
+1. The final measurement of the key performance indicators;  
+2. A detailed account of all resolutions of consumer complaints , market 
+conduct or other issues and a thorough account of how the aforesaid 
+issue s, be it financial in nature  or otherwise , were addressed and 
+resolved;  
+3. In the event of a n unsuccessful test, lessons learned from the 
+experience and the proposed way forward for the Innovation i.e., 
+changes that were informed by the Regulatory S andbox testing phase 
+or reasons for discontinuing the Innovation; and  
+
+Page 20 of 22 
+ 4. In the event of a successful test, the Participant’s proposals for 
+deploying the Innovation on a larger scale in  the market . 
+The Participant  will also receive  a findings r eport from NAMFISA on their 
+Innovation, which explains whether or not the test result  is successful or 
+unsuccessful .  
+ 
+Stage 7: Exit and Transition  
+Based on the findings from the key performance indicators, if the final progress 
+report is not satisfactory i.e., if the test concluded an unsuccessful result, the 
+Participant will be removed from the Regulatory Sandbox and must ; 
+• Cease operations under the conditions of the Testing Agreement.  
+• Wind down operations as per their exit strategy;  
+• Settle consumer obligations; and  
+• Provide NAMFISA with final audit confirmation of closure  in the form of an 
+agreed upon procedure report . 
+In the event that the test concluded a successful result, the Participant  may apply 
+for licensing under applicable laws.  
+  
+ 
+ 
+ 
+ 
+ 
+
+Page 21 of 22 
+ 8.  Early Warnings  and Compliance  
+Participants must:  
+• Submit quarterly  reports  covering  their financial performance;  
+• Immediately report any material breaches, consumer harm, or system 
+failures ; 
+• Maintain records for at least five years  after exit  from the Regulatory 
+Sandbox ; and  
+• Permit NAMFISA to conduct inspections at any reasonable time.  
+NAMFISA may suspend or terminate  participation  in the Regulatory Sandbox  for 
+material non -compliance or consumer harm.  
+  
+
+Page 22 of 22 
+ 9.  Annexure A:  
+ 
+ 
+ 
