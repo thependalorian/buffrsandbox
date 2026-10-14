@@ -18,7 +18,7 @@ const ROOT = join(process.cwd(), '../..');
 const SERVICES: Array<[string, number]> = [
   ['identity-service', 3001], ['audit-service', 3012], ['notification-service', 3013],
   ['observation-deck-service', 3007], ['buffr-reglens-service', 3021], ['key-management-service', 3050],
-  ['sandbox-lifecycle-service', 3006], ['regulator-workflow-service', 3003],
+  ['sandbox-lifecycle-service', 3006], ['regulator-workflow-service', 3003], ['workspace-service', 3010],
 ];
 const P = Object.fromEntries(SERVICES) as Record<string, number>;
 const MFA_KEY = randomBytes(32).toString('base64');
@@ -98,7 +98,7 @@ beforeAll(async () => {
     if (await portBusy(port)) throw new Error(`port ${port} (${name}) is already in use; stop it and re-run`);
   }
   for (const [name] of SERVICES) {
-    const env = { ...process.env, MFA_ENCRYPTION_KEY: MFA_KEY, SANDBOX_SERVICE_TOKEN: SERVICE_TOKEN, UPSTREAM_IDENTITY: `http://127.0.0.1:${P['identity-service']}` } as Record<string, string | undefined>;
+    const env = { ...process.env, MFA_ENCRYPTION_KEY: MFA_KEY, SANDBOX_SERVICE_TOKEN: SERVICE_TOKEN, UPSTREAM_IDENTITY: `http://127.0.0.1:${P['identity-service']}`, UPSTREAM_WORKSPACES: `http://127.0.0.1:${P['workspace-service']}` } as Record<string, string | undefined>;
     delete env.SANDBOX_ALLOW_HEADER_TRUST;
     delete env.NODE_ENV;
     children.push(spawn('npx', ['tsx', 'src/main.ts'], { cwd: join(ROOT, 'apps', name), env: env as NodeJS.ProcessEnv, stdio: 'ignore' }));
@@ -377,7 +377,53 @@ describe('identity-service route classification (G-021)', () => {
     const stale = await call('identity-service', 'POST', `/break-glass/${req.json.id}/approve`, { token: admin.token, body: {} });
     expect(stale.status).toBe(403);
     expect(stale.json.error).toBe('mfa_step_up_required');
-    await pool.query(`UPDATE break_glass_grant SET deleted_at = now() WHERE id = $1`, [req.json.id]);
+    await pool.query(`UPDATE access_grants SET deleted_at = now() WHERE id = $1`, [req.json.id]);
+  });
+
+  it('an approved break-glass grant opens another tenant to the operator until it is revoked, and is recorded in access_grants', async () => {
+    const tenantOwner = await makeUser('tenantowner', 'INNOVATOR_USER', otherOrg, 'OWNER');
+    await login(tenantOwner);
+    await freshMfa(tenantOwner);
+    await freshMfa(admin);
+    const req = await call('identity-service', 'POST', '/break-glass', { token: admin.token, body: { org_id: otherOrg, reason: `mandate ${runId}` } });
+    expect(req.status).toBe(201);
+    const id = req.json.id as string;
+    const row = (await pool.query(`SELECT grant_type_code, grantee_user_id, requested_by_user_id, mandate_ref, status, expires_at FROM access_grants WHERE id = $1`, [id])).rows[0];
+    expect(row).toMatchObject({ grant_type_code: 'BREAK_GLASS', grantee_user_id: admin.id, requested_by_user_id: admin.id, mandate_ref: `mandate ${runId}`, status: 'REQUESTED', expires_at: null });
+    expect((await call('identity-service', 'GET', `/orgs/${otherOrg}/export`, { token: admin.token })).json.error).toBe('break_glass_required');
+    const ok = await call('identity-service', 'POST', `/break-glass/${id}/approve`, { token: tenantOwner.token, body: { reason: 'approved' } });
+    expect(ok.json.status).toBe('APPROVED');
+    expect(ok.json.expires_at).toBeTruthy();
+    const exp = await call('identity-service', 'GET', `/orgs/${otherOrg}/export`, { token: admin.token });
+    expect(exp.json.error).toBeUndefined();
+    const check = await call('identity-service', 'GET', `/break-glass-check?org_id=${otherOrg}&user_id=${admin.id}`, { headers: { 'x-service-token': SERVICE_TOKEN } });
+    expect(check.json.active).toBe(true);
+    await freshMfa(admin);
+    expect((await call('identity-service', 'POST', `/break-glass/${id}/revoke`, { token: admin.token, body: { reason: 'done' } })).json.status).toBe('REVOKED');
+    expect((await call('identity-service', 'GET', `/orgs/${otherOrg}/export`, { token: admin.token })).json.error).toBe('break_glass_required');
+    const log = (await pool.query(`SELECT new_status FROM access_grant_status_log WHERE access_grant_id = $1 ORDER BY changed_at, status_log_id`, [id])).rows.map((r) => r.new_status);
+    expect(log).toEqual(['REQUESTED', 'APPROVED', 'REVOKED']);
+    expect((await pool.query(`SELECT status FROM break_glass_grant_compat WHERE id = $1`, [id])).rows[0].status).toBe('REVOKED');
+    await pool.query(`UPDATE access_grants SET deleted_at = now() WHERE id = $1`, [id]);
+  });
+
+  it('an API key for a workspace is checked with workspace-service, which owns workspaces (M3-6)', async () => {
+    const own = randomUUID(); const foreign = randomUUID();
+    await pool.query(`INSERT INTO workspaces (id, org_id, status) VALUES ($1, $2, 'READY'), ($3, $4, 'READY')`, [own, ownOrg, foreign, otherOrg]);
+    try {
+      const ok = await call('identity-service', 'POST', '/api-keys', { token: owner.token, body: { label: 'ws key', workspace_id: own } });
+      expect(ok.json.error).toBeUndefined();
+      expect(ok.json.workspace_id).toBe(own);
+      const wrong = await call('identity-service', 'POST', '/api-keys', { token: owner.token, body: { label: 'ws key', workspace_id: foreign } });
+      expect(wrong.json.error).toBe('workspace_not_found_in_org');
+      const q = `/internal/orgs/${ownOrg}/workspaces/${own}`;
+      expect((await call('workspace-service', 'GET', q)).status).toBe(401);
+      expect((await call('workspace-service', 'GET', q, { token: owner.token })).status).toBe(401);
+      expect((await call('workspace-service', 'GET', q, { headers: { 'x-service-token': SERVICE_TOKEN } })).json).toEqual({ exists: true });
+      expect((await call('workspace-service', 'GET', `/internal/orgs/${otherOrg}/workspaces/${own}`, { headers: { 'x-service-token': SERVICE_TOKEN } })).json).toEqual({ exists: false });
+    } finally {
+      await pool.query(`UPDATE workspaces SET deleted_at = now(), status = 'DESTROYED' WHERE id = ANY($1::varchar[])`, [[own, foreign]]);
+    }
   });
 
   it('a disabled account loses access to existing sessions and cannot log in', async () => {

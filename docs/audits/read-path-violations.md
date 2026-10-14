@@ -10,7 +10,9 @@ superseded_by:
 
 Scan: `node scripts/architecture-inventory.mjs` (SQL `FROM` and `JOIN` in non-test service source, comments removed), 2026-10-14. Rule: a service reads another service's tables only through that service's API (`docs/architecture/cross-service-reference-policy.md`). Tables with no owner scan hit, and the shared identity and configuration tables (`organizations`, `type_definition`, `users`, `sessions`, `organization_members`), are excluded.
 
-## Real violation (1)
+## Real violation (1): fixed in M3-6 (2026-10-14)
+
+Identity-service no longer runs SQL on `workspaces`; it asks workspace-service (`GET /internal/orgs/:orgId/workspaces/:id`, service token). Details and tests: `docs/migrations/M3-6-identity-workspace-read-path.md`. `node scripts/architecture-inventory.mjs` now reports 0 read-path violations. The row below is kept as the record of what was found.
 
 | Service | Reads | Owning domain | Why it reads | Target access pattern | Fix phase |
 |---|---|---|---|---|---|

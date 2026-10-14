@@ -12,8 +12,8 @@ Contract rules for every Buffr Sandbox HTTP service. Routes are not listed by ha
 
 ## 1. Where the routes are
 
-- Generated inventory (399 routes, 2026-10-14): `docs/api/route-inventory.json` and `docs/api/openapi-coverage.md`, produced by `npm run guard:openapi-coverage` (`node scripts/route-inventory.mjs`). The guard fails when the inventory is stale or coverage falls below `docs/api/openapi-coverage-baseline.json`.
-- Contracts: `docs/api/openapi/<service>.json` (OpenAPI 3 `paths`). Coverage today: 0 of 399 routes documented (gap G-003). The target is 100 percent, blocking in `ci:static`.
+- Generated inventory (400 routes, 2026-10-14): `docs/api/route-inventory.json` and `docs/api/openapi-coverage.md`, produced by `npm run guard:openapi-coverage` (`node scripts/route-inventory.mjs`). The guard fails when the inventory is stale or coverage falls below `docs/api/openapi-coverage-baseline.json`.
+- Contracts: `docs/api/openapi/<service>.json` (OpenAPI 3 `paths`). Coverage today: 0 of 400 routes documented (gap G-003). The target is 100 percent, blocking in `ci:static`.
 - Public routes (no session by design): `docs/api/public-routes.json`. Identity-service classification: `docs/security/identity-service-route-classification.md`.
 
 ## 2. Base URL and routing
@@ -26,7 +26,7 @@ Clients call the `gateway` (`api.sandbox.buffr.ai`). One path prefix per service
 - Header trust (`x-org-id`, role headers) is off unless `SANDBOX_ALLOW_HEADER_TRUST` is exactly `true`; production boot is refused if it is set. A forged `x-org-id` with no bearer returns 401 (gap G-006, closed).
 - Service-to-service calls carry `SANDBOX_SERVICE_TOKEN` (`serviceAuthHeaders` / `isServiceCall`, constant-time compare). Audit writes require it (G-019).
 - Every operational query filters by `org_id`. Roles gate privileged routes (`PLATFORM_ADMIN`, `REGULATOR`, `BANK_OPS`, `INNOVATOR_USER`); regulator decisions also need fresh MFA (`decisionGate`).
-- No mutation route is unauthenticated. `npm run sweep:routes` sends every non-health route a no-credentials and a forged-role request and expects a refusal (696 of 696 refused, 44 services, 2026-10-14).
+- No mutation route is unauthenticated. `npm run sweep:routes` sends every non-health route a no-credentials and a forged-role request and expects a refusal (the route sweep result is in the Phase 4 audit, 2026-10-14).
 
 ## 4. Error shape
 

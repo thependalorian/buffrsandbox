@@ -1,7 +1,7 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, isServiceCall } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Headers, Query, Module, UnauthorizedException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import Docker from 'dockerode';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
@@ -146,6 +146,14 @@ class AppController {
   @Get('health')
   health() {
     return { status: 'ok', service: 'workspace-service', port: 3010 };
+  }
+
+  /** Existence check for another service (identity-service, M3-6). Service token only; answers yes or no for one organisation. */
+  @Get('internal/orgs/:orgId/workspaces/:id')
+  async existsInOrg(@Param('orgId') orgId: string, @Param('id') id: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    if (!isServiceCall(headers)) throw new UnauthorizedException({ error: 'service_token_required' });
+    const r = await getPool().query(`SELECT 1 FROM workspaces WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, orgId]);
+    return { exists: (r.rowCount ?? 0) > 0 };
   }
 
   @Get()
@@ -538,7 +546,10 @@ async function bootstrap() {
   enforceBootGuard('workspace-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
+  // /internal/ routes carry the service token and check it in the handler; everything else needs a tenant.
+  const tenant = createTenantMiddleware();
+  app.use((req: { path?: string; headers: Record<string, string | string[] | undefined>; method?: string }, res: { status: (c: number) => { json: (b: unknown) => void } }, next: (e?: unknown) => void) =>
+    (req.path ?? '').startsWith('/internal/') ? next() : tenant(req, res, next));
   await app.listen(Number(process.env.PORT) || 3010, '0.0.0.0');
   console.log('workspace-service listening on 3010');
 }

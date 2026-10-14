@@ -121,6 +121,8 @@ services:
     ports: ["3001:3001"]
     environment:
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      UPSTREAM_WORKSPACES: http://workspace-service:3010
     depends_on:
       postgres:
         condition: service_healthy

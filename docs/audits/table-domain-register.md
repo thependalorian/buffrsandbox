@@ -17,8 +17,8 @@ Current tables: 261. Classified with a domain: 261. Unclassified: 0. Stateful ta
 
 | Table | Domain | Data class | Stateful? | Status log | Operational? | Tenancy rule | Owner |
 |---|---|---|---|---|---|---|---|
-| access_grant_status_log | 2 Users, sessions and access grants | audit | event | n/a | no | org_id | no writer found by scan |
-| access_grants | 2 Users, sessions and access grants | internal | yes | access_grant_status_log | yes | org_id | no writer found by scan |
+| access_grant_status_log | 2 Users, sessions and access grants | audit | event | n/a | no | org_id | identity-service |
+| access_grants | 2 Users, sessions and access grants | internal | yes | access_grant_status_log | yes | org_id | identity-service |
 | ais_access_events | 24 AIS records | internal | event | n/a | no | org_id | no writer found by scan |
 | api_key_dataset | 2 Users, sessions and access grants | restricted | no | n/a | yes | org_id | identity-service |
 | api_key_status_log | 2 Users, sessions and access grants | audit | event | n/a | no | org_id | identity-service |
@@ -36,8 +36,8 @@ Current tables: 261. Classified with a domain: 261. Unclassified: 0. Stateful ta
 | bank_account_status_log | 17 Synthetic accounts | audit | event | n/a | no | org_id | bank-simulator-service |
 | bank_accounts | 17 Synthetic accounts | internal | yes | bank_account_status_log | yes | org_id | bank-simulator-service |
 | bank_payment_idempotency | 17 Synthetic accounts | internal | no | n/a | yes | org_id | bank-simulator-service |
-| break_glass_grant | 2 Users, sessions and access grants | restricted | yes | break_glass_grant_status_log | yes | org_id | identity-service |
-| break_glass_grant_status_log | 2 Users, sessions and access grants | audit | event | n/a | no | org_id | identity-service |
+| break_glass_grant | 2 Users, sessions and access grants | restricted | yes | break_glass_grant_status_log | yes | org_id | no writer found by scan |
+| break_glass_grant_status_log | 2 Users, sessions and access grants | audit | event | n/a | no | org_id | no writer found by scan |
 | capability_register_entries | 68 Capability register | internal | yes | capability_register_entry_status_log | yes | org_id | no writer found by scan |
 | capability_register_entry_status_log | 68 Capability register | audit | event | n/a | no | org_id | no writer found by scan |
 | card_authorization_status_log | 35 Card simulation | audit | event | n/a | no | org_id | card-service |

@@ -28,7 +28,7 @@ A requirement is done only when a test, scan, query or probe proves it. "Looks g
 2. **Integration**: services against a real Postgres (Neon dev project or Docker); no mocks of the database. Tests that start services use `Stack` from `@buffrsandbox/test-support`, which picks free ports and waits for health with a deadline (`waitForService`); no fixed ports, no sleeps.
 3. **Security-property**: wrong tenant, wrong role, correct role with a real session; MFA rejection for privileged sessions; audit immutability (application role cannot UPDATE or DELETE log tables); egress deny by default.
 4. **Conformance**: `packages/db/src/conformance.test.ts` ratchets the `conformance_*` view counts against `packages/db/conformance-baseline.json`; a count may fall, never rise.
-5. **Contract**: every route in the inventory has an OpenAPI entry and a test of its documented statuses (target; 0 of 399 today).
+5. **Contract**: every route in the inventory has an OpenAPI entry and a test of its documented statuses (target; 0 of 400 today).
 6. **E2E national simulation** (Phase 8): connected citizen; multi-supervisor application; RegLens sludge to human review to publication; vendor scorecard; payment accepted, cleared, settled, reconciled; open banking consent, AIS, PIS, CoF, CoP; DPI identity, consent and signature. Each is executable under compose and ends with measurable assertions.
 
 ## 3. Definition of done

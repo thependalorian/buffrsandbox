@@ -1,6 +1,6 @@
 {
  "tables": 261,
- "migrations": 98,
+ "migrations": 99,
  "exceptions": [
   {
    "code": "machine_decisions:policy_evaluations",
@@ -1217,7 +1217,7 @@
     {
      "name": "expires_at",
      "type": "timestamp with time zone",
-     "nullable": false,
+     "nullable": true,
      "default": null
     },
     {

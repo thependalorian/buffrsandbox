@@ -9,8 +9,8 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 
 // Explicit decisions. target is the surviving table. Everything else is keep, or a prefix rename below.
 const explicit = {
-  break_glass_grant: { target: "access_grants", action: "merge", why: "Break-glass is an access grant with grant_type_code BREAK_GLASS", phase: "M3", decision: "D-01" },
-  break_glass_grant_status_log: { target: "access_grant_status_log", action: "merge", why: "Companion of access_grants", phase: "M3" },
+  break_glass_grant: { target: "access_grants", action: "merge", why: "Break-glass is an access grant with grant_type_code BREAK_GLASS. Done in 0112 (M3-5): rows copied, identity-service reads and writes access_grants, frozen, view break_glass_grant_compat; dropped in M5", phase: "M3 done; M5 drop", decision: "D-01" },
+  break_glass_grant_status_log: { target: "access_grant_status_log", action: "merge", why: "Companion of access_grants. Done in 0112 (M3-5): rows copied into access_grant_status_log; frozen, dropped in M5", phase: "M3 done; M5 drop" },
   consent_requests: { target: "consent_records", action: "merge", why: "Same kind of thing as open_banking_consents; consent_type_code DATA_SHARE. Done in 0108 (M3-1): rows copied, service writes the target, frozen, view consent_requests_compat; dropped in M5", phase: "M3 done; M5 drop", decision: "D-01" },
   open_banking_consents: { target: "consent_records", action: "merge", why: "Same kind of thing as consent_requests; consent_type_code OPEN_BANKING. Done in 0108 (M3-1): rows copied, service writes the target, frozen, view open_banking_consents_compat; dropped in M5", phase: "M3 done; M5 drop", decision: "D-01" },
   consent_status_log: { target: "consent_status_log", action: "merge", why: "Surviving consent log; request_id became consent_id in 0108 (M3-1)", phase: "M3 done" },

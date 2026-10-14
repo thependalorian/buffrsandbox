@@ -2956,7 +2956,7 @@ CREATE TABLE access_grants (
     requested_by_user_id UUID NOT NULL REFERENCES users (id),
     decided_by_user_id   UUID REFERENCES users (id),
     decided_at           TIMESTAMPTZ,
-    expires_at           TIMESTAMPTZ NOT NULL,
+    expires_at           TIMESTAMPTZ,
     created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
     deleted_at           TIMESTAMPTZ

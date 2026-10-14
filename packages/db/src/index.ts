@@ -103,4 +103,5 @@ export const MIGRATION_FILES = [
   "0109_reglens_table_alignment.sql",
   "0110_rail_participant_merge.sql",
   "0111_synthetic_party_merge.sql",
+  "0112_access_grant_merge.sql",
 ] as const;

@@ -1,5 +1,5 @@
 {
-  "total": 399,
+  "total": 400,
   "documented": 0,
   "routes": [
     {
@@ -3572,6 +3572,15 @@
       "path": "/health",
       "source": "apps/workspace-service/src/main.ts",
       "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "workspace-service",
+      "method": "GET",
+      "path": "/internal/orgs/:orgId/workspaces/:id",
+      "source": "apps/workspace-service/src/main.ts",
+      "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": false
     },

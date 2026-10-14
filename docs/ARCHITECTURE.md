@@ -42,7 +42,7 @@ Postgres is one database with one writer per table family. Services call each ot
 | Directories under `apps/` | 48 | 46 NestJS services plus `web` and `marketing`; `docs/audits/service-inventory.md` |
 | NestJS services | 46 | same |
 | Shared packages | 9 | `auth config contracts db events institution-packs jurisdiction-packs telemetry test-support` (`config` and `jurisdiction-packs` hold no code package.json) |
-| HTTP routes | 399 | `docs/api/route-inventory.json` |
+| HTTP routes | 400 | `docs/api/route-inventory.json` |
 | Routes with a documented contract | 0 | `docs/api/openapi-coverage.md` (G-003) |
 | Compose services | 50 | `docker compose config` |
 | Tables | 217 | `docs/DATABASE.md` section 2 |

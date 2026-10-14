@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard, isServiceCall } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, isServiceCall, serviceAuthHeaders } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, HttpException, HttpStatus, Module, NotFoundException, Post, Body, Param, Headers, Query, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
@@ -124,15 +124,28 @@ function mfaKey(): Buffer {
   }
 }
 
+const UPSTREAM_WORKSPACES = process.env.UPSTREAM_WORKSPACES || 'http://127.0.0.1:3010';
+
+/** Ask workspace-service, the owner of workspaces, whether a workspace exists in an organisation. null = could not ask. */
+async function workspaceExistsInOrg(orgId: string, workspaceId: string): Promise<boolean | null> {
+  try {
+    const r = await fetch(`${UPSTREAM_WORKSPACES}/internal/orgs/${encodeURIComponent(orgId)}/workspaces/${encodeURIComponent(workspaceId)}`, { headers: serviceAuthHeaders() });
+    if (!r.ok) return null;
+    return ((await r.json()) as { exists?: boolean }).exists === true;
+  } catch {
+    return null;
+  }
+}
+
 async function loadBreakGlassPolicy(pool: ReturnType<typeof getPool>) {
-  const { rows } = await pool.query(`SELECT code, metadata FROM type_definition WHERE domain = 'break_glass_policy' AND active = true`);
+  const { rows } = await pool.query(`SELECT code, metadata FROM type_definition WHERE domain = 'access_grant_policy' AND active = true`);
   return breakGlassPolicyFromRows(rows);
 }
 
 async function activeGrant(pool: ReturnType<typeof getPool>, orgId: string, userId: string) {
   const { rows } = await pool.query(
-    `SELECT id, status, expires_at FROM break_glass_grant
-     WHERE org_id = $1 AND requested_by_user_id = $2 AND status = 'APPROVED' AND deleted_at IS NULL
+    `SELECT id, status, expires_at FROM access_grants
+     WHERE org_id = $1 AND grantee_user_id = $2 AND grant_type_code = 'BREAK_GLASS' AND status = 'APPROVED' AND deleted_at IS NULL
      ORDER BY expires_at DESC LIMIT 1`,
     [orgId, userId],
   );
@@ -142,7 +155,7 @@ async function activeGrant(pool: ReturnType<typeof getPool>, orgId: string, user
 
 async function logGrant(pool: ReturnType<typeof getPool>, orgId: string, grantId: string, oldS: string | null, newS: string, reason: string | null, userId: string | null) {
   await pool.query(
-    `INSERT INTO break_glass_grant_status_log (status_log_id, org_id, grant_id, old_status, new_status, reason, changed_by_user_id)
+    `INSERT INTO access_grant_status_log (status_log_id, org_id, access_grant_id, old_status, new_status, reason, changed_by_user_id)
      VALUES ($1, $2, $3, $4, $5, $6, $7)`,
     [randomUUID(), orgId, grantId, oldS, newS, reason, userId],
   );
@@ -270,7 +283,7 @@ class AppController {
       return { error: 'org_not_found' };
     }
     const id = randomUUID();
-    await pool.query(`INSERT INTO break_glass_grant (id, org_id, requested_by_user_id, reason) VALUES ($1, $2, $3, $4)`, [id, body.org_id, userId, body.reason]);
+    await pool.query(`INSERT INTO access_grants (id, org_id, grant_type_code, grantee_user_id, mandate_ref, status, requested_by_user_id) VALUES ($1, $2, 'BREAK_GLASS', $3, $4, 'REQUESTED', $3)`, [id, body.org_id, userId, body.reason]);
     await logGrant(pool, body.org_id, id, null, 'REQUESTED', body.reason, userId);
     return { id, org_id: body.org_id, status: 'REQUESTED' };
   }
@@ -285,9 +298,9 @@ class AppController {
     const manages = !who.verified || (role !== null && ['OWNER', 'ADMIN'].includes(role));
     if (!manages && !requirePlatformAdmin(who.role)) throw new ForbiddenException({ error: 'role_not_permitted' });
     const { rows } = await pool.query(
-      `SELECT id, org_id, requested_by_user_id, reason, status, decided_by_user_id, decided_at, expires_at, created_at
-       FROM break_glass_grant
-       WHERE org_id = $1 AND deleted_at IS NULL AND ($2::boolean OR requested_by_user_id = $3)
+      `SELECT id, org_id, requested_by_user_id, mandate_ref AS reason, status, decided_by_user_id, decided_at, expires_at, created_at
+       FROM access_grants
+       WHERE org_id = $1 AND grant_type_code = 'BREAK_GLASS' AND deleted_at IS NULL AND ($2::boolean OR requested_by_user_id = $3)
        ORDER BY created_at DESC LIMIT 100`,
       [org, manages, who.userId],
     );
@@ -303,7 +316,7 @@ class AppController {
     if (!['approve', 'deny', 'revoke'].includes(decision)) {
       return { error: 'unknown_decision' };
     }
-    const cur = await pool.query(`SELECT org_id, requested_by_user_id, status FROM break_glass_grant WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    const cur = await pool.query(`SELECT org_id, requested_by_user_id, status FROM access_grants WHERE id = $1 AND grant_type_code = 'BREAK_GLASS' AND deleted_at IS NULL`, [id]);
     if (cur.rowCount === 0) {
       return { error: 'grant_not_found' };
     }
@@ -328,7 +341,7 @@ class AppController {
     const expiresAt = next === 'APPROVED' ? grantExpiry(new Date(), policy) : null;
     await logGrant(pool, g.org_id, id, g.status, next, body?.reason || null, userId);
     await pool.query(
-      `UPDATE break_glass_grant SET status = $2, decided_by_user_id = $3, decided_at = now(), expires_at = COALESCE($4, expires_at), updated_at = now() WHERE id = $1`,
+      `UPDATE access_grants SET status = $2, decided_by_user_id = $3, decided_at = now(), expires_at = COALESCE($4, expires_at), updated_at = now() WHERE id = $1`,
       [id, next, userId, expiresAt],
     );
     return { id, status: next, expires_at: expiresAt };
@@ -601,8 +614,9 @@ class AppController {
       return { error: expiry.error };
     }
     if (body.workspace_id) {
-      const ws = await pool.query(`SELECT 1 FROM workspaces WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [body.workspace_id, org]);
-      if (ws.rowCount === 0) {
+      const found = await workspaceExistsInOrg(org, body.workspace_id);
+      if (found === null) throw new ServiceUnavailableException({ error: 'workspace_service_unavailable' });
+      if (!found) {
         return { error: 'workspace_not_found_in_org' };
       }
     }
