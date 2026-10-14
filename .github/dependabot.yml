@@ -1,0 +1,75 @@
+# Dependency monitoring (SOC 2 CC7.1). Generated 2026-10-06; see buffr-ai/BUFFR_ID_AND_DOMAINS.md C9.
+# Cool-down mirrors the workspace rule: nothing published in the last 7 days is proposed.
+# Security updates are not delayed by the cool-down.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directories:
+      - "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    versioning-strategy: "increase"
+  - package-ecosystem: "docker"
+    directories:
+      - "/apps/ais-service"
+      - "/apps/atm-service"
+      - "/apps/audit-service"
+      - "/apps/bank-simulator-service"
+      - "/apps/buffr-reglens-service"
+      - "/apps/card-service"
+      - "/apps/certificate-service"
+      - "/apps/channel-service"
+      - "/apps/cof-service"
+      - "/apps/consent-manager-service"
+      - "/apps/cop-service"
+      - "/apps/digital-id-service"
+      - "/apps/dispute-service"
+      - "/apps/distributed-ledger-sandbox-service"
+      - "/apps/economics-service"
+      - "/apps/emoney-service"
+      - "/apps/esignature-service"
+      - "/apps/egress-proxy-service"
+      - "/apps/financial-intelligence-service"
+      - "/apps/gateway"
+      - "/apps/identity-service"
+      - "/apps/infrastructure-service"
+      - "/apps/institution-service"
+      - "/apps/ips-service"
+      - "/apps/key-management-service"
+      - "/apps/ledger-service"
+      - "/apps/marketplace-service"
+      - "/apps/ml-sandbox-service"
+      - "/apps/namclear-service"
+      - "/apps/namibia-qr-service"
+      - "/apps/niss-service"
+      - "/apps/notification-service"
+      - "/apps/nps-roadmap-service"
+      - "/apps/observation-deck-service"
+      - "/apps/open-banking-service"
+      - "/apps/pis-service"
+      - "/apps/pki-service"
+      - "/apps/policy-service"
+      - "/apps/regulator-workflow-service"
+      - "/apps/regulatory-status-service"
+      - "/apps/risk-service"
+      - "/apps/sadc-rtgs-service"
+      - "/apps/sandbox-lifecycle-service"
+      - "/apps/synthetic-data-service"
+      - "/apps/tokenisation-sandbox-service"
+      - "/apps/workspace-service"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10

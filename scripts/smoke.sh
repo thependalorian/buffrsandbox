@@ -9,7 +9,7 @@ bash "$ROOT/scripts/schema-audit.sh"
 
 echo "== service health (local) =="
 fail=0
-for port in 3000 3001 3002 3003 3004 3005 3006 3007 3008 3009 3010 3011 3012 3013 3023 3026 3027 3029 3030 3033 3034 3035 3036 3037 3038; do
+for port in 3000 3001 3002 3003 3004 3005 3006 3007 3008 3009 3010 3012 3013 3023 3026 3027 3029 3030 3033 3034 3035 3036 3037 3038 3041 3042 3043 3047 3048; do
   if curl -sf "http://127.0.0.1:${port}/health" >/dev/null 2>&1; then
     echo "ok  :${port}"
   else
@@ -41,5 +41,11 @@ if curl -sf "http://127.0.0.1:3004/health" >/dev/null 2>&1; then
     -d '{"tpp_name":"Smoke TPP","redirect_uris":["http://localhost/cb"]}' | head -c 400
   echo
 fi
+
+echo "== DigiNam PKI smoke (if :3041-3043 up) =="
+bash "$ROOT/scripts/diginam-smoke.sh" || true
+
+echo "== DPI journey smoke (if :3047/3048 + DigiNam up) =="
+bash "$ROOT/scripts/dpi-journey-smoke.sh" || true
 
 echo "smoke finished (unreachable services counted=${fail})"

@@ -1,0 +1,9 @@
+{
+  "path": ["apps", "packages"],
+  "minLines": 15,
+  "minTokens": 50,
+  "gitignore": true,
+  "ignore": ["**/node_modules/**", "**/dist/**", "**/.next/**", "**/*.tsbuildinfo", "**/*.test.ts", "**/migrations/**", "**/*.json"],
+  "reporters": ["console"],
+  "silent": true
+}

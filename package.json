@@ -12,19 +12,32 @@
     "migrate": "npm run migrate -w @buffrsandbox/db",
     "migrate:check": "npm run migrate:check -w @buffrsandbox/db",
     "smoke": "bash scripts/smoke.sh",
+    "smoke:service-auth": "bash scripts/service-auth-smoke.sh",
+    "sweep:routes": "node scripts/route-auth-sweep.mjs",
     "schema:audit": "bash scripts/schema-audit.sh",
     "guard:licence": "bash scripts/never-auto-licence-audit.sh",
     "guard:nampost": "bash scripts/nampost-boundary-guard.sh",
     "guard:naming": "bash scripts/naming-unbundle-audit.sh",
     "guard:security": "bash scripts/security-audit.sh",
-    "ci:static": "bash scripts/schema-audit.sh && bash scripts/never-auto-licence-audit.sh && bash scripts/nampost-boundary-guard.sh && bash scripts/naming-unbundle-audit.sh && bash scripts/security-audit.sh && npm run migrate:check"
+    "guard:copy": "bash scripts/copy-snake-case-guard.sh",
+    "ci:static": "bash scripts/schema-audit.sh && bash scripts/never-auto-licence-audit.sh && bash scripts/nampost-boundary-guard.sh && bash scripts/naming-unbundle-audit.sh && bash scripts/security-audit.sh && bash scripts/copy-snake-case-guard.sh && npm run migrate:check && npm run guard:openapi-coverage && npm run duplication && npm run deadcode",
+    "duplication": "jscpd --threshold 1",
+    "deadcode": "node scripts/deadcode-check.mjs",
+    "guard:openapi-coverage": "node scripts/route-inventory.mjs --check",
+    "test": "turbo run test"
   },
   "devDependencies": {
+    "jscpd": "4.0.5",
+    "knip": "6.40.0",
     "turbo": "2.10.12",
-    "typescript": "5.7.2"
+    "typescript": "5.7.2",
+    "vitest": "4.1.11"
   },
   "overrides": {
     "postcss": "8.5.26",
-    "multer": "2.3.0"
+    "multer": "2.3.0",
+    "proxy-addr": "2.0.8",
+    "body-parser": "1.20.8",
+    "qs": "6.16.0"
   }
 }

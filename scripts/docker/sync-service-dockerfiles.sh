@@ -38,7 +38,7 @@ EOF
 # service_dir:workspace:port
 SERVICES=(
   "identity-service:@buffrsandbox/identity-service:3001"
-  "host-bank-service:@buffrsandbox/host-bank-service:3002"
+  "institution-service:@buffrsandbox/institution-service:3002"
   "regulator-workflow-service:@buffrsandbox/regulator-workflow-service:3003"
   "open-banking-service:@buffrsandbox/open-banking-service:3004"
   "bank-simulator-service:@buffrsandbox/bank-simulator-service:3005"
@@ -47,15 +47,11 @@ SERVICES=(
   "synthetic-data-service:@buffrsandbox/synthetic-data-service:3008"
   "marketplace-service:@buffrsandbox/marketplace-service:3009"
   "workspace-service:@buffrsandbox/workspace-service:3010"
-  "hackathon-event-service:@buffrsandbox/hackathon-event-service:3011"
   "audit-service:@buffrsandbox/audit-service:3012"
   "notification-service:@buffrsandbox/notification-service:3013"
   "namibia-qr-service:@buffrsandbox/namibia-qr-service:3014"
   "distributed-ledger-sandbox-service:@buffrsandbox/distributed-ledger-sandbox-service:3016"
   "ml-sandbox-service:@buffrsandbox/ml-sandbox-service:3017"
-  "hackathon-team-service:@buffrsandbox/hackathon-team-service:3018"
-  "hackathon-submission-service:@buffrsandbox/hackathon-submission-service:3019"
-  "hackathon-judging-service:@buffrsandbox/hackathon-judging-service:3020"
   "buffr-reglens-service:@buffrsandbox/buffr-reglens-service:3021"
   "ais-service:@buffrsandbox/ais-service:3022"
   "pis-service:@buffrsandbox/pis-service:3023"
@@ -78,10 +74,12 @@ SERVICES=(
   "regulatory-status-service:@buffrsandbox/regulatory-status-service:3040"
   "pki-service:@buffrsandbox/pki-service:3041"
   "certificate-service:@buffrsandbox/certificate-service:3042"
+  "key-management-service:@buffrsandbox/key-management-service:3050"
+  "egress-proxy-service:@buffrsandbox/egress-proxy-service:3051"
   "esignature-service:@buffrsandbox/esignature-service:3043"
   "atm-service:@buffrsandbox/atm-service:3044"
   "infrastructure-service:@buffrsandbox/infrastructure-service:3045"
-  "venue-websocket-service:@buffrsandbox/venue-websocket-service:3046"
+  "financial-intelligence-service:@buffrsandbox/financial-intelligence-service:3049"
   "gateway:@buffrsandbox/gateway:3000"
 )
 
