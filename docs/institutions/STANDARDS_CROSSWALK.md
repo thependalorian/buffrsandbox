@@ -120,7 +120,7 @@ Buffr Sandbox consolidates all packs behind `bank-simulator-service` + `/ais`.
 | Cross-border CMA LV | `/sadc-rtgs` | PSDIR-10 TCIB from 2027-04-01 (sandbox clock) |
 
 CoP (`/cop`) may be called by IPS before confirm (SIIPS trust posture). CoF remains
-balance check only. Full architecture: `docs/nps-fmi.md`.
+balance check only. Full architecture: `docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules).
 
 ### Masterclass rail doctrine (companion)
 
@@ -139,7 +139,7 @@ Workspace `DIGITAL_BANKING_MASTERCLASS_FULL_GUIDE.md` requires **rail-aware** ro
 | NPS 2030 ritual | Masterclass §107 | `/nps-roadmap` (`nps-roadmap-service`) |
 | PSD-10 fee / capital monitor | Masterclass §79 / Gazette 8816 | `/economics` (`economics-service`) |
 
-Regulatory index: `docs/regulatory-nps.md` (Intelligence full PSD table + masterclass
+Regulatory index: `docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules) (Intelligence full PSD table + masterclass
 hierarchy). Do not invent PSD codes.
 
 ---

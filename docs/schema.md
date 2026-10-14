@@ -9,7 +9,6 @@ CoF open banking — unbundled services, workspaces, Observation Deck). Exit evi
 **never** a licence.
 
 **Unbundle / decouple (schema implication):** Each table family has one owning service.
-Do not add columns or writers that re-couple AIS / PIS / CoF / CoP / consent or hackathon
 subdomains into one process. Standing rule: `docs/service-boundaries.md`. Migrations stay
 additive (`0006` consent/oauth; `0025` PIS status log + typed payment/CoF codes;
 `0026` CoP audit + `cop_result` + `banking:payee.verify`). NPS FMI:
@@ -41,17 +40,9 @@ port-source reference only.
 
 **Operator seed:** `a0000000-0000-4000-8000-000000000001` = Buffr Platform Operator (not NamPost).
 
-**Implementation status (2026-08-27):** All 19 services are real and DB-backed — Phase
+**Implementation status (2026-10-14):** Every service listed in `docs/api/route-inventory.json` is real and DB-backed; the counts of routes and tables come from that inventory and from the `conformance_*` views, not from this paragraph. Earlier phases: Phase
 0a/0b, Phase 1 (`bank-simulator-service`, `open-banking-service`,
-`synthetic-data-service`), Phase 2 (`host-bank-service`, `regulator-workflow-service`,
-`sandbox-lifecycle-service`, `observation-deck-service`), the 4-way hackathon split
-(`hackathon-event-service`, `hackathon-team-service`, `hackathon-submission-service`,
-`hackathon-judging-service` — schema `0008`/`0012`–`0014`/`0016`, multi-round
-host-appointed judging, conflict-of-interest guard now an HTTP call to
-hackathon-team-service, leaderboard now a fan-out merge, plus a collaboration layer —
-team join-requests, mentors, submission comments, event announcements, post-event
-surveys; see `docs/hackathon-service-design.md` for why it was split and the real cost
-of doing so), `identity-service`, `audit-service` (hash-chained `immutable_signature`,
+`synthetic-data-service`), Phase 2 (`institution-service`, `regulator-workflow-service`), `identity-service`, `audit-service` (hash-chained `immutable_signature`,
 FORCE RLS), `marketplace-service` + `workspace-service` (the former calls the latter
 over HTTP for `test-in-sandbox`, not a direct table write), `notification-service`
 (schema `0015`), and the innovation sandbox services (`namibia-qr-service`,
@@ -68,7 +59,11 @@ which now models each Namibian bank's **full real product range**
 `namibia-qr-service`, `dlt-sandbox-service` → `distributed-ledger-sandbox-service`) were
 renamed for clarity — see `docs/service-boundaries.md` for the full record, including
 where the renames follow an external review's recommendation and where they don't.
-Everything through the hackathon split and the bank-product expansion is typechecked;
+**`host-bank-service` was renamed back to `institution-service` on 2026-09-16**
+(`0076_host_institution_type.sql`'s org/role rename — Buffr Sandbox hosts non-bank
+institutions too, and the original rename-away-from-`institution-service` was already
+flagged in `docs/service-boundaries.md` as misdescribing the `institutions`/`rail_products`
+tables it owns).
 curl verification against a live Docker stack is pending — Docker was paused mid-session
 for a host-resource issue (see `docs/service-boundaries.md`) and resumes once it's back
 up. No table in this file is read/written by fake in-memory stub data any more.
@@ -82,14 +77,15 @@ up. No table in this file is read/written by fake in-memory stub data any more.
 | platform (shared) | `type_definition` | n/a (config) | — |
 | identity-service | `organizations`, `organization_members`, `users` | `organization_status`, `organization_type`, `organization_member_role`, `user_role` | `organization_status_log` |
 | audit-service | `audit_events` | `audit_event_type` | immutable (FORCE RLS) |
-| host-bank-service | `institutions`, `rail_products` | `institution_status`, `rail_product_status`, `rail_product_category` | `institution_status_log` |
+| institution-service | `institutions`, `rail_products` | `institution_status`, `rail_product_status`, `rail_product_category`, `institution_type` | `institution_status_log` |
 | regulator-workflow-service | `regulators`, `committee_meetings`, `regulator_directives`, `fmi_*` | `regulator_status`, `directive_action`, `directive_status`, `meeting_status`, FMI PSD domains | `regulator_directive_status_log`, `committee_meeting_status_log`, FMI status logs |
-| sandbox-lifecycle-service | `sandbox_applications`, …, `sandbox_exit_certificates` (+ `reject_reason_code`, `reject_notes`), `eligibility_rubric_configs`, `evidence_*` | `sandbox_application_status`, `sandbox_track`, `application_regulator_review_status`, `exit_onward_path`, `exit_certificate_status`, `exit_reject_reason` | `sandbox_application_status_log`, `sandbox_exit_certificate_status_log` |
+| sandbox-lifecycle-service | `sandbox_applications`, …, `sandbox_exit_certificates` (+ `reject_reason_code`, `reject_notes`), `eligibility_rubric_configs`, `sandbox_application_items`, `sandbox_process_parameters`, `testing_agreements`, `sandbox_progress_reports`, `sandbox_progress_report_status_log`, `application_regulator_review_log`, `evidence_*` | `sandbox_application_status`, `sandbox_track`, `application_regulator_review_status`, `exit_onward_path`, `exit_certificate_status`, `exit_reject_reason`, `sandbox_application_item_status`, `progress_report_status`, `progress_report_type` | `sandbox_application_status_log`, `sandbox_exit_certificate_status_log`, `sandbox_application_item_status_log`, `sandbox_progress_report_status_log`, `application_regulator_review_log` |
 | open-banking-service | `oauth_clients`, `open_banking_consents`, `oauth_authorization_codes`, `oauth_pushed_authorization_requests`, `oauth_access_tokens` | `tpp_status`, `open_banking_consent_status`, `open_banking_scope` | `oauth_client_status_log`, `open_banking_consent_status_log` |
 | ais-service | — (no owned tables) | — | — |
 | pis-service | `ob_payment_order_list`, `ob_payment_quotes` (+ status logs) | `payment_order_status`, `ob_payment_type`, quote status | `ob_payment_order_status_log`, `ob_payment_quote_status_log` |
 | ledger-service | `ledger_*`, `reconciliation_*` | ledger / recon domains | journal + break status logs |
-| risk-service | `risk_alerts`, `risk_cases` | risk case domains | `risk_case_status_log` |
+| risk-service | `risk_alerts`, `risk_cases` | risk case domains (transitions in `risk_case_status` metadata.next) | `risk_case_status_log` |
+| financial-intelligence-service | `fi_sanctions_list_entries`, `fi_sanctions_screenings`, `fi_str_reports` | `fi_screening_status`, `fi_str_status`, `fi_str_ground`, `fi_list_source` | `fi_sanctions_screening_status_log`, `fi_str_report_status_log` |
 | dispute-service | `dispute_*` | dispute domains | dispute status logs |
 | policy-service | `policy_definitions`, `policy_evaluations` | policy domains | — (evaluations append-only) |
 | card-service | `card_authorizations` | card auth domains | `card_authorization_status_log` |
@@ -108,13 +104,12 @@ up. No table in this file is read/written by fake in-memory stub data any more.
 | synthetic-data-service | `synthetic_customers`, `merchants` | — | — (seed via HTTP to bank for accounts/txns) |
 | marketplace-service | `marketplace_listings`, `vendor_scorecards`, `corporate_challenges` | `listing_status`, `scorecard_status`, `challenge_status` | `marketplace_listing_status_log`, `corporate_challenge_status_log` |
 | workspace-service | `workspaces` | `workspace_status` | `workspace_status_log` |
-| hackathon-event-service | `hackathon_events`, `hackathon_event_announcements`, `hackathon_event_surveys`, `hackathon_survey_responses` | `hackathon_event_status`, `hackathon_survey_status`, `hackathon_survey_respondent_role` | `hackathon_event_status_log`, `hackathon_event_survey_status_log` |
-| hackathon-team-service | `hackathon_teams`, `hackathon_team_members`, `hackathon_team_join_requests`, `hackathon_mentors` | `hackathon_join_request_status` | — |
-| hackathon-submission-service | `hackathon_submissions`, `hackathon_submission_comments` | `submission_status` | — |
-| hackathon-judging-service | `hackathon_judges`, `hackathon_judging_criteria`, `hackathon_scorecards`, `hackathon_submission_outcomes` | `hackathon_judging_round`, `hackathon_submission_outcome` | — |
 | notification-service | `notifications` | `notification_channel`, `notification_status`, `notification_template` | `notification_status_log` |
 | Innovation sandboxes | `namqr_*`, `gfin_share_records`, `dlt_sandbox_sessions`, `dlt_blocks`, `ml_sandbox_sessions`, `ml_notebook_runs`, `tokenisation_*` | respective domains | session/mint status_logs |
-| buffr-reglens-service | `buffr_reglens_runs`, `buffr_reglens_findings` | `buffr_reglens_run_status`, `buffr_reglens_run_mode`, `buffr_reglens_hitl_status`, `buffr_reglens_finding_class` | `buffr_reglens_run_status_log` |
+| buffr-reglens-service | `buffr_reglens_runs`, `buffr_reglens_findings`, `buffr_reglens_instruments`, `buffr_reglens_provisions` | `buffr_reglens_run_status`, `buffr_reglens_run_mode`, `buffr_reglens_hitl_status`, `buffr_reglens_finding_class`, `regulatory_instrument_type` | `buffr_reglens_run_status_log`, `buffr_reglens_finding_status_log` |
+| DigiNam PKI (`pki` / `certificate` / `esignature`) | `csp_accreditations`, `digital_certificates`, `certificate_status_checks`, `electronic_signatures`, `electronic_signature_verifications` | accreditation / certificate / esignature domains | companion status logs (0051–0053; demo seed 0071) |
+| digital-id-service | `id_verification_requests`, `id_verification_checks` | `id_document_type`, `id_verification_method`, `id_verification_status` | `id_verification_status_log` (0069) |
+| consent-manager-service | `consent_requests`, `consent_data_shares` | `consent_scope`, `consent_status` | `consent_status_log` (0070) |
 
 ---
 
@@ -130,15 +125,11 @@ up. No table in this file is read/written by fake in-memory stub data any more.
 | `0005_lifecycle.sql` | 2 | applications, joins, agreements, SLA, activity, exit certs |
 | `0006_open_banking.sql` | 1 | OAuth/PKCE/consent (V045 shapes) |
 | `0007_synthetic_core.sql` | 1 | Historical bundle: synthetic_customers, merchants, bank_accounts, transactions, namqr_transactions (3 owners — see 0045/0046) |
-| `0008_hackathon.sql` | 3 | events, teams, submissions, scorecards |
 | `0009_regulator_directives_committee.sql` | 2 | directives + committee (type_definition, not CHECK) |
 | `0010_marketplace_workspace.sql` | 3 | listings, scorecards, challenges, workspaces |
 | `0011_phase5_extensions.sql` | 5 | Grandfathered catch-all filename: NAMQR payloads + GFIN + DLT + ML (virtual split in innovation-sandbox-extensions.md) |
-| `0012_host_bank_organizations.sql` | 2 | `organizations` rows for the 5 Namibia-pack institutions (`HOST_BANK`) |
-| `0013_hackathon_judging_extension.sql` | 3 | multi-round judging: `hackathon_judges`, `hackathon_judging_criteria`, `hackathon_submission_outcomes`, `hackathon_scorecards.round`/`criteria_id`/`notes` |
-| `0014_hackathon_team_members.sql` | 3 | `hackathon_team_members` (junction, for conflict-of-interest checks) |
+| `0012_host_bank_organizations.sql` | 2 | `organizations` rows for the 5 Namibia-pack institutions (seeded as `HOST_BANK`; `org_type` renamed to `HOST` by `0076_host_institution_type.sql`) |
 | `0015_notifications.sql` | — | `notifications` + status log (no prior schema existed for notification-service) |
-| `0016_hackathon_collaboration.sql` | 3 | join-requests, mentors, submission comments, event announcements, surveys + responses (no real-time chat — see file header) |
 | `0017_bank_product_categories.sql` | 1 | `bank_product_category` type_definition domain + `bank_accounts.product_category` — backs the full per-bank product catalog in `synthetic-data-service` |
 | `0018_identity_auth.sql` | 0b | `sessions` for identity-service bearer tokens |
 | `0019_api_request_traces.sql` | 2 | append-only Observation Deck API telemetry |
@@ -170,6 +161,17 @@ up. No table in this file is read/written by fake in-memory stub data any more.
 | `0045_namqr_and_bank_status_logs.sql` | Unbundle | Ownership `COMMENT ON` for 0007 tables; `bank_account_status_log`, `transaction_status_log`, `namqr_transaction_status_log` |
 | `0046_decouple_0007_cross_service_fks.sql` | Unbundle | DROP cross-service FKs (customer_id, merchant_id, namqr.account_id); soft refs; keep transactions→bank_accounts |
 | `0047_dlt_ml_tokenisation_runtimes.sql` | Innovation runtimes | `dlt_blocks`, `ml_notebook_runs`, `tokenisation_*` |
+| `0051_csp_accreditation.sql` | DigiNam / DPI trust | `csp_accreditations` (+status_log); CRAN Root CA seed |
+| `0052_digital_certificates.sql` | DigiNam / DPI trust | `digital_certificates`, `certificate_status_checks` (+status_log) |
+| `0053_electronic_signatures.sql` | DigiNam / DPI trust | `electronic_signatures`, verifications (+status_log) |
+| `0069_digital_id_verification.sql` | DPI identity | `id_verification_requests`, checks (+status_log) |
+| `0070_consent_manager.sql` | DPI data-exchange | `consent_requests`, `consent_data_shares` (+status_log) |
+| `0071_diginam_demo_seeds.sql` | DigiNam demo | demo ISSUED cert + ADVANCED signature under CRAN Root CA |
+| `0076_host_institution_type.sql` | Host rename | `organization_type` `HOST_BANK`→`HOST`, `user_role` `BANK_OPS`→`HOST_OPS`, new `institution_type` domain (BANK/POSTAL_BANK/MNO/PSP/MFI/EMI) replacing `institutions.is_postal_bank` |
+| `0077_namfisa_sandbox_process.sql` | NAMFISA process | Lifecycle transitions as config, Stage 1 checklist, NAMFISA rubric, testing agreement safeguards, progress reports, review log |
+| `0078_financial_intelligence.sql` | SupTech | `fi_*` tables (financial-intelligence-service); risk case transitions as config |
+| `0079_microlending_conduct_policy.sql` | RegTech | `MICROLENDING_CONDUCT` policy family and the `namfisa.microlending.conduct` rule pack |
+| `0080_regulatory_corpus_and_mou_commitments.sql` | SupTech | RegLens corpus (`buffr_reglens_instruments`, `buffr_reglens_provisions`), finding status log, `regulator_mou_commitments` + status log |
 
 **FK note:** After `0046`, `bank_accounts.customer_id`, `transactions.merchant_id`, and
 `namqr_transactions.account_id` are soft `VARCHAR(36)` references — runtime ownership
@@ -177,7 +179,7 @@ is enforced over HTTP, not by Postgres FKs. Same-owner `transactions.account_id 
 bank_accounts` remains. Product `/data` reads catalog via `/synthetic/catalog` and sample
 txs via `/bank/transactions` (not synthetic `/transactions`, removed 2026-08-28).
 
-See also `docs/nps-fmi.md` / `docs/regulatory-nps.md`.
+See also `docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules) / `docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules).
 
 ---
 
@@ -223,7 +225,6 @@ bank_accounts ── transactions (org_id + institution_code)
 
 marketplace_listings ── vendor_scorecards
 workspaces (org_id, listing_id optional)
-hackathon_events ── teams ── submissions ── scorecards
 ```
 
 See also `docs/schema-port-map.md`.

@@ -1,5 +1,6 @@
 # Buffr Sandbox PRD (distilled)
 
+
 Product: **buffr sandbox** — NayaOne-style VDI + regulator Observation Deck + bank open banking sandbox.
 
 ## Platform canon (self-contained)
@@ -9,16 +10,15 @@ Product: **buffr sandbox** — NayaOne-style VDI + regulator Observation Deck + 
   **plus Buffr RegLens** (Deck policy sludge).
   Not a rebrand of `nampost_platform`. Exit never auto-licences; Buffr RegLens findings
   never publish without HITL.
-- **Unbundle / decouple:** Distinct domains = separate Nest services (hackathon ×4;
-  open banking consent / AIS / PIS / CoF / CoP; NPS FMI Namclear / NISS / IPS / SADC /
+- **Unbundle / decouple:** Distinct domains = separate Nest services (open banking consent / AIS / PIS / CoF / CoP; NPS FMI Namclear / NISS / IPS / SADC /
   card / emoney; channel playbooks; NPS 2030 roadmap ritual).
   Standing rule: `docs/service-boundaries.md`.
   Do not re-merge those processes into a modular monolith.
-- **NPS FMI:** Sandbox rails only — `docs/nps-fmi.md` + `docs/regulatory-nps.md`.
+- **NPS FMI:** Sandbox rails only — `docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules) + `docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules).
   Regulatory SSOT remains `buffr-intelligence/docs/regulatory.md`. Platform doctrine
   companion: workspace `DIGITAL_BANKING_MASTERCLASS_FULL_GUIDE.md` (normative hierarchy,
   rail-aware orchestration, ledger/recon, evidence packs). Masterclass backlog B1–B12
-  status in `docs/nps-fmi.md` (B1–B12 wired including B9 economics).
+  status in `docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules) (B1–B12 wired including B9 economics).
 - **Supervisors:** **BoN** (payments / FinTech Innovations / PSDs — registry process, no
   digital infra), **NAMFISA** (NBFI seven-stage guidance note — no digital infra), **CRAN**
   (Communications Act 8 of 2009 telecom/broadcast/postal/spectrum; ICT sandbox *planned*
@@ -27,13 +27,15 @@ Product: **buffr sandbox** — NayaOne-style VDI + regulator Observation Deck + 
 - **Buffr RegLens:** First-party Observation Deck extension (`buffr-reglens-service`,
   `0024_buffr_reglens.sql`) — horizontal sludge, pre-rulemaking, MoU reports. Workspace
   `../reglens` is port-source reference only.
+- **Participants are innovators.** Fintechs, third party providers and any other firm testing in the sandbox are one persona, `INNOVATOR` (organization type) and `INNOVATOR_USER` (role), set in migration `0087`. There is no separate fintech persona, route or role. Marketing audience page: `/for/innovators`.
+- **No hackathons.** Hackathon and venue features belong to Buffr HQ (`buffr-ai/buffr-hq`). Sandbox holds none and must not grow any.
 - **Build now:** Do not wait for any supervisor’s digital programme or CRAN ICT pilot.
 - **Sludge MoUs:** BoN↔CRAN MoU 6 Dec 2024; NAMFISA↔CRAN MoU 27 Nov 2023.
 
 ## Personas
 
-- Host bank (innovation / procurement)
-- Fintech / TPP
+- Host (innovation / procurement)
+- Innovator (fintech, third party provider or other firm testing in the sandbox)
 - Regulator (BoN, NAMFISA, CRAN — and peers via jurisdiction packs)
 - Vendor (marketplace)
 - Platform operator (Buffr)
@@ -78,7 +80,7 @@ Platform build does **not** wait for any of the three to adopt Notification form
 Brand: `brand/logo-buffr-sandbox.png` (canonical; JPEG archived). Logo already
 includes `< sandbox >` — UI must not render a second tagline. Tokens in
 `brand/tokens.css` (info/code/skeleton/overlay extensions 2026-08-28). Route map:
-`docs/sitemap.md`. Copy contract: `docs/marketing.md`.
+`docs/design-system.md` Section 3.5 (formerly `docs/sitemap.md`). Copy contract: `docs/marketing.md`.
 
 **Product UI shell (2026-08-28):** Single primitive module
 `apps/web/components/ui.tsx` — PageHeader, Tabs, Panel, StatusBadge, Callout, Steps,
@@ -88,7 +90,7 @@ routes beyond home tiles: `/data` (unbundled catalog + bank txs), `/namqr`, `/dl
 `/ml`, `/tokenisation`, `/economics`, `/nps-roadmap`, `/nps`, `/tpp`.
 
 Auth on the product UI is a demo persona switcher (trusted headers) until
-identity-service IdP lands — see `docs/open-questions.md` section A.
+identity-service IdP lands — see `docs/design-system.md` Section 8 (Group 1).
 
 ---
 
@@ -105,7 +107,7 @@ means fintechs still cannot prove technical behaviour under supervision at low c
   Agreement → Testing and Monitoring → Progress Reports → Final Progress Report → Exit).
   "Testing and Monitoring" means a real, capped pilot with real customers under
   supervision — not a synthetic environment with mock APIs. First cohort (microlending,
-  2024) had 10 applications, 3 approved, fully manual/guidance-note driven. **No digital
+  2023 per the guidance note's own text; the application and approval counts are unverified) was fully manual/guidance-note driven. **No digital
   sandbox infrastructure.**
 - **BoN**: the FinTech Innovations Regulatory Framework (2021, updated 2022) evaluates
   business models against Fintech Identification Criteria and publishes an admitted-firms
@@ -113,7 +115,10 @@ means fintechs still cannot prove technical behaviour under supervision at low c
   **No digital sandbox infrastructure.**
 - **CRAN** (Communications Act 8 of 2009 mandate; ICT sandbox **planned**, not live):
   publicly developing an ICT-sector regulatory sandbox (IoT, AI, flexible spectrum) under
-  its 2026–2030 strategy and published market-development commentary; policy framework
+  its 2026–2030 strategy and published market-development commentary (source check,
+  2026-09-29: the CRAN Integrated Strategic Business Plan 2023–2026, read in full, never
+  mentions a sandbox, and no 2026–2030 CRAN document sits in this repo yet, so treat the
+  ICT sandbox as reported, not confirmed); policy framework
   (governance, security, eligibility, exit rules) still to be finalised before pilot.
   Explicitly intends to learn from NAMFISA’s non-bank work. BoN↔CRAN MoU (6 Dec 2024)
   covers mobile money, USSD, open banking/finance, ETA 2019 — the institutional bridge
@@ -156,6 +161,82 @@ most efficiently built once and shared. That's a more foundational conversation 
 BoN's Innovation Hub — and, for channel/postal/ICT cohorts, with CRAN — than "here's our
 fintech" — closer to NayaOne's relationship with the FCA, framed as **shared
 infrastructure** rather than three parallel capital projects.
+
+## SupTech and RegTech: what Buffr Sandbox is
+
+Buffr Sandbox is shared digital sandbox infrastructure. Most of the platform is SupTech,
+tooling the supervisors use: the Observation Deck, regulator review, the regulatory
+status simulation, RegLens and the AI/ML scorecards. The RegTech part is the evidence
+firms carry away: exit packs, conformance results and conduct checks. Buffr Sandbox is
+not a regulatory sandbox in the legal sense. The legal sandbox is the supervisor's own process, such
+as NAMFISA's seven-stage guidance note. Buffr runs the tests, and the supervisor decides.
+
+### NAMFISA process coverage (schema 0077 to 0080)
+
+| Guidance Note stage | What the platform records | Where |
+|---|---|---|
+| 1. Application | Checklist of business plan items (a) to (m), the N$500 fee proof, exit strategy and complaints process. Submission stays blocked until each required item has evidence. | `sandbox_application_items`, `GET/POST /applications/:id/requirements` |
+| 2. Selection | NAMFISA rubric scored on the five sandbox requirements and six eligibility criteria. Advisory only. | `eligibility_rubric_configs.regulator_code`, `POST /applications/:id/eligibility-check?regulator_code=NAMFISA` |
+| 3. Testing agreement | Consumer, total-value and volume caps, KPIs, report cadence, consumer disclosure and capital safeguard. Periods over 24 months are refused. | `testing_agreements`, `sandbox_process_parameters` |
+| 4 to 6. Monitoring and reports | Periodic and final reports with the ten required sections. Reports past their due date turn LATE. Exit needs an accepted final report. | `sandbox_progress_reports` |
+| 7. Exit | Exit paths include applying for registration and legislative review. | `exit_onward_path` config |
+
+### Conduct and financial intelligence tooling
+
+- Microlending conduct check (`policy-service`, `POST /microlending/product-checks`) tests
+  product terms against the Microlending Act 2018, General Notice 571 of 2018 (30% of
+  principal within five months) and Government Notice 263 of 2018 (5% a month penalty
+  interest for at most three months). Each result cites a provision in the RegLens
+  corpus. The check advises and decides nothing.
+- `financial-intelligence-service` screens names against a synthetic list of invented
+  names and turns escalated AML cases into suspicious transaction report drafts. A
+  reviewer approves each draft before a simulated submission. Nothing reaches the
+  Financial Intelligence Centre, and the field mapping stays marked unconfirmed until
+  someone checks the FIC's reporting guidance.
+- RegLens now holds a citable corpus (`GET /buffr-reglens/corpus/instruments`,
+  `/provisions`) of the documents read for this work, each with the sha256 of the file.
+- MoU commitments record implementation per MoU, the measure CRAN's 2023–2026 plan uses
+  (baseline 30%, target 100%). Seed rows say NOT_STARTED, meaning nobody has recorded
+  progress here yet.
+
+## DigiNam / DPI (Digital Public Infrastructure)
+
+Buffr Sandbox models DPI as three layers plus DigiNam trust/signing (ETA 2019 Ch.5):
+
+| Layer | Services | Console |
+|---|---|---|
+| Trust / signing (DigiNam PKI) | `pki-service`, `certificate-service`, `esignature-service` | `/digital-trust` |
+| Identity (synthetic e-KYC) | `digital-id-service` | `/digital-id` |
+| Data exchange / consent | `consent-manager-service` | `/consents` |
+| Payments | OB PIS + Namclear/IPS/NISS/SADC + ledger/card/emoney | `/tpp`, `/nps` |
+
+**Sandbox only** — DigiNam is a CRAN Root CA / CSP workflow simulation (no live cran.na,
+no real X.509 chain). **Corrected 2026-09-16 — CRAN's real National Root CA is not
+hypothetical, it is live:** per CRAN's own "PKI Governance" and "National Root CA:
+Technical Architecture, Implementation and Operational Model" presentations
+(14 Sep 2026), the Electronic Signature and Accreditation of Security Products and
+Services Regulations (made 2025) commenced (Section 20 + Chapter 5 of the ETA) on
+**15 June 2026**, and CRAN's own National Root CA implementation journey lists Policy
+& Governance, Legislation & Regulation, Root CA & Trust Infrastructure, Adoption &
+Integration, and Go Live as **COMPLETED** — only CSP accreditation onboarding (first
+accredited CSP: **MHAISS**, for eIDs) and ongoing sustain/audit are marked ongoing.
+The real hierarchy is 4-tier: offline/air-gapped Root CA (Tier 1, HSM FIPS 140-2/140-3
+Level 3) → Accredited CSPs/Issuing CAs (Tier 2) → Subscribers (Tier 3) → Relying
+Parties (Tier 4) — this sandbox's `pki-service`/`certificate-service`/`esignature-service`
+three-way split maps onto CRAN's own accreditation/certificate-issuance/signature legal
+bases correctly (verified against the Act's ss.41-48, 42(4), 43(2), 46(1)-(3), 48, 20(3)
+citations already in migrations `0051`-`0053`), but stays intentionally non-integrated
+with the real system — see `docs/service-boundaries.md`'s "Still deferred" note.
+Certificate issuance requires an ACCREDITED `csp_accreditation_id`.
+PIS and open-banking high-assurance authorize can attach DigiNam ADVANCED/RECOGNISED
+evidence (`electronic_signature_id` / certificate serial) when `DIGINAM_EVIDENCE_REQUIRED=1`.
+Workspace/TPP onboarding can require a VERIFIED `id_verification_id` when
+`DIGITAL_ID_REQUIRED=1`. Consent-manager shares of `ID_VERIFICATION_RESULT` call
+`digital-id-service` `/verifications/:id/check` live. Console: OPERATOR write on
+`/digital-trust`; stitched walkthrough on `/dpi-journey`.
+
+Canon: `docs/service-boundaries.md` (DPI + DigiNam sections). Schema: migrations
+`0051`–`0053`, `0069`–`0071`. Smoke: `scripts/diginam-smoke.sh`, `scripts/dpi-journey-smoke.sh`.
 
 ## Africa competitive landscape (researched 2026-08-27; CRAN note refreshed 2026-08-28)
 
@@ -234,45 +315,13 @@ in the top-level build plan, not a new roadmap):
    conformance (declared paths present), not live request/response protocol testing
    against a running vendor endpoint — that remains open if deeper interoperability
    assurance is needed later.
-4. **Hackathon-to-sandbox pipeline now has a real collaboration layer, not just judging.**
-  The 4-service hackathon split (`hackathon-event-service`/`hackathon-team-service`/
-  `hackathon-submission-service`/`hackathon-judging-service` — see
-  `docs/service-boundaries.md`) covers event→team→submission→automated screening→judge
-  scorecards (conflict-of-interest guard)→leaderboard→outcome, plus (schema `0016`):
-  team join-requests (`POST /teams/:teamId/join-requests` +
-  `POST /join-requests/:id/decide`), mentor assignment (`POST /events/:id/mentors`),
-  asynchronous submission comments (`POST/GET /submissions/:id/comments` — the
-  achievable subset of "messaging" without a websocket infrastructure decision),
-  organizer announcements, and post-event surveys with per-respondent-role responses
-  (`POST /events/:id/surveys` → `transition` → `POST/GET /surveys/:id/responses`).
-  **Still not covered:** real-time chat/messaging (needs a websocket or event-bus
-  pattern this codebase doesn't have anywhere yet — a genuine new infrastructure
-  decision, not a schema extension), and cross-team submission visibility ("diversity
-  of thinking"/inspiration sharing — currently every submission is only visible to its
-  own team plus judges/organizers). See `docs/hackathon-service-design.md`.
-
-  **Buffr HQ vision (2026-08-31):** The hackathon is no longer just a 4-service
-  judging pipeline — it is **Buffr HQ**, a full spatial venue experience with a
-  tiled-compatible map, interactive objects (schedule boards, megaphones, gallery
-  walls, whiteboards, stages, mentor desks, portals, sponsor booths, team rooms),
-  real-time avatar presence, proximity-based audio/video chat (SFU-mediated), and a
-  complete gamification engine (coverage grid, badge logic, leaderboard snapshots,
-  venue engagement tracking). The definitive execution blueprint lives in
-  `docs/hackathon-service-design.md` — 12 comprehensive sections covering event
-  creation API, registration/team formation, submission pipeline (draft/validate/
-  submit/resubmit), multi-panel judging with scoped tokens and anonymous scoring,
-  spatial venue map configuration, interactive object behaviours, gamification tables
-  and triggers, authentication/authorisation matrix, frontend component library,
-  backend orchestration sequence diagrams, infrastructure scaling (stateful compute,
-  media SFU, CDN), and launch/monitoring/post-event analytics. This is the production-
-  ready spec for the best-ever digital sandbox hackathon — the kind you'd hand to a
-  team of 20 engineers and say "build this."
+4. (Retired. The numbering stays so older references to gaps 5 to 8 still resolve.)
 5. **Multi-vertical eligibility** is the regional norm (Ghana/Uganda/Zambia/Mauritius/Egypt
    all run parallel vertical tracks) — confirm `eligibility_rubric_configs` stays
    config-driven (per the `type_definition` rule) so a BoN-payments, NAMFISA-NBFI, CRAN
    ICT/postal, or future capital-markets rubric is a seed INSERT, not a schema change.
 6. **Cross-border/GFIN needs regulator-to-regulator tooling, not just schema** — already
-   correctly scoped in `docs/regulator-model.md`'s cross-border section
+   correctly scoped in `docs/design-system.md` Section 4a (Regulator & Tenancy Model)'s cross-border section
    (`partner_regulator_code`/`mou_reference` on `gfin_share_records`; API on
    regulator-workflow-service `/regulators/gfin/shares`);
    Africa's GFIN presence is thin (Tunisia's CBDC pilot with Banque de France is the only
@@ -288,13 +337,11 @@ in the top-level build plan, not a new roadmap):
    process-layer norm; no Namibian supervisor publishes live
    cohort/graduate metrics from a shared digital Deck. **Closed (2026-09-01):**
    `GET /deck/leaderboard` on `observation-deck-service` fans out (no shared SQL) to
-   two new list endpoints — `sandbox-lifecycle-service`'s `GET /exit-certificates` and
-   `hackathon-judging-service`'s `GET /submission-outcomes` — and aggregates exit
-   counts by status/onward-path, average time-to-exit for issued certificates, and
-   hackathon outcome counts including the `grants_sandbox_access` rate. Cap-breach
-   frequency across the full cohort is not yet in this view (the existing
-   `GET /applications/:id/breach-status` is still per-application) — a reasonable next
-   increment, not a blocker.
+   `sandbox-lifecycle-service`'s `GET /exit-certificates` and aggregates exit counts by
+   status and onward path, plus average time to exit for issued certificates. Cap-breach
+   frequency across the whole cohort is still missing from this view.
+   `GET /applications/:id/breach-status` works per application and now checks the
+   consumer, total-value and transaction-volume caps from the testing agreement.
 
 **Already ahead of every African peer, no action needed:** multi-supervisor review
 (`application_regulators`, Phase 2, shipped and verified — default BoN + NAMFISA; CRAN
@@ -308,7 +355,7 @@ conflates "sandbox exit" with a licensing signal than Buffr Sandbox's
 ## The "reference bank" — what Evaluation actually means (already shipped in Phase 1 - we have a few banks)
 
 The Evaluation pillar's technical core is a mock core-banking system a fintech can
-integrate against without a real host bank needing to be onboarded first. This is
+integrate against without a real host needing to be onboarded first. This is
 **already built**, not a future concept: `bank-simulator-service` (accounts/transactions
 per institution) + unbundled open banking (`open-banking-service` consent/oauth,
 `ais-service`, `pis-service`, `cof-service`, `cop-service`) together
@@ -355,7 +402,7 @@ meaningfully predictive of behaviour against a real bank's API later.
 - **NPS FMI** — `namclear-service`, `ips-service`, `niss-service`, `sadc-rtgs-service`,
   plus `card-service` / `emoney-service` / `channel-service` / `nps-roadmap-service`
   (masterclass B3/B4/B8/B12). Migrations `0027`–`0042`. Regulatory artefacts PSD-6/8/9/11/13
-  on regulator-workflow (`docs/regulatory-nps.md`). B9 economics monitor:
+  on regulator-workflow (`docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules)). B9 economics monitor:
   `economics-service` `:3038` (Gazette 8816 / PSD-10 catalogue).
   Sandbox only — never auto-licence.
 - **Institution landscapes** — `docs/institutions/` (five packs + `STANDARDS_CROSSWALK.md`);
@@ -366,19 +413,29 @@ meaningfully predictive of behaviour against a real bank's API later.
   below) — don't build per-workspace data isolation ahead of workspace-service having
   real compute to isolate.
 
-**Not yet built — the actual IDE/VDI gap:**
-- **No real development environment exists.** `workspace-service` is real and DB-backed
-  (`workspaces` table, `PROVISIONING→READY→SUSPENDED→DESTROYED` lifecycle, `endpoint_url`
-  field) but that field is a placeholder string — there is no JupyterHub, no code-server,
-  no per-participant container actually provisioned anywhere in this stack. "An
-  integrated development environment with application and Jupyter IDEs" does not exist
-  yet; closing this gap is an infrastructure decision (which runtime, which orchestrator
-  provisions the container per workspace), not more CRUD on the `workspaces` table.
+**Partially built — the IDE/VDI gap (updated 2026-09-16, corrects a stale claim):**
+- **A real per-participant development environment now exists for one mode.**
+  `workspace-service` is real and DB-backed (`workspaces` table,
+  `PROVISIONING→READY→SUSPENDED→DESTROYED` lifecycle) and, when Docker compute
+  succeeds, `endpoint_url` is a real reachable URL — `apps/workspace-service/src/main.ts`
+  uses `dockerode` to launch a genuine `codercom/code-server` (VS Code-in-browser)
+  container per workspace, with real lifecycle control (pause/resume/destroy via
+  `docker stop`/`remove`); `container_id`/`host_port` (migration
+  `0074_workspace_compute_and_org_export.sql`) back this. The console's VDI tab embeds
+  it live. There is still no JupyterHub and no general-purpose IDE/terminal — the
+  IDE and Console tabs remain intentionally inert (no editor/terminal library is even
+  a dependency), and the Notebook tab is limited to one fixed pipeline
+  (`ml-sandbox-service`'s `credit-risk-basic`), not arbitrary participant code. What
+  remains open is scaling past the current single-host Docker-socket model (K8s
+  namespace-per-workspace vs. a managed sandbox-compute vendor) and wiring IDE/Console
+  to a real backend — narrower, separate decisions, not "no real environment exists."
 - **Observation Deck** — regulatory state via lifecycle + Buffr RegLens; technical
   telemetry via `GET /observation/deck/telemetry` (bank/OB traces); NPS FMI health
   via `GET /observation/deck/nps` (HTTP fan-out to Namclear/NISS/IPS/SADC — no shared SQL).
 
 ## Compute stack — already resolved, not an open question
+
+Framework versions (2026-10-12): NestJS 11.2.7 on every service, Next.js 15.5.27, vitest 4.1.11. Nest 12 is ESM-only; services build as CommonJS, so moving to 12 is a separate module migration. Dev/test database: Neon project `buffrsandbox` (synthetic data only).
 
 The workspace's locked architecture decision (true microservices — NestJS per domain,
 Docker Compose today, same images to K8s later) already avoids the failure mode of
@@ -396,14 +453,23 @@ regulator side (multi-supervisor review via `application_regulators` — default
 NAMFISA, CRAN when rails require it; exit pack) that a pure MVP would often skip —
 appropriate here since the regulator relationship, not the tech demo, is the strategic
 conversation with BoN's Innovation Hub, NAMFISA, and CRAN. Development does **not** wait
-on formal endorsement from any of the three before shipping the shared layer. As of
-2026-08-28, all domain microservices — including the hackathon 4-way split and the
-open-banking AIS / PIS / CoF unbundle (see `docs/service-boundaries.md` standing rule) —
-are real and DB-backed (no fake in-memory stub data remains anywhere in the system) —
-the honest remaining gaps are the ones named above (real IDE/VDI compute, live
-technical telemetry on the Observation Deck, and real-time hackathon chat/messaging),
-not missing services. CoF and PIS are shipped (see the reference-bank section above); the
-hackathon collaboration layer (team-matching, mentors, comments, announcements,
-surveys) is shipped (see gap #4 above) — only real-time chat remains open there. See
-`docs/service-boundaries.md` for the executed service-decoupling/unbundling work, and
-`docs/open-questions.md` for a 160-item gap/journey audit backlog.
+on formal endorsement from any of the three before shipping the shared layer. Every
+domain microservice, including the open-banking AIS, PIS and CoF split (see the standing
+rule in `docs/service-boundaries.md`), is real and backed by the database. No in-memory
+stub data remains. The open gaps are the ones named above: real IDE and VDI compute
+beyond the single-host Docker model, and deeper live telemetry on the Observation Deck.
+They are gaps in depth, not missing services. See `docs/service-boundaries.md` for the
+service splits already done, and
+`docs/design-system.md` Section 8 for the resolved 160-item gap/journey audit backlog (formerly `docs/open-questions.md`, now superseded and deleted).
+
+## National framework alignment
+
+The regulator-facing proposal for this platform is `../reglens/reglens/docs/national-sandbox-framework.md` (section 3.1 states the mental model, section 16 is the case study of this platform). This PRD and that framework must agree. Where they differ, fix the one that is wrong against the primary source, not against each other.
+
+Mental model, in one place (detail and rail table: framework section 3.1; display rules: `docs/design-system.md` Section 4b):
+
+- Five layers: actors; instruments and channels; clearing and switching; settlement and finality; oversight and obligations.
+- Four invariants: accepted is not settled; instant and RTGS settlement is irrevocable and a reversal is a new row; every money movement leaves a reconciliation artefact; cut-offs and cycles use real clock times (Africa/Windhoek).
+- Every rail is a sandbox surface, never live national infrastructure. Health checks are operational metadata, never a PSD-12 claim.
+- PSD-11 exists: the Determination on Interchange Rates and Off-Us ATM Withdrawal Fees (Gazette 8678, 7 July 2025, replacing the 2022 version). Straight-through processing is PSDIR-8, not PSD-8. Common Monetary Area members are Namibia, South Africa, Lesotho and Eswatini. PSD-9 took effect on 30 September 2024 after an amendment.
+- Not built, and stated as such: system-wide liquidity or gridlock simulation, per-workspace dataset reset, live per-request telemetry beyond the bank simulator.

@@ -10,7 +10,7 @@ Sources we leaned on (patterns, not copy-paste):
 |---|---|---|
 | NayaOne crawl | `LifeCompass/crawl4AI-agent-v2/nayaone_full_crawl` (home, platform pages, regulators, FIs, vendors) | Audience split, pillar routes, problem-before-product, regulator-as-customer |
 | TrueLayer docs | `crawl4AI-agent-v2/truelayer_docs/` (products intro, open banking, test payments, Console) | Product taxonomy, sandbox vs live, mock providers, consent roles |
-| Buffr surfaces | `docs/sitemap.md`, `brand/tokens.css`, buffrsandbox.com hosts | Routes, tokens, production hosts |
+| Buffr surfaces | `docs/design-system.md` Section 3.5 (formerly `docs/sitemap.md`), `brand/tokens.css`, sandbox.buffr.ai hosts | Routes, tokens, production hosts |
 
 ## Platform canon (self-contained)
 
@@ -38,11 +38,10 @@ Supervisor naming rule: always name Bank of Namibia (BoN), NAMFISA, and CRAN in 
 
 Shipped against this brief on 2026-08-28: Home below the fold, How it works, Eligibility, Partners, nested `/sandbox/*`, full `/for/*` (including `/for/regulators`), `/open-banking`, Resources without localhost, Apply / News / Success empty states, Audiences in nav, supervisors line in the footer. Refero-inspired token and layout polish landed next (pill CTAs, 12px controls, 16px panels, product shell first). Copy contracts in section 6 still bind the pages.
 
-**Photography (2026-09-01):** Home hero and `/sandbox` now carry a real screenshot of the product console (`apps/marketing/public/screenshots/console-home.jpg`, sourced from a live capture of `apps/web`'s persona home screen, not a mockup or stock asset). Hero uses it as a faded atmosphere layer (`.hero-visual` in `globals.css`, replacing the old empty-panel `::after` decoration); `/sandbox` uses it full-frame in the new "Inside the console" section. Remaining gap: no screenshot yet of the Observation Deck (current seed data renders an empty state, not marketing-usable) or the Buffr HQ spatial venue (its backend services — `hackathon-event-service`, `hackathon-team-service`, `hackathon-submission-service`, `hackathon-judging-service`, `venue-websocket-service`, `gateway` — are not running locally and a full `docker compose up` build failed on an unrelated service, `niss-service`, before reaching them). Capture those two once the backend stack is up and seeded with representative demo data.
 
 ## 2. Positioning
 
-One line: Buffr Sandbox is Namibia's shared digital sandbox infrastructure (synthetic data, reference open banking, governed workspaces, Observation Deck) so banks, fintechs, and BoN, NAMFISA, and CRAN prove and supervise technical behaviour without production risk, and without each supervisor building a full stack alone.
+One line: Buffr Sandbox is Namibia's shared digital sandbox infrastructure (synthetic data, reference open banking, governed workspaces, Observation Deck) so banks, innovators, and BoN, NAMFISA, and CRAN prove and supervise technical behaviour without production risk, and without each supervisor building a full stack alone.
 
 ### Three supervisors
 
@@ -81,9 +80,8 @@ Put these facts on Partners, How it works, and `/for/regulators` in the page bod
 
 Borrow:
 
-1. Vendor Evaluation Infrastructure idea: enterprises evaluate tech and lack infrastructure for it. Buffr version: banks, fintechs, and supervisors evaluate innovation. Namibia lacks shared digital sandbox infrastructure.
-2. Platform pillars as first-class routes (Digital Sandbox, Marketplace, Synthetic Data, Hackathons). Buffr maps those plus Observation Deck.
-3. Audience pages for banks, regulators, vendors, plus fintechs/TPPs for Buffr.
+1. Vendor Evaluation Infrastructure idea: enterprises evaluate tech and lack infrastructure for it. Buffr version: banks, innovators, and supervisors evaluate innovation. Namibia lacks shared digital sandbox infrastructure.
+3. Audience pages for banks, regulators, vendors, plus innovators (fintechs and TPPs) for Buffr.
 4. NayaOne's find-test-validate-select funnel maps to Buffr Find to Evaluate to Governed testing to Scale.
 5. Problem blocks before product: slow data access, slow vendor eval, no safe experiment space, demos unequal to real environments.
 6. Regulator page definition of a digital sandbox (controlled evaluation, synthetic data, oversight). Rewrite for BoN, NAMFISA, and CRAN. Include ICT / postal / channel cases for CRAN next to payments/NBFI.
@@ -107,13 +105,13 @@ Do not copy EU/UK licensing claims, TrueLayer Console UI, or merchant-account pr
 
 | Audience | Primary job | Primary CTA | Secondary CTA |
 |---|---|---|---|
-| Host bank (innovation / procurement) | Run vendor PoCs without touching core | Talk to Buffr / Request bank pack | Open marketplace |
-| Fintech / TPP | Prove AIS/CoF behaviour on Namibian synthetic rails | Apply to sandbox | Read eligibility |
+| Host (innovation / procurement) | Run vendor PoCs without touching core | Talk to Buffr / Request bank pack | Open marketplace |
+| Innovator (fintech or TPP) | Prove AIS/CoF behaviour on Namibian synthetic rails | Apply to sandbox | Read eligibility |
 | Regulator, BoN | Supervise payments / banking FinTech tests, caps, exit evidence | Request Observation Deck demo | Read `/for/regulators` (BoN section) |
 | Regulator, NAMFISA | Supervise NBFI cohorts, seven-stage process on shared tech | Request Observation Deck demo | Read `/for/regulators` (NAMFISA section) |
 | Regulator, CRAN | Supervise postal / USSD / ICT / channel cases on shared infra now. Their ICT sandbox policy matures onto the same platform. | Request Observation Deck demo / shared-infra partnership | Read `/for/regulators` (CRAN section) and Partners |
 | Vendor | List APIs, get Test-in-Sandbox invites | List on marketplace | Join as vendor |
-| Developer (cross-cutting) | Integrate against mock ASPSP and data API | docs.buffrsandbox.com | Open app console |
+| Developer (cross-cutting) | Integrate against mock ASPSP and data API | docs.sandbox.buffr.ai | Open app console |
 
 ## 5. Information architecture (locked)
 
@@ -126,7 +124,7 @@ Keep:
 /sandbox          Platform hub
 /partners         Ecosystem summary
 /resources        Docs, glossary, regulator links
-/apply            Bridge to app.buffrsandbox.com/apply
+/apply            Bridge to app.sandbox.buffr.ai/apply
 /news             Programme / release feed
 /success-stories  Empty until regulator-cleared narratives
 ```
@@ -135,40 +133,49 @@ Depth (live):
 
 ```text
 /for/banks
-/for/fintechs
+/for/innovators
 /for/regulators
 /for/vendors
 /sandbox/digital
 /sandbox/data
 /sandbox/marketplace
 /sandbox/observation
-/hackathons        Buffr HQ — top-level, own navbar entry, not nested under /sandbox
 /open-banking
 ```
 
-IA call A (locked): nested `/sandbox/*` plus hub, except Buffr HQ (`/hackathons`),
 which is a separate platform and lives at the top level with its own navbar link.
-There is no `/sandbox/hackathons` route — deleted, not redirected.
 IA call B (locked): `/partners` = logos and short roles. `/for/*` = full narratives.
 
 ## 6. Page contracts and design
 
-Design system: `brand/tokens.css` (buffr blue `#1e6fff`, DM Sans, IBM Plex Mono, rounded and pill). Brand-first heroes. No card soup in the first viewport. No emoji. Logo already carries the tagline.
+Design system: `brand/tokens.css` (buffr blue `#1a63e6`, DM Sans, IBM Plex Mono, sharp 2px radius throughout). Brand-first heroes. No card soup in the first viewport. No emoji. Logo already carries the tagline.
 
 **Marketing app implementation (2026-08-28):** `apps/marketing/components/marketing/visuals.tsx` — journey flow, process/platform split, supervisor map, API stack schematic, workspace isolation diagram. Copy follows humanizer skill (direct address, no PRD blurbs). Pages use split sections (text + schematic), not spec dumps.
 
 ### Refero uplift (design reference only)
 
-Local crawl: `LifeCompass/crawl4AI-agent-v2/refero_sitemap_crawl/`. Take dashboard clarity, hierarchy, semantic charts, and soft rounded shells. Keep Buffr blue. Product console first, then marketing.
+Local crawl: `LifeCompass/crawl4AI-agent-v2/refero_sitemap_crawl/`. Take dashboard clarity, hierarchy, semantic charts, and flat cards — never Refero's own soft-rounded shell. Keep Buffr blue, sharp radius. Product console first, then marketing.
+
+**Redo, 2026-09-16 — supersedes the 2026-08-28 rounded pass below.** That
+pass shipped 12px controls / 16px panels / pill CTAs; this pass collapses
+all three radius tokens to a single sharp 2px, removes the KPI card's
+colored top-strip accent (flat card, no strip — the principle this table
+already claimed but the shipped CSS didn't follow), moves `KpiGrid` onto a
+real 12-column grid (items span 3 columns, so a 4-KPI row exactly fills it),
+and consolidates the product console's sidebar from 5 nav groups to the
+4 this uplift specifies (Operate / Data / Supervise / Programme —
+`apps/web/components/AppShell.tsx`'s `NAV_GROUPS`).
 
 | Pattern | Buffr token / UI |
 |---|---|
 | Soft surface layering | `--buffr-sidebar`, `--buffr-surface-muted`, `--buffr-overlay` |
-| KPI / chart series | `--buffr-chart-1` to `4` for real charts later. KPI cards stay plain (no coloured top strips) |
+| KPI / chart series | `--buffr-chart-1` to `4`. KPI cards are flat — no coloured top strips, no accent border |
 | Info / code / overlay | `--buffr-info` / `--buffr-info-soft`, `--buffr-code-bg` / `--buffr-code-fg`, `--buffr-overlay` (modals) |
-| Rounded panels | `--buffr-radius-panel` (16px), `--buffr-shadow-sm` / `--buffr-shadow-md`, `--buffr-panel-pad` |
-| Controls | `--buffr-radius` (12px) on inputs and selects |
-| Pill CTAs / nav / badges | `--buffr-radius-pill` (9999px) |
+| Panels | `--buffr-radius-panel` (2px, sharp), `--buffr-shadow-sm` / `--buffr-shadow-md`, `--buffr-panel-pad` |
+| Controls | `--buffr-radius` (2px, sharp) on inputs and selects |
+| CTAs / nav / badges | `--buffr-radius-pill` (2px, sharp — no pill shape; name kept for backward compatibility with existing call sites, value is sharp) |
+| KPI grid | Real 12-column grid (`.kpi-grid`), each `.kpi` spans 3 columns — a 4-item row fills it exactly |
+| Nav groups | Operate / Data / Supervise / Programme (4 groups, `AppShell.tsx`'s `NAV_GROUPS`) |
 | Motion | `--buffr-ease` on hover and tab transitions |
 
 Do not ship Refero or third-party screenshot assets into marketing `public/`. Use the crawl as a local design reference only.
@@ -179,12 +186,11 @@ First viewport: brand logo, one headline, one support sentence, one CTA group, o
 
 Headline locked: Test financial innovation without production risk.
 
-Support (keep product meaning): Host banks invite fintechs into isolated workspaces on Namibian synthetic data and a reference open-banking stack. Supervisors observe from the Deck. BoN, NAMFISA, and CRAN have process. They do not have digital sandbox stacks. Buffr is the shared technical layer where mandates overlap.
+Support (keep product meaning): Hosts invite innovators into isolated workspaces on Namibian synthetic data and a reference open-banking stack. Supervisors observe from the Deck. BoN, NAMFISA, and CRAN have process. They do not have digital sandbox stacks. Buffr is the shared technical layer where mandates overlap.
 
 Below the fold, in order:
 
 1. Problem: process without platform. Validation blocked by data, access, and core risk.
-2. Platform stack: links to `/sandbox/*` for Workspaces, Synthetic data, Marketplace, Observation Deck (Hackathons if space).
 3. Journey: Find to Evaluate to Governed testing to Scale (link How it works).
 4. Audiences: four paths to `/for/*`.
 5. Shared infrastructure: name BoN, NAMFISA, and CRAN. Short block plus link to `/for/regulators` with full thesis (Act, MoU, planned ICT sandbox).
@@ -208,7 +214,7 @@ Strong disclaimer stays: Buffr captures and enforces the regulator-assigned trac
 
 Also cover:
 
-- Who participates (fintech, bank, regulator as BoN / NAMFISA / CRAN, vendor)
+- Who participates (innovator, bank, regulator as BoN / NAMFISA / CRAN, vendor)
 - Notification vs Full (caps, Testing Agreement, SLA, reporting)
 - Advisory eligibility snapshot vs admission decision
 - Pointers to external process (Buffr does not invent criteria):
@@ -219,17 +225,15 @@ Also cover:
 
 ### 6.4 Sandbox hub and deep pages
 
-Hub `/sandbox`: long-scroll sections for Digital Sandbox, Synthetic data, Marketplace, Observation Deck, Hackathons, Open banking, NAMQR, and innovation sandboxes (distributed ledger, machine learning, tokenisation). Intro names the Bank of Namibia, NAMFISA, and Communications Regulatory Authority of Namibia as Observation Deck audiences. **NAMQR** (`/namqr`: payload, trust check, orchestrated debit). Innovation consoles live on the app. Do not pitch NAMQR as the live Bank of Namibia national quick response scheme. Never use phase-number roadmap labels or teaser-flag language. **Voice:** apply humanizer skill (plain, direct, varied sentence length). **No abbreviations** in customer-facing strings except standard proper names (NAMQR, Namclear).
 
 `/sandbox/digital`: secure workspaces, isolation, Test in Sandbox, no production touch.
 
-`/sandbox/data`: high-fidelity synthetic Namibian bank products (PRD categories), no real PII, scenario personas, fault-injection accounts, link `data.buffrsandbox.com`.
+`/sandbox/data`: high-fidelity synthetic Namibian bank products (PRD categories), no real PII, scenario personas, fault-injection accounts, link `data.sandbox.buffr.ai`.
 
 `/sandbox/marketplace`: find vendors, Test in Sandbox, scorecards, standardised OpenAPI listing.
 
 `/sandbox/observation`: live KPIs, caps, breach alerts, multi-regulator rows for BoN, NAMFISA, and CRAN when assigned, exit packs. Never a licence grant. Buffr RegLens policy mode (HITL sludge / pre-rulemaking / MoU reports) is the supervisor differentiator in the same Deck shell. Do not claim full agent UI until marketing approves.
 
-`/hackathons`: programme framing tied to `docs/hackathon-service-design.md`. This is **Buffr HQ** — a separate hackathon platform with its own navbar entry, not nested under `/sandbox`, not a Buffr Sandbox feature, and not described as running on Sandbox infrastructure. Copy must convey: a full spatial venue experience where each hosting organisation (host bank, fintech, vendor, or independent organiser) sets its own theme, dates, judging criteria, and prizes. Venue: a tiled virtual space (Independence Avenue lobby, Etosha Pan common area, Dune 45 stage, Brandberg judges' chamber, Welwitschia mentor office, Trans-Kalahari sponsor booths, private team rooms) with proximity-based video/voice and gamification badges for completing the host's own challenge objectives. Judging: multi-round with a conflict-of-interest guard, scored against the host's own published criteria. Prizes and theme are entirely host-decided — do not present any fixed example (dollar amount, theme, regulator observation) as platform policy. Do not imply Buffr Sandbox provides the venue, data, or reference bank underneath Buffr HQ, and do not link to `/for/regulators` from this page. No emoji. No phase-number labels.
 
 ### 6.5 For regulators `/for/regulators` (critical)
 
@@ -249,7 +253,7 @@ This page carries the full shared-infra thesis for all three supervisors. No sho
 
 Procurement-before-proof, engineering-led temp envs, data constraints, late vendor failure. Buffr outcomes: faster PoCs, zero production risk, evidence for risk/security, reusable institution packs (FNB, Standard, Windhoek, Nedbank, NamPost). NamPost PoCs often surface CRAN postal oversight next to banking supervisors. Shared Deck, not a second sandbox product.
 
-### 6.7 For fintechs `/for/fintechs`
+### 6.7 For innovators `/for/innovators`
 
 Integrate once against reference AIS/CoF and Namibian mock ASPSPs. Consent. Sandbox limits. Path into bank PoCs and supervisory visibility under BoN / NAMFISA / CRAN as assigned. USSD / mobile-channel / open-banking products should mention BoN and CRAN MoU coordination without claiming either already runs Buffr-class tech infra.
 
@@ -283,21 +287,21 @@ No localhost health on production marketing. Sections: Product docs, API hosts (
 
 ### 6.12 Apply / News / Success stories
 
-Apply: marketing bridge explaining what happens after submit, then deep-link `app.buffrsandbox.com/apply` (focus card / modal pattern on the marketing page).
+Apply: marketing bridge explaining what happens after submit, then deep-link `app.sandbox.buffr.ai/apply` (focus card / modal pattern on the marketing page).
 News: programme updates only. No fake filler.
 Success stories: empty state until regulator-cleared. Do not invent logos or quotes.
 
 ## 7. Navigation and chrome
 
-Primary nav (desktop): How it works (Journey overview / Eligibility), The Sandbox, Audiences (Banks / Fintechs / Regulators / Vendors / Partners), Resources (Docs / Open banking / News / Success stories), Apply (primary).
+Primary nav (desktop): How it works (Journey overview / Eligibility), The Sandbox, Audiences (Banks / Innovators / Regulators / Vendors / Partners), Resources (Docs / Open banking / News / Success stories), Apply (primary).
 
-Footer: Product links, Audience links, Supervisors line ("Built for BoN, NAMFISA, and CRAN process, shared digital infrastructure, independent decisions"), Hosts (`buffrsandbox.com`, `app.`, `api.`, `ais.`, `data.`, `docs.`), Legal placeholders, short non-licence line (no banking / NBFI / postal / telecom licence on exit).
+Footer: Product links, Audience links, Supervisors line ("Built for BoN, NAMFISA, and CRAN process, shared digital infrastructure, independent decisions"), Hosts (`sandbox.buffr.ai`, `app.`, `api.`, `ais.`, `data.`, `docs.`), Legal placeholders, short non-licence line (no banking / NBFI / postal / telecom licence on exit).
 
 Mobile: hamburger. Apply sticky or in drawer.
 
 ## 8. Visual and motion
 
-Tokens from `brand/tokens.css`. Avoid purple-gradient and cream-serif AI defaults. Hero: full-bleed product atmosphere (Deck UI, workspace, or data texture), not an inset card collage. Motion: two or three intentional moves (hero rise, section reveal, CTA hover). Tables and long regulator copy stay editorial width, not dashboard cards. Touch targets at least 44px. Buttons, badges, and nav active states use pill radius. Panels and modals use 16px rounding. Inputs use 12px.
+Tokens from `brand/tokens.css`. Avoid purple-gradient and cream-serif AI defaults. Hero: full-bleed product atmosphere (Deck UI, workspace, or data texture), not an inset card collage. Motion: two or three intentional moves (hero rise, section reveal, CTA hover). Tables and long regulator copy stay editorial width, not dashboard cards. Touch targets at least 44px. Buttons, badges, nav active states, panels, modals, and inputs all use the sharp `--buffr-radius` (2px) — no pill shapes, no 12px/16px rounding (superseded 2026-09-16, see §6's Refero uplift table).
 
 ## 9. Messaging do / don't
 
@@ -331,15 +335,13 @@ When you change scope or copy, update this brief in the same change.
 3. Keep verbatim must-keep lines only when you mark them as must-keep in chat.
 4. Innovation sandbox copy owners: **NAMQR** (`/namqr`) — NAMQR sandbox integration path with signed payload option; not live Bank of Namibia operator. **Distributed ledger** (`/dlt`). **Machine learning** (`/ml`). **Tokenisation** (`/tokenisation`). **Global Financial Innovation Network share records** on regulator-workflow-service. All are sandbox stand-ins. Ban phase-number labels and teaser-flag language. Spell out terms in customer copy; apply humanizer skill.
 5. When unbundle, National Payment System sandbox rails, or economics copy changes, update this brief in the same change.
-6. Humanizer punctuation pass (2026-09-01): all em dashes and semicolons removed from marketing page copy (Eligibility, Open banking, Partners, Buffr HQ, `/sandbox`), replaced with periods, commas, or parentheses per `.claude/skills/humanizer/SKILL.md`. No facts, headline, or IA changed. Keep new glossary-style copy ("Term. Definition.") to this pattern rather than reintroducing em dashes.
-7. Gamification stays scoped to Buffr HQ (`gamification` schema, `0056_gamification_engine.sql`). Extending badges/points/leaderboards to the core sandbox product (workspaces, marketplace, Apply, Observation Deck) is a new schema surface and is out of scope for an executing model to design per the workspace `CLAUDE.md` §2 standing rule ("Core schema... designed by a human or Fable — never by the executing model"). Needs a human-scoped design pass before any build work starts.
 
 ## 12. Traceability
 
 | Brief section | Canon |
 |---|---|
-| Positioning / thesis (BoN + NAMFISA + CRAN) | This brief Platform canon + section 2. Extended sludge tables in `docs/regulator-model.md` |
-| Routes today | `docs/sitemap.md`, `apps/marketing/app/**` |
+| Positioning / thesis (BoN + NAMFISA + CRAN) | This brief Platform canon + section 2. Extended sludge tables in `docs/design-system.md` Section 4a (Regulator & Tenancy Model) |
+| Routes today | `docs/design-system.md` Section 3.5 (formerly `docs/sitemap.md`), `apps/marketing/app/**` |
 | NayaOne patterns | Crawl pages listed in section 3 |
 | TrueLayer patterns | `truelayer_docs/markdown/docs_introduction-to-truelayer-products.md`, `docs_what-is-open-banking.md`, `docs_test-payments-in-sandbox.md` |
 | Brand | `brand/tokens.css`, `brand/logo-buffr-sandbox.png` |

@@ -1,0 +1,3534 @@
+{
+  "total": 392,
+  "documented": 0,
+  "routes": [
+    {
+      "service": "ais-service",
+      "method": "GET",
+      "path": "/accounts/:accountId/balances",
+      "source": "apps/ais-service/src/main.ts:83",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ais-service",
+      "method": "GET",
+      "path": "/accounts/:accountId/transactions",
+      "source": "apps/ais-service/src/main.ts:107",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ais-service",
+      "method": "GET",
+      "path": "/accounts",
+      "source": "apps/ais-service/src/main.ts:53",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ais-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/ais-service/src/main.ts:48",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "atm-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/atm-service/src/main.ts:54",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "atm-service",
+      "method": "POST",
+      "path": "/terminals/:id/status",
+      "source": "apps/atm-service/src/main.ts:121",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "atm-service",
+      "method": "GET",
+      "path": "/terminals",
+      "source": "apps/atm-service/src/main.ts:59",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "atm-service",
+      "method": "POST",
+      "path": "/terminals",
+      "source": "apps/atm-service/src/main.ts:84",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "atm-service",
+      "method": "GET",
+      "path": "/transactions/:id",
+      "source": "apps/atm-service/src/main.ts:222",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "atm-service",
+      "method": "POST",
+      "path": "/transactions",
+      "source": "apps/atm-service/src/main.ts:141",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "audit-service",
+      "method": "GET",
+      "path": "/events",
+      "source": "apps/audit-service/src/main.ts:94",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "audit-service",
+      "method": "POST",
+      "path": "/events",
+      "source": "apps/audit-service/src/main.ts:15",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "audit-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/audit-service/src/main.ts:10",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "bank-simulator-service",
+      "method": "GET",
+      "path": "/:institution/accounts/:accountId/balances",
+      "source": "apps/bank-simulator-service/src/main.ts:390",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "bank-simulator-service",
+      "method": "GET",
+      "path": "/:institution/accounts/:accountId/transactions",
+      "source": "apps/bank-simulator-service/src/main.ts:336",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "bank-simulator-service",
+      "method": "POST",
+      "path": "/:institution/accounts/:accountId/transactions",
+      "source": "apps/bank-simulator-service/src/main.ts:219",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "bank-simulator-service",
+      "method": "GET",
+      "path": "/:institution/accounts/:accountId",
+      "source": "apps/bank-simulator-service/src/main.ts:292",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "bank-simulator-service",
+      "method": "GET",
+      "path": "/:institution/accounts",
+      "source": "apps/bank-simulator-service/src/main.ts:272",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "bank-simulator-service",
+      "method": "POST",
+      "path": "/:institution/accounts",
+      "source": "apps/bank-simulator-service/src/main.ts:158",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "bank-simulator-service",
+      "method": "POST",
+      "path": "/:institution/payee-check",
+      "source": "apps/bank-simulator-service/src/main.ts:441",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "bank-simulator-service",
+      "method": "POST",
+      "path": "/:institution/payments",
+      "source": "apps/bank-simulator-service/src/main.ts:501",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "bank-simulator-service",
+      "method": "GET",
+      "path": "/:institution/products",
+      "source": "apps/bank-simulator-service/src/main.ts:205",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "bank-simulator-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/bank-simulator-service/src/main.ts:91",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "bank-simulator-service",
+      "method": "GET",
+      "path": "/stats",
+      "source": "apps/bank-simulator-service/src/main.ts:97",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "bank-simulator-service",
+      "method": "GET",
+      "path": "/telemetry",
+      "source": "apps/bank-simulator-service/src/main.ts:143",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "bank-simulator-service",
+      "method": "GET",
+      "path": "/transactions",
+      "source": "apps/bank-simulator-service/src/main.ts:116",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "buffr-reglens-service",
+      "method": "GET",
+      "path": "/corpus/instruments",
+      "source": "apps/buffr-reglens-service/src/main.ts:242",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "buffr-reglens-service",
+      "method": "GET",
+      "path": "/corpus/provisions",
+      "source": "apps/buffr-reglens-service/src/main.ts:255",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "buffr-reglens-service",
+      "method": "POST",
+      "path": "/findings/:id/hitl",
+      "source": "apps/buffr-reglens-service/src/main.ts:169",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "buffr-reglens-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/buffr-reglens-service/src/main.ts:27",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "buffr-reglens-service",
+      "method": "GET",
+      "path": "/port-map",
+      "source": "apps/buffr-reglens-service/src/main.ts:37",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "buffr-reglens-service",
+      "method": "GET",
+      "path": "/runs/:id",
+      "source": "apps/buffr-reglens-service/src/main.ts:144",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "buffr-reglens-service",
+      "method": "GET",
+      "path": "/runs",
+      "source": "apps/buffr-reglens-service/src/main.ts:128",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "buffr-reglens-service",
+      "method": "POST",
+      "path": "/runs",
+      "source": "apps/buffr-reglens-service/src/main.ts:61",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "card-service",
+      "method": "POST",
+      "path": "/authorizations/:id/approve",
+      "source": "apps/card-service/src/main.ts:301",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "card-service",
+      "method": "POST",
+      "path": "/authorizations/:id/capture",
+      "source": "apps/card-service/src/main.ts:335",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "card-service",
+      "method": "POST",
+      "path": "/authorizations/:id/reverse",
+      "source": "apps/card-service/src/main.ts:355",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "card-service",
+      "method": "GET",
+      "path": "/authorizations/:id",
+      "source": "apps/card-service/src/main.ts:376",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "card-service",
+      "method": "POST",
+      "path": "/authorizations",
+      "source": "apps/card-service/src/main.ts:61",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "card-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/card-service/src/main.ts:49",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "certificate-service",
+      "method": "GET",
+      "path": "/certificates/:serial/evidence-check",
+      "source": "apps/certificate-service/src/main.ts:148",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "certificate-service",
+      "method": "POST",
+      "path": "/certificates/:serial/expire",
+      "source": "apps/certificate-service/src/main.ts:198",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "certificate-service",
+      "method": "POST",
+      "path": "/certificates/:serial/revoke",
+      "source": "apps/certificate-service/src/main.ts:218",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "certificate-service",
+      "method": "POST",
+      "path": "/certificates/:serial/suspend",
+      "source": "apps/certificate-service/src/main.ts:188",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "certificate-service",
+      "method": "POST",
+      "path": "/certificates/:serial/unsuspend",
+      "source": "apps/certificate-service/src/main.ts:193",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "certificate-service",
+      "method": "GET",
+      "path": "/certificates/:serial",
+      "source": "apps/certificate-service/src/main.ts:125",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "certificate-service",
+      "method": "GET",
+      "path": "/certificates",
+      "source": "apps/certificate-service/src/main.ts:111",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "certificate-service",
+      "method": "POST",
+      "path": "/certificates",
+      "source": "apps/certificate-service/src/main.ts:42",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "certificate-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/certificate-service/src/main.ts:37",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "channel-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/channel-service/src/main.ts:50",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "channel-service",
+      "method": "POST",
+      "path": "/sessions/:id/abandon",
+      "source": "apps/channel-service/src/main.ts:269",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "channel-service",
+      "method": "POST",
+      "path": "/sessions/:id/complete",
+      "source": "apps/channel-service/src/main.ts:230",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "channel-service",
+      "method": "POST",
+      "path": "/sessions/:id/steps",
+      "source": "apps/channel-service/src/main.ts:164",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "channel-service",
+      "method": "GET",
+      "path": "/sessions/:id",
+      "source": "apps/channel-service/src/main.ts:298",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "channel-service",
+      "method": "GET",
+      "path": "/sessions/by-reference/:code",
+      "source": "apps/channel-service/src/main.ts:286",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "channel-service",
+      "method": "POST",
+      "path": "/sessions",
+      "source": "apps/channel-service/src/main.ts:62",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "cof-service",
+      "method": "POST",
+      "path": "/confirmations",
+      "source": "apps/cof-service/src/main.ts:52",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "cof-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/cof-service/src/main.ts:47",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "consent-manager-service",
+      "method": "POST",
+      "path": "/consents/:id/deny",
+      "source": "apps/consent-manager-service/src/main.ts:196",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "consent-manager-service",
+      "method": "POST",
+      "path": "/consents/:id/grant",
+      "source": "apps/consent-manager-service/src/main.ts:129",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "consent-manager-service",
+      "method": "POST",
+      "path": "/consents/:id/revoke",
+      "source": "apps/consent-manager-service/src/main.ts:223",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "consent-manager-service",
+      "method": "POST",
+      "path": "/consents/:id/share",
+      "source": "apps/consent-manager-service/src/main.ts:251",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "consent-manager-service",
+      "method": "GET",
+      "path": "/consents/:id/shares",
+      "source": "apps/consent-manager-service/src/main.ts:322",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "consent-manager-service",
+      "method": "GET",
+      "path": "/consents/:id",
+      "source": "apps/consent-manager-service/src/main.ts:118",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "consent-manager-service",
+      "method": "GET",
+      "path": "/consents",
+      "source": "apps/consent-manager-service/src/main.ts:104",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "consent-manager-service",
+      "method": "POST",
+      "path": "/consents",
+      "source": "apps/consent-manager-service/src/main.ts:75",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "consent-manager-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/consent-manager-service/src/main.ts:70",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "cop-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/cop-service/src/main.ts:48",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "cop-service",
+      "method": "POST",
+      "path": "/verifications",
+      "source": "apps/cop-service/src/main.ts:53",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "digital-id-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/digital-id-service/src/main.ts:70",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "digital-id-service",
+      "method": "GET",
+      "path": "/verifications/:id/check",
+      "source": "apps/digital-id-service/src/main.ts:156",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "digital-id-service",
+      "method": "POST",
+      "path": "/verifications/:id/revoke",
+      "source": "apps/digital-id-service/src/main.ts:183",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "digital-id-service",
+      "method": "GET",
+      "path": "/verifications/:id",
+      "source": "apps/digital-id-service/src/main.ts:142",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "digital-id-service",
+      "method": "GET",
+      "path": "/verifications",
+      "source": "apps/digital-id-service/src/main.ts:128",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "digital-id-service",
+      "method": "POST",
+      "path": "/verifications",
+      "source": "apps/digital-id-service/src/main.ts:75",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "dispute-service",
+      "method": "POST",
+      "path": "/cases/:id/evidence",
+      "source": "apps/dispute-service/src/main.ts:116",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "dispute-service",
+      "method": "POST",
+      "path": "/cases/:id/transition",
+      "source": "apps/dispute-service/src/main.ts:139",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "dispute-service",
+      "method": "GET",
+      "path": "/cases/:id",
+      "source": "apps/dispute-service/src/main.ts:100",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "dispute-service",
+      "method": "GET",
+      "path": "/cases",
+      "source": "apps/dispute-service/src/main.ts:81",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "dispute-service",
+      "method": "POST",
+      "path": "/cases",
+      "source": "apps/dispute-service/src/main.ts:34",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "dispute-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/dispute-service/src/main.ts:29",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "distributed-ledger-sandbox-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/distributed-ledger-sandbox-service/src/main.ts:40",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "distributed-ledger-sandbox-service",
+      "method": "POST",
+      "path": "/sessions/:id/blocks",
+      "source": "apps/distributed-ledger-sandbox-service/src/main.ts:135",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "distributed-ledger-sandbox-service",
+      "method": "GET",
+      "path": "/sessions/:id/chain",
+      "source": "apps/distributed-ledger-sandbox-service/src/main.ts:117",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "distributed-ledger-sandbox-service",
+      "method": "POST",
+      "path": "/sessions/:id/transition",
+      "source": "apps/distributed-ledger-sandbox-service/src/main.ts:171",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "distributed-ledger-sandbox-service",
+      "method": "GET",
+      "path": "/sessions/:id",
+      "source": "apps/distributed-ledger-sandbox-service/src/main.ts:103",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "distributed-ledger-sandbox-service",
+      "method": "GET",
+      "path": "/sessions",
+      "source": "apps/distributed-ledger-sandbox-service/src/main.ts:90",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "distributed-ledger-sandbox-service",
+      "method": "POST",
+      "path": "/sessions",
+      "source": "apps/distributed-ledger-sandbox-service/src/main.ts:51",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "economics-service",
+      "method": "GET",
+      "path": "/alerts",
+      "source": "apps/economics-service/src/main.ts:327",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "economics-service",
+      "method": "POST",
+      "path": "/capital-snapshots",
+      "source": "apps/economics-service/src/main.ts:411",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "economics-service",
+      "method": "GET",
+      "path": "/conformance-runs",
+      "source": "apps/economics-service/src/main.ts:394",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "economics-service",
+      "method": "POST",
+      "path": "/conformance-runs",
+      "source": "apps/economics-service/src/main.ts:344",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "economics-service",
+      "method": "POST",
+      "path": "/fee-checks",
+      "source": "apps/economics-service/src/main.ts:264",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "economics-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/economics-service/src/main.ts:137",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "economics-service",
+      "method": "POST",
+      "path": "/licence-obligations/:id/alert-if-due",
+      "source": "apps/economics-service/src/main.ts:488",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "economics-service",
+      "method": "GET",
+      "path": "/licence-obligations",
+      "source": "apps/economics-service/src/main.ts:467",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "economics-service",
+      "method": "GET",
+      "path": "/observations",
+      "source": "apps/economics-service/src/main.ts:309",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "economics-service",
+      "method": "POST",
+      "path": "/observations",
+      "source": "apps/economics-service/src/main.ts:172",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "economics-service",
+      "method": "GET",
+      "path": "/standards",
+      "source": "apps/economics-service/src/main.ts:149",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "economics-service",
+      "method": "POST",
+      "path": "/wallet-limit-checks",
+      "source": "apps/economics-service/src/main.ts:523",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "emoney-service",
+      "method": "GET",
+      "path": "/float-reconciliations/:id",
+      "source": "apps/emoney-service/src/main.ts:418",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "emoney-service",
+      "method": "POST",
+      "path": "/float-reconciliations",
+      "source": "apps/emoney-service/src/main.ts:351",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "emoney-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/emoney-service/src/main.ts:60",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "emoney-service",
+      "method": "GET",
+      "path": "/trust-accounts",
+      "source": "apps/emoney-service/src/main.ts:72",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "emoney-service",
+      "method": "POST",
+      "path": "/wallets/:id/movements",
+      "source": "apps/emoney-service/src/main.ts:149",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "emoney-service",
+      "method": "GET",
+      "path": "/wallets/:id",
+      "source": "apps/emoney-service/src/main.ts:136",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "emoney-service",
+      "method": "POST",
+      "path": "/wallets",
+      "source": "apps/emoney-service/src/main.ts:84",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "esignature-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/esignature-service/src/main.ts:41",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "esignature-service",
+      "method": "GET",
+      "path": "/signatures/:id/evidence-check",
+      "source": "apps/esignature-service/src/main.ts:145",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "esignature-service",
+      "method": "GET",
+      "path": "/signatures/:id/verifications",
+      "source": "apps/esignature-service/src/main.ts:226",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "esignature-service",
+      "method": "POST",
+      "path": "/signatures/:id/verify",
+      "source": "apps/esignature-service/src/main.ts:185",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "esignature-service",
+      "method": "GET",
+      "path": "/signatures/:id",
+      "source": "apps/esignature-service/src/main.ts:127",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "esignature-service",
+      "method": "GET",
+      "path": "/signatures",
+      "source": "apps/esignature-service/src/main.ts:114",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "esignature-service",
+      "method": "POST",
+      "path": "/signatures",
+      "source": "apps/esignature-service/src/main.ts:46",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/financial-intelligence-service/src/main.ts:59",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "GET",
+      "path": "/sanctions/list",
+      "source": "apps/financial-intelligence-service/src/main.ts:64",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "POST",
+      "path": "/screenings/:id/resolve",
+      "source": "apps/financial-intelligence-service/src/main.ts:135",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "GET",
+      "path": "/screenings",
+      "source": "apps/financial-intelligence-service/src/main.ts:121",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "POST",
+      "path": "/screenings",
+      "source": "apps/financial-intelligence-service/src/main.ts:75",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "GET",
+      "path": "/str-reports/:id/export",
+      "source": "apps/financial-intelligence-service/src/main.ts:364",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "POST",
+      "path": "/str-reports/:id/transition",
+      "source": "apps/financial-intelligence-service/src/main.ts:304",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "GET",
+      "path": "/str-reports/:id",
+      "source": "apps/financial-intelligence-service/src/main.ts:281",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "GET",
+      "path": "/str-reports",
+      "source": "apps/financial-intelligence-service/src/main.ts:268",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "POST",
+      "path": "/str-reports",
+      "source": "apps/financial-intelligence-service/src/main.ts:166",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "gateway",
+      "method": "GET",
+      "path": "/",
+      "source": "apps/gateway/src/main.ts:222",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "gateway",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/gateway/src/main.ts:217",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "POST",
+      "path": "/api-keys/:id/revoke",
+      "source": "apps/identity-service/src/main.ts:483",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "POST",
+      "path": "/api-keys/:id/rotate",
+      "source": "apps/identity-service/src/main.ts:435",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "GET",
+      "path": "/api-keys/verify",
+      "source": "apps/identity-service/src/main.ts:504",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "GET",
+      "path": "/api-keys",
+      "source": "apps/identity-service/src/main.ts:472",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "POST",
+      "path": "/api-keys",
+      "source": "apps/identity-service/src/main.ts:387",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "GET",
+      "path": "/break-glass-check",
+      "source": "apps/identity-service/src/main.ts:240",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "POST",
+      "path": "/break-glass/:id/:decision",
+      "source": "apps/identity-service/src/main.ts:199",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "GET",
+      "path": "/break-glass",
+      "source": "apps/identity-service/src/main.ts:188",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "POST",
+      "path": "/break-glass",
+      "source": "apps/identity-service/src/main.ts:167",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/identity-service/src/main.ts:92",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "GET",
+      "path": "/me",
+      "source": "apps/identity-service/src/main.ts:147",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "POST",
+      "path": "/mfa/challenge",
+      "source": "apps/identity-service/src/main.ts:308",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "GET",
+      "path": "/orgs/:id/export",
+      "source": "apps/identity-service/src/main.ts:249",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "GET",
+      "path": "/orgs/:id",
+      "source": "apps/identity-service/src/main.ts:107",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "GET",
+      "path": "/orgs",
+      "source": "apps/identity-service/src/main.ts:97",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "POST",
+      "path": "/orgs",
+      "source": "apps/identity-service/src/main.ts:123",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "POST",
+      "path": "/sessions/revoke",
+      "source": "apps/identity-service/src/main.ts:534",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "GET",
+      "path": "/sessions/verify",
+      "source": "apps/identity-service/src/main.ts:352",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "POST",
+      "path": "/sessions",
+      "source": "apps/identity-service/src/main.ts:330",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "identity-service",
+      "method": "POST",
+      "path": "/users",
+      "source": "apps/identity-service/src/main.ts:314",
+      "auth": "none",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "infrastructure-service",
+      "method": "GET",
+      "path": "/coverage-gaps",
+      "source": "apps/infrastructure-service/src/main.ts:162",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "infrastructure-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/infrastructure-service/src/main.ts:36",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "infrastructure-service",
+      "method": "GET",
+      "path": "/subsidies",
+      "source": "apps/infrastructure-service/src/main.ts:126",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "infrastructure-service",
+      "method": "POST",
+      "path": "/subsidies",
+      "source": "apps/infrastructure-service/src/main.ts:137",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "infrastructure-service",
+      "method": "POST",
+      "path": "/towers/:id/status",
+      "source": "apps/infrastructure-service/src/main.ts:103",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "infrastructure-service",
+      "method": "GET",
+      "path": "/towers",
+      "source": "apps/infrastructure-service/src/main.ts:41",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "infrastructure-service",
+      "method": "POST",
+      "path": "/towers",
+      "source": "apps/infrastructure-service/src/main.ts:66",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "institution-service",
+      "method": "GET",
+      "path": "/:code",
+      "source": "apps/institution-service/src/main.ts:40",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "institution-service",
+      "method": "GET",
+      "path": "/",
+      "source": "apps/institution-service/src/main.ts:14",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "institution-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/institution-service/src/main.ts:9",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "institution-service",
+      "method": "GET",
+      "path": "/rails",
+      "source": "apps/institution-service/src/main.ts:27",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ips-service",
+      "method": "GET",
+      "path": "/compliance/summary",
+      "source": "apps/ips-service/src/main.ts:222",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ips-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/ips-service/src/main.ts:37",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ips-service",
+      "method": "POST",
+      "path": "/payments/:id/confirm",
+      "source": "apps/ips-service/src/main.ts:197",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ips-service",
+      "method": "GET",
+      "path": "/payments/:id",
+      "source": "apps/ips-service/src/main.ts:184",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ips-service",
+      "method": "POST",
+      "path": "/payments",
+      "source": "apps/ips-service/src/main.ts:48",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "key-management-service",
+      "method": "POST",
+      "path": "/decrypt",
+      "source": "apps/key-management-service/src/main.ts:155",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "key-management-service",
+      "method": "POST",
+      "path": "/encrypt",
+      "source": "apps/key-management-service/src/main.ts:135",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "key-management-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/key-management-service/src/main.ts:59",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "key-management-service",
+      "method": "GET",
+      "path": "/keys-due",
+      "source": "apps/key-management-service/src/main.ts:122",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "key-management-service",
+      "method": "POST",
+      "path": "/keys/:purpose/rotate",
+      "source": "apps/key-management-service/src/main.ts:86",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "key-management-service",
+      "method": "GET",
+      "path": "/keys",
+      "source": "apps/key-management-service/src/main.ts:111",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "key-management-service",
+      "method": "POST",
+      "path": "/keys",
+      "source": "apps/key-management-service/src/main.ts:70",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ledger-service",
+      "method": "GET",
+      "path": "/accounts",
+      "source": "apps/ledger-service/src/main.ts:25",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ledger-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/ledger-service/src/main.ts:20",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ledger-service",
+      "method": "GET",
+      "path": "/journals/:id",
+      "source": "apps/ledger-service/src/main.ts:160",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ledger-service",
+      "method": "POST",
+      "path": "/journals",
+      "source": "apps/ledger-service/src/main.ts:38",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ledger-service",
+      "method": "POST",
+      "path": "/reconciliation/breaks",
+      "source": "apps/ledger-service/src/main.ts:203",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ledger-service",
+      "method": "POST",
+      "path": "/reconciliation/runs",
+      "source": "apps/ledger-service/src/main.ts:177",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "GET",
+      "path": "/challenges",
+      "source": "apps/marketplace-service/src/main.ts:639",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "POST",
+      "path": "/challenges",
+      "source": "apps/marketplace-service/src/main.ts:651",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "POST",
+      "path": "/evaluation-invites/:id/accept",
+      "source": "apps/marketplace-service/src/main.ts:313",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "POST",
+      "path": "/evaluation-invites/:id/cancel",
+      "source": "apps/marketplace-service/src/main.ts:385",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "POST",
+      "path": "/evaluation-invites/:id/decline",
+      "source": "apps/marketplace-service/src/main.ts:355",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "GET",
+      "path": "/evaluation-invites",
+      "source": "apps/marketplace-service/src/main.ts:287",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/marketplace-service/src/main.ts:88",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "POST",
+      "path": "/invoices/:id/mark-paid",
+      "source": "apps/marketplace-service/src/main.ts:225",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "GET",
+      "path": "/listings/:id/conformance-tests",
+      "source": "apps/marketplace-service/src/main.ts:568",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "POST",
+      "path": "/listings/:id/conformance-tests",
+      "source": "apps/marketplace-service/src/main.ts:503",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "POST",
+      "path": "/listings/:id/evaluation-invites",
+      "source": "apps/marketplace-service/src/main.ts:260",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "POST",
+      "path": "/listings/:id/invoice",
+      "source": "apps/marketplace-service/src/main.ts:173",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "GET",
+      "path": "/listings/:id/invoices",
+      "source": "apps/marketplace-service/src/main.ts:211",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "POST",
+      "path": "/listings/:id/openapi/validate",
+      "source": "apps/marketplace-service/src/main.ts:450",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "GET",
+      "path": "/listings/:id/openapi/validations",
+      "source": "apps/marketplace-service/src/main.ts:487",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "POST",
+      "path": "/listings/:id/test-in-sandbox",
+      "source": "apps/marketplace-service/src/main.ts:427",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "POST",
+      "path": "/listings/:id/transition",
+      "source": "apps/marketplace-service/src/main.ts:132",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "GET",
+      "path": "/listings",
+      "source": "apps/marketplace-service/src/main.ts:93",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "POST",
+      "path": "/listings",
+      "source": "apps/marketplace-service/src/main.ts:111",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "GET",
+      "path": "/scorecards",
+      "source": "apps/marketplace-service/src/main.ts:585",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "POST",
+      "path": "/scorecards",
+      "source": "apps/marketplace-service/src/main.ts:603",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "marketplace-service",
+      "method": "GET",
+      "path": "/telemetry",
+      "source": "apps/marketplace-service/src/main.ts:64",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ml-sandbox-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/ml-sandbox-service/src/main.ts:149",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ml-sandbox-service",
+      "method": "POST",
+      "path": "/sessions/:id/notebooks/run",
+      "source": "apps/ml-sandbox-service/src/main.ts:225",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ml-sandbox-service",
+      "method": "GET",
+      "path": "/sessions/:id/runs",
+      "source": "apps/ml-sandbox-service/src/main.ts:286",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ml-sandbox-service",
+      "method": "POST",
+      "path": "/sessions/:id/scorecard",
+      "source": "apps/ml-sandbox-service/src/main.ts:320",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ml-sandbox-service",
+      "method": "GET",
+      "path": "/sessions/:id/scorecards",
+      "source": "apps/ml-sandbox-service/src/main.ts:358",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ml-sandbox-service",
+      "method": "POST",
+      "path": "/sessions/:id/transition",
+      "source": "apps/ml-sandbox-service/src/main.ts:299",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ml-sandbox-service",
+      "method": "GET",
+      "path": "/sessions/:id",
+      "source": "apps/ml-sandbox-service/src/main.ts:211",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ml-sandbox-service",
+      "method": "GET",
+      "path": "/sessions",
+      "source": "apps/ml-sandbox-service/src/main.ts:198",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "ml-sandbox-service",
+      "method": "POST",
+      "path": "/sessions",
+      "source": "apps/ml-sandbox-service/src/main.ts:160",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namclear-service",
+      "method": "GET",
+      "path": "/batches/:id",
+      "source": "apps/namclear-service/src/main.ts:323",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namclear-service",
+      "method": "POST",
+      "path": "/batches/run",
+      "source": "apps/namclear-service/src/main.ts:140",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namclear-service",
+      "method": "POST",
+      "path": "/cycles/:id/close",
+      "source": "apps/namclear-service/src/main.ts:389",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namclear-service",
+      "method": "GET",
+      "path": "/cycles/current",
+      "source": "apps/namclear-service/src/main.ts:354",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namclear-service",
+      "method": "GET",
+      "path": "/cycles",
+      "source": "apps/namclear-service/src/main.ts:370",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namclear-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/namclear-service/src/main.ts:50",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namclear-service",
+      "method": "POST",
+      "path": "/instructions",
+      "source": "apps/namclear-service/src/main.ts:67",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namclear-service",
+      "method": "GET",
+      "path": "/net-positions",
+      "source": "apps/namclear-service/src/main.ts:340",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namclear-service",
+      "method": "GET",
+      "path": "/participants",
+      "source": "apps/namclear-service/src/main.ts:55",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namibia-qr-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/namibia-qr-service/src/main.ts:95",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namibia-qr-service",
+      "method": "GET",
+      "path": "/keys/sandbox-public",
+      "source": "apps/namibia-qr-service/src/main.ts:107",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namibia-qr-service",
+      "method": "GET",
+      "path": "/payloads/:id",
+      "source": "apps/namibia-qr-service/src/main.ts:169",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namibia-qr-service",
+      "method": "POST",
+      "path": "/payloads",
+      "source": "apps/namibia-qr-service/src/main.ts:113",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namibia-qr-service",
+      "method": "GET",
+      "path": "/transactions/:id",
+      "source": "apps/namibia-qr-service/src/main.ts:483",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namibia-qr-service",
+      "method": "GET",
+      "path": "/transactions",
+      "source": "apps/namibia-qr-service/src/main.ts:466",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namibia-qr-service",
+      "method": "POST",
+      "path": "/transactions",
+      "source": "apps/namibia-qr-service/src/main.ts:315",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namibia-qr-service",
+      "method": "GET",
+      "path": "/trust-checks/:id",
+      "source": "apps/namibia-qr-service/src/main.ts:298",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "namibia-qr-service",
+      "method": "POST",
+      "path": "/trust-checks",
+      "source": "apps/namibia-qr-service/src/main.ts:183",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "niss-service",
+      "method": "GET",
+      "path": "/accounts",
+      "source": "apps/niss-service/src/main.ts:230",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "niss-service",
+      "method": "GET",
+      "path": "/collateral",
+      "source": "apps/niss-service/src/main.ts:504",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "niss-service",
+      "method": "GET",
+      "path": "/compliance/summary",
+      "source": "apps/niss-service/src/main.ts:518",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "niss-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/niss-service/src/main.ts:225",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "niss-service",
+      "method": "POST",
+      "path": "/liquidity/draw",
+      "source": "apps/niss-service/src/main.ts:420",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "niss-service",
+      "method": "GET",
+      "path": "/liquidity/scenario",
+      "source": "apps/niss-service/src/main.ts:202",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "niss-service",
+      "method": "POST",
+      "path": "/liquidity/simulate",
+      "source": "apps/niss-service/src/main.ts:208",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "niss-service",
+      "method": "GET",
+      "path": "/mrr",
+      "source": "apps/niss-service/src/main.ts:483",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "niss-service",
+      "method": "GET",
+      "path": "/participants",
+      "source": "apps/niss-service/src/main.ts:242",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "niss-service",
+      "method": "GET",
+      "path": "/queue",
+      "source": "apps/niss-service/src/main.ts:404",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "niss-service",
+      "method": "GET",
+      "path": "/settlements/:id",
+      "source": "apps/niss-service/src/main.ts:386",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "niss-service",
+      "method": "POST",
+      "path": "/settlements/from-clearing",
+      "source": "apps/niss-service/src/main.ts:253",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "niss-service",
+      "method": "POST",
+      "path": "/settlements/rtgs",
+      "source": "apps/niss-service/src/main.ts:304",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "notification-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/notification-service/src/main.ts:10",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "notification-service",
+      "method": "GET",
+      "path": "/notifications",
+      "source": "apps/notification-service/src/main.ts:67",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "notification-service",
+      "method": "POST",
+      "path": "/send",
+      "source": "apps/notification-service/src/main.ts:24",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "notification-service",
+      "method": "GET",
+      "path": "/templates",
+      "source": "apps/notification-service/src/main.ts:15",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "nps-roadmap-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/nps-roadmap-service/src/main.ts:29",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "nps-roadmap-service",
+      "method": "POST",
+      "path": "/reviews/:id/commitments",
+      "source": "apps/nps-roadmap-service/src/main.ts:127",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "nps-roadmap-service",
+      "method": "POST",
+      "path": "/reviews/:id/hitl-approve",
+      "source": "apps/nps-roadmap-service/src/main.ts:241",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "nps-roadmap-service",
+      "method": "POST",
+      "path": "/reviews/:id/ready",
+      "source": "apps/nps-roadmap-service/src/main.ts:213",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "nps-roadmap-service",
+      "method": "GET",
+      "path": "/reviews/:id",
+      "source": "apps/nps-roadmap-service/src/main.ts:189",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "nps-roadmap-service",
+      "method": "GET",
+      "path": "/reviews",
+      "source": "apps/nps-roadmap-service/src/main.ts:177",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "nps-roadmap-service",
+      "method": "POST",
+      "path": "/reviews",
+      "source": "apps/nps-roadmap-service/src/main.ts:47",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "nps-roadmap-service",
+      "method": "GET",
+      "path": "/themes",
+      "source": "apps/nps-roadmap-service/src/main.ts:42",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "observation-deck-service",
+      "method": "GET",
+      "path": "/applications/:id/breach-status",
+      "source": "apps/observation-deck-service/src/main.ts:211",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "observation-deck-service",
+      "method": "GET",
+      "path": "/applications",
+      "source": "apps/observation-deck-service/src/main.ts:87",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "observation-deck-service",
+      "method": "GET",
+      "path": "/deck/leaderboard",
+      "source": "apps/observation-deck-service/src/main.ts:171",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "observation-deck-service",
+      "method": "GET",
+      "path": "/deck/nps",
+      "source": "apps/observation-deck-service/src/main.ts:128",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "observation-deck-service",
+      "method": "GET",
+      "path": "/deck/telemetry",
+      "source": "apps/observation-deck-service/src/main.ts:111",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "observation-deck-service",
+      "method": "GET",
+      "path": "/deck",
+      "source": "apps/observation-deck-service/src/main.ts:65",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "observation-deck-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/observation-deck-service/src/main.ts:60",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "open-banking-service",
+      "method": "GET",
+      "path": "/authorize",
+      "source": "apps/open-banking-service/src/main.ts:303",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "open-banking-service",
+      "method": "POST",
+      "path": "/consents/:id/authorize",
+      "source": "apps/open-banking-service/src/main.ts:366",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "open-banking-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/open-banking-service/src/main.ts:127",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "open-banking-service",
+      "method": "GET",
+      "path": "/introspect",
+      "source": "apps/open-banking-service/src/main.ts:153",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "open-banking-service",
+      "method": "POST",
+      "path": "/par",
+      "source": "apps/open-banking-service/src/main.ts:259",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "open-banking-service",
+      "method": "POST",
+      "path": "/register",
+      "source": "apps/open-banking-service/src/main.ts:192",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "open-banking-service",
+      "method": "GET",
+      "path": "/telemetry",
+      "source": "apps/open-banking-service/src/main.ts:139",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "open-banking-service",
+      "method": "POST",
+      "path": "/token",
+      "source": "apps/open-banking-service/src/main.ts:500",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pis-service",
+      "method": "GET",
+      "path": "/beneficiaries",
+      "source": "apps/pis-service/src/main.ts:478",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pis-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/pis-service/src/main.ts:300",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pis-service",
+      "method": "GET",
+      "path": "/payments/:id",
+      "source": "apps/pis-service/src/main.ts:879",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pis-service",
+      "method": "POST",
+      "path": "/payments",
+      "source": "apps/pis-service/src/main.ts:513",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pis-service",
+      "method": "GET",
+      "path": "/quotes/:id",
+      "source": "apps/pis-service/src/main.ts:445",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pis-service",
+      "method": "POST",
+      "path": "/quotes",
+      "source": "apps/pis-service/src/main.ts:305",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pki-service",
+      "method": "POST",
+      "path": "/accreditations/:id/accredit",
+      "source": "apps/pki-service/src/main.ts:155",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pki-service",
+      "method": "GET",
+      "path": "/accreditations/:id/certificate",
+      "source": "apps/pki-service/src/main.ts:130",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pki-service",
+      "method": "POST",
+      "path": "/accreditations/:id/expire",
+      "source": "apps/pki-service/src/main.ts:303",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pki-service",
+      "method": "POST",
+      "path": "/accreditations/:id/revoke",
+      "source": "apps/pki-service/src/main.ts:212",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pki-service",
+      "method": "POST",
+      "path": "/accreditations/:id/suspend",
+      "source": "apps/pki-service/src/main.ts:184",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pki-service",
+      "method": "POST",
+      "path": "/accreditations/:id/unsuspend",
+      "source": "apps/pki-service/src/main.ts:248",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pki-service",
+      "method": "GET",
+      "path": "/accreditations/:id",
+      "source": "apps/pki-service/src/main.ts:116",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pki-service",
+      "method": "POST",
+      "path": "/accreditations/expire-due",
+      "source": "apps/pki-service/src/main.ts:280",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pki-service",
+      "method": "GET",
+      "path": "/accreditations",
+      "source": "apps/pki-service/src/main.ts:103",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pki-service",
+      "method": "POST",
+      "path": "/accreditations",
+      "source": "apps/pki-service/src/main.ts:61",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "pki-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/pki-service/src/main.ts:56",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "policy-service",
+      "method": "GET",
+      "path": "/definitions",
+      "source": "apps/policy-service/src/main.ts:26",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "policy-service",
+      "method": "GET",
+      "path": "/evaluations/:id",
+      "source": "apps/policy-service/src/main.ts:156",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "policy-service",
+      "method": "POST",
+      "path": "/evaluations",
+      "source": "apps/policy-service/src/main.ts:38",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "policy-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/policy-service/src/main.ts:21",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "policy-service",
+      "method": "POST",
+      "path": "/microlending/product-checks",
+      "source": "apps/policy-service/src/main.ts:113",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/directives/:id/acknowledge",
+      "source": "apps/regulator-workflow-service/src/main.ts:170",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/directives/:id/close",
+      "source": "apps/regulator-workflow-service/src/main.ts:175",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "GET",
+      "path": "/directives",
+      "source": "apps/regulator-workflow-service/src/main.ts:128",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/directives",
+      "source": "apps/regulator-workflow-service/src/main.ts:149",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/fmi/authorisations/:id/review",
+      "source": "apps/regulator-workflow-service/src/main.ts:300",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/fmi/authorisations/:id/sandbox-approve",
+      "source": "apps/regulator-workflow-service/src/main.ts:305",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/fmi/authorisations/:id/submit",
+      "source": "apps/regulator-workflow-service/src/main.ts:295",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "GET",
+      "path": "/fmi/authorisations",
+      "source": "apps/regulator-workflow-service/src/main.ts:253",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/fmi/authorisations",
+      "source": "apps/regulator-workflow-service/src/main.ts:270",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "GET",
+      "path": "/fmi/compliance-summary",
+      "source": "apps/regulator-workflow-service/src/main.ts:472",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "GET",
+      "path": "/fmi/designations",
+      "source": "apps/regulator-workflow-service/src/main.ts:334",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/fmi/eft-attestations",
+      "source": "apps/regulator-workflow-service/src/main.ts:403",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "GET",
+      "path": "/fmi/penalties",
+      "source": "apps/regulator-workflow-service/src/main.ts:351",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/fmi/penalties",
+      "source": "apps/regulator-workflow-service/src/main.ts:368",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "GET",
+      "path": "/fmi/pfmi-assessments",
+      "source": "apps/regulator-workflow-service/src/main.ts:440",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/fmi/pfmi-assessments",
+      "source": "apps/regulator-workflow-service/src/main.ts:456",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/fmi/stp-attestations",
+      "source": "apps/regulator-workflow-service/src/main.ts:419",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "GET",
+      "path": "/",
+      "source": "apps/regulator-workflow-service/src/main.ts:16",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/gfin/shares/:id/share",
+      "source": "apps/regulator-workflow-service/src/main.ts:574",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "GET",
+      "path": "/gfin/shares",
+      "source": "apps/regulator-workflow-service/src/main.ts:530",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/gfin/shares",
+      "source": "apps/regulator-workflow-service/src/main.ts:542",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/regulator-workflow-service/src/main.ts:11",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/meetings/:id/cancel",
+      "source": "apps/regulator-workflow-service/src/main.ts:230",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "GET",
+      "path": "/meetings",
+      "source": "apps/regulator-workflow-service/src/main.ts:199",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/meetings",
+      "source": "apps/regulator-workflow-service/src/main.ts:212",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "POST",
+      "path": "/mou-commitments/:commitmentId/status",
+      "source": "apps/regulator-workflow-service/src/main.ts:91",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "GET",
+      "path": "/mous/:id/implementation",
+      "source": "apps/regulator-workflow-service/src/main.ts:58",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "GET",
+      "path": "/mous/:id",
+      "source": "apps/regulator-workflow-service/src/main.ts:42",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulator-workflow-service",
+      "method": "GET",
+      "path": "/mous",
+      "source": "apps/regulator-workflow-service/src/main.ts:29",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulatory-status-service",
+      "method": "GET",
+      "path": "/checks/:tpp_ref",
+      "source": "apps/regulatory-status-service/src/main.ts:56",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulatory-status-service",
+      "method": "GET",
+      "path": "/checks",
+      "source": "apps/regulatory-status-service/src/main.ts:213",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulatory-status-service",
+      "method": "GET",
+      "path": "/fixtures/:tpp_ref",
+      "source": "apps/regulatory-status-service/src/main.ts:119",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulatory-status-service",
+      "method": "POST",
+      "path": "/fixtures",
+      "source": "apps/regulatory-status-service/src/main.ts:132",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "regulatory-status-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/regulatory-status-service/src/main.ts:51",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "risk-service",
+      "method": "POST",
+      "path": "/alerts",
+      "source": "apps/risk-service/src/main.ts:26",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "risk-service",
+      "method": "GET",
+      "path": "/case-statuses",
+      "source": "apps/risk-service/src/main.ts:116",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "risk-service",
+      "method": "POST",
+      "path": "/cases/:id/str-draft",
+      "source": "apps/risk-service/src/main.ts:227",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "risk-service",
+      "method": "POST",
+      "path": "/cases/:id/transition",
+      "source": "apps/risk-service/src/main.ts:180",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "risk-service",
+      "method": "GET",
+      "path": "/cases/:id",
+      "source": "apps/risk-service/src/main.ts:151",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "risk-service",
+      "method": "GET",
+      "path": "/cases",
+      "source": "apps/risk-service/src/main.ts:125",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "risk-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/risk-service/src/main.ts:21",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sadc-rtgs-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/sadc-rtgs-service/src/main.ts:28",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sadc-rtgs-service",
+      "method": "POST",
+      "path": "/payments",
+      "source": "apps/sadc-rtgs-service/src/main.ts:39",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sadc-rtgs-service",
+      "method": "GET",
+      "path": "/roadmap",
+      "source": "apps/sadc-rtgs-service/src/main.ts:134",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sadc-rtgs-service",
+      "method": "GET",
+      "path": "/settlements/:id",
+      "source": "apps/sadc-rtgs-service/src/main.ts:121",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/application-items/:itemId/review",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:295",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/application-rejection-reasons",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:429",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/applications/:id/activity-summary",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1018",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/activity",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:999",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/assign-case-officer",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:687",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/eligibility-check",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:458",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/exit-certificate",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1040",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/applications/:id/exit-pack",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1187",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/info-received",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:664",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/applications/:id/progress-reports",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:900",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/progress-reports",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:868",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/rail-products",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:404",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/regulators/:regulatorId/review",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:348",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/regulators",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:322",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/request-info",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:645",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/applications/:id/requirements",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:210",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/requirements",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:242",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/applications/:id/supervisor-positions",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:385",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/testing-agreement",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:745",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/transition",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:530",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/applications/:id",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:172",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/applications",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:111",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:151",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/case-officers/:userId/caseload",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:733",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/eligibility-rubrics",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:447",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/evidence-packs/:id/hitl-approve",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1358",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/evidence-packs/:id/ready",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1353",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/evidence-packs/:id",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1336",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/evidence-packs",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1264",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/evidence-packs",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1277",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/exit-certificates/:id/issue",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1084",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/exit-certificates/:id/reject",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1141",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/exit-certificates/:id/revoke",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:1113",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/exit-certificates",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:135",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/exit-onward-paths",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:437",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:106",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/progress-reports/:reportId/review",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:968",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/progress-reports/:reportId/submit",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts:924",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "synthetic-data-service",
+      "method": "GET",
+      "path": "/catalog",
+      "source": "apps/synthetic-data-service/src/main.ts:132",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "synthetic-data-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/synthetic-data-service/src/main.ts:48",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "synthetic-data-service",
+      "method": "GET",
+      "path": "/merchants",
+      "source": "apps/synthetic-data-service/src/main.ts:163",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "synthetic-data-service",
+      "method": "GET",
+      "path": "/pii-attestation/latest",
+      "source": "apps/synthetic-data-service/src/main.ts:113",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "synthetic-data-service",
+      "method": "POST",
+      "path": "/pii-attestation/run",
+      "source": "apps/synthetic-data-service/src/main.ts:58",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "tokenisation-sandbox-service",
+      "method": "POST",
+      "path": "/assets/:id/activate",
+      "source": "apps/tokenisation-sandbox-service/src/main.ts:56",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "tokenisation-sandbox-service",
+      "method": "GET",
+      "path": "/assets",
+      "source": "apps/tokenisation-sandbox-service/src/main.ts:44",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "tokenisation-sandbox-service",
+      "method": "POST",
+      "path": "/assets",
+      "source": "apps/tokenisation-sandbox-service/src/main.ts:26",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "tokenisation-sandbox-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/tokenisation-sandbox-service/src/main.ts:15",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "tokenisation-sandbox-service",
+      "method": "POST",
+      "path": "/mints/:id/execute",
+      "source": "apps/tokenisation-sandbox-service/src/main.ts:107",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "tokenisation-sandbox-service",
+      "method": "GET",
+      "path": "/mints",
+      "source": "apps/tokenisation-sandbox-service/src/main.ts:149",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "tokenisation-sandbox-service",
+      "method": "POST",
+      "path": "/mints",
+      "source": "apps/tokenisation-sandbox-service/src/main.ts:75",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "workspace-service",
+      "method": "POST",
+      "path": "/:id/emergency-stop",
+      "source": "apps/workspace-service/src/main.ts:392",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "workspace-service",
+      "method": "POST",
+      "path": "/:id/reset",
+      "source": "apps/workspace-service/src/main.ts:290",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "workspace-service",
+      "method": "POST",
+      "path": "/:id/touch",
+      "source": "apps/workspace-service/src/main.ts:273",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "workspace-service",
+      "method": "POST",
+      "path": "/:id/transition",
+      "source": "apps/workspace-service/src/main.ts:469",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "workspace-service",
+      "method": "GET",
+      "path": "/:id/usage",
+      "source": "apps/workspace-service/src/main.ts:359",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "workspace-service",
+      "method": "POST",
+      "path": "/:id/usage",
+      "source": "apps/workspace-service/src/main.ts:332",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "workspace-service",
+      "method": "GET",
+      "path": "/:id",
+      "source": "apps/workspace-service/src/main.ts:259",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "workspace-service",
+      "method": "GET",
+      "path": "/",
+      "source": "apps/workspace-service/src/main.ts:151",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "workspace-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/workspace-service/src/main.ts:146",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "workspace-service",
+      "method": "POST",
+      "path": "/",
+      "source": "apps/workspace-service/src/main.ts:174",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    },
+    {
+      "service": "workspace-service",
+      "method": "POST",
+      "path": "/sweep-idle",
+      "source": "apps/workspace-service/src/main.ts:435",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": false
+    }
+  ]
+}

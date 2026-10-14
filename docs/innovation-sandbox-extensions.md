@@ -2,7 +2,7 @@
 
 ## Platform canon (self-contained)
 
-Buffr Sandbox is shared digital sandbox infrastructure for banks, fintechs, and **BoN,
+Buffr Sandbox is shared digital sandbox infrastructure for banks, innovators, and **BoN,
 NAMFISA, and CRAN**. Supervisors have regulatory *process* only today (BoN FinTech
 Innovations / PSDs; NAMFISA seven-stage NBFI; CRAN ICT sandbox *planned* under ISBP
 2026–2030 / Communications Act 8 of 2009) — no GPU/AI digital stacks of their own.
@@ -96,7 +96,7 @@ Endpoints: `GET/POST /terminals`, `POST /terminals/:id/status`, `POST /transacti
 Reference/test data for CRAN's Universal Service Fund tower rollout, subsidy
 disbursement, and coverage-gap analytics (RAN towers, population coverage, region-level
 gap tracking) — modeled on the real Phase 1/2 USF rollout described in
-`docs/regulator-model.md`, but this data is entirely sandbox seed data, not a live feed
+`docs/design-system.md` Section 4a (Regulator & Tenancy Model), but this data is entirely sandbox seed data, not a live feed
 from CRAN.
 
 Endpoints: `GET/POST /towers`, `POST /towers/:id/status`, `GET/POST /subsidies`,

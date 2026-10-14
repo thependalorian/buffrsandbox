@@ -2,12 +2,15 @@
 
 ## Platform canon (self-contained)
 
-Buffr Sandbox is **shared digital sandbox infrastructure** for banks, fintechs, and
+services, or copy here.
+
+Buffr Sandbox is **shared digital sandbox infrastructure** for banks, innovators, and
 Namibia’s three supervisors — **BoN, NAMFISA, and CRAN** — plus **Buffr RegLens**
 (first-party Observation Deck policy sludge extension). None of the supervisors operates
 digital sandbox infrastructure today (synthetic data, mock ASPSP / OB stack, Observation
 Deck, governed workspaces). Each has process: BoN FinTech Innovations / PSDs; NAMFISA
-seven-stage NBFI guidance note; CRAN planned ICT sandbox under ISBP 2026–2030
+seven-stage NBFI guidance note; CRAN ICT sandbox reported under ISBP 2026–2030 (unsourced here; the
+CRAN ISBP 2023–2026 never mentions a sandbox)
 (Communications Act 8 of 2009 has no “sandbox” section).
 
 - Default application supervisors: BoN + NAMFISA (`application_regulators`).
@@ -27,40 +30,47 @@ seven-stage NBFI guidance note; CRAN planned ICT sandbox under ISBP 2026–2030
 - **Unbundle / decouple (standing):** Distinct risk, lifecycle, or table ownership →
   separate Nest services, one writer per table family, HTTP (`UPSTREAM_*`) for
   cross-service reads, additive SQL migrations, gateway prefix per service. Executed:
-  hackathon → 4 services; open banking → `open-banking-service` + `ais-service` +
+  open banking → `open-banking-service` + `ais-service` +
   `pis-service` + `cof-service` + `cop-service`; NPS FMI → `namclear-service` +
   `niss-service` + `ips-service` + `sadc-rtgs-service`; masterclass B1–B12 →
   `ledger-service`, `card-service`, `emoney-service`, `channel-service`, `economics-service`,
   `nps-roadmap-service`, `risk-service`, `dispute-service`, `policy-service`; bank read-path
   unbundle (`bank-simulator-service` sole writer; synthetic catalog via `GET /stats`; NAMQR
   debit via HTTP); DigiNam PKI simulation → `pki-service` + `certificate-service` +
-  `esignature-service` (three, deliberately not consolidated); TPP regulatory-status
+  `esignature-service` (three, deliberately not consolidated); DPI identity +
+  data-exchange → `digital-id-service` + `consent-manager-service`; DigiNam consumers
+  (PIS/OB evidence, consent share→digital-id check, workspace/TPP optional
+  `DIGITAL_ID_REQUIRED`); TPP regulatory-status
   simulation → `regulatory-status-service`; `atm-service`; `infrastructure-service` (USF).
-  Canon: `docs/service-boundaries.md`; prefixes: `docs/naming-conventions.md`
-  §1.4; FMI: `docs/nps-fmi.md` + `docs/regulatory-nps.md`. CI: `npm run guard:naming`.
+  Console DPI journey: `/dpi-journey`. Canon: `docs/service-boundaries.md`; prefixes: `docs/naming-conventions.md`
+  §1.4; FMI: `docs/design-system.md` §4b. CI: `npm run guard:naming`.
 - Brand: `brand/logo-buffr-sandbox.png` (canonical) + `brand/tokens.css`; JPEG archived.
 - Stack: NestJS + TypeScript microservices (including **Buffr RegLens**); Next.js frontends.
-- Domain hosts: buffrsandbox.com / app / api / ais / data / docs.
+- Domain hosts: sandbox.buffr.ai / app / api / ais / data / docs / assets under `.sandbox.buffr.ai` (no `sim` label; one host per simulated institution). `buffrsandbox.com` is a redirect only. Canonical list: `buffr-ai/BUFFR_ID_AND_DOMAINS.md`.
+- Participants are **innovators** (`INNOVATOR` org type, `INNOVATOR_USER` role, migration 0087). No separate fintech persona. Hackathons belong to Buffr HQ, never here.
 - AIS env: `BUFFR_AIS_URL` only.
 - Do not modify sibling `nampost_platform`.
 - No emojis; parameterized SQL; `org_id` on every operational query.
 - Marketing IA/copy: `docs/marketing.md` (approve before large UI redesign).
 - Product UI primitives: `apps/web/components/ui.tsx` + `brand/tokens.css`.
 - Extended sludge / MoU tables: `regulator_mou` (`0048`) — real table, not narrative;
-  see `docs/regulator-model.md`.
-- CRAN sitemap-to-capability mapping (docs only, no live cran.na integration):
-  `docs/cran-service-map.md`.
-- Product pillars / gaps: `docs/prd.md`.
+  see `docs/design-system.md` §4a (MoU / CRAN capability map absorbed there; former
+  `docs/regulator-model.md` and `docs/cran-service-map.md` paths retired).
+- National framework (regulator-facing, includes the payment-system mental model and this platform's case study): `../reglens/reglens/docs/national-sandbox-framework.md`; keep it consistent with `docs/prd.md`.
+- Product pillars / gaps: `docs/prd.md` (includes DigiNam / DPI section).
 - Service ownership / splits: `docs/service-boundaries.md`.
 - Institution BIAN landscapes (fidelity vs real bank): `docs/institutions/` (NamPost
   in-repo canon; standards: `docs/institutions/STANDARDS_CROSSWALK.md`).
 - CoP ≠ CoF: `cop-service` `/cop` vs `cof-service` `/cof`.
 - NPS rails: Namclear ACH (`/namclear`), IPS instant (`/ips`), NISS RTGS (`/niss`),
   SADC/TCIB (`/sadc-rtgs`). PSD-8 = administrative penalties (not STP).
-- FMI + regulatory canon: `docs/nps-fmi.md`, `docs/regulatory-nps.md`. Full PSD index
+- FMI + regulatory canon: `docs/design-system.md` §4b. Full PSD index
   from Intelligence; platform doctrine from workspace
   `DIGITAL_BANKING_MASTERCLASS_FULL_GUIDE.md` (do not invent PSD numbers; do not rewrite
-  Intelligence). Masterclass backlog B1–B12 lives in `docs/nps-fmi.md`.
+  Intelligence). Masterclass backlog B1–B12 lives in `docs/design-system.md` §4b.
+- NAMFISA process (0077), financial intelligence (`financial-intelligence-service`, `fi_*`,
+  0078), microlending conduct rules (0079) and the RegLens corpus plus MoU commitments (0080):
+  see the SupTech and RegTech section of `docs/prd.md`. Nothing files with the FIC.
 - Innovation sandboxes (NAMQR, DLT, ML, tokenisation, GFIN): `docs/innovation-sandbox-extensions.md`.
   Never use phase-number roadmap labels or teaser-flag language in product/marketing copy — name the domain.
 
@@ -75,4 +85,14 @@ Standing rules from `docs/security-setup.md` (see `Security_Setup.pdf`):
 - Wire IOC hook: `git config core.hooksPath .githooks`.
 - 7-day cool-down before adopting newly published packages.
 - Run `npm run guard:security` (included in `ci:static`) before merge/deploy.
-- Next.js: `15.5.24` (RSC patch floor met).
+- Next.js: `15.5.27` (RSC patch floor met). NestJS: `11.2.7` on all services (Express 5; gateway wildcard is `:prefix/*splat`). Nest 12 is ESM-only; services build as CommonJS, so 12 needs a module migration first.
+- Dev/test database: Neon project `buffrsandbox` (`small-heart-10162630`, eu-central-1, PG 17). Synthetic data only (Security Standard EN-6). Connection string lives in the gitignored `.env.local` as `DATABASE_URL` (use `sslmode=verify-full`); never commit it. Docker Postgres stays the default when `DATABASE_URL` is unset.
+
+## Phase 1 standing rules (2026-10-14)
+
+- Header trust is off by default (`SANDBOX_ALLOW_HEADER_TRUST` must be exactly `true`). Production boot is refused by `enforceBootGuard` (`packages/auth/src/boot-guard.ts`); every service calls it before `NestFactory.create`. CORS comes from `corsOptions()`, never a bare `enableCors()`.
+- Audit events are written only by services holding `SANDBOX_SERVICE_TOKEN`; users read the trail with a tenant session.
+- Gaps, owners and checks live in `docs/gaps/gap-register.md`, `docs/owners.md`, `docs/requirement-check-map.md`. A gap closes only with a dated passing check in its Evidence cell. New findings get the next `G-0xx`.
+- Schema findings: the `conformance_*` views (migration 0088) are ratcheted by `packages/db/conformance-baseline.json`; accepted exceptions are `type_definition` rows (domain `conformance_exception`), classified in `docs/schema-conformance-exceptions.md`.
+- Gates in `ci:static`: `guard:openapi-coverage` (regenerate with `node scripts/route-inventory.mjs`), `duplication` (jscpd, 1%), `deadcode` (knip baseline; `node scripts/deadcode-check.mjs --update` only after removing code).
+- Dependency cool-down applies to tooling too: knip is pinned at 6.40.0 because 6.41.0 was inside the 7-day window on 2026-10-14.

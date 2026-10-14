@@ -33,7 +33,6 @@ process.
 | — (Buffr greenfield) | Yes | `0032`–`0044` masterclass + lifecycle schema (quotes, ledger/recon, risk, dispute, evidence, policy, namqr trust, card, emoney, channel, nps roadmap, economics, exit reject) |
 | — (Buffr unbundle) | Yes | `0045_namqr_and_bank_status_logs.sql`, `0046_decouple_0007_cross_service_fks.sql` (0007 ownership comments + status_logs; drop cross-service FKs) |
 | V001 bank/accounts/tx subset | Yes (synthetic) | `0007_synthetic_core.sql` (three historical owners — see `0045`/`0046`) |
-| V038 hackathon | Yes | `0008_hackathon.sql` |
 | V018 directives + V047 committee | Yes (CHECK → type_definition) | `0009_regulator_directives_committee.sql` |
 | V027–V030 courier/bill | No | — |
 | V015/V016/V022 | No (pack later) | — |

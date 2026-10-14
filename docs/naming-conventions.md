@@ -10,14 +10,13 @@
 
 ## Platform canon (self-contained)
 
-Buffr Sandbox = shared digital sandbox for banks/fintechs and **BoN, NAMFISA, CRAN**
+Buffr Sandbox = shared digital sandbox for banks/innovators and **BoN, NAMFISA, CRAN**
 (process without platform today; Buffr ships the technical layer **now**) **plus Buffr
 RegLens** (`buffr-reglens-service`). Default dual on applications = BoN + NAMFISA; CRAN =
 first-class `regulators` seed (`0021`) + REGULATOR orgs (`0022`) with rail-/MoU-sludge
 assignment. Exit never auto-licences. Do **not** invent per-supervisor service names;
 multi-supervisor is `application_regulators` rows + `REGULATOR` orgs. Buffr RegLens
-tables use `buffr_reglens_*` prefix. Distinct OB / hackathon domains stay as separate
-`-service` processes (never re-bundle AIS+PIS+CoF or events+judging into one app).
+`-service` processes (never re-bundle AIS+PIS+CoF into one app).
 
 ---
 
@@ -87,7 +86,7 @@ SQL when splitting; gateway prefix per service — full standing rule in
 | Context | Owning service | DB table prefix |
 |---|---|---|
 | Platform / identity | `identity-service` | none (`organizations`, `users`, `type_definition`) |
-| Institutions & rails | `host-bank-service` | none (`institutions`, `rail_products`) — Phase 2 |
+| Institutions & rails | `institution-service` | none (`institutions`, `rail_products`) — Phase 2 |
 | Regulators | `regulator-workflow-service` | `regulator_`, `fmi_` (PSD artefacts) |
 | Sandbox lifecycle | `sandbox-lifecycle-service` | `sandbox_`, `evidence_*` |
 | Open banking (consent) | `open-banking-service` | `oauth_`, `open_banking_` |
@@ -103,6 +102,7 @@ SQL when splitting; gateway prefix per service — full standing rule in
 | E-money / trust (PSD-3 sandbox) | `emoney-service` | `emoney_` |
 | Product ledger | `ledger-service` | `ledger_`, `reconciliation_` |
 | Risk cases | `risk-service` | `risk_` |
+| Financial intelligence (AML/CFT reporting, sanctions screening) | `financial-intelligence-service` | `fi_` |
 | Disputes | `dispute-service` | `dispute_` |
 | Policy-as-code | `policy-service` | `policy_` |
 | Channel playbooks (USSD / agent / mobile / web) | `channel-service` | `channel_` |
@@ -111,10 +111,6 @@ SQL when splitting; gateway prefix per service — full standing rule in
 | Bank simulator | `bank-simulator-service` | none (`bank_accounts`, `transactions` + status_logs) — sole writer; `GET /stats`, `GET /transactions` for HTTP consumers |
 | Synthetic data | `synthetic-data-service` | none (`synthetic_customers`, `merchants`) — generator only; `/catalog` aggregates bank counts via `UPSTREAM_BANK` HTTP (never shared-DB reads of bank tables) |
 | Marketplace / workspace | `marketplace-service`, `workspace-service` | `marketplace_`, `workspace_` |
-| Hackathon — events | `hackathon-event-service` | `hackathon_events`, `hackathon_event_status_log`, `hackathon_event_announcements`, `hackathon_event_surveys*` |
-| Hackathon — teams | `hackathon-team-service` | `hackathon_teams`, `hackathon_team_members`, `hackathon_team_join_requests`, `hackathon_mentors` |
-| Hackathon — submissions | `hackathon-submission-service` | `hackathon_submissions`, `hackathon_submission_comments` |
-| Hackathon — judging | `hackathon-judging-service` | `hackathon_judges`, `hackathon_judging_criteria`, `hackathon_scorecards`, `hackathon_submission_outcomes` |
 | Audit | `audit-service` | `audit_` |
 | Notifications | `notification-service` | `notification_` |
 | Innovation sandboxes | `namibia-qr-service`, `distributed-ledger-sandbox-service`, `ml-sandbox-service`, `tokenisation-sandbox-service` | `namqr_` (payloads, trust_*, transactions), `dlt_`, `ml_`, `tokenisation_*` — see `docs/innovation-sandbox-extensions.md` |
@@ -122,13 +118,40 @@ SQL when splitting; gateway prefix per service — full standing rule in
 | TPP regulatory-status simulation | `regulatory-status-service` | `regulatory_status_` |
 | Digital trust — CSP accreditation | `pki-service` | `csp_` |
 | Digital trust — certificates | `certificate-service` | `digital_certificate_` (exception: table itself is `digital_certificates`, plural, like `audit_events`) |
+| Key management | `key-management-service` (`/keys`) | `managed_key` (tables `managed_key`, `managed_key_status_log`, `managed_key_use_log`) |
 | Digital trust — e-signatures | `esignature-service` | `electronic_signature_` |
 | ATM network sandbox | `atm-service` | `atm_` |
 | USF infrastructure tracking | `infrastructure-service` | `usf_` |
+| Digital identity — e-KYC verification | `digital-id-service` | `id_verification_` |
+| Consent / data-exchange | `consent-manager-service` | `consent_` |
 
-\* `hackathon_event_surveys`/`hackathon_event_survey_status_log`/`hackathon_survey_responses`.
-See `docs/hackathon-service-design.md` for the full 4-service split (why it was split,
 what each service owns, and the cross-service calls the split introduced).
+
+### 1.5 Console route naming (added 2026-09-08, closing the ten-orphaned-service gap)
+
+Every console nav route (`apps/web/app/(console)/<route>/page.tsx`) uses the **same
+kebab-case segment as the service's gateway prefix** in `apps/gateway/src/main.ts`'s
+`PREFIX_MAP` — a route never renames or abbreviates its backing prefix. Ten routes
+added in this pass, all following this rule exactly: `/risk` → `risk-service`
+(prefix `risk`), `/dispute` → `dispute-service` (prefix `dispute`), `/ledger` →
+`ledger-service` (prefix `ledger`), `/policy` → `policy-service` (prefix `policy`),
+`/atm` → `atm-service` (prefix `atm`), `/infrastructure` → `infrastructure-service`
+(prefix `infrastructure`), `/digital-id` → `digital-id-service` (prefix `digital-id`),
+`/consents` → `consent-manager-service` (prefix `consents`), `/regulatory-status` →
+`regulatory-status-service` (prefix `regulatory-status`). One exception, stated
+explicitly rather than left implicit: `/digital-trust` has **no matching gateway
+prefix** — it is a console-only aggregation route that tab-switches across three
+services' real prefixes (`/pki`, `/certificates`, `/esignatures`) in one page, because
+those three are usually viewed as one logical flow (accredit → issue certificate →
+sign) even though they stay three separate backend services (`docs/service-boundaries.md`).
+This is the only route in the console that does not map 1:1 to a single gateway
+prefix — do not repeat this pattern without the same stated reasoning (a genuinely
+one-workflow, multi-service cluster), and never as a shortcut to avoid adding a real
+prefix for a single new service.
+
+Full route list with schema/owning-service annotations: `docs/design-system.md`
+Section 3.5 (the sitemap-of-record; this file states the *naming rule*, that file
+states the *current route inventory* — don't let the two diverge silently).
 
 **Prefix / ownership exceptions (intentional):**
 
@@ -147,8 +170,6 @@ beneficiaries via `synthetic-data-service` `GET /merchants`, `synthetic-data-ser
 `/catalog` calling `bank-simulator-service` `GET /stats`, `namibia-qr-service`
 orchestration calling `UPSTREAM_BANK` for debit legs, `marketplace-service`'s
 `POST /listings/:id/test-in-sandbox` calling `workspace-service` over
-`UPSTREAM_WORKSPACES`, and `hackathon-judging-service` calling `hackathon-team-service`
-(conflict-of-interest check) and `hackathon-submission-service` (org_id/team_id lookup)
 rather than any of them querying another service's tables directly.
 
 ---
@@ -163,7 +184,6 @@ this section only calls out the parts worth restating:
   migration — see `0004`–`0011` for the pattern.
 - Every stateful table that has a `status` column gets a `_status_log` companion,
   created in the same migration (`oauth_client_status_log`,
-  `open_banking_consent_status_log`, `hackathon_event_status_log`, …). The log is
   immutable (insert-only); `status` on the parent row is a cache, updated by the app
   after the log write.
 - `org_id VARCHAR(36) NOT NULL` on every operational table, indexed first. No table is
@@ -213,7 +233,7 @@ reason for TS-side code to use a different casing than the wire format it produc
 |---|---|
 | Datastore connection | `DATABASE_URL` |
 | Inter-service upstream | `UPSTREAM_<SERVICE_SHORT_NAME>` | `UPSTREAM_BANK`, `UPSTREAM_IDENTITY` |
-| Public host (docs only, not yet wired to env) | `*.buffrsandbox.com` per `docs/sitemap.md` |
+| Public host (docs only, not yet wired to env) | `*.buffrsandbox.com` per `docs/design-system.md` Section 3.5 |
 
 ---
 
@@ -225,7 +245,7 @@ reason for TS-side code to use a different casing than the wire format it produc
 | Styles | `apps/web/app/globals.css` imports `brand/tokens.css`; semantic classes (`callout-*`, `step-*`, `code-block`, `modal-*`) |
 | Copy | Persona strings in `apps/web/lib/copy.ts`; platform IDs in `apps/web/lib/platform.ts` |
 | API wire | `apps/web/lib/api.tsx` → gateway `NEXT_PUBLIC_API_URL`; unbundled paths match gateway prefixes (`/bank/*`, `/namqr/*`, `/synthetic/catalog`) |
-| Routes | Canon in `docs/sitemap.md`; marketing lives in `apps/marketing`, not `apps/web` |
+| Routes | Canon in `docs/design-system.md` Section 3.5 (formerly `docs/sitemap.md`); marketing lives in `apps/marketing`, not `apps/web` |
 
 ---
 

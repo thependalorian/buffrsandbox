@@ -1,9 +1,10 @@
 # Service boundaries — decoupling record (2026-08-27)
 
+
 ## Platform canon (self-contained)
 
 Buffr Sandbox services implement **shared digital sandbox infrastructure** for banks,
-fintechs, and **BoN / NAMFISA / CRAN**, plus **Buffr RegLens** (first-party Observation
+innovators, and **BoN / NAMFISA / CRAN**, plus **Buffr RegLens** (first-party Observation
 Deck policy sludge extension). Supervisors have process only today (no digital stacks of
 their own); Buffr ships **now** without waiting on BoN/NAMFISA digital programmes or
 CRAN’s planned ICT sandbox (ISBP 2026–2030). Multi-supervisor review =
@@ -16,7 +17,7 @@ microservice fork.
 
 **Do not grow a modular monolith inside `apps/*-service`.** When a domain has distinct
 risk, lifecycle, regulatory meaning, or table ownership, split it — same bar that already
-produced the hackathon 4-way split and the open-banking AIS / PIS / CoF split.
+produced the open-banking AIS / PIS / CoF split.
 
 | Rule | Do | Do not |
 |---|---|---|
@@ -30,7 +31,6 @@ produced the hackathon 4-way split and the open-banking AIS / PIS / CoF split.
 
 | Domain | Before | After |
 |---|---|---|
-| Hackathons | `hackathon-service` | `hackathon-event-service`, `hackathon-team-service`, `hackathon-submission-service`, `hackathon-judging-service` |
 | Open banking | `open-banking-service` (consent + AIS + CoF + POL) | `open-banking-service` (consent/oauth + introspect), `ais-service`, `pis-service`, `cof-service`, `cop-service` |
 | Bank data write path | synthetic + bank both wrote accounts/txns | `bank-simulator-service` sole writer; synthetic seeds over HTTP |
 
@@ -38,7 +38,6 @@ Bounded-context table (service ↔ prefix): `docs/naming-conventions.md` §1.4. 
 adds *why* each boundary exists, the dependency graph, and split history.
 
 This doc also records an earlier "decouple & unbundle" pass: an external proposal
-(renaming several services, splitting `hackathon-service`, database-per-service) was
 reviewed, most of it was initially recommended against on engineering grounds, and the
 user then explicitly overrode that recommendation and directed execution. **Everything
 below is now executed**, not a proposal.
@@ -49,12 +48,12 @@ below is now executed**, not a proposal.
 |---|---|---|
 | identity-service | `organizations`, `organization_members`, `users` | — |
 | audit-service | `audit_events` | — |
-| host-bank-service | `institutions`, `rail_products` | — |
-| regulator-workflow-service | `regulators`, `committee_meetings`, `regulator_directives`, `fmi_*` (PSD-6/8/9/13 artefacts) | — (Namibia pack seeds BoN, NAMFISA, CRAN; assignment on applications is lifecycle) |
-| sandbox-lifecycle-service | `sandbox_applications`, `application_regulators`, `application_rail_products`, `testing_agreements`, `sandbox_activity_logs`, `exit_pack_artifacts`, `sandbox_exit_certificates`, `eligibility_rubric_configs`, `evidence_*` | — (HITL evidence packs; never auto-licence) |
-| open-banking-service | `oauth_clients`, `open_banking_consents`, `oauth_authorization_codes`, `oauth_pushed_authorization_requests`, `oauth_access_tokens` | — (exposes `GET /introspect` for siblings) |
+| institution-service | `institutions`, `rail_products` | — |
+| regulator-workflow-service | `regulators`, `committee_meetings`, `regulator_directives`, `fmi_*` (PSD-6/8/9/13 artefacts), `regulator_mou`, `regulator_mou_commitments` (+ status logs) | — (Namibia pack seeds BoN, NAMFISA, CRAN; assignment on applications is lifecycle) |
+| sandbox-lifecycle-service | `sandbox_applications`, `application_regulators`, `application_rail_products`, `testing_agreements`, `sandbox_activity_logs`, `exit_pack_artifacts`, `sandbox_exit_certificates`, `eligibility_rubric_configs`, `evidence_*`, `sandbox_process_parameters`, `sandbox_application_items`, `sandbox_progress_reports` (+ status logs), `application_regulator_review_log` | — (HITL evidence packs; never auto-licence) |
+| open-banking-service | `oauth_clients`, `open_banking_consents`, `oauth_authorization_codes`, `oauth_pushed_authorization_requests`, `oauth_access_tokens` | `regulatory-status-service`; optional DigiNam evidence via `esignature-service` / `certificate-service` `*/evidence-check`; optional `digital-id-service` `/verifications/:id/check` on TPP register |
 | ais-service | none (AIS proxy only) | `open-banking-service` (`UPSTREAM_OB` introspect), `bank-simulator-service` (`UPSTREAM_BANK`) |
-| pis-service | `ob_payment_order_list`, `ob_payment_order_status_log`, `ob_payment_quotes` (+ status_log) | `open-banking-service`, `bank-simulator-service`, `synthetic-data-service`, `namclear-service` (EnCR/EnDo), `ips-service` (INSTANT), `card-service` (CARD), `channel-service` (soft session), `policy-service` (soft eval), `economics-service` (soft fee-check) |
+| pis-service | `ob_payment_order_list`, `ob_payment_order_status_log`, `ob_payment_quotes` (+ status_log) | `open-banking-service`, `bank-simulator-service`, `synthetic-data-service`, `namclear-service` (EnCR/EnDo), `ips-service` (INSTANT), `card-service` (CARD), `channel-service` (soft session), `policy-service` (soft eval), `economics-service` (soft fee-check), DigiNam `esignature-service` / `certificate-service` `*/evidence-check` when `DIGINAM_EVIDENCE_REQUIRED=1` |
 | cof-service | `cof_audit_logs` | `open-banking-service`, `bank-simulator-service` |
 | cop-service | `cop_audit_logs` | `open-banking-service`, `bank-simulator-service` (`POST /:institution/payee-check`) |
 | namclear-service | `namclear_*` | `niss-service` (`UPSTREAM_NISS`) |
@@ -62,7 +61,8 @@ below is now executed**, not a proposal.
 | ips-service | `ips_*` | `niss-service`, optional `cop-service` |
 | sadc-rtgs-service | `sadc_rtgs_*` | — |
 | ledger-service | `ledger_*`, `reconciliation_*` | — (product DE ledger; ≠ `niss_*`) |
-| risk-service | `risk_alerts`, `risk_cases` (+ status_log) | — |
+| risk-service | `risk_alerts`, `risk_cases` (+ status_log) | `financial-intelligence-service` (report drafts from escalated AML cases) |
+| financial-intelligence-service | `fi_sanctions_list_entries`, `fi_sanctions_screenings`, `fi_str_reports` (+ status logs) | `risk-service` (reads AML cases over HTTP) |
 | dispute-service | `dispute_*` | — |
 | policy-service | `policy_definitions`, `policy_evaluations` | — |
 | card-service | `card_authorizations` (+ status_log) | `risk-service`, `policy-service` (soft) |
@@ -73,24 +73,22 @@ below is now executed**, not a proposal.
 | bank-simulator-service | `bank_accounts` (+`product_category`), `transactions` (sole owner — see finding below) + status_logs | — |
 | synthetic-data-service | `synthetic_customers`, `merchants` | `bank-simulator-service` (`UPSTREAM_BANK` — seeds accounts/transactions; catalog stats via `GET /stats`) |
 | marketplace-service | `marketplace_listings`, `vendor_scorecards`, `corporate_challenges` | `workspace-service` (`UPSTREAM_WORKSPACES`, `test-in-sandbox`) |
-| workspace-service | `workspaces` | — |
-| hackathon-event-service | `hackathon_events`, `hackathon_event_announcements`, `hackathon_event_surveys`, `hackathon_survey_responses` | — (base data; everything else validates against it) |
-| hackathon-team-service | `hackathon_teams`, `hackathon_team_members`, `hackathon_team_join_requests`, `hackathon_mentors` | `hackathon-event-service` (org_id/event lookup), `identity-service` (mentor-assigner membership check) |
-| hackathon-submission-service | `hackathon_submissions`, `hackathon_submission_comments` | `hackathon-event-service` (org_id/event lookup) |
-| hackathon-judging-service | `hackathon_judges`, `hackathon_judging_criteria`, `hackathon_scorecards`, `hackathon_submission_outcomes` | `hackathon-event-service` (criteria/judge org_id+membership), `hackathon-team-service` (conflict-of-interest check), `hackathon-submission-service` (org_id/team_id/title lookup, status update) |
+| workspace-service | `workspaces` | optional `digital-id-service` `/verifications/:id/check` when `DIGITAL_ID_REQUIRED=1` |
 | notification-service | `notifications` | — |
 | observation-deck-service | none (pure aggregator) | `sandbox-lifecycle-service`, `regulator-workflow-service`, bank/OB telemetry, FMI health (`UPSTREAM_NAMCLEAR` / `NISS` / `IPS` / `SADC_RTGS` / `CARD` / `EMONEY` / `CHANNEL` / `NPS_ROADMAP`) |
 | namibia-qr-service | `namqr_payloads`, `namqr_trust_*`, `namqr_transactions` (+ status_log) | `bank-simulator-service` (`UPSTREAM_BANK` debit after trust-check PASSED — NAMQR orchestration) |
 | distributed-ledger-sandbox-service | `dlt_sandbox_sessions`, `dlt_blocks` (+ session status_log) | — |
 | ml-sandbox-service | `ml_sandbox_sessions`, `ml_notebook_runs`, scorecards (+ session status_log) | — |
 | tokenisation-sandbox-service | `tokenisation_assets`, `tokenisation_mint_requests` (+ mint status_log) | — |
-| buffr-reglens-service | `buffr_reglens_runs`, `buffr_reglens_findings`, `buffr_reglens_run_status_log` | — (Nest/TS scaffold; full agent/corpus port from `../reglens` follow-on) |
+| buffr-reglens-service | `buffr_reglens_runs`, `buffr_reglens_findings`, `buffr_reglens_run_status_log`, `buffr_reglens_finding_status_log`, `buffr_reglens_instruments`, `buffr_reglens_provisions` | — (agent port from `../reglens` still pending. The corpus holds only documents read in full, each with its file sha256.) |
 | gateway | none | proxies all of the above |
 | regulator-workflow-service | `gfin_share_records` (+`partner_regulator_code`/`mou_reference`), regulators/directives/FMI, `regulator_mou` (+status_log, 0048) | cross-border / GFIN evidence export (`GET/POST /regulators/gfin/shares`); exposes `GET /mous`, `GET /mous/:id` for sludge-routing lookups |
 | regulatory-status-service | `regulatory_status_fixtures` (+status_log), `regulatory_status_checks` | `regulator-workflow-service` (soft, `GET /mous/:id` to hydrate a fixture's regulator pair) |
 | pki-service | `csp_accreditations` (+status_log) | `audit-service` (soft, accreditation status changes) |
-| certificate-service | `digital_certificates` (+status_log), `certificate_status_checks` | `pki-service` (validates accreditation before issuance) |
-| esignature-service | `electronic_signatures` (+status_log), `electronic_signature_verifications` | `certificate-service` (requires an `ISSUED` certificate for ADVANCED/RECOGNISED signatures) |
+| certificate-service | `digital_certificates` (+status_log), `certificate_status_checks` | `pki-service` (**required** ACCREDITED `csp_accreditation_id` before issuance); exposes `GET /certificates/:serial/evidence-check` for relying parties |
+| esignature-service | `electronic_signatures` (+status_log), `electronic_signature_verifications` | `certificate-service` (requires an `ISSUED` certificate for ADVANCED/RECOGNISED signatures); exposes `GET /signatures/:id/evidence-check` for relying parties |
+| digital-id-service | `id_verification_requests` (+status_log), `id_verification_checks` | `audit-service` (soft); exposes `GET /verifications/:id/check` for relying parties |
+| consent-manager-service | `consent_requests` (+status_log), `consent_data_shares` | `audit-service` (soft); `digital-id-service` when sharing `ID_VERIFICATION_RESULT`; optional DigiNam `esignature-service` `/evidence-check` on high-assurance grant |
 | atm-service | `atm_terminals` (+status_log), `atm_transactions` (+status_log) | `bank-simulator-service` (soft, cash withdrawal/deposit debit-credit leg) |
 | infrastructure-service | `usf_towers` (+status_log), `usf_subsidy_disbursements` (+status_log), `usf_coverage_gaps` | — |
 
@@ -98,7 +96,7 @@ below is now executed**, not a proposal.
 
 | Old name | New name | Original engineering assessment |
 |---|---|---|
-| `institution-service` | `host-bank-service` | **Recommended against**: `institutions` covers more than sandbox-host banks (rail products, the full Namibia institution pack) — the narrower name arguably misdescribes the table it owns (a future non-bank institution, e.g. a fintech-only regulator pack entry, would sit oddly under "host-bank"). |
+| `institution-service` | `host-bank-service` | **Recommended against — vindicated, and reverted, 2026-09-16**: `institutions` covers more than sandbox-host banks (rail products, the full Namibia institution pack) — the narrower name arguably misdescribes the table it owns (a future non-bank institution, e.g. a fintech-only regulator pack entry, would sit oddly under "host-bank"). This is exactly what happened: `organization_type`/`user_role` were renamed `HOST_BANK`→`HOST`/`BANK_OPS`→`HOST_OPS` (`0076_host_institution_type.sql`) and `institutions` gained a real `institution_type` domain (BANK/POSTAL_BANK/MNO/PSP/MFI/EMI). The service directory itself was renamed back to `institution-service` the same day — `docker-compose.yml`'s service block/Dockerfile path, `scripts/docker/sync-service-dockerfiles.sh`'s `SERVICES` entry, and every doc cross-reference were updated together. This row's "New name" column is now stale by design — it records what happened historically, not current state (see the entity-ownership table above for current state). |
 | `regulator-service` | `regulator-workflow-service` | **Recommended against**: application review/track assignment is `sandbox-lifecycle-service`'s job (`application_regulators`), not this service's (`regulators`/`committee_meetings`/`regulator_directives`) — the new name risks implying this service does workflow it doesn't. |
 | `observation-service` | `observation-deck-service` | **Neutral-to-positive**: "Observation Deck" is the exact term already used product-wide (personas, PRD pillar) — this rename actually *tightens* consistency with existing vocabulary rather than breaking it. |
 | `namqr-service` | `namibia-qr-service` | **Recommended against**: NAMQR is a defined term in the Namibian payments industry (the national interoperable QR standard) per `docs/naming-conventions.md` §1.2's "use domain terms exactly" rule — spelling it out doesn't add clarity to anyone in-domain. |
@@ -123,36 +121,6 @@ ban-website, climate-economy-assistant, etc.) — these files were never tracked
 Plain filesystem `mv` was used instead; no git commands were run against the umbrella
 repo. The user intends to `git init` a dedicated repo for `buffrsandbox/` separately.
 
-## Executed: hackathon-service split into 4 services
-
-The original recommendation was **against** this split: splitting would trade a
-working, curl-verified, single-transaction conflict-of-interest guard (one SQL join
-across `hackathon_teams`/`hackathon_judges`/`hackathon_scorecards`) for a distributed
-check needing cross-service calls, plus 4 new Dockerfiles/DB pool connections/gateway
-routes for a domain with no independent-scaling or independent-ownership need at the
-time. The user overrode this and directed execution. What was actually built, so the
-real cost is visible rather than hand-waved:
-
-| Service | Port | Owns | What moved off the single-process SQL join |
-|---|---|---|---|
-| `hackathon-event-service` | 3011 | events, announcements, surveys | `GET /events/:id` no longer aggregates criteria/judges/team-count (those tables belong to other services now) — a client wanting that view calls each service directly instead of getting it in one response. |
-| `hackathon-team-service` | 3018 | teams, membership, join-requests, mentors | Team creation now calls `hackathon-event-service` over HTTP to get the event's `org_id` (was a local SQL `SELECT`). Exposes `GET /teams/:teamId/members/:userId` specifically so judging-service can do its conflict-of-interest check. |
-| `hackathon-submission-service` | 3019 | submissions, comments | Same org_id-over-HTTP pattern. Exposes `GET /submissions/:id` and `POST /submissions/:id/status` for judging-service to read team_id/org_id and write back the `SCORED` status after an outcome. |
-| `hackathon-judging-service` | 3020 | judges, criteria, scorecards, outcomes | The conflict-of-interest check is now `GET hackathon-team-service/teams/:teamId/members/:userId` instead of a local join. The leaderboard is now a `Promise.all` fan-out to submission-service and team-service, merged in application code with a local `hackathon_scorecards` aggregate per submission — genuinely slower and more code than the original one-query leaderboard, which is the real price of the split, stated plainly rather than hidden. |
-
-Gateway routing changed from one `hackathons` prefix to four:
-`hackathon-events`/`hackathon-teams`/`hackathon-submissions`/`hackathon-judging`, each
-with its own `UPSTREAM_HACKATHON_*` env var. See `docs/hackathon-service-design.md` for
-the full endpoint list per service.
-
-**Not done as part of the split** (same reasoning as before, still holds): real-time
-chat/messaging between the 4 services' domains was not part of this split — that's a
-separate `venue-websocket-service` (port 3046), added later and real today (see
-`docs/hackathon-service-design.md`'s chat/venue sections). Corrected 2026-09-01: this
-line previously said "no websocket/event-bus pattern exists anywhere in this
-codebase," which was true when written but went stale once that service shipped —
-left uncorrected past the point of being misleading, which is exactly the kind of
-staleness this document exists to avoid.
 
 ## Fixed: bank-simulator-service and synthetic-data-service both wrote the same tables
 
@@ -198,7 +166,7 @@ after trust-check PASSED; bank debit via HTTP only. Standards map:
 
 ## Executed: open-banking AIS / PIS / CoF unbundle (2026-08-28)
 
-Same pattern as the hackathon split: one process previously owned consent + AIS +
+one process previously owned consent + AIS +
 CoF + POL writes; Namibia OB v1.0 treats AIS / PIS / Consent as distinct services,
 and PSD-1 / BoN PSP guidance separates payment-initiation risk from account-read.
 
@@ -235,7 +203,7 @@ CRM (UK Contingent Reimbursement Model) remains Documented-gap / comparative onl
 ## Executed: NPS FMI unbundle — Namclear / NISS / IPS / SADC-RTGS (2026-08-28)
 
 Distinct rails = distinct services. IPS is **not** a Namclear stream. Canon:
-`docs/nps-fmi.md`, `docs/regulatory-nps.md` (sandbox-adapted from Intelligence
+`docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules), `docs/design-system.md` Section 4b (NPS FMI Rail Representation Rules) (sandbox-adapted from Intelligence
 `regulatory.md` — PSD-8 = penalties, not STP).
 
 | Service | Port | Gateway | Owns |
@@ -258,6 +226,7 @@ Sandbox FMI implements scheme/switch stand-ins only. Schema `0032`–`0044` (mas
 | `pis-service` (B1) | 3023 | `/pis` | `ob_payment_quotes` |
 | `ledger-service` (B2) | 3030 | `/ledger` | `ledger_*` / `reconciliation_*` |
 | `risk-service` (B5) | 3031 | `/risk` | `risk_*` |
+| `financial-intelligence-service` | 3049 | `/financial-intelligence` | `fi_*` |
 | `dispute-service` (B6) | 3032 | `/dispute` | `dispute_*` |
 | `namibia-qr-service` (B7) | 3014 | `/namqr` | `namqr_trust_*` (+ payloads) |
 | `distributed-ledger-sandbox-service` | 3016 | `/dlt` | `dlt_sandbox_sessions`, `dlt_blocks` |
@@ -281,7 +250,7 @@ Six new services, ports 3040-3045. `regulatory-status-service` closes the previo
 gap of zero regulatory-status checking on TPP registration (`POST /ob/register` in
 `open-banking-service` created OAuth clients with no verification against any regulator
 status). `regulator_mou` (0048) replaces the narrative-only BoN<->CRAN / NAMFISA<->CRAN
-MoU text in `docs/regulator-model.md` with a real table.
+MoU text in `docs/design-system.md` Section 4a (Regulator & Tenancy Model) with a real table.
 
 | Service | Port | Gateway | Owns |
 |---|---|---|---|
@@ -322,11 +291,110 @@ header end-to-end (previously the proxy only forwarded 5 fixed headers).
 blockchain-ATM network; CRAN Universal Service Fund tower/subsidy/coverage-gap tracking)
 — see `docs/innovation-sandbox-extensions.md`.
 
+## Executed: digital-id-service + consent-manager-service — closing the DPI identity and data-exchange gaps (2026-09-07)
+
+The DigiNam PKI cluster (`pki-service`/`certificate-service`/`esignature-service`) only
+covers the **trust/signing** layer of digital public infrastructure (DPI). Standard DPI
+reference stacks (MOSIP, UNDP's 50-in-5 initiative, India Stack, and the ITU/U4SSC
+"Building Digital Public Infrastructure for Cities and Communities" framework — whose
+core principles are interoperability, modularity, open standards, minimalism, and
+governed safeguards rather than one monolithic platform) treat DPI as three layers:
+identity, payments, and data-exchange/consent. This platform already had payments
+covered in depth (Namclear/IPS/NISS/SADC-RTGS + NAMQR + open banking AIS/PIS/CoF/CoP).
+It had no identity-verification layer and no general-purpose consent/data-exchange
+layer — `identity-service` is this platform's own login/tenancy service, not a national
+e-ID simulator, and open-banking's consent is scoped only to account information under
+PSD-3/4. Two new services close both gaps, ports 3047-3048:
+
+| Service | Port | Gateway | Owns |
+|---|---|---|---|
+| `digital-id-service` | 3047 | `/digital-id` | `id_verification_requests`, `id_verification_status_log`, `id_verification_checks` |
+| `consent-manager-service` | 3048 | `/consents` | `consent_requests`, `consent_status_log`, `consent_data_shares` |
+
+SQL: `0069`-`0070`.
+
+`digital-id-service` is a synthetic e-KYC / identity-verification simulator, modeled
+after Namibia's Ministry of Home Affairs and Immigration biometric e-ID rollout
+(targeted 2026 per public reporting — electronic signatures Feb 2026, e-ID smart card
+Jul-Sep 2026). It deterministically resolves a hashed synthetic document number to
+VERIFIED/REJECTED (no real applicant data is ever accepted or stored — document numbers
+are hashed at the application layer before insert), and exposes a relying-party
+`GET /verifications/:id/check` endpoint (e.g. for a NAMFISA-regulated NBFI's e-KYC flow)
+that logs every check to `id_verification_checks` without ever returning the underlying
+document number.
+
+`consent-manager-service` generalizes consent beyond open-banking's AIS-only scope
+(a DigiLocker / Account Aggregator analogue): a subject can be asked for consent to
+share any credential class (`consent_scope` type_definition: IDENTITY_DOCUMENT,
+ID_VERIFICATION_RESULT, TAX_CERTIFICATE, LAND_RECORD, KYC_PROFILE), grant or deny it,
+revoke a live grant, and every actual data share made under a GRANTED, unexpired
+consent is recorded append-only in `consent_data_shares` — the audit trail a real
+Account Aggregator regulator would expect, distinct from open-banking's payments-scoped
+consent because the credential classes and revocation semantics differ from account
+data sharing.
+
+Deliberately two services, not one, and not folded into `pki-service` or
+`open-banking-service`: distinct legal basis (Home Affairs civil-identity function vs.
+ETA 2019 Ch.5 signing), distinct table ownership, and distinct consumers (any service
+needing e-KYC or credential-sharing consent calls these via `UPSTREAM_DIGITAL_ID` /
+`UPSTREAM_CONSENTS` HTTP, never a shared-DB join) — matching this doc's unbundling bar.
+
+Not built in this pass, deferred: a foundational civil-registry/national-ID-issuance
+simulator (source-of-truth registry that `digital-id-service` would verify against,
+versus today's self-contained synthetic resolution) — lower priority since DigiNam
+already covers signing and no Namibian source-of-truth registry API is public yet.
+
+## Executed: DigiNam integrity + first consumers + DPI journey (2026-09-15)
+
+Closing the DigiNam island gaps from the DPI audit:
+
+| Change | Where |
+|---|---|
+| Certificate issue **requires** ACCREDITED `csp_accreditation_id` (HTTP check via `UPSTREAM_PKI`) | `certificate-service` |
+| Lifecycle: unsuspend / expire (+ expire-due sweep on PKI) | `pki-service`, `certificate-service` |
+| Demo seeds under CRAN Root CA | migration `0071_diginam_demo_seeds.sql` |
+| PIS fail-closed DigiNam evidence when `DIGINAM_EVIDENCE_REQUIRED=1` | `pis-service` `POST /payments` → owner `*/evidence-check` HTTP |
+| OB authorize records DigiNam evidence; optional fail-closed | `open-banking-service` → DigiNam `*/evidence-check` (rules not re-implemented in OB) |
+| Consent grant high-assurance DigiNam; share pulls live digital-id `/check` for `ID_VERIFICATION_RESULT` | `consent-manager-service` |
+| DigiNam evidence rules owned by DigiNam services | `GET …/evidence-check` on `esignature-service` + `certificate-service` (unbundle) |
+| Workspace / TPP register optional or required VERIFIED `id_verification_id` (`DIGITAL_ID_REQUIRED=1`) | `workspace-service`, `open-banking-service` |
+| OPERATOR write UI on `/digital-trust`; create/share UX on `/digital-id` `/consents`; stitched `/dpi-journey` | `apps/web` |
+| Ports **3047/3048** (+ DigiNam 3041–3043) in README compose + `scripts/smoke.sh`; `diginam-smoke.sh`, `dpi-journey-smoke.sh` | ops |
+
+Still deferred (intentional): integrating with the real X.509/HSM/live cran.na system;
+civil-registry simulator; folding DigiNam into digital-id or open-banking (unbundle
+stands). **Corrected 2026-09-16:** that real system is not hypothetical — CRAN's
+National Root CA (offline/air-gapped, HSM FIPS 140-2/140-3 Level 3, 4-tier hierarchy:
+Root CA → Accredited CSPs/Issuing CAs → Subscribers → Relying Parties) has completed
+its Policy & Governance, Legislation & Regulation, Root CA & Trust Infrastructure,
+Adoption & Integration, and Go Live phases per CRAN's own 14 Sep 2026 presentations;
+only CSP accreditation onboarding (first accredited CSP: MHAISS) and ongoing
+sustain/audit remain open. The Electronic Signature and Accreditation Regulations
+commenced 15 June 2026, with a 12-month regularisation window for existing providers
+and a stated 90-business-day accreditation-decision target. This sandbox module stays
+a synthetic simulation by design; the correction is only that "no live cran.na" should
+read as "not integrated with," not "doesn't exist yet."
+
+## Executed: NestJS 10.4.22 to 11.2.7 (2026-10-12)
+
+All 44 packages that depend on Nest moved to 11.2.7 (core, common, platform-express) to clear the npm advisories. Nest 11 runs on Express 5, so route wildcards use the new syntax: the gateway catch-all is `@All(":prefix/*splat")`. No other service declares a wildcard route. Nest 12 was not adopted: it is ESM-only and these services compile to CommonJS. Verified: `turbo run build` (46 workspaces), 32 unit and integration tests, and a gateway-to-bank-simulator request through the wildcard route against the Neon dev/test database.
+
 ## Accepted (documentation-only, done)
 
 - **README clarifying NAMQR** — `apps/namibia-qr-service/README.md`.
 - **API-contract-first (`packages/contracts`)** — already exists as a package; not yet
-  populated with OpenAPI specs per service, including the 4 new hackathon services. Would
   make future boundary changes' blast radius visible in one place instead of only
   discoverable by reading `main.ts` files across 19 services — still worth doing, not
   done in this pass.
+
+## Sandbox hardening pass (migrations 0081 to 0083)
+
+- identity-service: API keys expire by default (policy rows `api_key_policy`), may be scoped to one workspace and its datasets (`api_key_dataset`), and rotate with a grace period (`POST /api-keys/:id/rotate`). `GET /api-keys/verify` enforces scope through the `x-workspace-id` and `x-dataset-code` headers.
+- sandbox-lifecycle-service: refusing an application needs a code from `application_rejection_reason` and written reasons. `GET /applications/:id/supervisor-positions` shows each supervisor's own position and flags disagreement without computing a combined verdict.
+- identity-service: break-glass access (`break_glass_grant`, 0084). The platform operator requests access to a tenant with a reason, a member of that tenant with an approving role decides, and a grant expires after eight hours. Org export for any other tenant needs an active grant. The caller comes from a verified Bearer session, and header values count only in header-trust demo mode.
+- key-management-service (port 3050, gateway prefix `keys`, 0085): tenant data keys wrapped by a master held outside the database. Keys with AUDIT custody use `KMS_AUDIT_MASTER_KEY`, and the service refuses to run both custodies on one master. Rotation keeps old versions decrypt-only. Every use is logged.
+- egress-proxy-service (port 3051, 0086): an allow-list proxy for workspace traffic. A workspace sends HTTP and HTTPS through it with its workspace id as the user name. Hosts outside the `workspace_egress_allow` rows are refused, and each decision is written to `egress_decision_log`. workspace-service injects the proxy variables when `EGRESS_PROXY_URL` is set. This holds for traffic which honours the proxy. Blocking raw sockets needs a network-level control on the Docker host, which is an infrastructure decision.
+- workspace-service: `POST /:id/reset` rebuilds a workspace's environment from the image and records the reset in the status log. Usage rows stay.
+- niss-service: `POST /liquidity/simulate` and `GET /liquidity/scenario`, a stateless liquidity and gridlock simulation (queue rules and multilateral offsetting). Pure engine in `src/liquidity.ts`.
+- workspace-service: `POST /:id/usage` and `GET /:id/usage` meter usage against limits held in `workspace_usage_metric` rows. A record which would pass a limit is refused. Warning at the configured percent.
+- Pure rules live in `packages/auth` (`api-key-policy`, `quota-policy`) with unit tests. Every service port is now overridable with `PORT`.
