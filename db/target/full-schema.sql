@@ -4133,6 +4133,7 @@ INSERT INTO type_definition (id, domain, code, label, sort_order, active, metada
  (md5('cx:missing_deleted_at:workspace_usage_event')::uuid, 'conformance_exception', 'missing_deleted_at:workspace_usage_event', 'Write-once usage event, no updated_at', 1, true, '{"owner":"Database owner","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:missing_org_id:schema_migrations')::uuid, 'conformance_exception', 'missing_org_id:schema_migrations', 'Migration ledger of the database itself, not tenant data', 1, true, '{"owner":"Database owner","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:missing_status_log:api_request_traces')::uuid, 'conformance_exception', 'missing_status_log:api_request_traces', 'Event row. status is the HTTP status of one request', 1, true, '{"owner":"Database owner","category":"EVENT_TABLE","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:missing_status_log:consent_requests')::uuid, 'conformance_exception', 'missing_status_log:consent_requests', 'Frozen by M3-1: its log now belongs to consent_records; the table is dropped in M5', 1, true, '{"owner":"Database owner","category":"FROZEN_PENDING_DROP","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:missing_status_log:fmi_penalty_notices')::uuid, 'conformance_exception', 'missing_status_log:fmi_penalty_notices', 'No code changes status after insert. Add a log before any transition is built', 1, true, '{"owner":"Database owner","category":"NO_TRANSITIONS","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:missing_status_log:listing_conformance_results')::uuid, 'conformance_exception', 'missing_status_log:listing_conformance_results', 'Result row, written once', 1, true, '{"owner":"Database owner","category":"EVENT_TABLE","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:missing_status_log:listing_openapi_validations')::uuid, 'conformance_exception', 'missing_status_log:listing_openapi_validations', 'Result row, written once', 1, true, '{"owner":"Database owner","category":"EVENT_TABLE","review_by":"2027-01-14"}'::jsonb),
@@ -4153,6 +4154,7 @@ INSERT INTO type_definition (id, domain, code, label, sort_order, active, metada
  (md5('cx:ref:channel_sessions.quote_id')::uuid, 'conformance_exception', 'ref:channel_sessions.quote_id', 'The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)', 1, true, '{"owner":"Database owner","category":"CROSS_SERVICE_REFERENCE","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:ref:cof_audit_logs.account_id')::uuid, 'conformance_exception', 'ref:cof_audit_logs.account_id', 'The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)', 1, true, '{"owner":"Database owner","category":"CROSS_SERVICE_REFERENCE","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:ref:cof_audit_logs.consent_id')::uuid, 'conformance_exception', 'ref:cof_audit_logs.consent_id', 'The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)', 1, true, '{"owner":"Database owner","category":"CROSS_SERVICE_REFERENCE","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:ref:consent_requests.grantee_org_id')::uuid, 'conformance_exception', 'ref:consent_requests.grantee_org_id', 'References the tenancy root. Treated like org_id, which carries no foreign key in this schema', 1, true, '{"owner":"Database owner","category":"TENANCY_REFERENCE","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:ref:cop_audit_logs.account_id')::uuid, 'conformance_exception', 'ref:cop_audit_logs.account_id', 'The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)', 1, true, '{"owner":"Database owner","category":"CROSS_SERVICE_REFERENCE","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:ref:cop_audit_logs.consent_id')::uuid, 'conformance_exception', 'ref:cop_audit_logs.consent_id', 'The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)', 1, true, '{"owner":"Database owner","category":"CROSS_SERVICE_REFERENCE","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:ref:corporate_challenges.host_org_id')::uuid, 'conformance_exception', 'ref:corporate_challenges.host_org_id', 'References the tenancy root. Treated like org_id, which carries no foreign key in this schema', 1, true, '{"owner":"Database owner","category":"TENANCY_REFERENCE","review_by":"2027-01-14"}'::jsonb),
@@ -6074,7 +6076,7 @@ COMMENT ON COLUMN proof_of_life_checks.status IS 'Current status code; allowed v
 COMMENT ON COLUMN proof_of_life_checks.created_at IS 'When the row was created';
 COMMENT ON COLUMN proof_of_life_checks.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN proof_of_life_checks.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE rail_participants IS 'domain: 33 IPS simulation; class: internal; stateful: no';
+COMMENT ON TABLE rail_participants IS 'domain: 31-34 NPS rail participants; class: internal; stateful: no';
 COMMENT ON COLUMN rail_participants.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN rail_participants.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN rail_participants.rail_code IS 'Code from the type_definition domain for rail';
@@ -6586,7 +6588,7 @@ COMMENT ON COLUMN synthetic_cards.expires_on IS 'Expires on';
 COMMENT ON COLUMN synthetic_cards.created_at IS 'When the row was created';
 COMMENT ON COLUMN synthetic_cards.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN synthetic_cards.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON TABLE synthetic_parties IS 'domain: 14 Synthetic persons and parties; class: restricted; stateful: no';
+COMMENT ON TABLE synthetic_parties IS 'domain: 14 Synthetic persons and parties; class: internal; stateful: no';
 COMMENT ON COLUMN synthetic_parties.id IS 'Primary key, generated by the application';
 COMMENT ON COLUMN synthetic_parties.org_id IS 'Owning tenant organisation';
 COMMENT ON COLUMN synthetic_parties.party_type_code IS 'Code from the type_definition domain for party type';
