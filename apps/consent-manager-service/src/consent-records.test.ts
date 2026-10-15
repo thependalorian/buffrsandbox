@@ -1,5 +1,4 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getPool } from '@buffrsandbox/db';
@@ -66,7 +65,6 @@ describe('data-share consent through consent-manager-service', () => {
     const row = (await pool.query(`SELECT consent_type_code, status, org_id FROM consent_records WHERE id = $1`, [id])).rows[0];
     expect(row).toEqual({ consent_type_code: 'DATA_SHARE', status: 'REQUESTED', org_id: aliceOrg });
     expect(await logOf(id)).toEqual([{ old_status: null, new_status: 'REQUESTED' }]);
-    expect((await pool.query(`SELECT count(*)::int AS n FROM consent_requests WHERE id = $1`, [id])).rows[0].n).toBe(0);
   });
 
   it('grant, share and revoke work and log every transition', async () => {
@@ -101,8 +99,8 @@ describe('data-share consent through consent-manager-service', () => {
     }
   }, 120_000);
 
-  it('the old compatibility view returns the row in the old shape', async () => {
-    const r = await pool.query(`SELECT scope_code, purpose, status, grantee_org_id FROM consent_requests_compat WHERE id = $1`, [id]);
+  it('the consent is one DATA_SHARE row in consent_records', async () => {
+    const r = await pool.query(`SELECT scope_code, purpose, status, grantee_org_id FROM consent_records WHERE id = $1 AND consent_type_code = 'DATA_SHARE'`, [id]);
     expect(r.rows[0]).toEqual({ scope_code: 'TAX_CERTIFICATE', purpose: 'test', status: 'REVOKED', grantee_org_id: bobOrg });
   });
 
@@ -142,33 +140,8 @@ describe('open banking consent through open-banking-service', () => {
     const intro = await stack.call(OB, 'GET', '/introspect', { headers: { authorization: `Bearer ${tok.json.access_token}`, 'x-org-id': aliceOrg } });
     expect(intro.json.active).toBe(true);
     expect(intro.json.consent_id).toBe(id);
-    const compat = await pool.query(`SELECT status, institution_code FROM open_banking_consents_compat WHERE id = $1`, [id]);
-    expect(compat.rows[0]).toEqual({ status: 'AUTHORIZED', institution_code: 'BW' });
-    expect((await pool.query(`SELECT count(*)::int AS n FROM open_banking_consents WHERE id = $1`, [id])).rows[0].n).toBe(0);
+    const row = await pool.query(`SELECT status, institution_code FROM consent_records WHERE id = $1`, [id]);
+    expect(row.rows[0]).toEqual({ status: 'AUTHORIZED', institution_code: 'BW' });
     await pool.query(`UPDATE consent_records SET deleted_at = now() WHERE id = $1`, [id]);
   });
-});
-
-describe('migration 0108 backfill', () => {
-  it('copies rows of both old tables with the same ids and logs, and is idempotent', async () => {
-    const sql = readFileSync(join(ROOT, 'packages/db/src/migrations/0108_consent_records_compatibility.sql'), 'utf8');
-    const start = sql.indexOf('-- backfill');
-    const end = sql.indexOf('-- data shares, tokens and codes');
-    const backfill = sql.slice(start, end).replace(/ALTER TABLE consent_status_log DROP CONSTRAINT[^;]*;\s*ALTER TABLE consent_status_log RENAME COLUMN[^;]*;/, '').replace(/ALTER TABLE consent_status_log ADD CONSTRAINT[^;]*;/, '');
-    const dataShare = randomUUID(); const ob = randomUUID(); const obLog = randomUUID();
-    const c = await pool.connect();
-    try {
-      await c.query('BEGIN');
-      await c.query(`INSERT INTO consent_requests (id, org_id, subject_ref, grantee_org_id, scope_code, purpose, status) VALUES ($1, $2, 's', $3, 'TAX_CERTIFICATE', 'p', 'REQUESTED')`, [dataShare, aliceOrg, bobOrg]);
-      await c.query(`INSERT INTO open_banking_consents (id, org_id, oauth_client_id, institution_code, scopes, status) VALUES ($1, $2, $3, 'X', '["accounts"]'::jsonb, 'AUTHORIZED')`, [ob, aliceOrg, (await c.query(`SELECT id FROM oauth_clients LIMIT 1`)).rows[0].id]);
-      await c.query(`INSERT INTO open_banking_consent_status_log (status_log_id, org_id, consent_id, old_status, new_status) VALUES ($1, $2, $3, NULL, 'AUTHORIZED')`, [obLog, aliceOrg, ob]);
-      for (let pass = 0; pass < 2; pass++) await c.query(backfill);
-      const recs = await c.query(`SELECT id, consent_type_code FROM consent_records WHERE id = ANY($1::uuid[]) ORDER BY consent_type_code`, [[dataShare, ob]]);
-      expect(recs.rows.map((r) => r.consent_type_code)).toEqual(['DATA_SHARE', 'OPEN_BANKING']);
-      expect((await c.query(`SELECT count(*)::int AS n FROM consent_status_log WHERE status_log_id = $1`, [obLog])).rows[0].n).toBe(1);
-    } finally {
-      await c.query('ROLLBACK');
-      c.release();
-    }
-  }, 60_000);
 });

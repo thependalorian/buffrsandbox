@@ -105,4 +105,5 @@ export const MIGRATION_FILES = [
   "0111_synthetic_party_merge.sql",
   "0112_access_grant_merge.sql",
   "0113_uuid_keys.sql",
+  "0114_retire_frozen_tables.sql",
 ] as const;

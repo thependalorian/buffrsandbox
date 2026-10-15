@@ -39,23 +39,19 @@ const asPlatform = () => ({ token: user.token, headers: { 'x-org-id': PLATFORM_O
 const codes = (json: { participants: Array<{ participant_code: string }> }) => json.participants.map((p) => p.participant_code);
 
 describe('rail participants', () => {
-  it('every row of the four old tables is in rail_participants with the same id, rail and attributes', async () => {
-    const pairs: Array<[string, string]> = [['namclear_participants', 'NAMCLEAR'], ['niss_participants', 'NISS'], ['ips_participants', 'IPS'], ['sadc_rtgs_participants', 'SADC_RTGS']];
-    for (const [table, rail] of pairs) {
-      const missing = await pool.query(
-        `SELECT count(*)::int AS n FROM ${table} o WHERE NOT EXISTS (SELECT 1 FROM rail_participants r WHERE r.id = o.id AND r.rail_code = $1 AND r.org_id = o.org_id AND r.participant_code = o.participant_code AND r.display_name = o.display_name AND r.active = o.active)`, [rail]);
-      expect(missing.rows[0].n, table).toBe(0);
-      const a = (await pool.query(`SELECT count(*)::int AS n FROM ${table}`)).rows[0].n;
-      const b = (await pool.query(`SELECT count(*)::int AS n FROM ${table}_compat`)).rows[0].n;
-      expect(b, `${table}_compat`).toBeGreaterThanOrEqual(a);
+  it('the four old per-rail tables are gone and every rail has participants in rail_participants', async () => {
+    const gone = await pool.query(`SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('namclear_participants', 'niss_participants', 'ips_participants', 'sadc_rtgs_participants')`);
+    expect(gone.rows[0].n).toBe(0);
+    for (const rail of ['NAMCLEAR', 'NISS', 'IPS', 'SADC_RTGS']) {
+      const n = (await pool.query(`SELECT count(*)::int AS n FROM rail_participants WHERE rail_code = $1 AND org_id = $2 AND deleted_at IS NULL`, [rail, PLATFORM_OPERATOR_ORG_ID])).rows[0].n;
+      expect(n, rail).toBeGreaterThan(0);
     }
   });
 
-  it('Namclear and NISS return the same participants the old tables hold', async () => {
-    const oldN = (await pool.query(`SELECT participant_code FROM namclear_participants WHERE org_id = $1 AND deleted_at IS NULL ORDER BY participant_code`, [PLATFORM_OPERATOR_ORG_ID])).rows.map((r) => r.participant_code);
-    const oldS = (await pool.query(`SELECT participant_code FROM niss_participants WHERE org_id = $1 AND deleted_at IS NULL ORDER BY participant_code`, [PLATFORM_OPERATOR_ORG_ID])).rows.map((r) => r.participant_code);
-    expect(oldN.length).toBeGreaterThan(0);
-    expect(oldS.length).toBeGreaterThan(0);
+  it('Namclear and NISS return the participants their own rail holds', async () => {
+    const own = async (rail: string) => (await pool.query(`SELECT participant_code FROM rail_participants WHERE rail_code = $1 AND org_id = $2 AND deleted_at IS NULL ORDER BY participant_code`, [rail, PLATFORM_OPERATOR_ORG_ID])).rows.map((r) => r.participant_code);
+    const oldN = await own('NAMCLEAR');
+    const oldS = await own('NISS');
     const nc = await stack.call('namclear-service', 'GET', '/participants', asPlatform());
     expect(nc.json, JSON.stringify(nc)).toHaveProperty('participants');
     expect(codes(nc.json)).toEqual(oldN);

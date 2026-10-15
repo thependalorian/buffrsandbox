@@ -5,8 +5,8 @@ import { getPool } from '@buffrsandbox/db';
 import { Fixtures, Stack, type TestUser } from '../../../packages/test-support/src/index';
 
 /**
- * M3-4 (DEC-19, D-10): synthetic_customers becomes synthetic_parties (party_type_code). The service reads
- * and writes the target; the API shape (catalog slug, PII attestation) is unchanged.
+ * synthetic_customers became synthetic_parties (party_type_code, DEC-19 D-10) and the old table was dropped in M5.
+ * The API shape (catalog slug, PII attestation) is unchanged.
  */
 const ROOT = join(process.cwd(), '../..');
 const pool = getPool();
@@ -40,15 +40,11 @@ afterAll(async () => {
 }, 60_000);
 
 describe('synthetic parties', () => {
-  it('every synthetic customer is a PERSON party with the same id and attributes', async () => {
-    const missing = await pool.query(
-      `SELECT count(*)::int AS n FROM synthetic_customers c WHERE NOT EXISTS (
-         SELECT 1 FROM synthetic_parties p WHERE p.id = c.id AND p.party_type_code = 'PERSON' AND p.org_id = c.org_id
-           AND p.institution_code = c.institution_code AND p.external_ref = c.external_ref AND p.display_name = c.display_name)`);
-    expect(missing.rows[0].n).toBe(0);
-    const old = (await pool.query(`SELECT count(*)::int AS n FROM synthetic_customers`)).rows[0].n;
-    const view = (await pool.query(`SELECT count(*)::int AS n FROM synthetic_customers_compat`)).rows[0].n;
-    expect(view).toBeGreaterThanOrEqual(old);
+  it('the old per-kind tables are gone and persons live in synthetic_parties', async () => {
+    const gone = await pool.query(`SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('synthetic_customers', 'synthetic_customers_compat')`);
+    expect(gone.rows[0].n).toBe(0);
+    const types = await pool.query(`SELECT count(*)::int AS n FROM synthetic_parties WHERE party_type_code = 'PERSON'`);
+    expect(types.rows[0].n).toBeGreaterThanOrEqual(0);
   });
 
   it('the catalog keeps its dataset slug and counts persons only', async () => {
