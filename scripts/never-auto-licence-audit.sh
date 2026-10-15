@@ -17,7 +17,7 @@ if rg -n --glob '!**/node_modules/**' --glob '!**/dist/**' \
   -e "status.*=.*'LICENSED'" \
   -e "(^|[^_])auto_licence\"?: ?true" \
   -e "autoLicence: true" \
-  packages/db/src/migrations apps 2>/dev/null; then
+  db/migrations apps 2>/dev/null; then
   echo "FAIL: licence-adjacent status or auto_licence:true found"
   fail=1
 else
@@ -25,7 +25,7 @@ else
 fi
 
 echo "== never-auto-licence: exit_certificate_status catalogue =="
-if rg -n "exit_certificate_status" packages/db/src/migrations | rg -i "LICEN|AUTHORIS|APPROVED_LICENCE"; then
+if rg -n "exit_certificate_status" db/migrations | rg -i "LICEN|AUTHORIS|APPROVED_LICENCE"; then
   echo "FAIL: exit_certificate_status domain has licence-adjacent code"
   fail=1
 else

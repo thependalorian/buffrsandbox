@@ -9,7 +9,7 @@ superseded_by:
 # Schema conformance report, Phase 2 (2026-10-14)
 
 Measured on the dev database (Neon project `buffrsandbox`) after migrations `0091`, `0092` and `0093`.
-Counts come from the `conformance_*` views and are held by `packages/db/conformance-baseline.json`
+Counts come from the `conformance_*` views and are held by `db/conformance/baseline.json`
 (`packages/db/src/conformance.test.ts` fails if a count moves). Gap: `G-005`. Owner of every row: Database owner.
 
 ## Result
@@ -81,7 +81,7 @@ the actor, and `Never trust client-supplied actor IDs` is enforced by binding th
 2. Register an exception row (`type_definition`, domain `conformance_exception`) with `category`, `owner` and `review_by` in its metadata, and add the row to `docs/schema-conformance-exceptions.md`, or
 3. Fix the view if it is wrong (as for primary keys), with the reason in the migration.
 
-Then lower the number in `packages/db/conformance-baseline.json`.
+Then lower the number in `db/conformance/baseline.json`.
 
 ## Against the target schema (2026-10-14)
 

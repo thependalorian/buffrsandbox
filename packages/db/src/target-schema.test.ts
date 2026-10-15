@@ -109,7 +109,7 @@ describe("M1 and M2 target schema integrity", () => {
   });
 
   it("the application role cannot UPDATE or DELETE an append-only table once migration 0106 has run", async () => {
-    const sql = readFileSync(new URL("./migrations/0106_log_table_grants.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../../db/migrations/0106_log_table_grants.sql", import.meta.url), "utf8");
     await inTx(async (c) => {
       const exists = (await c.query(`SELECT 1 FROM pg_roles WHERE rolname = 'sandbox_app'`)).rowCount;
       if (!exists) await c.query(`CREATE ROLE sandbox_app NOLOGIN`);

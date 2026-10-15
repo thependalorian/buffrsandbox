@@ -47,7 +47,7 @@ port-source reference only.
 
 **Methodology:** Wiebe / `CLAUDE.md` §2 / `SYSTEM_DESIGN_MASTER_GUIDE.md` (type_definition, status_log, org_id, NUMERIC money, no triggers/CASCADE, VARCHAR(36) UUIDs, soft delete).
 
-**DB access:** `pg` + parameterized queries via `packages/db/src/pool.ts` (`getPool()`). Migrations are hand-rolled SQL, applied by `packages/db/src/migrate.ts`, and live in `packages/db/src/migrations/`.
+**DB access:** `pg` + parameterized queries via `packages/db/src/pool.ts` (`getPool()`). Migrations are hand-rolled SQL, applied by `packages/db/src/migrate.ts`, and live in `db/migrations/`.
 
 **Operator seed:** `a0000000-0000-4000-8000-000000000001` = Buffr Platform Operator (not NamPost).
 

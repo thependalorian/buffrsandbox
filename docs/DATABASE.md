@@ -10,7 +10,7 @@ superseded_by:
 
 The target database of Buffr Sandbox and the rules every table obeys. This is the only schema document an agent reads before touching a migration, a query or a service that owns tables. Generated evidence sits beside it: `docs/audits/current-to-target-table-map.md` (261 rows), `docs/audits/table-domain-register.md`, `docs/audits/schema-inventory.md`, `docs/audits/target-schema-coverage.md`. The owner sign-off questions are in `docs/signoff/database-owner-pack.md`; open decisions are in `docs/DECISIONS.md`.
 
-Status: DRAFT target, pending Database owner sign-off (gap G-024). Until signed, `packages/db/src/migrations/` is the only thing that changes a database, and nothing under `db/target/` is applied to a shared database.
+Status: DRAFT target, pending Database owner sign-off (gap G-024). Until signed, `db/migrations/` is the only thing that changes a database, and nothing under `db/target/` is applied to a shared database.
 
 ## 1. Direct answers
 
@@ -24,7 +24,7 @@ Status: DRAFT target, pending Database owner sign-off (gap G-024). Until signed,
 
 | Count | Value | What it is |
 |---|---:|---|
-| Distinct `CREATE TABLE` names in 81 migration files | 216 | Parsed from `packages/db/src/migrations/*.sql` |
+| Distinct `CREATE TABLE` names in 81 migration files | 216 | Parsed from `db/migrations/*.sql` |
 | Live base tables in the dev database (Neon `buffrsandbox`) | 217 | The 216 plus `schema_migrations`, which the migration runner creates |
 | Views | 11 | The `conformance_*` views from migration 0088; not counted as tables |
 | Temporary or generated tables | 0 | None exist |
@@ -200,9 +200,9 @@ Exception categories: INFRASTRUCTURE, GLOBAL_CONFIGURATION, GLOBAL_IDENTITY, LIF
 | conformance_money_without_currency | Money-named `NUMERIC(15,2)` columns have `currency_code` beside them | 0 | 0 |
 | conformance_operational_table_without_tenant_index | Every non-primary index on a tenant table starts with `org_id` | 40 | 0 |
 
-Current counts: `node scripts/measure-target-views-on-current.mjs` (rolled back, 2026-10-14). The ratchet baseline (`packages/db/conformance-baseline.json`) was 54; it is now 55 because migration `0094` (uncommitted) adds `buffr_reglens_findings.published_by_user_id`, which the target replaces with `reglens_publication_events.approved_by_user_id` (phase M5).
+Current counts: `node scripts/measure-target-views-on-current.mjs` (rolled back, 2026-10-14). The ratchet baseline (`db/conformance/baseline.json`) was 54; it is now 55 because migration `0094` (uncommitted) adds `buffr_reglens_findings.published_by_user_id`, which the target replaces with `reglens_publication_events.approved_by_user_id` (phase M5).
 
-Target counts are structural: the target schema is empty, so the data-dependent views are zero by construction. They become meaningful when M1 creates the tables in the dev database and the services write to them; the ratchet in `packages/db/conformance-baseline.json` then extends to all 25 views.
+Target counts are structural: the target schema is empty, so the data-dependent views are zero by construction. They become meaningful when M1 creates the tables in the dev database and the services write to them; the ratchet in `db/conformance/baseline.json` then extends to all 25 views.
 
 Current findings, how the target closes them:
 
@@ -388,7 +388,7 @@ Tables whose target is defined in `schema.sql` (merges, splits, spine tables) ar
 
 ### 4. Which migrations stay authoritative until migrated
 
-`packages/db/src/migrations/*.sql` (81 files) remain the only thing that changes a database until the owner signs off (G-024) and phases M1 to M6 run (`docs/DATABASE.md`). The target files describe where those migrations lead; nothing in `db/target/` is applied to a shared database.
+`db/migrations/*.sql` (81 files) remain the only thing that changes a database until the owner signs off (G-024) and phases M1 to M6 run (`docs/DATABASE.md`). The target files describe where those migrations lead; nothing in `db/target/` is applied to a shared database.
 
 ### 5. Reproduce the full target from scratch
 
@@ -447,11 +447,11 @@ Rules for every phase: additive SQL migrations only (`NNNN_*.sql`, shipped files
 |---|---|---|---|
 | M0 | Owner signs `db/target/schema.sql`, `grants.sql` and decisions D-01 to D-11 | Draft complete (this change) | Sign-off recorded in `docs/gaps/gap-register.md` G-024 with a name and date |
 | M1 additive | Create the 43 new tables (section B) and the spine columns the target adds (`testing_agreements.status` plus its log, `sandbox_applications` unchanged). Insert the new `type_definition` domains and `metadata.next` transitions for existing status domains. Create the 14 new conformance views. Services do not use the new tables yet | M0 | `conformance_*` views from `db/target/schema.sql` all 0 except the known current findings; `npm run test` count does not fall below 89; `docker compose` boot unchanged |
-| M2 integrity | Register exceptions (10 global-identifier unique keys, `policy_evaluations`, `audit_events.actor_user_id`, `users`, `sessions`). Rebuild 30 indexes with `org_id` first (create new index, then drop the old one in the next migration). Add 54 actor foreign keys to `users` after a zero-orphan check on each. Extend `packages/db/conformance-baseline.json` to 25 views | M1 | Every view at its target count; ratchet test green |
+| M2 integrity | Register exceptions (10 global-identifier unique keys, `policy_evaluations`, `audit_events.actor_user_id`, `users`, `sessions`). Rebuild 30 indexes with `org_id` first (create new index, then drop the old one in the next migration). Add 54 actor foreign keys to `users` after a zero-orphan check on each. Extend `db/conformance/baseline.json` to 25 views | M1 | Every view at its target count; ratchet test green |
 | M3 renames and merges | For each rename and merge: create the target table, copy rows with the same ids, switch the owning service to the target name, keep the old name as a read-only view for one release. Order: renames (`ob_*`, `buffr_reglens_*`, `synthetic_customers`), then merges (`break_glass_grant` into `access_grants`, consents into `consent_records`). Move `sandbox_applications.track` and `.eligibility_snapshot` and the RegLens `hitl_*` and `published_*` columns into their event tables (backfill one event per existing value, `reason` = "backfill when the event table was introduced") | M2 and the owning service tests green | Row counts equal between old and new; service tests green on the new names; route auth sweep (`npm run sweep:routes`) 696/696 |
 | M4 keys (0113 applied to the dev database 2026-10-15; nine leftover test rows with a non-UUID org id were removed first) | Convert `VARCHAR(36)` keys to `UUID` column by column with its foreign keys, one table family per commit, in dependency order from `organizations` outward | M3 | Each converted family: FK orphan count 0, application inserts pass, id round-trip test |
 | M5 retire (0114 applied to the dev database 2026-10-15: ten frozen tables and eight compat views dropped; 251 tables remain) | Drop the 15 old table names, the old columns moved in M3 and the old `type_definition` domains (set inactive first; delete only the tables) | One full release after M3 with no reads of the old names (query log shows none) | `information_schema` has none of the old names; services start; conformance views still at target |
-| M6 layout | Move `packages/db/src/migrations` to `db/migrations`, `conformance-baseline.json` to `db/conformance`, update the canonical-schema row in both `CLAUDE.md` files, `migrate.ts`, `provision-test-db.sh`, `conformance.test.ts` | M5, or earlier if the owner wants the move first (G-025) | `npm run migrate:check` lists all files; test floor holds |
+| M6 layout (done 2026-10-15: service renames, migrations in `db/migrations`, baseline in `db/conformance/baseline.json`) | Move `packages/db/src/migrations` to `db/migrations`, `conformance-baseline.json` to `db/conformance`, update the canonical-schema row in both `CLAUDE.md` files, `migrate.ts`, `provision-test-db.sh`, `conformance.test.ts` | M5, or earlier if the owner wants the move first (G-025) | `npm run migrate:check` lists all files; test floor holds |
 
 Safety nets:
 

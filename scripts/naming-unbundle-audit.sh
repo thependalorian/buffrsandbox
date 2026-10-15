@@ -41,7 +41,7 @@ fi
 
 # --- Migration filename anti-patterns ---
 bad_names=0
-for f in packages/db/src/migrations/*.sql; do
+for f in db/migrations/*.sql; do
   base=$(basename "$f")
   if echo "$base" | rg -qi 'open_questions|closures|backlog|ticket|^[0-9]+_fix_'; then
     echo "FAIL: backlog/ticket migration filename: $base"
@@ -55,7 +55,7 @@ fi
 
 # --- New catch-all names (grandfather 0011_phase5_extensions.sql only) ---
 catch_fail=0
-for f in packages/db/src/migrations/*.sql; do
+for f in db/migrations/*.sql; do
   base=$(basename "$f")
   if echo "$base" | rg -qi 'phase[0-9]|extensions'; then
     if [[ "$base" != "0011_phase5_extensions.sql" ]]; then
@@ -70,7 +70,7 @@ if [[ "$catch_fail" -eq 0 ]]; then
 fi
 
 # --- 0007 ownership block comment ---
-if ! rg -q 'Per-service ownership|HISTORICAL BUNDLE' packages/db/src/migrations/0007_synthetic_core.sql; then
+if ! rg -q 'Per-service ownership|HISTORICAL BUNDLE' db/migrations/0007_synthetic_core.sql; then
   echo "FAIL: 0007_synthetic_core.sql missing ownership header comment"
   fail=1
 else
@@ -84,16 +84,16 @@ while IFS= read -r f; do
     echo "FAIL: $base not listed in MIGRATION_FILES"
     fail=1
   fi
-done < <(ls packages/db/src/migrations/*.sql | sort)
+done < <(ls db/migrations/*.sql | sort)
 echo "ok: MIGRATION_FILES registry parity checked"
 
 # --- 0046 must drop the three cross-service FKs ---
-if [[ ! -f packages/db/src/migrations/0046_decouple_0007_cross_service_fks.sql ]]; then
+if [[ ! -f db/migrations/0046_decouple_0007_cross_service_fks.sql ]]; then
   echo "FAIL: 0046_decouple_0007_cross_service_fks.sql missing"
   fail=1
 else
   for c in bank_accounts_customer_id_fkey transactions_merchant_id_fkey namqr_transactions_account_id_fkey; do
-    if ! rg -q "$c" packages/db/src/migrations/0046_decouple_0007_cross_service_fks.sql; then
+    if ! rg -q "$c" db/migrations/0046_decouple_0007_cross_service_fks.sql; then
       echo "FAIL: 0046 must DROP CONSTRAINT $c"
       fail=1
     fi

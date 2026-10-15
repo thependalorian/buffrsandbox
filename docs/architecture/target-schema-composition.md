@@ -44,7 +44,7 @@ Tables whose target is defined in `schema.sql` (merges, splits, spine tables) ar
 
 ## 4. Which migrations stay authoritative until migrated
 
-`packages/db/src/migrations/*.sql` (81 files) remain the only thing that changes a database until the owner signs off (G-024) and phases M1 to M6 run (`migration-plan-current-to-target.md`). The target files describe where those migrations lead; nothing in `db/target/` is applied to a shared database.
+`db/migrations/*.sql` (81 files) remain the only thing that changes a database until the owner signs off (G-024) and phases M1 to M6 run (`migration-plan-current-to-target.md`). The target files describe where those migrations lead; nothing in `db/target/` is applied to a shared database.
 
 ## 5. Reproduce the full target from scratch
 

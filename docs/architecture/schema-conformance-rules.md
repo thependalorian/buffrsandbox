@@ -43,9 +43,9 @@ Exception categories: INFRASTRUCTURE, GLOBAL_CONFIGURATION, GLOBAL_IDENTITY, LIF
 | conformance_money_without_currency | Money-named `NUMERIC(15,2)` columns have `currency_code` beside them | 0 | 0 |
 | conformance_operational_table_without_tenant_index | Every non-primary index on a tenant table starts with `org_id` | 40 | 0 |
 
-Current counts: `node scripts/measure-target-views-on-current.mjs` (rolled back, 2026-10-14). The ratchet baseline (`packages/db/conformance-baseline.json`) was 54; it is now 55 because migration `0094` (uncommitted) adds `buffr_reglens_findings.published_by_user_id`, which the target replaces with `reglens_publication_events.approved_by_user_id` (phase M5).
+Current counts: `node scripts/measure-target-views-on-current.mjs` (rolled back, 2026-10-14). The ratchet baseline (`db/conformance/baseline.json`) was 54; it is now 55 because migration `0094` (uncommitted) adds `buffr_reglens_findings.published_by_user_id`, which the target replaces with `reglens_publication_events.approved_by_user_id` (phase M5).
 
-Target counts are structural: the target schema is empty, so the data-dependent views are zero by construction. They become meaningful when M1 creates the tables in the dev database and the services write to them; the ratchet in `packages/db/conformance-baseline.json` then extends to all 25 views.
+Target counts are structural: the target schema is empty, so the data-dependent views are zero by construction. They become meaningful when M1 creates the tables in the dev database and the services write to them; the ratchet in `db/conformance/baseline.json` then extends to all 25 views.
 
 Current findings, how the target closes them:
 

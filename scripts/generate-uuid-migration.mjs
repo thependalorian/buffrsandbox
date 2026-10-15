@@ -2,7 +2,7 @@
 /**
  * Generates the M4 migration (UUID keys) from the catalog of a database built from migrations 0001 to 0112.
  *
- *   DATABASE_URL=... node scripts/generate-uuid-migration.mjs > packages/db/src/migrations/0113_uuid_keys.sql
+ *   DATABASE_URL=... node scripts/generate-uuid-migration.mjs > db/migrations/0113_uuid_keys.sql
  *
  * Every VARCHAR(36) column that is an id, ends in _id or sits in a primary or foreign key becomes UUID, except the
  * polymorphic audit reference listed below. Foreign keys and views that depend on the columns are dropped and

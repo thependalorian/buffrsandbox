@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-MIG="$ROOT/packages/db/src/migrations"
+MIG="$ROOT/db/migrations"
 fail=0
 
 echo "Checking migrations for Wiebe anti-patterns..."

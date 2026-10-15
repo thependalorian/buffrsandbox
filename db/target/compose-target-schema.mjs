@@ -20,7 +20,7 @@ const globalKeyIndexes = new Set(["uq_api_keys_hash", "atm_terminals_terminal_co
   "oauth_clients_client_id_key", "oauth_pushed_authorization_requests_request_uri_key", "usf_towers_tower_code_key"]);
 const noActorFk = new Set(["audit_events.actor_user_id"]);
 // Twin indexes created by migration 0103 duplicate the org_id-first rewrite of the index they sit beside; the old index is dropped in M5.
-const twinIndexes = new Set([...fs.readFileSync(path.join(root, "packages/db/src/migrations/0103_org_first_indexes.sql"), "utf8").matchAll(/^CREATE (?:UNIQUE )?INDEX (\w+) /gm)].map((m) => m[1]));
+const twinIndexes = new Set([...fs.readFileSync(path.join(root, "db/migrations/0103_org_first_indexes.sql"), "utf8").matchAll(/^CREATE (?:UNIQUE )?INDEX (\w+) /gm)].map((m) => m[1]));
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
 const tmap = {}; // current table -> surviving target table

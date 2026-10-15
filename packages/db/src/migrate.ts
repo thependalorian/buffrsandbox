@@ -5,7 +5,7 @@ import pg from "pg";
 import { loadRepoEnvFile } from "./env-file.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const migrationsDir = path.join(__dirname, "migrations");
+const migrationsDir = path.join(__dirname, "../../../db/migrations");
 
 const checkOnly = process.argv.includes("--check");
 

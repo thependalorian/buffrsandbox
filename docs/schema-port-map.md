@@ -12,7 +12,7 @@ superseded_by:
 
 Buffr Sandbox is a **greenfield** shared digital sandbox (not a live rebrand of
 `nampost_platform`). Some SQL patterns were *ported* from NamPost migrations into Wiebe
-hand-rolled files under `packages/db/src/migrations/`. Namibia supervisors on Buffr:
+hand-rolled files under `db/migrations/`. Namibia supervisors on Buffr:
 **BoN + NAMFISA** default dual (`0004`); **CRAN** first-class seed (`0021`) for
 postal / USSD / ICT / MoU-sludge rails (BoN↔CRAN MoU 6 Dec 2024; NAMFISA↔CRAN MoU
 27 Nov 2023). Process without platform today; Buffr builds **now**. Exit never

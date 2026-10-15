@@ -113,5 +113,5 @@ Prior art: `buffr-connect/banks/fnb-namibia` — `GET /api/accounts`, balances, 
 
 - Products: `apps/synthetic-data-service/src/seed.ts` (`code: 'FNB'`)
 - Ledger: `apps/bank-simulator-service`
-- Categories: `packages/db/src/migrations/0017_bank_product_categories.sql`
+- Categories: `db/migrations/0017_bank_product_categories.sql`
 - Index: [README.md](./README.md)

@@ -362,7 +362,7 @@ export type KpiItem = {
 export type WorkspaceMode = "vdi" | "ide" | "notebook" | "console" | "playground";
 
 // Idle-timeout display, not a real expiry -- workspaces has no `expires_at`
-// column (packages/db/src/migrations/0061_identity_workspace_lifecycle_hardening.sql
+// column (db/migrations/0061_identity_workspace_lifecycle_hardening.sql
 // only added `idle_timeout_minutes` + `last_active_at`; a workspace is
 // auto-ABANDONED once now() - last_active_at exceeds the timeout, see
 // workspace-service's sweep). Rendered as "idle in Xm" / "idle Xm ago" rather

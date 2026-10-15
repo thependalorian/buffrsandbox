@@ -11,7 +11,7 @@ superseded_by: docs/ARCHITECTURE.md
 
 # Target project structure
 
-Status: DRAFT (G-025), approved direction from the owner (2026-10-14): the prompt's layout wins over the current canonical layout. Nothing has moved yet. `packages/db/src/migrations/` stays the canonical schema source until the move commit; that commit also updates the canonical-schema row in the workspace `CLAUDE.md` and in `buffr-ai/buffrsandbox/CLAUDE.md`, `packages/db/src/migrate.ts`, `scripts/provision-test-db.sh` and `packages/db/src/conformance.test.ts`.
+Status: DRAFT (G-025), approved direction from the owner (2026-10-14): the prompt's layout wins over the current canonical layout. Nothing has moved yet. `db/migrations/` stays the canonical schema source until the move commit; that commit also updates the canonical-schema row in the workspace `CLAUDE.md` and in `buffr-ai/buffrsandbox/CLAUDE.md`, `packages/db/src/migrate.ts`, `scripts/provision-test-db.sh` and `packages/db/src/conformance.test.ts`.
 
 Principle: capability-named, one writer per table family, shared concerns in packages, no package imports an app. Create a package or service only when it has a first real consumer (YAGNI). The target names below are the destination; each row in the mapping says what triggers the creation.
 
@@ -27,7 +27,7 @@ buffrsandbox/
   packages/                 shared packages, see shared-packages.md
   db/
     target/schema.sql, grants.sql    (this draft)
-    migrations/             (today: packages/db/src/migrations, 94 files)
+    migrations/             (today: db/migrations, 94 files)
     seeds/
     conformance/            (baseline moves here from packages/db)
     fixtures/

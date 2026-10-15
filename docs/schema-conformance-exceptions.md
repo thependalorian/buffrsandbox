@@ -12,7 +12,7 @@ Every accepted exception is a configuration row (`type_definition`, domain `conf
 `metadata` carries `category`, `owner` and `review_by`. All current rows: owner Database owner, review by
 2027-01-14. This file lists them. A row exists in the database only if it is listed here.
 Counts, classification of what is still open, and the actor-column decision: `docs/audits/schema-conformance-phase-2.md`.
-The ratchet: `packages/db/conformance-baseline.json` and `packages/db/src/conformance.test.ts`.
+The ratchet: `db/conformance/baseline.json` and `packages/db/src/conformance.test.ts`.
 
 Code format: `<view without conformance_>:<object>`. For reference columns the short form is `ref:<table>.<column>`.
 

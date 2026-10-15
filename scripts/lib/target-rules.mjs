@@ -229,7 +229,7 @@ export function colComment(t, c) {
 let created;
 function createdByTargetMigrations() {
   if (created) return created;
-  const dir = path.join(root, "packages/db/src/migrations");
+  const dir = path.join(root, "db/migrations");
   created = new Set();
   for (const f of fs.readdirSync(dir).filter((x) => /^(009[5-9]|01\d\d)_/.test(x))) {
     for (const m of fs.readFileSync(path.join(dir, f), "utf8").matchAll(/^CREATE TABLE (\w+) \(/gm)) created.add(m[1]);
