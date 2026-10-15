@@ -1,7 +1,7 @@
 ---
 status: audit
 owner: Platform lead
-last_reviewed: 2026-10-14
+last_reviewed: 2026-10-15
 supersedes:
 superseded_by: 
 ---
@@ -11,7 +11,8 @@ superseded_by:
 Command: `node scripts/deadcode-check.mjs` (runs `npx knip --reporter json`).
 Run: 2026-10-14T02:35Z at commit 3e218b6 plus working tree. The two reglens-service entries in the earlier baseline went stale (pg is now imported there) and were cleared with --update. Tool: knip 6.40.0 (pinned; 6.41.0 was inside the 7-day cool-down).
 Scope: `apps/*` and `packages/*` per `knip.json`. Exclusions: `dist`, `.next`, `node_modules`, test files per knip defaults.
-Raw count: 128 findings in the baseline (`docs/quality/deadcode-baseline.json`): dependencies 43, devDependencies 79, exports 4, types 2, files 0.
+Result 2026-10-15: all 128 findings removed (gap G-010 closed); the baseline is empty and the gate fails on any finding. Rows below are the history of the 2026-10-14 run.
+Raw count (2026-10-14): 128 findings in the baseline (`docs/quality/deadcode-baseline.json`): dependencies 43, devDependencies 79, exports 4, types 2, files 0.
 Gap: G-010 (removal, one finding family per commit). Owner for every row: Platform lead.
 Next action: Phase 6 of the build order removes the "remove now" rows, then runs `node scripts/deadcode-check.mjs --update` so the baseline only shrinks.
 

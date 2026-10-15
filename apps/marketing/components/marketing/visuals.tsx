@@ -119,7 +119,7 @@ export function SupervisorPlatformMap() {
 }
 
 
-export function ProductLayersSchematic() {
+function ProductLayersSchematic() {
   const layers = [
     {
       label: "Consent and authorisation",
@@ -192,7 +192,7 @@ export function TrustPills({ items }: { items: string[] }) {
   );
 }
 
-export function SectionVisual({ children }: { children: ReactNode }) {
+function SectionVisual({ children }: { children: ReactNode }) {
   return <div className="section-visual">{children}</div>;
 }
 

@@ -9,12 +9,10 @@
   },
   "dependencies": {
     "@buffrsandbox/auth": "0.1.0",
-    "@buffrsandbox/db": "0.1.0",
-    "pg": "8.13.1"
+    "@buffrsandbox/db": "0.1.0"
   },
   "devDependencies": {
     "@types/node": "22.10.2",
-    "@types/pg": "8.11.10",
     "tsx": "4.23.12",
     "typescript": "5.7.2"
   }

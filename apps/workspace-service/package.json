@@ -15,16 +15,13 @@
     "@nestjs/core": "11.2.7",
     "@nestjs/platform-express": "11.2.7",
     "dockerode": "5.0.1",
-    "pg": "8.13.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.1",
     "@buffrsandbox/auth": "0.1.0"
   },
   "devDependencies": {
     "@types/dockerode": "4.0.1",
-    "@types/express": "5.0.0",
     "@types/node": "22.10.2",
-    "@types/pg": "8.11.10",
     "tsx": "4.23.12",
     "typescript": "5.7.2",
     "vitest": "4.1.11"

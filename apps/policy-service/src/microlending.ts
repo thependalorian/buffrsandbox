@@ -36,7 +36,7 @@ export type ProductTerms = {
   prime_rate?: number;
 };
 
-export type RuleOutcome = 'PASS' | 'FAIL' | 'NOT_APPLICABLE' | 'NOT_EVALUATED';
+type RuleOutcome = 'PASS' | 'FAIL' | 'NOT_APPLICABLE' | 'NOT_EVALUATED';
 
 export type RuleResult = {
   rule: string;

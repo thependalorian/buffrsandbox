@@ -6,7 +6,7 @@ export type Participant = { id: string; opening: number; credit?: number };
 export type SimPayment = { id: string; from: string; to: string; amount: number; time: number; priority?: number };
 export type Config = { algorithm: "FIFO" | "BYPASS"; offset: boolean };
 
-export type PaymentOutcome = { id: string; settled: boolean; settledTime: number | null; delay: number | null; viaOffset: boolean };
+type PaymentOutcome = { id: string; settled: boolean; settledTime: number | null; delay: number | null; viaOffset: boolean };
 export type Result = {
   config: Config;
   settledCount: number;
@@ -147,7 +147,7 @@ export function simulate(participants: Participant[], payments: SimPayment[], co
   };
 }
 
-export const CONFIGS: Config[] = [
+const CONFIGS: Config[] = [
   { algorithm: "FIFO", offset: false },
   { algorithm: "BYPASS", offset: false },
   { algorithm: "FIFO", offset: true },

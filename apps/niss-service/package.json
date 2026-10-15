@@ -21,7 +21,6 @@
     "@buffrsandbox/auth": "0.1.0"
   },
   "devDependencies": {
-    "@types/express": "5.0.0",
     "@types/node": "22.10.2",
     "@types/pg": "8.11.10",
     "tsx": "4.23.12",
