@@ -63,7 +63,7 @@ Generated 2026-10-14 with `tree -a --dirsfirst`, full depth. Excluded: node_modu
 │   │   ├── Dockerfile
 │   │   ├── package.json
 │   │   └── tsconfig.json
-│   ├── buffr-reglens-service
+│   ├── reglens-service
 │   │   ├── src
 │   │   │   ├── lifecycle.test.ts
 │   │   │   └── main.ts
@@ -95,7 +95,7 @@ Generated 2026-10-14 with `tree -a --dirsfirst`, full depth. Excluded: node_modu
 │   │   ├── Dockerfile
 │   │   ├── package.json
 │   │   └── tsconfig.json
-│   ├── consent-manager-service
+│   ├── consent-service
 │   │   ├── src
 │   │   │   └── main.ts
 │   │   ├── Dockerfile
@@ -303,7 +303,7 @@ Generated 2026-10-14 with `tree -a --dirsfirst`, full depth. Excluded: node_modu
 │   │   ├── README.md
 │   │   ├── package.json
 │   │   └── tsconfig.json
-│   ├── namibia-qr-service
+│   ├── qr-service
 │   │   ├── src
 │   │   │   └── main.ts
 │   │   ├── Dockerfile

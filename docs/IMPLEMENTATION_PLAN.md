@@ -36,7 +36,7 @@ Approved plan, executed in order; each workstream ends with all gates green and 
 |---|---|---|---|
 | W0 | Production security foundation: service-token inter-service calls, fail-closed audit, SSRF guard, tenant-scoped lookups, CRAN-only accreditation decisions, entropy scan, CI workflow | Done; G-017, G-021, G-028, G-031, G-035 closed | `guard:tenant-lookup`, `guard:secrets`, `.github/workflows/ci.yml`, 197 tests |
 | W1 | Contracts: OpenAPI for 400 of 400 routes, blocking guard, error codes to HTTP statuses, list pagination | Done except typed response schemas and idempotency adoption (moves into W8 with the payment lifecycle) | `scripts/generate-openapi.mjs`, `packages/auth/src/error-status.ts`, `pagination.ts` |
-| W2 | M4 UUID keys, M5 retire frozen objects, M6 layout renames, descriptions (G-027), dead code (G-010) | Not started | |
+| W2 | M4 UUID keys, M5 retire frozen objects, M6 layout renames, descriptions (G-027), dead code (G-010) | In progress | M4 (0113) and M5 (0114) applied to the dev database 2026-10-15 and verified; four services renamed (api-gateway, reglens-service, qr-service, consent-service). Remaining: oidc-service and reconciliation-service splits (W3, W6), shared packages, db/ move, indexes, descriptions, dead code |
 | W3 | oidc-service and consent-service port (refresh tokens, JWKS, DCR, receipts) | Not started | |
 | W4 | NPRS, NSA, proof-of-life services | Not started | |
 | W5 | NAMFISA Cohort 2, crowdfunding and P2P rule packs | Not started | |

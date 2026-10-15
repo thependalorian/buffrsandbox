@@ -18,12 +18,12 @@ Services: 48. Routes: 399. Tables with more than one writer: 1. Cross-service re
 | atm-service | 6 | 0 | atm_terminals, atm_transactions | UPSTREAM_BANK | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | audit-service | 3 | 0 | audit_events | - | @buffrsandbox/auth, @buffrsandbox/db |
 | bank-simulator-service | 13 | 0 | bank_accounts, bank_payment_idempotency, transactions | UPSTREAM_NOTIFICATIONS | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
-| buffr-reglens-service | 14 | 0 | reglens_findings, reglens_publication_events, reglens_review_events, reglens_runs | - | @buffrsandbox/auth, @buffrsandbox/db |
+| reglens-service | 14 | 0 | reglens_findings, reglens_publication_events, reglens_review_events, reglens_runs | - | @buffrsandbox/auth, @buffrsandbox/db |
 | card-service | 6 | 0 | card_authorizations | UPSTREAM_POLICY, UPSTREAM_RISK | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | certificate-service | 9 | 0 | certificate_status_checks, digital_certificates | UPSTREAM_PKI | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | channel-service | 7 | 0 | channel_session_steps, channel_sessions | UPSTREAM_POLICY, UPSTREAM_RISK | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | cof-service | 2 | 0 | cof_audit_logs | UPSTREAM_BANK, UPSTREAM_OB, UPSTREAM_UNAVAILABLE | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
-| consent-manager-service | 9 | 0 | consent_data_shares, consent_records | UPSTREAM_AUDIT, UPSTREAM_DIGITAL_ID, UPSTREAM_ESIGNATURES | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
+| consent-service | 9 | 0 | consent_data_shares, consent_records | UPSTREAM_AUDIT, UPSTREAM_DIGITAL_ID, UPSTREAM_ESIGNATURES | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | cop-service | 2 | 0 | cop_audit_logs | UPSTREAM_BANK, UPSTREAM_OB, UPSTREAM_UNAVAILABLE | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | digital-id-service | 6 | 0 | id_verification_checks, id_verification_requests | UPSTREAM_AUDIT | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | dispute-service | 6 | 0 | dispute_cases, dispute_evidence_items | - | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
@@ -44,7 +44,7 @@ Services: 48. Routes: 399. Tables with more than one writer: 1. Cross-service re
 | marketplace-service | 22 | 0 | corporate_challenges, evaluation_invites, listing_conformance_results, listing_openapi_validations, marketplace_listing_invoices, marketplace_listings, vendor_scorecards | UPSTREAM_AUDIT, UPSTREAM_WORKSPACES | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | ml-sandbox-service | 9 | 0 | ml_notebook_runs, ml_sandbox_scorecards, ml_sandbox_sessions | - | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | namclear-service | 9 | 0 | namclear_batches, namclear_clearing_instructions, namclear_net_positions, namclear_settlement_cycles | UPSTREAM_NISS | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
-| namibia-qr-service | 9 | 0 | namqr_payloads, namqr_transactions, namqr_trust_checks | UPSTREAM_BANK | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
+| qr-service | 9 | 0 | namqr_payloads, namqr_transactions, namqr_trust_checks | UPSTREAM_BANK | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | niss-service | 13 | 0 | niss_liquidity_draws, niss_settlement_accounts, niss_settlement_entries, niss_settlement_queue, niss_settlements | UPSTREAM_SADC, UPSTREAM_SADC_RTGS | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | notification-service | 4 | 0 | notifications | - | @buffrsandbox/auth, @buffrsandbox/db |
 | nps-roadmap-service | 8 | 0 | nps_roadmap_commitments, nps_roadmap_reviews | - | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
@@ -68,4 +68,4 @@ Services: 48. Routes: 399. Tables with more than one writer: 1. Cross-service re
 None.
 
 Multi-writer tables:
-- consent_records: consent-manager-service, open-banking-service
+- consent_records: consent-service, open-banking-service

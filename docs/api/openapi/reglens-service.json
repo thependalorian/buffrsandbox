@@ -1,0 +1,822 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "reglens-service",
+    "version": "0.1.0",
+    "description": "Generated from apps/reglens-service/src by scripts/generate-openapi.mjs."
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "reglens-service_get_health",
+        "tags": [
+          "reglens-service"
+        ],
+        "summary": "GET /health",
+        "x-auth": "open (health probe)",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/port-map": {
+      "get": {
+        "operationId": "reglens-service_get_port_map",
+        "tags": [
+          "reglens-service"
+        ],
+        "summary": "GET /port-map",
+        "x-auth": "tenant middleware",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/runs": {
+      "post": {
+        "operationId": "reglens-service_post_runs",
+        "tags": [
+          "reglens-service"
+        ],
+        "summary": "POST /runs",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query_text": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string"
+                  },
+                  "regulator_code": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "query_text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      },
+      "get": {
+        "operationId": "reglens-service_get_runs",
+        "tags": [
+          "reglens-service"
+        ],
+        "summary": "GET /runs",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 200
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/runs/{id}/findings": {
+      "post": {
+        "operationId": "reglens-service_post_runs_id_findings",
+        "tags": [
+          "reglens-service"
+        ],
+        "summary": "POST /runs/:id/findings",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "finding_class": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "confidence": {
+                    "type": "number"
+                  },
+                  "citations": {
+                    "type": "array",
+                    "items": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          }
+        }
+      }
+    },
+    "/findings/{id}/validate": {
+      "post": {
+        "operationId": "reglens-service_post_findings_id_validate",
+        "tags": [
+          "reglens-service"
+        ],
+        "summary": "POST /findings/:id/validate",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          }
+        }
+      }
+    },
+    "/findings/{id}/revise": {
+      "post": {
+        "operationId": "reglens-service_post_findings_id_revise",
+        "tags": [
+          "reglens-service"
+        ],
+        "summary": "POST /findings/:id/revise",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "citations": {
+                    "type": "array",
+                    "items": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/findings/{id}/hitl": {
+      "post": {
+        "operationId": "reglens-service_post_findings_id_hitl",
+        "tags": [
+          "reglens-service"
+        ],
+        "summary": "POST /findings/:id/hitl",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/findings/{id}/publish": {
+      "post": {
+        "operationId": "reglens-service_post_findings_id_publish",
+        "tags": [
+          "reglens-service"
+        ],
+        "summary": "POST /findings/:id/publish",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/findings/{id}/archive": {
+      "post": {
+        "operationId": "reglens-service_post_findings_id_archive",
+        "tags": [
+          "reglens-service"
+        ],
+        "summary": "POST /findings/:id/archive",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/findings/published": {
+      "get": {
+        "operationId": "reglens-service_get_findings_published",
+        "tags": [
+          "reglens-service"
+        ],
+        "summary": "GET /findings/published",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 200
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/runs/{id}": {
+      "get": {
+        "operationId": "reglens-service_get_runs_id",
+        "tags": [
+          "reglens-service"
+        ],
+        "summary": "GET /runs/:id",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          }
+        }
+      }
+    },
+    "/corpus/instruments": {
+      "get": {
+        "operationId": "reglens-service_get_corpus_instruments",
+        "tags": [
+          "reglens-service"
+        ],
+        "summary": "GET /corpus/instruments",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "issuer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 200
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/corpus/provisions": {
+      "get": {
+        "operationId": "reglens-service_get_corpus_provisions",
+        "tags": [
+          "reglens-service"
+        ],
+        "summary": "GET /corpus/provisions",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "instrument",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "citation",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 200
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    }
+  }
+}

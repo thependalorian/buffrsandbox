@@ -1,16 +1,16 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "gateway",
+    "title": "api-gateway",
     "version": "0.1.0",
-    "description": "Generated from apps/gateway/src by scripts/generate-openapi.mjs."
+    "description": "Generated from apps/api-gateway/src by scripts/generate-openapi.mjs."
   },
   "paths": {
     "/health": {
       "get": {
-        "operationId": "gateway_get_health",
+        "operationId": "api-gateway_get_health",
         "tags": [
-          "gateway"
+          "api-gateway"
         ],
         "summary": "GET /health",
         "x-auth": "open (health probe)",
@@ -30,9 +30,9 @@
     },
     "/": {
       "get": {
-        "operationId": "gateway_get_root",
+        "operationId": "api-gateway_get_root",
         "tags": [
-          "gateway"
+          "api-gateway"
         ],
         "summary": "GET /",
         "x-auth": "public (documented)",

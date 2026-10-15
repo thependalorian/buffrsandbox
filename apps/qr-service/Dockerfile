@@ -9,14 +9,14 @@ COPY packages/audit/package.json packages/audit/
 COPY packages/events/package.json packages/events/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/institution-packs/package.json packages/institution-packs/
-COPY apps/gateway/package.json apps/gateway/
+COPY apps/qr-service/package.json apps/qr-service/
 
-RUN npm ci --workspace=@buffrsandbox/gateway --include-workspace-root
+RUN npm ci --workspace=@buffrsandbox/qr-service --include-workspace-root
 
 COPY packages packages
-COPY apps/gateway apps/gateway
+COPY apps/qr-service apps/qr-service
 
-WORKDIR /app/apps/gateway
+WORKDIR /app/apps/qr-service
 RUN npx tsc -p tsconfig.json || true
-EXPOSE 3000
+EXPOSE 3014
 CMD ["npx", "tsx", "src/main.ts"]

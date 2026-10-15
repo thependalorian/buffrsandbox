@@ -34,12 +34,12 @@ all findings below are reproducible with the commands named in each section.
 | atm-service | 6 | createTenantMiddleware | 4 | 1 | 246 |
 | audit-service | 3 | createTenantMiddleware | 2 | - | 151 |
 | bank-simulator-service | 13 | createTenantMiddleware | 10 | 1 | 913 |
-| buffr-reglens-service | 8 | NONE | 7 | - | 275 |
+| reglens-service | 8 | NONE | 7 | - | 275 |
 | card-service | 6 | createTenantMiddleware | 2 | 2 | 399 |
 | certificate-service | 9 | createTenantMiddleware | 3 | 1 | 279 |
 | channel-service | 7 | createTenantMiddleware | 3 | 2 | 327 |
 | cof-service | 2 | tenant-mw + token introspect | 2 | 3 | 119 |
-| consent-manager-service | 9 | createTenantMiddleware | 4 | 3 | 346 |
+| consent-service | 9 | createTenantMiddleware | 4 | 3 | 346 |
 | cop-service | 2 | tenant-mw + token introspect | 1 | 3 | 156 |
 | digital-id-service | 6 | createTenantMiddleware | 3 | 1 | 220 |
 | dispute-service | 6 | createTenantMiddleware | 4 | - | 185 |
@@ -60,7 +60,7 @@ all findings below are reproducible with the commands named in each section.
 | marketplace-service | 22 | createTenantMiddleware | 15 | 2 | 681 |
 | ml-sandbox-service | 9 | createTenantMiddleware | 5 | - | 381 |
 | namclear-service | 9 | createTenantMiddleware | 9 | 1 | 439 |
-| namibia-qr-service | 9 | createTenantMiddleware | 5 | 1 | 507 |
+| qr-service | 9 | createTenantMiddleware | 5 | 1 | 507 |
 | niss-service | 13 | createTenantMiddleware | 9 | 2 | 786 |
 | notification-service | 4 | NONE | 3 | - | 85 |
 | nps-roadmap-service | 8 | createTenantMiddleware | 4 | - | 282 |
@@ -92,7 +92,7 @@ Auth layers, in order: (1) gateway session check (default: header-trust allowed)
 (2) service tenant middleware (health open), (3) in-route checks (token introspection,
 scope checks, `requirePlatformAdmin`, restricted-access gates).
 
-**Services with no service-level auth on any route:** `buffr-reglens-service` (incl. `POST /corpus/runs` and `POST /corpus/findings/:id/hitl`), `institution-service` (read-only), `notification-service` (incl. `POST /send`), `observation-deck-service` (read-only deck views). All bind `0.0.0.0` and are port-published in compose.
+**Services with no service-level auth on any route:** `reglens-service` (incl. `POST /corpus/runs` and `POST /corpus/findings/:id/hitl`), `institution-service` (read-only), `notification-service` (incl. `POST /send`), `observation-deck-service` (read-only deck views). All bind `0.0.0.0` and are port-published in compose.
 
 ### ais-service
 
@@ -140,7 +140,7 @@ scope checks, `requirePlatformAdmin`, restricted-access gates).
 | POST | //:institution/payee-check | src/main.ts:440 | tenant middleware |
 | POST | //:institution/payments | src/main.ts:500 | tenant middleware |
 
-### buffr-reglens-service (controller prefix `corpus`)
+### reglens-service (controller prefix `corpus`)
 
 | Method | Route | File:line | Auth status |
 |---|---|---|---|
@@ -197,7 +197,7 @@ scope checks, `requirePlatformAdmin`, restricted-access gates).
 | GET | //health | src/main.ts:46 | open (health probe, deliberate) |
 | POST | //confirmations | src/main.ts:51 | tenant middleware + in-route token introspect |
 
-### consent-manager-service
+### consent-service
 
 | Method | Route | File:line | Auth status |
 |---|---|---|---|
@@ -449,7 +449,7 @@ scope checks, `requirePlatformAdmin`, restricted-access gates).
 | GET | //cycles | src/main.ts:369 | tenant middleware |
 | POST | //cycles/:id/close | src/main.ts:388 | tenant middleware |
 
-### namibia-qr-service
+### qr-service
 
 | Method | Route | File:line | Auth status |
 |---|---|---|---|
@@ -848,8 +848,8 @@ Owners are recorded by role because the repository contains no owner registry â€
 | G-004 | No a11y audit | Spec gate "a11y audit pass" has no tooling in `scripts/` or CI. | Frontend owner | Add an axe/playwright a11y run for `apps/web` + `apps/marketing` in `ci:static`. |
 | G-005 | Conformance views (spec 17.2) not implemented | The 20 zero-row views do not exist; `schema-audit.sh` covers only enums/cascade/trigger/audit-RLS/money/status-log companions. Raw candidate counts are in section 3.1. | Database owner | Create the views in a migration + a test asserting zero rows; resolve each candidate (1 CHECK constraint, 30 missing `deleted_at`, 18 stateful-no-status-log, 182 unconstrained id columns, 3 missing `org_id`) by fixing schema or documenting an allow-listed exception per view. |
 | G-006 | Header-trust default allows unauthenticated gateway requests | `SANDBOX_ALLOW_HEADER_TRUST !== "false"` -> default demo mode: any caller can set `x-org-id` without a session. Spec Phase 1.5 requires production start-up to refuse unsafe defaults. | Security owner | Default-deny outside explicit dev profile; refuse boot when `NODE_ENV=production` && header-trust on; add a boot-guard test. |
-| G-007 | Four services expose routes with no service-level auth | `buffr-reglens-service` (POST run + HITL), `notification-service` (POST send), `institution-service`, `observation-deck-service` have no tenant middleware; all bind 0.0.0.0 and compose publishes their ports directly, bypassing the gateway. | Security owner | Add tenant middleware (or gateway-only binding: remove host port publishes, bind loopback) and an auth test per route. |
-| G-008 | RegLens is a scaffold | `buffr-reglens-service/main.ts` states stub run; no finding lifecycle (`detected->published`) or corpus pipeline implemented behind it. | RegLens owner | Port the corpus/finding pipeline; implement lifecycle tables + status logs + HITL interrupt surviving restart (spec 13.3), with tests. |
+| G-007 | Four services expose routes with no service-level auth | `reglens-service` (POST run + HITL), `notification-service` (POST send), `institution-service`, `observation-deck-service` have no tenant middleware; all bind 0.0.0.0 and compose publishes their ports directly, bypassing the gateway. | Security owner | Add tenant middleware (or gateway-only binding: remove host port publishes, bind loopback) and an auth test per route. |
+| G-008 | RegLens is a scaffold | `reglens-service/main.ts` states stub run; no finding lifecycle (`detected->published`) or corpus pipeline implemented behind it. | RegLens owner | Port the corpus/finding pipeline; implement lifecycle tables + status logs + HITL interrupt surviving restart (spec 13.3), with tests. |
 | G-009 | Component library incomplete (spec 20.4) | 15/27 required primitives exist in `apps/web/components/ui.tsx`; 12 domain primitives (EvidenceCard, ProvisionQuote, FaultScenarioPicker, RailStateTimeline, ConsentScopeBadge, RegulatorDecisionPanel, ExitEvidencePanel, RegLensFindingCard, WorkspaceStatusCard, VendorScorecard, CapabilityStatusBadge) are absent repo-wide. | Frontend owner | Implement the 12 in `components/ui.tsx` (or a documented domain-primitives module) with usage in at least one real screen each. |
 | G-010 | Unused dependencies | knip: 44 unused deps + 46 unused devDeps (see section 5). | Platform lead | Prove absence of use (dynamic require/import, docker, scripts), then remove one commit per manifest, `npm ci` + build + tests green. |
 | G-011 | Duplication above threshold | jscpd: 86 clones / 5,240 lines / 23.5% at the spec threshold; hotspots listed in section 5. Spec requires a CI duplication gate. | Platform lead | Extract shared capability modules (token introspection, payment handler, page scaffolds) by rule of three; add `jscpd` to CI with an agreed threshold and a falling count. |

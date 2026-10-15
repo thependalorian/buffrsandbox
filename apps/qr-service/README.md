@@ -1,4 +1,4 @@
-# namibia-qr-service
+# qr-service
 
 ## Platform canon (self-contained)
 

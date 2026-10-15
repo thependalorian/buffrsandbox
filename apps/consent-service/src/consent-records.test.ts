@@ -6,7 +6,7 @@ import { Fixtures, Stack, type TestUser } from '../../../packages/test-support/s
 
 /**
  * M3-1 (DEC-19): open banking consents and data-share consents are one table, consent_records.
- * Runs the real consent-manager-service (session auth), the real open-banking-service (OAuth flow; header
+ * Runs the real consent-service (session auth), the real open-banking-service (OAuth flow; header
  * trust on for it only, because the OAuth endpoints are called by third parties with no platform session),
  * regulatory-status-service and audit-service. Every status change must be audited before it happens.
  */
@@ -17,7 +17,7 @@ const stack = new Stack(
   ROOT,
   [
     { name: 'identity-service' },
-    { name: 'consent-manager-service' },
+    { name: 'consent-service' },
     { name: 'regulatory-status-service' },
     { name: 'audit-service' },
     { name: 'open-banking-service', headerTrust: true },
@@ -31,7 +31,7 @@ const stack = new Stack(
   },
 );
 const fx = new Fixtures(pool, stack);
-const CM = 'consent-manager-service';
+const CM = 'consent-service';
 const OB = 'open-banking-service';
 let alice: TestUser; let bob: TestUser; let aliceOrg: string; let bobOrg: string;
 
@@ -55,7 +55,7 @@ const asOrg = (u: TestUser, org: string) => ({ token: u.token, headers: { 'x-org
 const logOf = async (id: string) =>
   (await pool.query(`SELECT old_status, new_status FROM consent_status_log WHERE consent_id = $1 ORDER BY changed_at, status_log_id`, [id])).rows;
 
-describe('data-share consent through consent-manager-service', () => {
+describe('data-share consent through consent-service', () => {
   let id: string;
 
   it('a request writes one DATA_SHARE row to consent_records and a log row', async () => {
@@ -81,7 +81,7 @@ describe('data-share consent through consent-manager-service', () => {
   });
 
   it('a change that cannot be audited does not happen', async () => {
-    const dead = new Stack(ROOT, [{ name: 'consent-manager-service' }], {
+    const dead = new Stack(ROOT, [{ name: 'consent-service' }], {
       SANDBOX_SERVICE_TOKEN: SERVICE_TOKEN,
       UPSTREAM_IDENTITY: `http://127.0.0.1:${stack.port('identity-service')}`,
       UPSTREAM_AUDIT: 'http://127.0.0.1:1',

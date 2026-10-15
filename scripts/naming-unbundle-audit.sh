@@ -32,8 +32,8 @@ fi
 # --- Namibia-qr must not touch bank tables via SQL ---
 if rg -n --glob '!**/node_modules/**' \
   -e 'FROM[[:space:]]+bank_accounts|INSERT[[:space:]]+INTO[[:space:]]+transactions|FROM[[:space:]]+transactions' \
-  apps/namibia-qr-service 2>/dev/null; then
-  echo "FAIL: namibia-qr-service must use UPSTREAM_BANK HTTP, not bank SQL"
+  apps/qr-service 2>/dev/null; then
+  echo "FAIL: qr-service must use UPSTREAM_BANK HTTP, not bank SQL"
   fail=1
 else
   echo "ok: namibia-qr has no bank table SQL"

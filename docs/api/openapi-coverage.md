@@ -24,15 +24,15 @@ Contracts live in `docs/api/openapi/<service>.json` (OpenAPI 3 `paths`). Owner r
 | Service | Routes | Documented | Auth none |
 |---|---|---|---|
 | ais-service | 4 | 4 | 0 |
+| api-gateway | 2 | 2 | 0 |
 | atm-service | 6 | 6 | 0 |
 | audit-service | 3 | 3 | 0 |
 | bank-simulator-service | 13 | 13 | 0 |
-| buffr-reglens-service | 14 | 14 | 0 |
 | card-service | 6 | 6 | 0 |
 | certificate-service | 9 | 9 | 0 |
 | channel-service | 7 | 7 | 0 |
 | cof-service | 2 | 2 | 0 |
-| consent-manager-service | 9 | 9 | 0 |
+| consent-service | 9 | 9 | 0 |
 | cop-service | 2 | 2 | 0 |
 | digital-id-service | 6 | 6 | 0 |
 | dispute-service | 6 | 6 | 0 |
@@ -41,7 +41,6 @@ Contracts live in `docs/api/openapi/<service>.json` (OpenAPI 3 `paths`). Owner r
 | emoney-service | 7 | 7 | 0 |
 | esignature-service | 7 | 7 | 0 |
 | financial-intelligence-service | 10 | 10 | 0 |
-| gateway | 2 | 2 | 0 |
 | identity-service | 21 | 21 | 0 |
 | infrastructure-service | 7 | 7 | 0 |
 | institution-service | 4 | 4 | 0 |
@@ -51,7 +50,6 @@ Contracts live in `docs/api/openapi/<service>.json` (OpenAPI 3 `paths`). Owner r
 | marketplace-service | 22 | 22 | 0 |
 | ml-sandbox-service | 9 | 9 | 0 |
 | namclear-service | 9 | 9 | 0 |
-| namibia-qr-service | 9 | 9 | 0 |
 | niss-service | 13 | 13 | 0 |
 | notification-service | 4 | 4 | 0 |
 | nps-roadmap-service | 8 | 8 | 0 |
@@ -60,6 +58,8 @@ Contracts live in `docs/api/openapi/<service>.json` (OpenAPI 3 `paths`). Owner r
 | pis-service | 6 | 6 | 0 |
 | pki-service | 11 | 11 | 0 |
 | policy-service | 5 | 5 | 0 |
+| qr-service | 9 | 9 | 0 |
+| reglens-service | 14 | 14 | 0 |
 | regulator-workflow-service | 29 | 29 | 0 |
 | regulatory-status-service | 5 | 5 | 0 |
 | risk-service | 7 | 7 | 0 |

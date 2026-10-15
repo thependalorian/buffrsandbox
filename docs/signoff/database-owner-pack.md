@@ -182,7 +182,7 @@ Answer Approve, Approve with change (state it) or Reject.
 | 9 | Approve the NSA simulator and geography and census reference domain? | APPROVED_WITH_CONDITION: simulation and reference only; no claim of an official Namibia Statistics Agency partnership. |
 | 10 | Approve the one-table `geo_units` model (REGION and CONSTITUENCY as `unit_type_code`)? | APPROVED: the target schema uses the single `geo_units` table. |
 | 11 | One `web` app (D-08, recommended) or split into participant, regulator and ops consoles? | APPROVED_WITH_CONDITION: one app is allowed if role routing and service-layer access controls prove separation; no claim of separate apps unless split later. |
-| 12 | Approve the `consent-service` name and migration away from `consent-manager-service`, with consents merged into `consent_records` (D-01)? | APPROVED_WITH_CONDITION: the canonical capability name is `consent-service`; `consent-manager-service` stays until the rename and merge in M3. |
+| 12 | Approve the `consent-service` name and migration away from `consent-service`, with consents merged into `consent_records` (D-01)? | APPROVED_WITH_CONDITION: the canonical capability name is `consent-service`; `consent-service` stays until the rename and merge in M3. |
 | 13 | Approve the file name `full-schema.sql` (DEC-09)? | APPROVED: keep `db/target/full-schema.sql`. |
 | 14 | Approve migration phases M1 and M2 as the next step? | APPROVED: additive only (DEC-17 limits). |
 | 15 | Name the Database owner who signs this pack. | APPROVED_WITH_CONDITION: temporary delegated authority under DEC-17; a permanent named person is still open (G-001). |

@@ -1,16 +1,16 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "buffr-reglens-service",
+    "title": "reglens-service",
     "version": "0.1.0",
-    "description": "Generated from apps/buffr-reglens-service/src by scripts/generate-openapi.mjs."
+    "description": "Generated from apps/reglens-service/src by scripts/generate-openapi.mjs."
   },
   "paths": {
     "/health": {
       "get": {
-        "operationId": "buffr-reglens-service_get_health",
+        "operationId": "reglens-service_get_health",
         "tags": [
-          "buffr-reglens-service"
+          "reglens-service"
         ],
         "summary": "GET /health",
         "x-auth": "open (health probe)",
@@ -30,9 +30,9 @@
     },
     "/port-map": {
       "get": {
-        "operationId": "buffr-reglens-service_get_port_map",
+        "operationId": "reglens-service_get_port_map",
         "tags": [
-          "buffr-reglens-service"
+          "reglens-service"
         ],
         "summary": "GET /port-map",
         "x-auth": "tenant middleware",
@@ -58,9 +58,9 @@
     },
     "/runs": {
       "post": {
-        "operationId": "buffr-reglens-service_post_runs",
+        "operationId": "reglens-service_post_runs",
         "tags": [
-          "buffr-reglens-service"
+          "reglens-service"
         ],
         "summary": "POST /runs",
         "x-auth": "tenant middleware",
@@ -129,9 +129,9 @@
         }
       },
       "get": {
-        "operationId": "buffr-reglens-service_get_runs",
+        "operationId": "reglens-service_get_runs",
         "tags": [
-          "buffr-reglens-service"
+          "reglens-service"
         ],
         "summary": "GET /runs",
         "x-auth": "tenant middleware",
@@ -188,9 +188,9 @@
     },
     "/runs/{id}/findings": {
       "post": {
-        "operationId": "buffr-reglens-service_post_runs_id_findings",
+        "operationId": "reglens-service_post_runs_id_findings",
         "tags": [
-          "buffr-reglens-service"
+          "reglens-service"
         ],
         "summary": "POST /runs/:id/findings",
         "x-auth": "tenant middleware",
@@ -276,9 +276,9 @@
     },
     "/findings/{id}/validate": {
       "post": {
-        "operationId": "buffr-reglens-service_post_findings_id_validate",
+        "operationId": "reglens-service_post_findings_id_validate",
         "tags": [
-          "buffr-reglens-service"
+          "reglens-service"
         ],
         "summary": "POST /findings/:id/validate",
         "x-auth": "tenant middleware",
@@ -333,9 +333,9 @@
     },
     "/findings/{id}/revise": {
       "post": {
-        "operationId": "buffr-reglens-service_post_findings_id_revise",
+        "operationId": "reglens-service_post_findings_id_revise",
         "tags": [
-          "buffr-reglens-service"
+          "reglens-service"
         ],
         "summary": "POST /findings/:id/revise",
         "x-auth": "tenant middleware",
@@ -409,9 +409,9 @@
     },
     "/findings/{id}/hitl": {
       "post": {
-        "operationId": "buffr-reglens-service_post_findings_id_hitl",
+        "operationId": "reglens-service_post_findings_id_hitl",
         "tags": [
-          "buffr-reglens-service"
+          "reglens-service"
         ],
         "summary": "POST /findings/:id/hitl",
         "x-auth": "tenant middleware",
@@ -479,9 +479,9 @@
     },
     "/findings/{id}/publish": {
       "post": {
-        "operationId": "buffr-reglens-service_post_findings_id_publish",
+        "operationId": "reglens-service_post_findings_id_publish",
         "tags": [
-          "buffr-reglens-service"
+          "reglens-service"
         ],
         "summary": "POST /findings/:id/publish",
         "x-auth": "tenant middleware",
@@ -525,9 +525,9 @@
     },
     "/findings/{id}/archive": {
       "post": {
-        "operationId": "buffr-reglens-service_post_findings_id_archive",
+        "operationId": "reglens-service_post_findings_id_archive",
         "tags": [
-          "buffr-reglens-service"
+          "reglens-service"
         ],
         "summary": "POST /findings/:id/archive",
         "x-auth": "tenant middleware",
@@ -586,9 +586,9 @@
     },
     "/findings/published": {
       "get": {
-        "operationId": "buffr-reglens-service_get_findings_published",
+        "operationId": "reglens-service_get_findings_published",
         "tags": [
-          "buffr-reglens-service"
+          "reglens-service"
         ],
         "summary": "GET /findings/published",
         "x-auth": "tenant middleware",
@@ -645,9 +645,9 @@
     },
     "/runs/{id}": {
       "get": {
-        "operationId": "buffr-reglens-service_get_runs_id",
+        "operationId": "reglens-service_get_runs_id",
         "tags": [
-          "buffr-reglens-service"
+          "reglens-service"
         ],
         "summary": "GET /runs/:id",
         "x-auth": "tenant middleware",
@@ -694,9 +694,9 @@
     },
     "/corpus/instruments": {
       "get": {
-        "operationId": "buffr-reglens-service_get_corpus_instruments",
+        "operationId": "reglens-service_get_corpus_instruments",
         "tags": [
-          "buffr-reglens-service"
+          "reglens-service"
         ],
         "summary": "GET /corpus/instruments",
         "x-auth": "tenant middleware",
@@ -753,9 +753,9 @@
     },
     "/corpus/provisions": {
       "get": {
-        "operationId": "buffr-reglens-service_get_corpus_provisions",
+        "operationId": "reglens-service_get_corpus_provisions",
         "tags": [
-          "buffr-reglens-service"
+          "reglens-service"
         ],
         "summary": "GET /corpus/provisions",
         "x-auth": "tenant middleware",

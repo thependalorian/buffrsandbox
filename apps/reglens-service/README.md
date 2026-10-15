@@ -15,7 +15,7 @@ NestJS + TypeScript — same stack as other `buffrsandbox` services.
 
 ```bash
 export DATABASE_URL=postgres://buffr:buffr@localhost:5544/buffrsandbox
-npm run dev -w @buffrsandbox/buffr-reglens-service
+npm run dev -w @buffrsandbox/reglens-service
 ```
 
 ## Contract (scaffold)
@@ -31,6 +31,6 @@ npm run dev -w @buffrsandbox/buffr-reglens-service
 
 Findings never publish without HITL. Not a licence path.
 
-**Unbundle / decouple:** Buffr RegLens stays its own service (`buffr-reglens-service`) —
+**Unbundle / decouple:** Buffr RegLens stays its own service (`reglens-service`) —
 do not fold sludge analysis into `observation-deck-service` or `regulator-workflow-service`.
 Deck aggregates over HTTP. Standing rule: `docs/service-boundaries.md`.

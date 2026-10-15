@@ -11,11 +11,11 @@ cd "$(dirname "$0")/.."
 
 # name|port|method|path
 ROUTES=(
-  "buffr-reglens-service|3021|POST|/runs"
-  "buffr-reglens-service|3021|GET|/runs"
-  "buffr-reglens-service|3021|GET|/runs/00000000-0000-4000-8000-000000000000"
-  "buffr-reglens-service|3021|POST|/findings/00000000-0000-4000-8000-000000000000/hitl"
-  "buffr-reglens-service|3021|GET|/corpus/instruments"
+  "reglens-service|3021|POST|/runs"
+  "reglens-service|3021|GET|/runs"
+  "reglens-service|3021|GET|/runs/00000000-0000-4000-8000-000000000000"
+  "reglens-service|3021|POST|/findings/00000000-0000-4000-8000-000000000000/hitl"
+  "reglens-service|3021|GET|/corpus/instruments"
   "notification-service|3013|POST|/send"
   "notification-service|3013|GET|/notifications"
   "observation-deck-service|3007|GET|/deck"
@@ -27,8 +27,8 @@ ROUTES=(
   "institution-service|3002|GET|/"
   "institution-service|3002|GET|/rails"
   "institution-service|3002|GET|/FNB"
-  "gateway|3098|GET|/ais/accounts"
-  "gateway|3098|POST|/pis/payments"
+  "api-gateway|3098|GET|/ais/accounts"
+  "api-gateway|3098|POST|/pis/payments"
   "audit-service|3012|GET|/events"
   "audit-service|3012|POST|/events"
 )
@@ -37,7 +37,7 @@ ORG_SPOOF="ffffffff-ffff-4fff-8fff-ffffffffffff"
 fail=0; total=0
 logs=$(mktemp -d)
 
-for svc in buffr-reglens-service notification-service observation-deck-service institution-service audit-service gateway; do
+for svc in reglens-service notification-service observation-deck-service institution-service audit-service api-gateway; do
   port=$(printf '%s\n' "${ROUTES[@]}" | grep "^$svc|" | head -1 | cut -d'|' -f2)
   if lsof -ti "tcp:$port" -sTCP:LISTEN >/dev/null 2>&1; then echo "FAIL port $port already in use ($svc)"; exit 1; fi
   (cd "apps/$svc" && env -u SANDBOX_ALLOW_HEADER_TRUST SANDBOX_SERVICE_TOKEN="$SERVICE_TOKEN" PORT="$port" npx tsx src/main.ts >"$logs/$svc.log" 2>&1) &

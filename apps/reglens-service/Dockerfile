@@ -9,14 +9,14 @@ COPY packages/audit/package.json packages/audit/
 COPY packages/events/package.json packages/events/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/institution-packs/package.json packages/institution-packs/
-COPY apps/namibia-qr-service/package.json apps/namibia-qr-service/
+COPY apps/reglens-service/package.json apps/reglens-service/
 
-RUN npm ci --workspace=@buffrsandbox/namibia-qr-service --include-workspace-root
+RUN npm ci --workspace=@buffrsandbox/reglens-service --include-workspace-root
 
 COPY packages packages
-COPY apps/namibia-qr-service apps/namibia-qr-service
+COPY apps/reglens-service apps/reglens-service
 
-WORKDIR /app/apps/namibia-qr-service
+WORKDIR /app/apps/reglens-service
 RUN npx tsc -p tsconfig.json || true
-EXPOSE 3014
+EXPOSE 3021
 CMD ["npx", "tsx", "src/main.ts"]

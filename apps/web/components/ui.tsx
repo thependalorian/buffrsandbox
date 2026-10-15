@@ -765,7 +765,7 @@ export type ApiPlaygroundResponse = {
 };
 
 // Real, already-shipped endpoint groups a fintech tests first, taken
-// directly from apps/gateway/src/main.ts's real PREFIX_MAP -- never guessed.
+// directly from apps/api-gateway/src/main.ts's real PREFIX_MAP -- never guessed.
 const PLAYGROUND_ENDPOINT_GROUPS: Array<{ label: string; prefix: string }> = [
   { label: "AIS: account information", prefix: "/ais" },
   { label: "PIS: payment initiation", prefix: "/pis" },

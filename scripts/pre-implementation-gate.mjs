@@ -22,7 +22,7 @@ for (const [name, args] of [
   ["target schema verifies (npm run db:target:verify)", ["run", "db:target:verify"]],
   ["table map is complete (npm run db:table-map:check)", ["run", "db:table-map:check"]],
   ["documentation canon is valid (npm run docs:check)", ["run", "docs:check"]],
-  ["RegLens lifecycle tests pass (npm test --workspace apps/buffr-reglens-service)", ["test", "--workspace", "apps/buffr-reglens-service"]],
+  ["RegLens lifecycle tests pass (npm test --workspace apps/reglens-service)", ["test", "--workspace", "apps/reglens-service"]],
 ]) {
   const r = spawnSync("npm", args, { cwd: root, encoding: "utf8" });
   record(name, r.status === 0, r.status === 0 ? "" : (r.stdout + r.stderr).split("\n").filter(Boolean).slice(-6).join(" | "));

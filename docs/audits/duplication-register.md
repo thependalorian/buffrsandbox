@@ -22,8 +22,8 @@ Gap: G-022. Owner for every row: Platform lead. Extraction rule: the third occur
 | 5 | marketing/components/BrandLogo.tsx, web/components/BrandLogo.tsx | brand logo component | Yes | Two apps, one brand; becomes `@buffrsandbox/ui` (G-009) | Frontend owner |
 | 6 | esignature-service 1-18, tokenisation-sandbox-service 1-10 | service bootstrap | Yes, see 1 | | Platform lead |
 | 7 | cop-service 25-46, pis-service 57-78 | bearer-token introspection | Yes, see 2 | Security-relevant, one place to fix | Platform lead |
-| 8 | consent-manager-service 1-19, pki-service 1-10 | service bootstrap | Yes, see 1 | | Platform lead |
-| 9 | consent-manager-service 43-63, digital-id-service 43-63 | audit event helper | Yes | Two copies of the audit-service call (the same helper is inlined elsewhere, G-022); `@buffrsandbox/audit` | Platform lead |
+| 8 | consent-service 1-19, pki-service 1-10 | service bootstrap | Yes, see 1 | | Platform lead |
+| 9 | consent-service 43-63, digital-id-service 43-63 | audit event helper | Yes | Two copies of the audit-service call (the same helper is inlined elsewhere, G-022); `@buffrsandbox/audit` | Platform lead |
 | 10 | cof-service 15-49, cop-service 16-50 | bearer-token introspection | Yes, see 2 | | Platform lead |
 | 11 | bank-simulator-service 391-411 and 293-313 | account lookup with fault scenario, in-file | Yes, local | One private method | Platform lead |
 | 12 | bank-simulator-service 475-490 and 314-426 | account lookup, in-file | Yes, local | Same method as 11 | Platform lead |

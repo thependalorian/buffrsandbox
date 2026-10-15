@@ -13,13 +13,13 @@ import { Fixtures, NIL, Stack, type TestUser } from '../../../packages/test-supp
 const ROOT = join(process.cwd(), '../..');
 const SERVICE_TOKEN = `test-${randomBytes(16).toString('hex')}`;
 const pool = getPool();
-const stack = new Stack(ROOT, [{ name: 'identity-service' }, { name: 'buffr-reglens-service' }], {
+const stack = new Stack(ROOT, [{ name: 'identity-service' }, { name: 'reglens-service' }], {
   MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
   SANDBOX_SERVICE_TOKEN: SERVICE_TOKEN,
   UPSTREAM_IDENTITY: 'http://127.0.0.1:{identity-service}',
 });
 const fx = new Fixtures(pool, stack);
-const R = 'buffr-reglens-service';
+const R = 'reglens-service';
 const svc = { 'x-service-token': SERVICE_TOKEN };
 let reviewer: TestUser; let second: TestUser; let outsider: TestUser;
 let corpusCitation: { citation_code: string; quote: string };

@@ -159,7 +159,7 @@ const HITL_ACTIONS: Record<string, string> = { APPROVE: 'APPROVED', REJECT: 'REJ
 class AppController {
   @Get('health')
   health() {
-    return { status: 'ok', service: 'buffr-reglens-service', product: 'Buffr RegLens', port: 3021 };
+    return { status: 'ok', service: 'reglens-service', product: 'Buffr RegLens', port: 3021 };
   }
 
   @Get('port-map')
@@ -438,7 +438,7 @@ class CorpusController {
 class AppModule {}
 
 async function bootstrap() {
-  enforceBootGuard('buffr-reglens-service', ['SANDBOX_SERVICE_TOKEN']);
+  enforceBootGuard('reglens-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
   const tenant = createTenantMiddleware();
@@ -446,6 +446,6 @@ async function bootstrap() {
   app.use((req: any, res: any, next: any) => (isServiceCall(req.headers) ? next() : tenant(req, res, next)));
   const port = Number(process.env.PORT) || 3021;
   await app.listen(port, '0.0.0.0');
-  console.log(`buffr-reglens-service listening on ${port}`);
+  console.log(`reglens-service listening on ${port}`);
 }
 bootstrap();

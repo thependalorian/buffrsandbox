@@ -142,7 +142,7 @@ Workspace `DIGITAL_BANKING_MASTERCLASS_FULL_GUIDE.md` requires **rail-aware** ro
 | RTGS | NISS participation (PSD-6) | NISS |
 | Card | PSD-4 | `/card` (`card-service`); PIS `CARD` |
 | E-money | PSD-3 | `/emoney` (`emoney-service`) |
-| NAMQR | NAMQR Code Standards | `namibia-qr-service` (payload → trust-check → orchestrate); product `/namqr` |
+| NAMQR | NAMQR Code Standards | `qr-service` (payload → trust-check → orchestrate); product `/namqr` |
 | Channel playbooks | Masterclass §§80–84 | `/channel` (`channel-service`) |
 | NPS 2030 ritual | Masterclass §107 | `/nps-roadmap` (`nps-roadmap-service`) |
 | PSD-10 fee / capital monitor | Masterclass §79 / Gazette 8816 | `/economics` (`economics-service`) |

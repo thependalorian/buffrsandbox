@@ -10,7 +10,7 @@ superseded_by:
 
 | Command | Result |
 |---|---|
-| `npm test --workspace apps/buffr-reglens-service` | 18 of 18 pass |
+| `npm test --workspace apps/reglens-service` | 18 of 18 pass |
 | `npx turbo run test --force` | 9 of 9 tasks, 143 tests (identity 23, auth 65, reglens 18, policy 11, niss 8, key-management 6, financial-intelligence 5, bank-simulator 4, db 3), exit 0 |
 | `npm run docs:check` | 73 markdown files, 16 canonical present |
 | `npm run db:target:verify` | 32 checks, all zero |

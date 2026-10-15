@@ -18,7 +18,7 @@ Contract rules for every Buffr Sandbox HTTP service. Routes are not listed by ha
 
 ## 2. Base URL and routing
 
-Clients call the `gateway` (`api.sandbox.buffr.ai`). One path prefix per service (`/ob`, `/ais`, `/pis`, `/cof`, `/cop`, `/namclear`, `/niss`, `/ips`, `/sadc-rtgs`, `/buffr-reglens`, ...); the prefix list is the `UPSTREAMS` table in `apps/gateway/src/main.ts` and `docs/naming-conventions.md` section 1.4. Gateway wildcard syntax is Express 5 (`:prefix/*splat`). No service is called directly by clients in production.
+Clients call the `gateway` (`api.sandbox.buffr.ai`). One path prefix per service (`/ob`, `/ais`, `/pis`, `/cof`, `/cop`, `/namclear`, `/niss`, `/ips`, `/sadc-rtgs`, `/buffr-reglens`, ...); the prefix list is the `UPSTREAMS` table in `apps/api-gateway/src/main.ts` and `docs/naming-conventions.md` section 1.4. Gateway wildcard syntax is Express 5 (`:prefix/*splat`). No service is called directly by clients in production.
 
 ## 3. Authentication and tenant handling
 

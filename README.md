@@ -44,7 +44,7 @@ USSD / open banking (**BoN↔CRAN MoU, 6 Dec 2024**); NBFI over mobile/SIM
 independent decisions.
 
 **Buffr RegLens:** First-party Observation Deck policy sludge extension
-(`buffr-reglens-service`, gateway `/buffr-reglens`). Horizontal sludge, pre-rulemaking,
+(`reglens-service`, gateway `/buffr-reglens`). Horizontal sludge, pre-rulemaking,
 MoU-topic reports; HITL before publish. Workspace `../reglens` is port-source reference
 only — not a separate customer product.
 
@@ -94,11 +94,11 @@ npm run sweep:routes         # starts every service and sends each route an unau
 npm run dev -w @buffrsandbox/web        # http://localhost:3100
 npm run dev -w @buffrsandbox/marketing  # http://localhost:3101
 
-docker compose up -d --build gateway identity-service institution-service open-banking-service ais-service pis-service cof-service cop-service namclear-service niss-service ips-service sadc-rtgs-service bank-simulator-service sandbox-lifecycle-service observation-deck-service synthetic-data-service marketplace-service workspace-service audit-service notification-service regulator-workflow-service namibia-qr-service distributed-ledger-sandbox-service ml-sandbox-service tokenisation-sandbox-service economics-service card-service emoney-service channel-service nps-roadmap-service ledger-service risk-service dispute-service policy-service buffr-reglens-service pki-service certificate-service esignature-service digital-id-service consent-manager-service regulatory-status-service
+docker compose up -d --build api-gateway identity-service institution-service open-banking-service ais-service pis-service cof-service cop-service namclear-service niss-service ips-service sadc-rtgs-service bank-simulator-service sandbox-lifecycle-service observation-deck-service synthetic-data-service marketplace-service workspace-service audit-service notification-service regulator-workflow-service qr-service distributed-ledger-sandbox-service ml-sandbox-service tokenisation-sandbox-service economics-service card-service emoney-service channel-service nps-roadmap-service ledger-service risk-service dispute-service policy-service reglens-service pki-service certificate-service esignature-service digital-id-service consent-service regulatory-status-service
 npm run smoke
 ```
 
-DPI / DigiNam local ports (in addition to gateway `:3000`): `pki-service` **3041**, `certificate-service` **3042**, `esignature-service` **3043**, `digital-id-service` **3047**, `consent-manager-service` **3048**. PIS DigiNam gate: set `DIGINAM_EVIDENCE_REQUIRED=1` so `POST /pis/payments` fails closed without ADVANCED/RECOGNISED signature or ISSUED certificate evidence.
+DPI / DigiNam local ports (in addition to gateway `:3000`): `pki-service` **3041**, `certificate-service` **3042**, `esignature-service` **3043**, `digital-id-service` **3047**, `consent-service` **3048**. PIS DigiNam gate: set `DIGINAM_EVIDENCE_REQUIRED=1` so `POST /pis/payments` fails closed without ADVANCED/RECOGNISED signature or ISSUED certificate evidence.
 
 Product UI expects `NEXT_PUBLIC_API_URL=http://localhost:3000` (see `apps/web/.env.local.example`).
 

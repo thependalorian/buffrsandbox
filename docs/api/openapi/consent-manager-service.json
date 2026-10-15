@@ -1,16 +1,16 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "consent-manager-service",
+    "title": "consent-service",
     "version": "0.1.0",
-    "description": "Generated from apps/consent-manager-service/src by scripts/generate-openapi.mjs."
+    "description": "Generated from apps/consent-service/src by scripts/generate-openapi.mjs."
   },
   "paths": {
     "/health": {
       "get": {
-        "operationId": "consent-manager-service_get_health",
+        "operationId": "consent-service_get_health",
         "tags": [
-          "consent-manager-service"
+          "consent-service"
         ],
         "summary": "GET /health",
         "x-auth": "open (health probe)",
@@ -30,9 +30,9 @@
     },
     "/consents": {
       "post": {
-        "operationId": "consent-manager-service_post_consents",
+        "operationId": "consent-service_post_consents",
         "tags": [
-          "consent-manager-service"
+          "consent-service"
         ],
         "summary": "POST /consents",
         "x-auth": "tenant middleware",
@@ -99,9 +99,9 @@
         }
       },
       "get": {
-        "operationId": "consent-manager-service_get_consents",
+        "operationId": "consent-service_get_consents",
         "tags": [
-          "consent-manager-service"
+          "consent-service"
         ],
         "summary": "GET /consents",
         "x-auth": "tenant middleware",
@@ -158,9 +158,9 @@
     },
     "/consents/{id}": {
       "get": {
-        "operationId": "consent-manager-service_get_consents_id",
+        "operationId": "consent-service_get_consents_id",
         "tags": [
-          "consent-manager-service"
+          "consent-service"
         ],
         "summary": "GET /consents/:id",
         "x-auth": "tenant middleware",
@@ -207,9 +207,9 @@
     },
     "/consents/{id}/grant": {
       "post": {
-        "operationId": "consent-manager-service_post_consents_id_grant",
+        "operationId": "consent-service_post_consents_id_grant",
         "tags": [
-          "consent-manager-service"
+          "consent-service"
         ],
         "summary": "POST /consents/:id/grant",
         "x-auth": "tenant middleware",
@@ -277,9 +277,9 @@
     },
     "/consents/{id}/deny": {
       "post": {
-        "operationId": "consent-manager-service_post_consents_id_deny",
+        "operationId": "consent-service_post_consents_id_deny",
         "tags": [
-          "consent-manager-service"
+          "consent-service"
         ],
         "summary": "POST /consents/:id/deny",
         "x-auth": "tenant middleware",
@@ -350,9 +350,9 @@
     },
     "/consents/{id}/revoke": {
       "post": {
-        "operationId": "consent-manager-service_post_consents_id_revoke",
+        "operationId": "consent-service_post_consents_id_revoke",
         "tags": [
-          "consent-manager-service"
+          "consent-service"
         ],
         "summary": "POST /consents/:id/revoke",
         "x-auth": "tenant middleware",
@@ -423,9 +423,9 @@
     },
     "/consents/{id}/share": {
       "post": {
-        "operationId": "consent-manager-service_post_consents_id_share",
+        "operationId": "consent-service_post_consents_id_share",
         "tags": [
-          "consent-manager-service"
+          "consent-service"
         ],
         "summary": "POST /consents/:id/share",
         "x-auth": "tenant middleware",
@@ -497,9 +497,9 @@
     },
     "/consents/{id}/shares": {
       "get": {
-        "operationId": "consent-manager-service_get_consents_id_shares",
+        "operationId": "consent-service_get_consents_id_shares",
         "tags": [
-          "consent-manager-service"
+          "consent-service"
         ],
         "summary": "GET /consents/:id/shares",
         "x-auth": "tenant middleware",

@@ -22,7 +22,7 @@ flowchart LR
   GW --> LC[sandbox-lifecycle-service]
   GW --> RW[regulator-workflow-service]
   GW --> OD[observation-deck-service]
-  GW --> RL[buffr-reglens-service]
+  GW --> RL[reglens-service]
   GW --> OB[open-banking-service] --> AIS[ais-service] & PIS[pis-service] & COF[cof-service] & COP[cop-service]
   GW --> RAILS[namclear / niss / ips / sadc-rtgs]
   GW --> DPI[digital-id / consent-manager / pki / certificate / esignature]
@@ -88,10 +88,10 @@ buffrsandbox/
 | web | web | keep (D-08) | The prompt lists participant-console, regulator-console, ops-console. One Next.js app with persona route groups already serves all personas; split only when a persona needs a separate deploy or release cadence. Needs written Platform lead approval to deviate |
 | marketing | marketing | keep | |
 | open-banking-service | open-banking-service + oidc-service | split | Authorisation and token endpoints (`oauth_*` tables) have different risk and lifecycle from client registry and consent |
-| consent-manager-service | consent-service | rename and absorb | Owns `consent_records` (merge of consent_requests and open_banking_consents); open-banking-service calls it over HTTP |
-| namibia-qr-service | qr-service | rename | Drop the national prefix |
+| consent-service | consent-service | rename and absorb | Owns `consent_records` (merge of consent_requests and open_banking_consents); open-banking-service calls it over HTTP |
+| qr-service | qr-service | rename | Drop the national prefix |
 | ledger-service | ledger-service + reconciliation-service | split | `reconciliation_runs` and `reconciliation_breaks` have their own lifecycle; ledger-service keeps accounts, journals and postings |
-| buffr-reglens-service | reglens-service | rename | Drop the product prefix; the prompt's observation-deck-service stays a separate Deck service (exists) |
+| reglens-service | reglens-service | rename | Drop the product prefix; the prompt's observation-deck-service stays a separate Deck service (exists) |
 | (none) | proof-of-life-service | new | First consumer: digital-id-service verification |
 | (none) | nprs-simulator-service, nsa-simulator-service | new | Gap G-023; hostnames `nprs.` and `nsa.sandbox.buffr.ai` |
 | ais, pis, cof, cop, namclear, niss, ips, sadc-rtgs, card, emoney, channel, economics, digital-id, pki, bank-simulator, synthetic-data, marketplace, workspace, sandbox-lifecycle, regulator-workflow, observation-deck | same | keep | Already match |
@@ -212,12 +212,12 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 | atm-service | simulates ATM terminals and cash transactions | atm_terminals, atm_transactions | UPSTREAM_BANK | card or account writes |
 | audit-service | appends and serves the tamper-evident audit trail | audit_events | - | accepting writes without the service token |
 | bank-simulator-service | is the sole writer of synthetic bank accounts, balances and transactions and executes simulated debits and credits | bank_accounts, transactions, bank_payment_idempotency | UPSTREAM_NOTIFICATIONS | consent decisions, rail settlement |
-| buffr-reglens-service | detects policy findings in the corpus and routes each to a named human reviewer | buffr_reglens_runs, buffr_reglens_findings | - | publishing without approval, regulator decisions |
+| reglens-service | detects policy findings in the corpus and routes each to a named human reviewer | buffr_reglens_runs, buffr_reglens_findings | - | publishing without approval, regulator decisions |
 | card-service | simulates card authorisation and its decline reasons | card_authorizations | UPSTREAM_POLICY, UPSTREAM_RISK | clearing and settlement |
 | certificate-service | issues, suspends and checks simulated digital certificates | digital_certificates, certificate_status_checks | UPSTREAM_PKI | signature creation |
 | channel-service | records channel sessions and their steps | channel_sessions, channel_session_steps | UPSTREAM_POLICY, UPSTREAM_RISK | payment execution |
 | cof-service | answers confirmation-of-funds queries | cof_audit_logs | UPSTREAM_BANK, UPSTREAM_OB, UPSTREAM_UNAVAILABLE | payee name matching, payment initiation |
-| consent-manager-service | records and revokes consent to share data | consent_requests, consent_data_shares | UPSTREAM_AUDIT, UPSTREAM_DIGITAL_ID, UPSTREAM_ESIGNATURES | open banking authorisation |
+| consent-service | records and revokes consent to share data | consent_requests, consent_data_shares | UPSTREAM_AUDIT, UPSTREAM_DIGITAL_ID, UPSTREAM_ESIGNATURES | open banking authorisation |
 | cop-service | answers confirmation-of-payee name matching | cop_audit_logs | UPSTREAM_BANK, UPSTREAM_OB, UPSTREAM_UNAVAILABLE | funds checks, payment initiation |
 | digital-id-service | simulates identity verification requests and checks | id_verification_requests, id_verification_checks | UPSTREAM_AUDIT | registry storage (nprs-simulator-service will own it) |
 | dispute-service | runs card and payment dispute cases | dispute_cases, dispute_evidence_items | - | money movement |
@@ -237,7 +237,7 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 | marketplace-service | lists vendor services and records evaluations and scorecards | marketplace_listings, marketplace_listing_invoices, evaluation_invites, listing_openapi_validations, listing_conformance_results, vendor_scorecards, corporate_challenges | UPSTREAM_AUDIT, UPSTREAM_WORKSPACES | payment collection |
 | ml-sandbox-service | provides simulated notebook sessions on synthetic data | ml_sandbox_sessions, ml_notebook_runs, ml_sandbox_scorecards | - | real data access |
 | namclear-service | simulates ACH batches, netting and settlement cycles | namclear_clearing_instructions, namclear_batches, namclear_net_positions, namclear_settlement_cycles | UPSTREAM_NISS | instant payments |
-| namibia-qr-service | generates and checks simulated QR payloads | namqr_payloads, namqr_trust_checks, namqr_transactions | UPSTREAM_BANK | account writes |
+| qr-service | generates and checks simulated QR payloads | namqr_payloads, namqr_trust_checks, namqr_transactions | UPSTREAM_BANK | account writes |
 | niss-service | simulates gross settlement, queue and liquidity draws | niss_liquidity_draws, niss_settlement_accounts, niss_settlement_queue, niss_settlement_entries, niss_settlements | UPSTREAM_SADC, UPSTREAM_SADC_RTGS | clearing |
 | notification-service | queues and sends notifications | notifications | - | deciding who is notified |
 | nps-roadmap-service | tracks payment-system roadmap commitments and their reviews | nps_roadmap_reviews, nps_roadmap_commitments | - | rail behaviour |
@@ -262,7 +262,7 @@ New services in the target (no code yet): oidc-service, reconciliation-service, 
 - **Request path:** client to `gateway` (prefix per service) to the owning service. The gateway authenticates the session, resolves the tenant and routes; it holds no business logic.
 - **Writes:** a service validates, writes its own tables inside one transaction, writes the status log row in the same transaction, then calls `audit-service` with the service token.
 - **Events:** none are emitted today. The target emits one event per status change after the log row commits, from the owning service, when the first consumer needs it (`packages/events`). Until then cross-service effects are HTTP calls.
-- **Failure behaviour, current:** it varies by service. Some audit calls are best-effort and swallow errors (for example consent-manager-service, marked "optional during rollout" in source); simulated faults (`x-fault-scenario`, bank-simulator) are per request and never on by default. **Target:** a failed audit write fails privileged actions, an upstream failure returns an error naming the failing service, and no service retries a non-idempotent write (gap G-031).
+- **Failure behaviour, current:** it varies by service. Some audit calls are best-effort and swallow errors (for example consent-service, marked "optional during rollout" in source); simulated faults (`x-fault-scenario`, bank-simulator) are per request and never on by default. **Target:** a failed audit write fails privileged actions, an upstream failure returns an error naming the failing service, and no service retries a non-idempotent write (gap G-031).
 - **Idempotency:** payment writes accept an idempotency key and replay the cached response (`bank_payment_idempotency`). The shared package `idempotency` is created when a second service needs it (`shared-packages`).
 
 ## 9. Deploy topology

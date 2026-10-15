@@ -15,7 +15,7 @@ import {
   StatusBadge,
 } from "../../../components/ui";
 
-// consent-manager-service — general-purpose credential-sharing consent
+// consent-service — general-purpose credential-sharing consent
 // (DigiLocker / Account Aggregator analogue). Distinct from /tpp OB consent.
 
 type Consent = {

@@ -6,7 +6,7 @@ import path from "node:path";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const found = [];
 for (const app of fs.readdirSync(path.join(root, "apps"))) {
-  if (app === "gateway" || !app.endsWith("-service")) continue;
+  if (app === "api-gateway" || !app.endsWith("-service")) continue;
   const dir = path.join(root, "apps", app, "src");
   if (!fs.existsSync(dir)) continue;
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".ts") && !x.endsWith(".test.ts"))) {

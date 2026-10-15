@@ -1,16 +1,16 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "namibia-qr-service",
+    "title": "qr-service",
     "version": "0.1.0",
-    "description": "Generated from apps/namibia-qr-service/src by scripts/generate-openapi.mjs."
+    "description": "Generated from apps/qr-service/src by scripts/generate-openapi.mjs."
   },
   "paths": {
     "/health": {
       "get": {
-        "operationId": "namibia-qr-service_get_health",
+        "operationId": "qr-service_get_health",
         "tags": [
-          "namibia-qr-service"
+          "qr-service"
         ],
         "summary": "GET /health",
         "x-auth": "open (health probe)",
@@ -30,9 +30,9 @@
     },
     "/keys/sandbox-public": {
       "get": {
-        "operationId": "namibia-qr-service_get_keys_sandbox_public",
+        "operationId": "qr-service_get_keys_sandbox_public",
         "tags": [
-          "namibia-qr-service"
+          "qr-service"
         ],
         "summary": "GET /keys/sandbox-public",
         "x-auth": "tenant middleware",
@@ -58,9 +58,9 @@
     },
     "/payloads": {
       "post": {
-        "operationId": "namibia-qr-service_post_payloads",
+        "operationId": "qr-service_post_payloads",
         "tags": [
-          "namibia-qr-service"
+          "qr-service"
         ],
         "summary": "POST /payloads",
         "x-auth": "tenant middleware",
@@ -123,9 +123,9 @@
     },
     "/payloads/{id}": {
       "get": {
-        "operationId": "namibia-qr-service_get_payloads_id",
+        "operationId": "qr-service_get_payloads_id",
         "tags": [
-          "namibia-qr-service"
+          "qr-service"
         ],
         "summary": "GET /payloads/:id",
         "x-auth": "tenant middleware",
@@ -172,9 +172,9 @@
     },
     "/trust-checks": {
       "post": {
-        "operationId": "namibia-qr-service_post_trust_checks",
+        "operationId": "qr-service_post_trust_checks",
         "tags": [
-          "namibia-qr-service"
+          "qr-service"
         ],
         "summary": "POST /trust-checks",
         "x-auth": "tenant middleware",
@@ -255,9 +255,9 @@
     },
     "/trust-checks/{id}": {
       "get": {
-        "operationId": "namibia-qr-service_get_trust_checks_id",
+        "operationId": "qr-service_get_trust_checks_id",
         "tags": [
-          "namibia-qr-service"
+          "qr-service"
         ],
         "summary": "GET /trust-checks/:id",
         "x-auth": "tenant middleware",
@@ -304,9 +304,9 @@
     },
     "/transactions": {
       "post": {
-        "operationId": "namibia-qr-service_post_transactions",
+        "operationId": "qr-service_post_transactions",
         "tags": [
-          "namibia-qr-service"
+          "qr-service"
         ],
         "summary": "POST /transactions",
         "x-auth": "tenant middleware",
@@ -382,9 +382,9 @@
         }
       },
       "get": {
-        "operationId": "namibia-qr-service_get_transactions",
+        "operationId": "qr-service_get_transactions",
         "tags": [
-          "namibia-qr-service"
+          "qr-service"
         ],
         "summary": "GET /transactions",
         "x-auth": "tenant middleware",
@@ -449,9 +449,9 @@
     },
     "/transactions/{id}": {
       "get": {
-        "operationId": "namibia-qr-service_get_transactions_id",
+        "operationId": "qr-service_get_transactions_id",
         "tags": [
-          "namibia-qr-service"
+          "qr-service"
         ],
         "summary": "GET /transactions/:id",
         "x-auth": "tenant middleware",

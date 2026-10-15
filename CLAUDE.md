@@ -32,7 +32,7 @@ CRAN ISBP 2023–2026 never mentions a sandbox)
 - Default application supervisors: BoN + NAMFISA (`application_regulators`).
 - CRAN: first-class `regulators` seed (`0021_seed_cran_regulator.sql`); REGULATOR orgs
   in `0022`; assign when postal / USSD / ICT / MoU-sludge rails apply.
-- **Buffr RegLens** (`apps/buffr-reglens-service`, schema `0024`): Deck policy mode —
+- **Buffr RegLens** (`apps/reglens-service`, schema `0024`): Deck policy mode —
   horizontal sludge, pre-rulemaking, MoU reports; HITL before publish. Workspace
   `../reglens` is port-source reference only — not a separate customer product.
 - Build **now**; do **not** wait for BoN/NAMFISA digital programmes or CRAN ICT pilot.
@@ -54,7 +54,7 @@ CRAN ISBP 2023–2026 never mentions a sandbox)
   unbundle (`bank-simulator-service` sole writer; synthetic catalog via `GET /stats`; NAMQR
   debit via HTTP); DigiNam PKI simulation → `pki-service` + `certificate-service` +
   `esignature-service` (three, deliberately not consolidated); DPI identity +
-  data-exchange → `digital-id-service` + `consent-manager-service`; DigiNam consumers
+  data-exchange → `digital-id-service` + `consent-service`; DigiNam consumers
   (PIS/OB evidence, consent share→digital-id check, workspace/TPP optional
   `DIGITAL_ID_REQUIRED`); TPP regulatory-status
   simulation → `regulatory-status-service`; `atm-service`; `infrastructure-service` (USF).

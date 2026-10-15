@@ -87,11 +87,11 @@ below is now executed**, not a proposal.
 | workspace-service | `workspaces` | optional `digital-id-service` `/verifications/:id/check` when `DIGITAL_ID_REQUIRED=1` |
 | notification-service | `notifications` | — |
 | observation-deck-service | none (pure aggregator) | `sandbox-lifecycle-service`, `regulator-workflow-service`, bank/OB telemetry, FMI health (`UPSTREAM_NAMCLEAR` / `NISS` / `IPS` / `SADC_RTGS` / `CARD` / `EMONEY` / `CHANNEL` / `NPS_ROADMAP`) |
-| namibia-qr-service | `namqr_payloads`, `namqr_trust_*`, `namqr_transactions` (+ status_log) | `bank-simulator-service` (`UPSTREAM_BANK` debit after trust-check PASSED — NAMQR orchestration) |
+| qr-service | `namqr_payloads`, `namqr_trust_*`, `namqr_transactions` (+ status_log) | `bank-simulator-service` (`UPSTREAM_BANK` debit after trust-check PASSED — NAMQR orchestration) |
 | distributed-ledger-sandbox-service | `dlt_sandbox_sessions`, `dlt_blocks` (+ session status_log) | — |
 | ml-sandbox-service | `ml_sandbox_sessions`, `ml_notebook_runs`, scorecards (+ session status_log) | — |
 | tokenisation-sandbox-service | `tokenisation_assets`, `tokenisation_mint_requests` (+ mint status_log) | — |
-| buffr-reglens-service | `buffr_reglens_runs`, `buffr_reglens_findings`, `buffr_reglens_run_status_log`, `buffr_reglens_finding_status_log`, `buffr_reglens_instruments`, `buffr_reglens_provisions` | — (agent port from `../reglens` still pending. The corpus holds only documents read in full, each with its file sha256.) |
+| reglens-service | `buffr_reglens_runs`, `buffr_reglens_findings`, `buffr_reglens_run_status_log`, `buffr_reglens_finding_status_log`, `buffr_reglens_instruments`, `buffr_reglens_provisions` | — (agent port from `../reglens` still pending. The corpus holds only documents read in full, each with its file sha256.) |
 | gateway | none | proxies all of the above |
 | regulator-workflow-service | `gfin_share_records` (+`partner_regulator_code`/`mou_reference`), regulators/directives/FMI, `regulator_mou` (+status_log, 0048) | cross-border / GFIN evidence export (`GET/POST /regulators/gfin/shares`); exposes `GET /mous`, `GET /mous/:id` for sludge-routing lookups |
 | regulatory-status-service | `regulatory_status_fixtures` (+status_log), `regulatory_status_checks` | `regulator-workflow-service` (soft, `GET /mous/:id` to hydrate a fixture's regulator pair) |
@@ -99,7 +99,7 @@ below is now executed**, not a proposal.
 | certificate-service | `digital_certificates` (+status_log), `certificate_status_checks` | `pki-service` (**required** ACCREDITED `csp_accreditation_id` before issuance); exposes `GET /certificates/:serial/evidence-check` for relying parties |
 | esignature-service | `electronic_signatures` (+status_log), `electronic_signature_verifications` | `certificate-service` (requires an `ISSUED` certificate for ADVANCED/RECOGNISED signatures); exposes `GET /signatures/:id/evidence-check` for relying parties |
 | digital-id-service | `id_verification_requests` (+status_log), `id_verification_checks` | `audit-service` (soft); exposes `GET /verifications/:id/check` for relying parties |
-| consent-manager-service | `consent_requests` (+status_log), `consent_data_shares` | `audit-service` (soft); `digital-id-service` when sharing `ID_VERIFICATION_RESULT`; optional DigiNam `esignature-service` `/evidence-check` on high-assurance grant |
+| consent-service | `consent_requests` (+status_log), `consent_data_shares` | `audit-service` (soft); `digital-id-service` when sharing `ID_VERIFICATION_RESULT`; optional DigiNam `esignature-service` `/evidence-check` on high-assurance grant |
 | atm-service | `atm_terminals` (+status_log), `atm_transactions` (+status_log) | `bank-simulator-service` (soft, cash withdrawal/deposit debit-credit leg) |
 | infrastructure-service | `usf_towers` (+status_log), `usf_subsidy_disbursements` (+status_log), `usf_coverage_gaps` | — |
 
@@ -110,7 +110,7 @@ below is now executed**, not a proposal.
 | `institution-service` | `host-bank-service` | **Recommended against — vindicated, and reverted, 2026-09-16**: `institutions` covers more than sandbox-host banks (rail products, the full Namibia institution pack) — the narrower name arguably misdescribes the table it owns (a future non-bank institution, e.g. a fintech-only regulator pack entry, would sit oddly under "host-bank"). This is exactly what happened: `organization_type`/`user_role` were renamed `HOST_BANK`→`HOST`/`BANK_OPS`→`HOST_OPS` (`0076_host_institution_type.sql`) and `institutions` gained a real `institution_type` domain (BANK/POSTAL_BANK/MNO/PSP/MFI/EMI). The service directory itself was renamed back to `institution-service` the same day — `docker-compose.yml`'s service block/Dockerfile path, `scripts/docker/sync-service-dockerfiles.sh`'s `SERVICES` entry, and every doc cross-reference were updated together. This row's "New name" column is now stale by design — it records what happened historically, not current state (see the entity-ownership table above for current state). |
 | `regulator-service` | `regulator-workflow-service` | **Recommended against**: application review/track assignment is `sandbox-lifecycle-service`'s job (`application_regulators`), not this service's (`regulators`/`committee_meetings`/`regulator_directives`) — the new name risks implying this service does workflow it doesn't. |
 | `observation-service` | `observation-deck-service` | **Neutral-to-positive**: "Observation Deck" is the exact term already used product-wide (personas, PRD pillar) — this rename actually *tightens* consistency with existing vocabulary rather than breaking it. |
-| `namqr-service` | `namibia-qr-service` | **Recommended against**: NAMQR is a defined term in the Namibian payments industry (the national interoperable QR standard) per `docs/naming-conventions.md` §1.2's "use domain terms exactly" rule — spelling it out doesn't add clarity to anyone in-domain. |
+| `namqr-service` | `qr-service` | **Recommended against**: NAMQR is a defined term in the Namibian payments industry (the national interoperable QR standard) per `docs/naming-conventions.md` §1.2's "use domain terms exactly" rule — spelling it out doesn't add clarity to anyone in-domain. |
 | `dlt-sandbox-service` | `distributed-ledger-sandbox-service` | **Recommended against**: "DLT" is standard fintech/regulator vocabulary (BoN, GFIN, FCA all use it as-is) — spelling it out adds characters, not clarity. |
 
 **Why executed anyway:** the user explicitly overrode this assessment twice ("this is my
@@ -170,7 +170,7 @@ holder/merchant display names live in `metadata` set at seed/POST time. SQL:
 `0045_namqr_and_bank_status_logs.sql` (ownership comments + status_logs);
 `0046_decouple_0007_cross_service_fks.sql` (drop cross-service FKs; soft refs).
 
-**NAMQR orchestration writer (2026-08-28):** `namibia-qr-service` `POST /transactions`
+**NAMQR orchestration writer (2026-08-28):** `qr-service` `POST /transactions`
 after trust-check PASSED; bank debit via HTTP only. Standards map:
 `docs/innovation-sandbox-extensions.md` (NAMQR Code Standards corpus path). Product console:
 `apps/web` `/namqr` (payload → trust-check → orchestrate).
@@ -239,7 +239,7 @@ Sandbox FMI implements scheme/switch stand-ins only. Schema `0032`–`0044` (mas
 | `risk-service` (B5) | 3031 | `/risk` | `risk_*` |
 | `financial-intelligence-service` | 3049 | `/financial-intelligence` | `fi_*` |
 | `dispute-service` (B6) | 3032 | `/dispute` | `dispute_*` |
-| `namibia-qr-service` (B7) | 3014 | `/namqr` | `namqr_trust_*` (+ payloads) |
+| `qr-service` (B7) | 3014 | `/namqr` | `namqr_trust_*` (+ payloads) |
 | `distributed-ledger-sandbox-service` | 3016 | `/dlt` | `dlt_sandbox_sessions`, `dlt_blocks` |
 | `ml-sandbox-service` | 3017 | `/ml` | `ml_sandbox_sessions`, `ml_notebook_runs` |
 | `tokenisation-sandbox-service` | 3039 | `/tokenisation` | `tokenisation_*` |
@@ -302,7 +302,7 @@ header end-to-end (previously the proxy only forwarded 5 fixed headers).
 blockchain-ATM network; CRAN Universal Service Fund tower/subsidy/coverage-gap tracking)
 — see `docs/innovation-sandbox-extensions.md`.
 
-## Executed: digital-id-service + consent-manager-service — closing the DPI identity and data-exchange gaps (2026-09-07)
+## Executed: digital-id-service + consent-service — closing the DPI identity and data-exchange gaps (2026-09-07)
 
 The DigiNam PKI cluster (`pki-service`/`certificate-service`/`esignature-service`) only
 covers the **trust/signing** layer of digital public infrastructure (DPI). Standard DPI
@@ -320,7 +320,7 @@ PSD-3/4. Two new services close both gaps, ports 3047-3048:
 | Service | Port | Gateway | Owns |
 |---|---|---|---|
 | `digital-id-service` | 3047 | `/digital-id` | `id_verification_requests`, `id_verification_status_log`, `id_verification_checks` |
-| `consent-manager-service` | 3048 | `/consents` | `consent_requests`, `consent_status_log`, `consent_data_shares` |
+| `consent-service` | 3048 | `/consents` | `consent_requests`, `consent_status_log`, `consent_data_shares` |
 
 SQL: `0069`-`0070`.
 
@@ -334,7 +334,7 @@ are hashed at the application layer before insert), and exposes a relying-party
 that logs every check to `id_verification_checks` without ever returning the underlying
 document number.
 
-`consent-manager-service` generalizes consent beyond open-banking's AIS-only scope
+`consent-service` generalizes consent beyond open-banking's AIS-only scope
 (a DigiLocker / Account Aggregator analogue): a subject can be asked for consent to
 share any credential class (`consent_scope` type_definition: IDENTITY_DOCUMENT,
 ID_VERIFICATION_RESULT, TAX_CERTIFICATE, LAND_RECORD, KYC_PROFILE), grant or deny it,
@@ -366,7 +366,7 @@ Closing the DigiNam island gaps from the DPI audit:
 | Demo seeds under CRAN Root CA | migration `0071_diginam_demo_seeds.sql` |
 | PIS fail-closed DigiNam evidence when `DIGINAM_EVIDENCE_REQUIRED=1` | `pis-service` `POST /payments` → owner `*/evidence-check` HTTP |
 | OB authorize records DigiNam evidence; optional fail-closed | `open-banking-service` → DigiNam `*/evidence-check` (rules not re-implemented in OB) |
-| Consent grant high-assurance DigiNam; share pulls live digital-id `/check` for `ID_VERIFICATION_RESULT` | `consent-manager-service` |
+| Consent grant high-assurance DigiNam; share pulls live digital-id `/check` for `ID_VERIFICATION_RESULT` | `consent-service` |
 | DigiNam evidence rules owned by DigiNam services | `GET …/evidence-check` on `esignature-service` + `certificate-service` (unbundle) |
 | Workspace / TPP register optional or required VERIFIED `id_verification_id` (`DIGITAL_ID_REQUIRED=1`) | `workspace-service`, `open-banking-service` |
 | OPERATOR write UI on `/digital-trust`; create/share UX on `/digital-id` `/consents`; stitched `/dpi-journey` | `apps/web` |
@@ -392,7 +392,7 @@ All 44 packages that depend on Nest moved to 11.2.7 (core, common, platform-expr
 
 ## Accepted (documentation-only, done)
 
-- **README clarifying NAMQR** — `apps/namibia-qr-service/README.md`.
+- **README clarifying NAMQR** — `apps/qr-service/README.md`.
 - **API-contract-first (`packages/contracts`)** — already exists as a package; not yet
   make future boundary changes' blast radius visible in one place instead of only
   discoverable by reading `main.ts` files across 19 services — still worth doing, not

@@ -20,7 +20,7 @@ superseded_by:
 
 Buffr Sandbox = shared digital sandbox for banks/innovators and **BoN, NAMFISA, CRAN**
 (process without platform today; Buffr ships the technical layer **now**) **plus Buffr
-RegLens** (`buffr-reglens-service`). Default dual on applications = BoN + NAMFISA; CRAN =
+RegLens** (`reglens-service`). Default dual on applications = BoN + NAMFISA; CRAN =
 first-class `regulators` seed (`0021`) + REGULATOR orgs (`0022`) with rail-/MoU-sludge
 assignment. Exit never auto-licences. Do **not** invent per-supervisor service names;
 multi-supervisor is `application_regulators` rows + `REGULATOR` orgs. Buffr RegLens
@@ -121,7 +121,7 @@ SQL when splitting; gateway prefix per service — full standing rule in
 | Marketplace / workspace | `marketplace-service`, `workspace-service` | `marketplace_`, `workspace_` |
 | Audit | `audit-service` | `audit_` |
 | Notifications | `notification-service` | `notification_` |
-| Innovation sandboxes | `namibia-qr-service`, `distributed-ledger-sandbox-service`, `ml-sandbox-service`, `tokenisation-sandbox-service` | `namqr_` (payloads, trust_*, transactions), `dlt_`, `ml_`, `tokenisation_*` — see `docs/innovation-sandbox-extensions.md` |
+| Innovation sandboxes | `qr-service`, `distributed-ledger-sandbox-service`, `ml-sandbox-service`, `tokenisation-sandbox-service` | `namqr_` (payloads, trust_*, transactions), `dlt_`, `ml_`, `tokenisation_*` — see `docs/innovation-sandbox-extensions.md` |
 | Regulator MoU / sludge routing | `regulator-workflow-service` | `regulator_mou` (+status_log) |
 | TPP regulatory-status simulation | `regulatory-status-service` | `regulatory_status_` |
 | Digital trust — CSP accreditation | `pki-service` | `csp_` |
@@ -131,21 +131,21 @@ SQL when splitting; gateway prefix per service — full standing rule in
 | ATM network sandbox | `atm-service` | `atm_` |
 | USF infrastructure tracking | `infrastructure-service` | `usf_` |
 | Digital identity — e-KYC verification | `digital-id-service` | `id_verification_` |
-| Consent / data-exchange | `consent-manager-service` | `consent_` |
+| Consent / data-exchange | `consent-service` | `consent_` |
 
 what each service owns, and the cross-service calls the split introduced).
 
 ### 1.5 Console route naming (added 2026-09-08, closing the ten-orphaned-service gap)
 
 Every console nav route (`apps/web/app/(console)/<route>/page.tsx`) uses the **same
-kebab-case segment as the service's gateway prefix** in `apps/gateway/src/main.ts`'s
+kebab-case segment as the service's gateway prefix** in `apps/api-gateway/src/main.ts`'s
 `PREFIX_MAP` — a route never renames or abbreviates its backing prefix. Ten routes
 added in this pass, all following this rule exactly: `/risk` → `risk-service`
 (prefix `risk`), `/dispute` → `dispute-service` (prefix `dispute`), `/ledger` →
 `ledger-service` (prefix `ledger`), `/policy` → `policy-service` (prefix `policy`),
 `/atm` → `atm-service` (prefix `atm`), `/infrastructure` → `infrastructure-service`
 (prefix `infrastructure`), `/digital-id` → `digital-id-service` (prefix `digital-id`),
-`/consents` → `consent-manager-service` (prefix `consents`), `/regulatory-status` →
+`/consents` → `consent-service` (prefix `consents`), `/regulatory-status` →
 `regulatory-status-service` (prefix `regulatory-status`). One exception, stated
 explicitly rather than left implicit: `/digital-trust` has **no matching gateway
 prefix** — it is a console-only aggregation route that tab-switches across three
@@ -175,7 +175,7 @@ A service only writes to tables it owns. Cross-service reads go through that ser
 HTTP API, never a shared DB connection — see `ais-service`'s `GET /ais/accounts`
 (introspect on `open-banking-service`, then `bank-simulator-service`), `pis-service`
 beneficiaries via `synthetic-data-service` `GET /merchants`, `synthetic-data-service`
-`/catalog` calling `bank-simulator-service` `GET /stats`, `namibia-qr-service`
+`/catalog` calling `bank-simulator-service` `GET /stats`, `qr-service`
 orchestration calling `UPSTREAM_BANK` for debit legs, `marketplace-service`'s
 `POST /listings/:id/test-in-sandbox` calling `workspace-service` over
 rather than any of them querying another service's tables directly.
@@ -220,7 +220,7 @@ this section only calls out the parts worth restating:
 
 Unlike a Next.js-BFF-backed stack, Buffr Sandbox services return **raw `snake_case` DB
 columns** in JSON today — there is no edge layer doing a `snake_case` → `camelCase`
-transform (the gateway, `apps/gateway`, is a pure byte-for-byte proxy). Do not introduce
+transform (the gateway, `apps/api-gateway`, is a pure byte-for-byte proxy). Do not introduce
 partial camelCasing in one service's response and not another's; if a camelCase BFF
 contract is ever needed for `apps/web`, it is a single conversion layer added once at
 the gateway or in `apps/web`'s server components — never per-service ad hoc mapping.

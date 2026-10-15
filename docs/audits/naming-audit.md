@@ -40,12 +40,12 @@ Rule: name by capability. Write the capability sentence first; if it needs a doc
 | `buffr_reglens_findings`, `_runs`, `_instruments`, `_provisions`, `_finding_status_log`, `_run_status_log` | 6 tables | product prefix | `reglens_*` | rename (phase M3) | G-026 |
 | `ob_payment_order_list`, `ob_payment_order_status_log`, `ob_payment_quotes`, `ob_payment_quote_status_log` | 4 tables | source prefix, `_list` suffix | `payment_orders`, `payment_quotes` and their logs | rename (M3) | G-026 |
 | `synthetic_customers` | table | names a customer of a product, not the kind of thing | `synthetic_parties` | rename and add `party_type_code` (M3) | G-026 |
-| `buffr-reglens-service` | service | product prefix | `reglens-service` | rename (G-025) | G-026 |
-| `namibia-qr-service` | service | national prefix | `qr-service` | rename (G-025) | G-026 |
-| `consent-manager-service` | service | role suffix; overlaps open-banking consent | `consent-service` | rename and absorb (G-025) | G-026 |
-| `gateway` | service | none; the target `api-gateway` is a clearer capability name | `api-gateway` | rename (G-025) | G-026 |
+| `buffr-reglens-service` | service | product prefix | `reglens-service` | done 2026-10-15 | G-026 |
+| `namibia-qr-service` | service | national prefix | `qr-service` | done 2026-10-15 | G-026 |
+| `consent-manager-service` | service | role suffix; overlaps open-banking consent | `consent-service` | renamed 2026-10-15; absorbing open-banking consent writes is W3 | G-026 |
+| `gateway` | service | none; the target `api-gateway` is a clearer capability name | `api-gateway` | done 2026-10-15 | G-026 |
 | type_definition domains `buffr_reglens_*`, `ob_payment_type`, `break_glass_*` | 7 domains | product or source prefix; merged table | see `docs/DATABASE.md` | rename (M3) | G-026 |
 
 Clean: `conformance_provenance_named_codes` returns 0, so no table or column carries a statute or standard number; no migration file name matches the catch-all patterns (`guard:naming`); no `phase`/`b<N>` label in `apps/` source (`guard:naming`).
 
-Remaining required renames: 10 table renames in the table above plus the merge targets, 3 service renames plus `gateway`, 7 domain renames. All are code changes in phases M3 and G-025; this file is the documentation, not the fix.
+Remaining required renames: 10 table renames in the table above plus the merge targets, 7 domain renames (the four service renames are done). All are code changes; this file is the documentation, not the fix.

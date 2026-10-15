@@ -57,7 +57,7 @@ Product: **buffr sandbox** — NayaOne-style VDI + regulator Observation Deck + 
   (Communications Act 8 of 2009 telecom/broadcast/postal/spectrum; ICT sandbox *planned*
   ISBP 2026–2030 — no digital infra yet). Default dual = BoN + NAMFISA; CRAN =
   rail-/MoU-sludge triggered (`0021` seed; REGULATOR orgs in `0022`).
-- **Buffr RegLens:** First-party Observation Deck extension (`buffr-reglens-service`,
+- **Buffr RegLens:** First-party Observation Deck extension (`reglens-service`,
   `0024_buffr_reglens.sql`) — horizontal sludge, pre-rulemaking, MoU reports. Workspace
   `../reglens` is port-source reference only.
 - **Participants are innovators.** Fintechs, third party providers and any other firm testing in the sandbox are one persona, `INNOVATOR` (organization type) and `INNOVATOR_USER` (role), set in migration `0087`. There is no separate fintech persona, route or role. Marketing audience page: `/for/innovators`.
@@ -240,7 +240,7 @@ Buffr Sandbox models DPI as three layers plus DigiNam trust/signing (ETA 2019 Ch
 |---|---|---|
 | Trust / signing (DigiNam PKI) | `pki-service`, `certificate-service`, `esignature-service` | `/digital-trust` |
 | Identity (synthetic e-KYC) | `digital-id-service` | `/digital-id` |
-| Data exchange / consent | `consent-manager-service` | `/consents` |
+| Data exchange / consent | `consent-service` | `/consents` |
 | Payments | OB PIS + Namclear/IPS/NISS/SADC + ledger/card/emoney | `/tpp`, `/nps` |
 
 **Sandbox only** — DigiNam is a CRAN Root CA / CSP workflow simulation (no live cran.na,

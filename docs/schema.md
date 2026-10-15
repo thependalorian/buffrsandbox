@@ -41,7 +41,7 @@ domains; they do not imply each bank runs as a separate core-banking process.
 **Build now:** Do not gate schema or seeds on BoN/NAMFISA digital programmes or CRAN ICT
 pilot. Sludge MoUs informing multi-supervisor rows: BoN↔CRAN 6 Dec 2024; NAMFISA↔CRAN
 27 Nov 2023. Dual approval to `SELECTED` requires every assigned `application_regulators`
-row `APPROVED`. **Buffr RegLens** (`buffr_reglens_*` / `buffr-reglens-service`) is the
+row `APPROVED`. **Buffr RegLens** (`buffr_reglens_*` / `reglens-service`) is the
 first-party Observation Deck policy sludge extension; workspace `../reglens` is the
 port-source reference only.
 
@@ -56,7 +56,7 @@ port-source reference only.
 `synthetic-data-service`), Phase 2 (`institution-service`, `regulator-workflow-service`), `identity-service`, `audit-service` (hash-chained `immutable_signature`,
 FORCE RLS), `marketplace-service` + `workspace-service` (the former calls the latter
 over HTTP for `test-in-sandbox`, not a direct table write), `notification-service`
-(schema `0015`), and the innovation sandbox services (`namibia-qr-service`,
+(schema `0015`), and the innovation sandbox services (`qr-service`,
 `distributed-ledger-sandbox-service`, `ml-sandbox-service`, `tokenisation-sandbox-service`). Open banking is unbundled: `open-banking-service`
 (consent/oauth + introspect), `ais-service`, `pis-service` (`ob_payment_order_list`),
 `cof-service` (`cof_audit_logs` via `POST /cof/confirmations`), `cop-service`
@@ -67,7 +67,7 @@ which now models each Namibian bank's **full real product range**
 `namqr_payloads`, unrelated to this). Five services (`institution-service` →
 `host-bank-service`, `regulator-service` → `regulator-workflow-service`,
 `observation-service` → `observation-deck-service`, `namqr-service` →
-`namibia-qr-service`, `dlt-sandbox-service` → `distributed-ledger-sandbox-service`) were
+`qr-service`, `dlt-sandbox-service` → `distributed-ledger-sandbox-service`) were
 renamed for clarity — see `docs/service-boundaries.md` for the full record, including
 where the renames follow an external review's recommendation and where they don't.
 **`host-bank-service` was renamed back to `institution-service` on 2026-09-16**
@@ -104,7 +104,7 @@ up. No table in this file is read/written by fake in-memory stub data any more.
 | channel-service | `channel_sessions`, `channel_session_steps` | channel domains | session status log |
 | economics-service | `economics_*` | economics fee / alert domains | conformance run status log |
 | nps-roadmap-service | `nps_roadmap_*` | `nps_roadmap_review_status`, `nps_2030_theme` | review status log |
-| namibia-qr-service | `namqr_trust_checks`, `namqr_payloads`, `namqr_transactions` | namqr trust / transaction domains | `namqr_trust_check_status_log`, `namqr_transaction_status_log` |
+| qr-service | `namqr_trust_checks`, `namqr_payloads`, `namqr_transactions` | namqr trust / transaction domains | `namqr_trust_check_status_log`, `namqr_transaction_status_log` |
 | cof-service | `cof_audit_logs` | `cof_result` | — |
 | cop-service | `cop_audit_logs` | `cop_result` | — |
 | namclear-service | `namclear_*` | `namclear_stream`, `namclear_cycle_status`, … | instruction/batch/cycle status logs |
@@ -117,10 +117,10 @@ up. No table in this file is read/written by fake in-memory stub data any more.
 | workspace-service | `workspaces` | `workspace_status` | `workspace_status_log` |
 | notification-service | `notifications` | `notification_channel`, `notification_status`, `notification_template` | `notification_status_log` |
 | Innovation sandboxes | `namqr_*`, `gfin_share_records`, `dlt_sandbox_sessions`, `dlt_blocks`, `ml_sandbox_sessions`, `ml_notebook_runs`, `tokenisation_*` | respective domains | session/mint status_logs |
-| buffr-reglens-service | `buffr_reglens_runs`, `buffr_reglens_findings`, `buffr_reglens_instruments`, `buffr_reglens_provisions` | `buffr_reglens_run_status`, `buffr_reglens_run_mode`, `buffr_reglens_hitl_status`, `buffr_reglens_finding_class`, `regulatory_instrument_type` | `buffr_reglens_run_status_log`, `buffr_reglens_finding_status_log` |
+| reglens-service | `buffr_reglens_runs`, `buffr_reglens_findings`, `buffr_reglens_instruments`, `buffr_reglens_provisions` | `buffr_reglens_run_status`, `buffr_reglens_run_mode`, `buffr_reglens_hitl_status`, `buffr_reglens_finding_class`, `regulatory_instrument_type` | `buffr_reglens_run_status_log`, `buffr_reglens_finding_status_log` |
 | DigiNam PKI (`pki` / `certificate` / `esignature`) | `csp_accreditations`, `digital_certificates`, `certificate_status_checks`, `electronic_signatures`, `electronic_signature_verifications` | accreditation / certificate / esignature domains | companion status logs (0051–0053; demo seed 0071) |
 | digital-id-service | `id_verification_requests`, `id_verification_checks` | `id_document_type`, `id_verification_method`, `id_verification_status` | `id_verification_status_log` (0069) |
-| consent-manager-service | `consent_requests`, `consent_data_shares` | `consent_scope`, `consent_status` | `consent_status_log` (0070) |
+| consent-service | `consent_requests`, `consent_data_shares` | `consent_scope`, `consent_status` | `consent_status_log` (0070) |
 
 ---
 

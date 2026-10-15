@@ -17,7 +17,7 @@ import { totpCode, totpStep } from '@buffrsandbox/auth';
 const ROOT = join(process.cwd(), '../..');
 const SERVICES: Array<[string, number]> = [
   ['identity-service', 3001], ['audit-service', 3012], ['notification-service', 3013],
-  ['observation-deck-service', 3007], ['buffr-reglens-service', 3021], ['key-management-service', 3050],
+  ['observation-deck-service', 3007], ['reglens-service', 3021], ['key-management-service', 3050],
   ['sandbox-lifecycle-service', 3006], ['regulator-workflow-service', 3003], ['workspace-service', 3010],
 ];
 const P = Object.fromEntries(SERVICES) as Record<string, number>;
@@ -144,8 +144,8 @@ describe('MFA enforcement for privileged roles (G-017)', () => {
     ['audit-service', 'GET', '/events'],
     ['notification-service', 'POST', '/send', {}],
     ['observation-deck-service', 'GET', '/deck'],
-    ['buffr-reglens-service', 'POST', '/runs', { query_text: 'x' }],
-    ['buffr-reglens-service', 'POST', `/findings/${NIL}/hitl`, { action: 'APPROVE' }],
+    ['reglens-service', 'POST', '/runs', { query_text: 'x' }],
+    ['reglens-service', 'POST', `/findings/${NIL}/hitl`, { action: 'APPROVE' }],
     ['key-management-service', 'GET', '/keys'],
     ['key-management-service', 'POST', '/keys', { purpose_code: 'x' }],
     ['sandbox-lifecycle-service', 'GET', '/applications'],
@@ -222,7 +222,7 @@ describe('MFA enforcement for privileged roles (G-017)', () => {
 
   it('stale MFA blocks regulator decisions until it is verified again', async () => {
     const stepUp = ['sandbox-lifecycle-service', 'POST', `/exit-certificates/${NIL}/issue`] as const;
-    const hitl = ['buffr-reglens-service', 'POST', `/findings/${NIL}/hitl`] as const;
+    const hitl = ['reglens-service', 'POST', `/findings/${NIL}/hitl`] as const;
     const fresh = await call(stepUp[0], stepUp[1], stepUp[2], { token: admin.token });
     expect(fresh.status).toBe(404);
     expect(fresh.json.error).toBe('certificate_not_found');
@@ -247,8 +247,8 @@ describe('MFA enforcement for privileged roles (G-017)', () => {
       ['sandbox-lifecycle-service', 'POST', `/exit-certificates/${NIL}/issue`, {}],
       ['sandbox-lifecycle-service', 'POST', `/evidence-packs/${NIL}/hitl-approve`, {}],
       ['sandbox-lifecycle-service', 'POST', `/applications/${NIL}/transition`, { status: 'SELECTED' }],
-      ['buffr-reglens-service', 'POST', '/runs', { query_text: 'x' }],
-      ['buffr-reglens-service', 'POST', `/findings/${NIL}/hitl`, { action: 'APPROVE' }],
+      ['reglens-service', 'POST', '/runs', { query_text: 'x' }],
+      ['reglens-service', 'POST', `/findings/${NIL}/hitl`, { action: 'APPROVE' }],
       ['regulator-workflow-service', 'POST', '/directives', {}],
       ['notification-service', 'POST', '/send', {}],
       ['observation-deck-service', 'GET', '/deck', undefined],

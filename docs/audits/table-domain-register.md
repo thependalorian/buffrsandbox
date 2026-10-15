@@ -47,9 +47,9 @@ Current tables: 251. Classified with a domain: 251. Unclassified: 0. Stateful ta
 | cof_audit_logs | 26 CoF confirmations | audit | event | n/a | no | org_id | cof-service |
 | committee_meeting_status_log | 3 Regulators and supervisor tenants | audit | event | n/a | no | org_id | regulator-workflow-service |
 | committee_meetings | 3 Regulators and supervisor tenants | confidential | yes | committee_meeting_status_log | yes | org_id | regulator-workflow-service |
-| consent_data_shares | 21 Consent records | confidential | no | n/a | yes | org_id | consent-manager-service |
-| consent_records | 21 Consent records | confidential | yes | consent_status_log | yes | org_id | consent-manager-service, open-banking-service |
-| consent_status_log | 21 Consent records | audit | event | n/a | no | org_id | consent-manager-service, open-banking-service |
+| consent_data_shares | 21 Consent records | confidential | no | n/a | yes | org_id | consent-service |
+| consent_records | 21 Consent records | confidential | yes | consent_status_log | yes | org_id | consent-service, open-banking-service |
+| consent_status_log | 21 Consent records | audit | event | n/a | no | org_id | consent-service, open-banking-service |
 | cop_audit_logs | 27 CoP verifications | audit | event | n/a | no | org_id | cop-service |
 | corporate_challenge_status_log | 4 Sandbox applications | audit | event | n/a | no | org_id | marketplace-service |
 | corporate_challenges | 4 Sandbox applications | confidential | yes | corporate_challenge_status_log | yes | org_id | marketplace-service |
@@ -152,11 +152,11 @@ Current tables: 251. Classified with a domain: 251. Unclassified: 0. Stateful ta
 | namclear_net_positions | 31 Namclear simulation | internal | event | n/a | no | org_id | namclear-service |
 | namclear_settlement_cycle_status_log | 31 Namclear simulation | audit | event | n/a | no | org_id | namclear-service |
 | namclear_settlement_cycles | 31 Namclear simulation | internal | yes | namclear_settlement_cycle_status_log | yes | org_id | namclear-service |
-| namqr_payloads | 37 QR simulation | internal | yes | none (NO_TRANSITIONS, registered) | yes | org_id | namibia-qr-service |
-| namqr_transaction_status_log | 37 QR simulation | audit | event | n/a | no | org_id | namibia-qr-service |
-| namqr_transactions | 37 QR simulation | internal | ledger | n/a | no | org_id | namibia-qr-service |
-| namqr_trust_check_status_log | 37 QR simulation | audit | event | n/a | no | org_id | namibia-qr-service |
-| namqr_trust_checks | 37 QR simulation | internal | yes | namqr_trust_check_status_log | yes | org_id | namibia-qr-service |
+| namqr_payloads | 37 QR simulation | internal | yes | none (NO_TRANSITIONS, registered) | yes | org_id | qr-service |
+| namqr_transaction_status_log | 37 QR simulation | audit | event | n/a | no | org_id | qr-service |
+| namqr_transactions | 37 QR simulation | internal | ledger | n/a | no | org_id | qr-service |
+| namqr_trust_check_status_log | 37 QR simulation | audit | event | n/a | no | org_id | qr-service |
+| namqr_trust_checks | 37 QR simulation | internal | yes | namqr_trust_check_status_log | yes | org_id | qr-service |
 | niss_collateral_positions | 32 NISS simulation | internal | no | n/a | yes | org_id | no writer found by scan |
 | niss_liquidity_draws | 32 NISS simulation | internal | event | n/a | no | org_id | niss-service |
 | niss_mrr_positions | 32 NISS simulation | internal | no | n/a | yes | org_id | no writer found by scan |
@@ -201,14 +201,14 @@ Current tables: 251. Classified with a domain: 251. Unclassified: 0. Stateful ta
 | reconciliation_runs | 41 Reconciliation runs | internal | yes | reconciliation_run_status_log | yes | org_id | ledger-service |
 | reglens_corpus_chunks | 50 RegLens corpus | confidential | no | n/a | yes | org_id | no writer found by scan |
 | reglens_finding_citation_events | 51 RegLens findings | confidential | event | n/a | no | org_id | no writer found by scan |
-| reglens_finding_status_log | 51 RegLens findings | audit | event | n/a | no | org_id | buffr-reglens-service |
-| reglens_findings | 51 RegLens findings | confidential | yes | reglens_finding_status_log | yes | org_id | buffr-reglens-service |
+| reglens_finding_status_log | 51 RegLens findings | audit | event | n/a | no | org_id | reglens-service |
+| reglens_findings | 51 RegLens findings | confidential | yes | reglens_finding_status_log | yes | org_id | reglens-service |
 | reglens_instruments | 50 RegLens corpus | confidential | no | n/a | yes | org_id | no writer found by scan |
 | reglens_provisions | 50 RegLens corpus | confidential | no | n/a | yes | org_id | no writer found by scan |
-| reglens_publication_events | 52 RegLens HITL reviews and publication | confidential | event | n/a | no | org_id | buffr-reglens-service |
-| reglens_review_events | 52 RegLens HITL reviews and publication | confidential | event | n/a | no | org_id | buffr-reglens-service |
-| reglens_run_status_log | 51 RegLens findings | audit | event | n/a | no | org_id | buffr-reglens-service |
-| reglens_runs | 51 RegLens findings | confidential | yes | reglens_run_status_log | yes | org_id | buffr-reglens-service |
+| reglens_publication_events | 52 RegLens HITL reviews and publication | confidential | event | n/a | no | org_id | reglens-service |
+| reglens_review_events | 52 RegLens HITL reviews and publication | confidential | event | n/a | no | org_id | reglens-service |
+| reglens_run_status_log | 51 RegLens findings | audit | event | n/a | no | org_id | reglens-service |
+| reglens_runs | 51 RegLens findings | confidential | yes | reglens_run_status_log | yes | org_id | reglens-service |
 | regulator_decision_events | 4 Sandbox applications (regulator decisions and overrides) | confidential | event | n/a | no | org_id | no writer found by scan |
 | regulator_directive_status_log | 3 Regulators and supervisor tenants | audit | event | n/a | no | org_id | regulator-workflow-service |
 | regulator_directives | 3 Regulators and supervisor tenants | confidential | yes | regulator_directive_status_log | yes | org_id | regulator-workflow-service |

@@ -32,10 +32,10 @@ services:
         condition: service_healthy
     command: sh -c "npm ci --workspace=@buffrsandbox/db --include-workspace-root && npx tsx packages/db/src/migrate.ts"
 
-  gateway:
+  api-gateway:
     build:
       context: .
-      dockerfile: apps/gateway/Dockerfile
+      dockerfile: apps/api-gateway/Dockerfile
     ports: ["3000:3000"]
     environment:
       UPSTREAM_IDENTITY: http://identity-service:3001
@@ -67,11 +67,11 @@ services:
       UPSTREAM_WORKSPACES: http://workspace-service:3010
       UPSTREAM_AUDIT: http://audit-service:3012
       UPSTREAM_NOTIFICATIONS: http://notification-service:3013
-      UPSTREAM_NAMQR: http://namibia-qr-service:3014
+      UPSTREAM_NAMQR: http://qr-service:3014
       UPSTREAM_DLT: http://distributed-ledger-sandbox-service:3016
       UPSTREAM_ML: http://ml-sandbox-service:3017
       UPSTREAM_TOKENISATION: http://tokenisation-sandbox-service:3039
-      UPSTREAM_BUFFR_REGLENS: http://buffr-reglens-service:3021
+      UPSTREAM_BUFFR_REGLENS: http://reglens-service:3021
       UPSTREAM_REGULATORY_STATUS: http://regulatory-status-service:3040
       UPSTREAM_PKI: http://pki-service:3041
       UPSTREAM_KEYS: http://key-management-service:3050
@@ -81,7 +81,7 @@ services:
       UPSTREAM_INFRASTRUCTURE: http://infrastructure-service:3045
       UPSTREAM_FINANCIAL_INTELLIGENCE: http://financial-intelligence-service:3049
       UPSTREAM_DIGITAL_ID: http://digital-id-service:3047
-      UPSTREAM_CONSENTS: http://consent-manager-service:3048
+      UPSTREAM_CONSENTS: http://consent-service:3048
     depends_on:
       - identity-service
       - open-banking-service
@@ -104,7 +104,7 @@ services:
       - nps-roadmap-service
       - economics-service
       - sandbox-lifecycle-service
-      - buffr-reglens-service
+      - reglens-service
       - regulatory-status-service
       - pki-service
       - certificate-service
@@ -112,7 +112,7 @@ services:
       - atm-service
       - infrastructure-service
       - digital-id-service
-      - consent-manager-service
+      - consent-service
 
   identity-service:
     build:
@@ -681,10 +681,10 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  namibia-qr-service:
+  qr-service:
     build:
       context: .
-      dockerfile: apps/namibia-qr-service/Dockerfile
+      dockerfile: apps/qr-service/Dockerfile
     ports: ["3014:3014"]
     environment:
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -733,10 +733,10 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  buffr-reglens-service:
+  reglens-service:
     build:
       context: .
-      dockerfile: apps/buffr-reglens-service/Dockerfile
+      dockerfile: apps/reglens-service/Dockerfile
     ports: ["3021:3021"]
     environment:
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -853,10 +853,10 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  consent-manager-service:
+  consent-service:
     build:
       context: .
-      dockerfile: apps/consent-manager-service/Dockerfile
+      dockerfile: apps/consent-service/Dockerfile
     ports: ["3048:3048"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}

@@ -284,7 +284,7 @@ export default function IdentityCardPreview({ record }: { record: IdentityCardRe
   const sex = hashString(`${seed}:sex`) % 2 === 0 ? "F" : "M";
 
   // Relying-party check endpoint for this exact record -- real gateway path
-  // (apps/gateway/src/main.ts PREFIX_MAP["digital-id"] -> digital-id-service
+  // (apps/api-gateway/src/main.ts PREFIX_MAP["digital-id"] -> digital-id-service
   // GET /verifications/:id/check), never a raw document number or hash.
   // A GET to this URL returns {status, document_type, verified_at,
   // expires_at} only -- see apps/digital-id-service/src/main.ts `check()`.

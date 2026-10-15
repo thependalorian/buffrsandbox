@@ -23,7 +23,7 @@ GFIN share records are cross-border evidence tooling, not a fourth Namibia super
 **Naming rule:** Use domain terms in copy and docs — NAMQR, DLT sandbox, AI/ML sandbox,
 tokenisation sandbox, GFIN share API. Never use phase-number roadmap labels or teaser-flag language in product or marketing copy.
 
-**Unbundle / decouple:** Four separate services (`namibia-qr-service`,
+**Unbundle / decouple:** Four separate services (`qr-service`,
 `distributed-ledger-sandbox-service`, `ml-sandbox-service`, `tokenisation-sandbox-service`)
 plus GFIN on `regulator-workflow-service` — do not fold them into lifecycle, open-banking,
 or NPS FMI processes. Standing rule: `docs/service-boundaries.md`.
@@ -34,7 +34,7 @@ Runtime tables in `0047_dlt_ml_tokenisation_runtimes.sql` (`dlt_blocks`, `ml_not
 
 | If written today | Owner service | Tables |
 |---|---|---|
-| `0011_namqr_payloads.sql` | `namibia-qr-service` | `namqr_payloads` |
+| `0011_namqr_payloads.sql` | `qr-service` | `namqr_payloads` |
 | `0011_gfin_share.sql` | `regulator-workflow-service` | `gfin_share_records` |
 | `0011_dlt_sandbox.sql` | `distributed-ledger-sandbox-service` | `dlt_sandbox_sessions`, `dlt_sandbox_session_status_log`, `dlt_blocks` |
 | `0011_ml_sandbox.sql` | `ml-sandbox-service` | `ml_sandbox_sessions`, `ml_sandbox_session_status_log`, `ml_notebook_runs` |
@@ -43,7 +43,7 @@ Runtime tables in `0047_dlt_ml_tokenisation_runtimes.sql` (`dlt_blocks`, `ml_not
 New migrations must use domain-first filenames (`0045_*`), never `phase*` / `*extensions*`.
 CI grandfather list allows only `0011_phase5_extensions.sql`.
 
-### NAMQR (namibia-qr-service)
+### NAMQR (qr-service)
 
 **Regulatory corpus (read-only):** `mba-agent/documents/mba-agent/regulatory/namibia/namibia_qr_code_standards.md`
 (NAMQR Code Standards, BoN, 09 May 2025). Do not duplicate prose into buffrsandbox.
@@ -112,7 +112,7 @@ Endpoints: `GET/POST /towers`, `POST /towers/:id/status`, `GET/POST /subsidies`,
 
 | Service | Port | Gateway | What it does |
 |---|---|---|---|
-| namibia-qr-service | 3014 | `/namqr` | NAMQR sandbox: TLV, CRC, Annex I signature, trust, orchestrated bank debit |
+| qr-service | 3014 | `/namqr` | NAMQR sandbox: TLV, CRC, Annex I signature, trust, orchestrated bank debit |
 | distributed-ledger-sandbox-service | 3016 | `/dlt` | Besu-stand-in chain sessions + append blocks |
 | ml-sandbox-service | 3017 | `/ml` | Notebook stand-in runs + reviewer scorecards |
 | tokenisation-sandbox-service | 3039 | `/tokenisation` | Asset mint sandbox |

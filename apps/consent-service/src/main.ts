@@ -19,7 +19,7 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * Owns: consent_records rows of type DATA_SHARE, consent_status_log, consent_data_shares (0070, merged into consent_records by 0108).
  * Canonical capability name: consent-service (docs/migrations/M3-1-consent-merge.md); the directory is renamed in M6.
  */
-const SERVICE_NAME = 'consent-manager-service';
+const SERVICE_NAME = 'consent-service';
 const UPSTREAM_DIGITAL_ID = process.env.UPSTREAM_DIGITAL_ID || 'http://127.0.0.1:3047';
 const UPSTREAM_ESIGNATURES = process.env.UPSTREAM_ESIGNATURES || 'http://127.0.0.1:3043';
 /** When true, GRANT on high-assurance scopes requires DigiNam ADVANCED/RECOGNISED evidence. */
@@ -324,13 +324,13 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
-  enforceBootGuard('consent-manager-service', ['SANDBOX_SERVICE_TOKEN']);
+  enforceBootGuard('consent-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(Number(process.env.PORT) || 3048, '0.0.0.0');
-  console.log('consent-manager-service listening on 3048');
+  console.log('consent-service listening on 3048');
 }
 bootstrap();

@@ -50,10 +50,10 @@ SERVICES=(
   "workspace-service:@buffrsandbox/workspace-service:3010"
   "audit-service:@buffrsandbox/audit-service:3012"
   "notification-service:@buffrsandbox/notification-service:3013"
-  "namibia-qr-service:@buffrsandbox/namibia-qr-service:3014"
+  "qr-service:@buffrsandbox/qr-service:3014"
   "distributed-ledger-sandbox-service:@buffrsandbox/distributed-ledger-sandbox-service:3016"
   "ml-sandbox-service:@buffrsandbox/ml-sandbox-service:3017"
-  "buffr-reglens-service:@buffrsandbox/buffr-reglens-service:3021"
+  "reglens-service:@buffrsandbox/reglens-service:3021"
   "ais-service:@buffrsandbox/ais-service:3022"
   "pis-service:@buffrsandbox/pis-service:3023"
   "cof-service:@buffrsandbox/cof-service:3024"
@@ -81,7 +81,7 @@ SERVICES=(
   "atm-service:@buffrsandbox/atm-service:3044"
   "infrastructure-service:@buffrsandbox/infrastructure-service:3045"
   "financial-intelligence-service:@buffrsandbox/financial-intelligence-service:3049"
-  "gateway:@buffrsandbox/gateway:3000"
+  "api-gateway:@buffrsandbox/api-gateway:3000"
 )
 
 for entry in "${SERVICES[@]}"; do

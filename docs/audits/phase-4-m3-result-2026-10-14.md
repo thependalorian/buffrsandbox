@@ -10,7 +10,7 @@ superseded_by:
 
 | Package | Migration | Compatibility | Tests added |
 |---|---|---|---|
-| M3-1 consent merge | 0108 | `consent_requests_compat`, `open_banking_consents_compat` | 7 (consent-manager-service) |
+| M3-1 consent merge | 0108 | `consent_requests_compat`, `open_banking_consents_compat` | 7 (consent-service) |
 | M3-2 RegLens alignment | 0109 | six `buffr_reglens_*` views over renamed tables | events asserted in the 18-test lifecycle suite |
 | M3-3 rail participants | 0110 | four `*_participants_compat` views | 4 (niss-service) |
 | M3-4 synthetic parties | 0111 | `synthetic_customers_compat` | 4 (synthetic-data-service) |

@@ -12,7 +12,7 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * Regulatory basis: NAMQR Code Standards (BoN, 09 May 2025) in mba-agent corpus.
  * Bank debit leg via UPSTREAM_BANK HTTP only — never direct bank_accounts SQL.
  */
-const SERVICE_NAME = 'namibia-qr-service';
+const SERVICE_NAME = 'qr-service';
 const PORT = 3014;
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
 
@@ -497,7 +497,7 @@ class AppController {
 class AppModule {}
 
 async function bootstrap() {
-  enforceBootGuard('namibia-qr-service');
+  enforceBootGuard('qr-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
