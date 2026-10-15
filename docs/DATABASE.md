@@ -315,7 +315,7 @@ Three columns in this list change on the way: `break_glass_grant.*` moves to `ac
 | Column | Class | Owner of the target |
 |---|---|---|
 | nprs_identity_records.synthetic_person_id | cross-service | synthetic-data-service |
-| ais_access_events.consent_id | cross-service | consent-service (today consent-service and open-banking-service) |
+| ais_access_events.consent_id | cross-service | consent-service (today consent-service and open-banking-service; open-banking-service stops writing it in W3) |
 | evidence_items.subject_id, decision_override_events.subject_id | polymorphic | the table named by `subject_type_code` |
 
 ### Rules for services
