@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getPool } from '@buffrsandbox/db';
@@ -6,9 +6,9 @@ import { Fixtures, Stack, type TestUser } from '../../../packages/test-support/s
 
 /**
  * M3-1 (DEC-19): open banking consents and data-share consents are one table, consent_records.
- * Runs the real consent-service (session auth), the real oidc-service (OAuth flow; header
- * trust on for it only, because the OAuth endpoints are called by third parties with no platform session),
- * regulatory-status-service and audit-service. Every status change must be audited before it happens.
+ * Runs the real consent-service (session auth), regulatory-status-service and audit-service. Every status change must be
+ * audited before it happens. The open banking consent lifecycle (create, approve, revoke) is covered with the OAuth flow
+ * in apps/oidc-service/src/oidc.test.ts.
  */
 const ROOT = join(process.cwd(), '../..');
 const SERVICE_TOKEN = `test-${randomBytes(16).toString('hex')}`;
@@ -20,7 +20,6 @@ const stack = new Stack(
     { name: 'consent-service' },
     { name: 'regulatory-status-service' },
     { name: 'audit-service' },
-    { name: 'oidc-service', headerTrust: true },
   ],
   {
     MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
@@ -32,7 +31,6 @@ const stack = new Stack(
 );
 const fx = new Fixtures(pool, stack);
 const CM = 'consent-service';
-const OB = 'oidc-service';
 let alice: TestUser; let bob: TestUser; let aliceOrg: string; let bobOrg: string;
 
 beforeAll(async () => {
@@ -117,31 +115,5 @@ describe('data-share consent through consent-service', () => {
     expect((await stack.call(CM, 'GET', `/consents/${obId}`, asOrg(alice, aliceOrg))).json.error).toBe('consent_not_found');
     expect((await stack.call(CM, 'GET', '/consents', asOrg(alice, aliceOrg))).json.consents.some((c: { id: string }) => c.id === obId)).toBe(false);
     await pool.query(`UPDATE consent_records SET deleted_at = now() WHERE id = $1`, [obId]);
-  });
-});
-
-describe('open banking consent through oidc-service', () => {
-  it('par, authorize, consent authorization, token and introspection run on consent_records', async () => {
-    const verifier = randomBytes(32).toString('base64url');
-    const challenge = createHash('sha256').update(verifier).digest('base64url');
-    const redirect = 'http://localhost:3000/callback';
-    const par = await stack.call(OB, 'POST', '/par', { headers: { 'x-org-id': aliceOrg }, body: { client_id: 'sandbox_client_demo', redirect_uri: redirect, code_challenge: challenge, state: 's1' } });
-    expect(par.json.request_uri).toMatch(/^urn:buffrsandbox:par:/);
-    const auth = await stack.call(OB, 'GET', `/authorize?request_uri=${encodeURIComponent(par.json.request_uri)}&institution_code=BW`, { headers: { 'x-org-id': aliceOrg } });
-    expect(auth.json.error).toBeUndefined();
-    const id = auth.json.consent_id as string;
-    const row = (await pool.query(`SELECT consent_type_code, status FROM consent_records WHERE id = $1`, [id])).rows[0];
-    expect(row).toEqual({ consent_type_code: 'OPEN_BANKING', status: 'AWAITING_AUTHORIZATION' });
-    const ok = await stack.call(OB, 'POST', `/consents/${id}/authorize`, { headers: { 'x-org-id': aliceOrg }, body: {} });
-    expect(ok.json.status).toBe('AUTHORIZED');
-    expect((await logOf(id)).map((l) => l.new_status)).toEqual(['AUTHORIZED']);
-    const tok = await stack.call(OB, 'POST', '/token', { headers: { 'x-org-id': aliceOrg }, body: { grant_type: 'authorization_code', code: ok.json.code, code_verifier: verifier, redirect_uri: redirect } });
-    expect(tok.json.consent_id).toBe(id);
-    const intro = await stack.call(OB, 'GET', '/introspect', { headers: { authorization: `Bearer ${tok.json.access_token}`, 'x-org-id': aliceOrg } });
-    expect(intro.json.active).toBe(true);
-    expect(intro.json.consent_id).toBe(id);
-    const final = await pool.query(`SELECT status, institution_code FROM consent_records WHERE id = $1`, [id]);
-    expect(final.rows[0]).toEqual({ status: 'AUTHORIZED', institution_code: 'BW' });
-    await pool.query(`UPDATE consent_records SET deleted_at = now() WHERE id = $1`, [id]);
   });
 });

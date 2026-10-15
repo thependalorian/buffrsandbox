@@ -87,8 +87,8 @@ buffrsandbox/
 | gateway | api-gateway | rename | Capability name (gateway prefix per service stays) |
 | web | web | keep (D-08) | The prompt lists participant-console, regulator-console, ops-console. One Next.js app with persona route groups already serves all personas; split only when a persona needs a separate deploy or release cadence. Needs written Platform lead approval to deviate |
 | marketing | marketing | keep | |
-| oidc-service | oidc-service + oidc-service | split | Authorisation and token endpoints (`oauth_*` tables) have different risk and lifecycle from client registry and consent |
-| consent-service | consent-service | rename and absorb | Owns `consent_records` (merge of consent_requests and open_banking_consents); oidc-service calls it over HTTP |
+| oidc-service | open-banking-service | rename (W3, 2026-10-15) | One authorisation server owns every `oauth_*` table (clients, keys, codes, tokens, refresh tokens, signing keys); consents are written only by consent-service |
+| consent-service | consent-manager-service | renamed 2026-10-15; absorbed 2026-10-16 | The only writer of `consent_records`, data-share and open banking (`/internal/ob-consents`, service token only); oidc-service calls it over HTTP (gap G-033 closed) |
 | qr-service | qr-service | rename | Drop the national prefix |
 | ledger-service | ledger-service + reconciliation-service | split | `reconciliation_runs` and `reconciliation_breaks` have their own lifecycle; ledger-service keeps accounts, journals and postings |
 | reglens-service | reglens-service | rename | Drop the product prefix; the prompt's observation-deck-service stays a separate Deck service (exists) |
@@ -112,7 +112,7 @@ See `docs/ARCHITECTURE.md`.
 
 | Name | Capability sentence |
 |---|---|
-| oidc-service | issues and validates authorisation codes and access tokens for registered third-party clients |
+| oidc-service | authorisation server for third-party clients: OAuth 2.0 and OpenID Connect with PAR, PKCE, rotating refresh tokens, revocation, discovery, JWKS, dynamic client registration and private_key_jwt or certificate-bound client authentication |
 | consent-service | records and revokes a resource owner's consent to share data or initiate payment |
 | reconciliation-service | compares ledger balances with rail and wallet records and records each break |
 | proof-of-life-service | simulates a liveness check against a stored template hash |
@@ -242,7 +242,7 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 | notification-service | queues and sends notifications | notifications | - | deciding who is notified |
 | nps-roadmap-service | tracks payment-system roadmap commitments and their reviews | nps_roadmap_reviews, nps_roadmap_commitments | - | rail behaviour |
 | observation-deck-service | serves the regulators' observation view across applications and policy findings | none found by scan | UPSTREAM_BANK, UPSTREAM_CARD, UPSTREAM_CHANNEL, UPSTREAM_ECONOMICS, UPSTREAM_EMONEY, UPSTREAM_IPS, UPSTREAM_LIFECYCLE, UPSTREAM_MARKETPLACE, UPSTREAM_NAMCLEAR, UPSTREAM_NISS, UPSTREAM_NOTIFICATIONS, UPSTREAM_NPS_ROADMAP, UPSTREAM_OIDC, UPSTREAM_REGULATORS, UPSTREAM_SADC, UPSTREAM_SADC_RTGS | regulator decisions |
-| oidc-service | registers third-party clients and holds authorisation and consent for open banking | oauth_clients, oauth_pushed_authorization_requests, open_banking_consents, oauth_authorization_codes, oauth_access_tokens | UPSTREAM_AUDIT, UPSTREAM_CERTIFICATES, UPSTREAM_DIGITAL_ID, UPSTREAM_ESIGNATURES, UPSTREAM_REGULATORY_STATUS | account reads, payments |
+| oidc-service | registers third-party clients and issues, rotates and revokes their grants | oauth_clients, oauth_client_keys, oauth_signing_keys, oauth_pushed_authorization_requests, oauth_authorization_codes, oauth_access_tokens, oauth_refresh_tokens | UPSTREAM_CONSENTS, UPSTREAM_KEYS, UPSTREAM_REGULATORY_STATUS, UPSTREAM_DIGITAL_ID, UPSTREAM_ESIGNATURES, UPSTREAM_CERTIFICATES | account reads, payments, consent rows |
 | pis-service | creates and executes payment quotes and orders for a consented payer | payment_quotes, payment_orders | UPSTREAM_AUDIT, UPSTREAM_BANK, UPSTREAM_CARD, UPSTREAM_CERTIFICATES, UPSTREAM_CHANNEL, UPSTREAM_ECONOMICS, UPSTREAM_ESIGNATURES, UPSTREAM_IPS, UPSTREAM_NAMCLEAR, UPSTREAM_OIDC, UPSTREAM_POLICY, UPSTREAM_REGULATORY_STATUS, UPSTREAM_SYNTHETIC | consent approval, rail clearing |
 | pki-service | simulates CSP accreditation | csp_accreditations | UPSTREAM_AUDIT | certificate issuance |
 | policy-service | evaluates configured policy and microlending rules | policy_evaluations | - | enforcement elsewhere |
@@ -255,7 +255,7 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 | tokenisation-sandbox-service | simulates asset tokenisation and minting | tokenisation_assets, tokenisation_mint_requests | - | real assets |
 | workspace-service | provisions and tears down isolated innovator workspaces and records usage | workspaces, workspace_usage_event | UPSTREAM_DIGITAL_ID, UPSTREAM_NOTIFICATIONS | data access inside a workspace |
 
-New services in the target (no code yet): oidc-service, reconciliation-service, proof-of-life-service, nprs-simulator-service, nsa-simulator-service. Their sentences are in `docs/ARCHITECTURE.md`.
+New services in the target (no code yet): reconciliation-service, proof-of-life-service, nprs-simulator-service, nsa-simulator-service. Their sentences are in `docs/ARCHITECTURE.md`.
 
 ## 8. Data flow, events and failure behaviour
 

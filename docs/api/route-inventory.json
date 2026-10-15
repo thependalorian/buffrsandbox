@@ -1,6 +1,6 @@
 {
-  "total": 400,
-  "documented": 400,
+  "total": 421,
+  "documented": 421,
   "routes": [
     {
       "service": "ais-service",
@@ -124,7 +124,7 @@
       "method": "POST",
       "path": "/events",
       "source": "apps/audit-service/src/main.ts",
-      "auth": "tenant middleware",
+      "auth": "service token (handler)",
       "owner_role": "API owner",
       "documented": true
     },
@@ -548,6 +548,69 @@
       "path": "/health",
       "source": "apps/consent-service/src/main.ts",
       "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "POST",
+      "path": "/internal/ob-consents/:id/authorize",
+      "source": "apps/consent-service/src/open-banking.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "POST",
+      "path": "/internal/ob-consents/:id/reject",
+      "source": "apps/consent-service/src/open-banking.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "POST",
+      "path": "/internal/ob-consents/:id/revoke",
+      "source": "apps/consent-service/src/open-banking.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "GET",
+      "path": "/internal/ob-consents/:id",
+      "source": "apps/consent-service/src/open-banking.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "POST",
+      "path": "/internal/ob-consents",
+      "source": "apps/consent-service/src/open-banking.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "POST",
+      "path": "/ob-consents/:id/revoke",
+      "source": "apps/consent-service/src/open-banking.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "GET",
+      "path": "/ob-consents",
+      "source": "apps/consent-service/src/open-banking.ts",
+      "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
     },
@@ -1444,6 +1507,15 @@
     },
     {
       "service": "key-management-service",
+      "method": "POST",
+      "path": "/keys/ensure",
+      "source": "apps/key-management-service/src/main.ts",
+      "auth": "service token (handler)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "key-management-service",
       "method": "GET",
       "path": "/keys",
       "source": "apps/key-management-service/src/main.ts",
@@ -2165,8 +2237,53 @@
     {
       "service": "oidc-service",
       "method": "GET",
+      "path": "/.well-known/openid-configuration",
+      "source": "apps/oidc-service/src/protocol.ts",
+      "auth": "public (documented)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "oidc-service",
+      "method": "GET",
       "path": "/authorize",
-      "source": "apps/oidc-service/src/main.ts",
+      "source": "apps/oidc-service/src/protocol.ts",
+      "auth": "public (documented)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "oidc-service",
+      "method": "DELETE",
+      "path": "/clients/:clientId/keys/:kid",
+      "source": "apps/oidc-service/src/clients-api.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "oidc-service",
+      "method": "POST",
+      "path": "/clients/:clientId/keys",
+      "source": "apps/oidc-service/src/clients-api.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "oidc-service",
+      "method": "POST",
+      "path": "/clients/:clientId/status",
+      "source": "apps/oidc-service/src/clients-api.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "oidc-service",
+      "method": "GET",
+      "path": "/clients",
+      "source": "apps/oidc-service/src/clients-api.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
@@ -2175,7 +2292,16 @@
       "service": "oidc-service",
       "method": "POST",
       "path": "/consents/:id/authorize",
-      "source": "apps/oidc-service/src/main.ts",
+      "source": "apps/oidc-service/src/protocol.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "oidc-service",
+      "method": "POST",
+      "path": "/consents/:id/reject",
+      "source": "apps/oidc-service/src/protocol.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
@@ -2184,8 +2310,17 @@
       "service": "oidc-service",
       "method": "GET",
       "path": "/health",
-      "source": "apps/oidc-service/src/main.ts",
+      "source": "apps/oidc-service/src/protocol.ts",
       "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "oidc-service",
+      "method": "POST",
+      "path": "/internal/consents/:id/tokens-revoked",
+      "source": "apps/oidc-service/src/protocol.ts",
+      "auth": "service token (handler)",
       "owner_role": "API owner",
       "documented": true
     },
@@ -2193,8 +2328,17 @@
       "service": "oidc-service",
       "method": "GET",
       "path": "/introspect",
-      "source": "apps/oidc-service/src/main.ts",
-      "auth": "tenant middleware",
+      "source": "apps/oidc-service/src/protocol.ts",
+      "auth": "service token (handler)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "oidc-service",
+      "method": "GET",
+      "path": "/jwks.json",
+      "source": "apps/oidc-service/src/protocol.ts",
+      "auth": "public (documented)",
       "owner_role": "API owner",
       "documented": true
     },
@@ -2202,8 +2346,35 @@
       "service": "oidc-service",
       "method": "POST",
       "path": "/par",
-      "source": "apps/oidc-service/src/main.ts",
-      "auth": "tenant middleware",
+      "source": "apps/oidc-service/src/protocol.ts",
+      "auth": "public (documented)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "oidc-service",
+      "method": "DELETE",
+      "path": "/register/:clientId",
+      "source": "apps/oidc-service/src/clients-api.ts",
+      "auth": "public (documented)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "oidc-service",
+      "method": "GET",
+      "path": "/register/:clientId",
+      "source": "apps/oidc-service/src/clients-api.ts",
+      "auth": "public (documented)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "oidc-service",
+      "method": "PUT",
+      "path": "/register/:clientId",
+      "source": "apps/oidc-service/src/clients-api.ts",
+      "auth": "public (documented)",
       "owner_role": "API owner",
       "documented": true
     },
@@ -2211,8 +2382,17 @@
       "service": "oidc-service",
       "method": "POST",
       "path": "/register",
-      "source": "apps/oidc-service/src/main.ts",
+      "source": "apps/oidc-service/src/clients-api.ts",
       "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "oidc-service",
+      "method": "POST",
+      "path": "/revoke",
+      "source": "apps/oidc-service/src/protocol.ts",
+      "auth": "public (documented)",
       "owner_role": "API owner",
       "documented": true
     },
@@ -2220,7 +2400,7 @@
       "service": "oidc-service",
       "method": "GET",
       "path": "/telemetry",
-      "source": "apps/oidc-service/src/main.ts",
+      "source": "apps/oidc-service/src/protocol.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
@@ -2229,8 +2409,17 @@
       "service": "oidc-service",
       "method": "POST",
       "path": "/token",
-      "source": "apps/oidc-service/src/main.ts",
-      "auth": "tenant middleware",
+      "source": "apps/oidc-service/src/protocol.ts",
+      "auth": "public (documented)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "oidc-service",
+      "method": "GET",
+      "path": "/userinfo",
+      "source": "apps/oidc-service/src/protocol.ts",
+      "auth": "public (documented)",
       "owner_role": "API owner",
       "documented": true
     },
@@ -2563,7 +2752,7 @@
       "method": "POST",
       "path": "/findings/:id/revise",
       "source": "apps/reglens-service/src/main.ts",
-      "auth": "tenant middleware",
+      "auth": "service token (handler)",
       "owner_role": "API owner",
       "documented": true
     },
@@ -2572,7 +2761,7 @@
       "method": "POST",
       "path": "/findings/:id/validate",
       "source": "apps/reglens-service/src/main.ts",
-      "auth": "tenant middleware",
+      "auth": "service token (handler)",
       "owner_role": "API owner",
       "documented": true
     },
@@ -2608,7 +2797,7 @@
       "method": "POST",
       "path": "/runs/:id/findings",
       "source": "apps/reglens-service/src/main.ts",
-      "auth": "tenant middleware",
+      "auth": "service token (handler)",
       "owner_role": "API owner",
       "documented": true
     },
@@ -2635,7 +2824,7 @@
       "method": "POST",
       "path": "/runs",
       "source": "apps/reglens-service/src/main.ts",
-      "auth": "tenant middleware",
+      "auth": "service token (handler)",
       "owner_role": "API owner",
       "documented": true
     },
@@ -3580,7 +3769,7 @@
       "method": "GET",
       "path": "/internal/orgs/:orgId/workspaces/:id",
       "source": "apps/workspace-service/src/main.ts",
-      "auth": "tenant middleware",
+      "auth": "service token (handler)",
       "owner_role": "API owner",
       "documented": true
     },
@@ -3598,7 +3787,7 @@
       "method": "POST",
       "path": "/sweep-idle",
       "source": "apps/workspace-service/src/main.ts",
-      "auth": "tenant middleware",
+      "auth": "service token (handler)",
       "owner_role": "API owner",
       "documented": true
     }

@@ -31,11 +31,13 @@ function joinPath(prefix, path) {
 const PUBLIC = JSON.parse(readFileSync(join(ROOT, "docs/api/public-routes.json"), "utf8")).routes;
 
 /** Auth posture of one route. `handler` is the source text of the route method. */
-function authOf(source, handler, service, method, path) {
+function authOf(source, handler, service, method, path, serviceInfo) {
   if (path === "/health") return "open (health probe)";
   if (PUBLIC.some((r) => r.service === service && r.method === method && r.path === path)) return "public (documented)";
-  if (/createTenantMiddleware\(\)/.test(source)) return "tenant middleware";
   if (/\bisServiceCall\(/.test(handler)) return "service token (handler)";
+  // A route the service's middleware leaves open (createTenantMiddleware({ openRoutes })) has no session check: it must be documented as public.
+  if (serviceInfo.open.some((o) => o.method === method && (o.prefix !== null ? path.startsWith(o.prefix) : o.exact === path))) return "none";
+  if (/createTenantMiddleware\(/.test(source) || serviceInfo.tenant) return "tenant middleware";
   if (/\b(requireCaller|callerOf)\(/.test(handler)) return "session (handler)";
   return "none";
 }
@@ -44,6 +46,14 @@ function routesOf(service) {
   const srcDir = join(APPS, service, "src");
   if (!existsSync(srcDir)) return [];
   const out = [];
+  const files = readdirSync(srcDir).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
+  const all = files.map((f) => readFileSync(join(srcDir, f), "utf8")).join("\n");
+  const serviceInfo = {
+    tenant: /createTenantMiddleware\(/.test(all),
+    open: [...all.matchAll(/['"](GET|POST|PUT|PATCH|DELETE) (\/[^'"]*)['"]/g)].filter(() => /openRoutes/.test(all)).map((m) => ({
+      method: m[1], prefix: m[2].endsWith("*") ? m[2].slice(0, -1) : null, exact: m[2].endsWith("*") ? null : m[2],
+    })),
+  };
   for (const file of readdirSync(srcDir).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"))) {
     const source = readFileSync(join(srcDir, file), "utf8");
     const lines = source.split("\n");
@@ -63,7 +73,7 @@ function routesOf(service) {
           method: m[1].toUpperCase(),
           path,
           source: `apps/${service}/src/${file}`,
-          auth: authOf(source, handler, service, m[1].toUpperCase(), path),
+          auth: authOf(source, handler, service, m[1].toUpperCase(), path, serviceInfo),
           owner_role: "API owner",
         });
       }

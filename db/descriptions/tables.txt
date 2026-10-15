@@ -170,3 +170,6 @@ workspaces :: Isolated environments in which an innovator or vendor tests, with 
 fmi_eft_conduct_attestations :: Attestations by participants that they follow the conduct rules for electronic funds transfers.
 payment_orders :: Payment orders created from accepted payment quotes, with consent, amount and status.
 payment_quotes :: Quotes for payments, with fee, policy version and creditor, made before an order is created.
+oauth_refresh_tokens :: Refresh tokens issued to clients, stored as hashes and grouped in families so that a replayed token revokes the whole family.
+oauth_client_keys :: Public keys a client registered to authenticate with signed assertions instead of a shared secret.
+oauth_signing_keys :: Keys the authorisation server signs ID tokens with; the private key is held encrypted by key management and the public key is published in the key set.

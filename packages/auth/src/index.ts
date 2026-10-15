@@ -156,7 +156,18 @@ export function isTenantError(
  */
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function createTenantMiddleware() {
+/**
+ * `openRoutes` lists routes that carry no platform session on purpose, such as the OAuth endpoints a third party calls with
+ * its own client credentials. Each entry is "METHOD /path" (a trailing * matches any suffix). The handler must authenticate the
+ * caller itself, and the route must be listed with a reason in docs/api/public-routes.json.
+ */
+export function createTenantMiddleware(options: { openRoutes?: string[] } = {}) {
+  const open = (options.openRoutes ?? []).map((r) => {
+    const [method, path] = r.split(" ");
+    return { method, prefix: path.endsWith("*") ? path.slice(0, -1) : null, exact: path.endsWith("*") ? null : path };
+  });
+  const isOpen = (method: string | undefined, path: string | undefined) =>
+    open.some((o) => o.method === (method || "GET").toUpperCase() && (o.exact !== null ? o.exact === path : (path || "").startsWith(o.prefix as string)));
   return async (
     req: {
       headers: Record<string, string | string[] | undefined>;
@@ -176,7 +187,7 @@ export function createTenantMiddleware() {
     const auth = String(req.headers["authorization"] || "");
     const orgHdr = String(req.headers["x-org-id"] || "");
     // Health stays open for compose probes
-    if (req.path === "/health" || req.path === "health") {
+    if (req.path === "/health" || req.path === "health" || isOpen(req.method, req.path)) {
       next();
       return;
     }

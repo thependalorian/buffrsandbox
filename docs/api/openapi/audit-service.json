@@ -35,7 +35,7 @@
           "audit-service"
         ],
         "summary": "POST /events",
-        "x-auth": "tenant middleware",
+        "x-auth": "service token (handler)",
         "parameters": [
           {
             "name": "x-org-id",

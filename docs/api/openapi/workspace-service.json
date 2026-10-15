@@ -35,7 +35,7 @@
           "workspace-service"
         ],
         "summary": "GET /internal/orgs/:orgId/workspaces/:id",
-        "x-auth": "tenant middleware",
+        "x-auth": "service token (handler)",
         "parameters": [
           {
             "name": "orgId",
@@ -593,7 +593,7 @@
           "workspace-service"
         ],
         "summary": "POST /sweep-idle",
-        "x-auth": "tenant middleware",
+        "x-auth": "service token (handler)",
         "responses": {
           "201": {
             "description": "Success",

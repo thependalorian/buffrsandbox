@@ -1,6 +1,6 @@
 {
- "tables": 251,
- "migrations": 105,
+ "tables": 257,
+ "migrations": 108,
  "exceptions": [
   {
    "code": "machine_decisions:policy_evaluations",
@@ -849,6 +849,33 @@
    }
   },
   {
+   "code": "ref:oauth_pushed_authorization_requests.consent_id",
+   "label": "Cross-service: consents are owned by consent-service, read over HTTP",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "CROSS_SERVICE_REFERENCE",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "ref:oauth_refresh_tokens.consent_id",
+   "label": "Cross-service: consents are owned by consent-service, read over HTTP",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "CROSS_SERVICE_REFERENCE",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "ref:oauth_refresh_tokens.family_id",
+   "label": "Grouping identifier: names the family of refresh tokens descended from one authorisation; it points at no table",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GROUPING_IDENTIFIER",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
    "code": "ref:payment_orders.consent_id",
    "label": "The referenced table belongs to another service. Services stay unbundled, so no foreign key (decision recorded with migration 0046)",
    "metadata": {
@@ -1002,15 +1029,6 @@
    }
   },
   {
-   "code": "tenant_index:idx_oauth_access_tokens_token",
-   "label": "Bearer token lookup: the token is the credential and identifies the tenant, so the lookup runs before the organisation is known",
-   "metadata": {
-    "owner": "Database owner",
-    "category": "GLOBAL_IDENTIFIER_KEY",
-    "review_by": "2027-01-14"
-   }
-  },
-  {
    "code": "tenant_index:idx_organization_members_user",
    "label": "Login resolves the organisations of a user before an organisation is chosen",
    "metadata": {
@@ -1076,6 +1094,24 @@
   {
    "code": "tenant_index:uq_api_keys_hash",
    "label": "Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTIFIER_KEY",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "tenant_index:uq_oauth_access_tokens_hash",
+   "label": "Bearer token lookup: the token identifies the tenant, so the lookup runs before the organisation is known",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTIFIER_KEY",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "tenant_index:uq_oauth_refresh_tokens_hash",
+   "label": "Refresh token lookup: the token identifies the tenant, so the lookup runs before the organisation is known",
    "metadata": {
     "owner": "Database owner",
     "category": "GLOBAL_IDENTIFIER_KEY",
@@ -3938,6 +3974,18 @@
     },
     {
      "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "sca_method_code",
+     "type": "character varying(64)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "sca_verified_at",
      "type": "timestamp with time zone",
      "nullable": true,
      "default": null
@@ -14525,18 +14573,6 @@
      "default": null
     },
     {
-     "name": "access_token",
-     "type": "character varying(512)",
-     "nullable": false,
-     "default": null
-    },
-    {
-     "name": "refresh_token",
-     "type": "character varying(512)",
-     "nullable": true,
-     "default": null
-    },
-    {
      "name": "scope",
      "type": "character varying(500)",
      "nullable": false,
@@ -14559,32 +14595,35 @@
      "type": "timestamp with time zone",
      "nullable": false,
      "default": "now()"
+    },
+    {
+     "name": "token_hash",
+     "type": "character(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "client_cert_thumbprint",
+     "type": "character varying(64)",
+     "nullable": true,
+     "default": null
     }
    ],
    "indexes": [
     {
-     "name": "idx_oauth_access_tokens_token",
-     "def": "CREATE INDEX idx_oauth_access_tokens_token ON public.oauth_access_tokens USING btree (access_token)"
-    },
-    {
-     "name": "idx_oauth_access_tokens_token_org",
-     "def": "CREATE INDEX idx_oauth_access_tokens_token_org ON public.oauth_access_tokens USING btree (org_id, access_token)"
-    },
-    {
-     "name": "oauth_access_tokens_access_token_key",
-     "def": "CREATE UNIQUE INDEX oauth_access_tokens_access_token_key ON public.oauth_access_tokens USING btree (access_token)"
+     "name": "idx_oauth_access_tokens_consent",
+     "def": "CREATE INDEX idx_oauth_access_tokens_consent ON public.oauth_access_tokens USING btree (org_id, consent_id) WHERE (revoked_at IS NULL)"
     },
     {
      "name": "oauth_access_tokens_pkey",
      "def": "CREATE UNIQUE INDEX oauth_access_tokens_pkey ON public.oauth_access_tokens USING btree (id)"
+    },
+    {
+     "name": "uq_oauth_access_tokens_hash",
+     "def": "CREATE UNIQUE INDEX uq_oauth_access_tokens_hash ON public.oauth_access_tokens USING btree (token_hash)"
     }
    ],
    "constraints": [
-    {
-     "name": "oauth_access_tokens_access_token_key",
-     "type": "u",
-     "def": "UNIQUE (access_token)"
-    },
     {
      "name": "oauth_access_tokens_consent_id_fkey",
      "type": "f",
@@ -14670,6 +14709,30 @@
      "type": "timestamp with time zone",
      "nullable": false,
      "default": "now()"
+    },
+    {
+     "name": "nonce",
+     "type": "character varying(255)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "subject_user_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "auth_time",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "scope",
+     "type": "character varying(500)",
+     "nullable": true,
+     "default": null
     }
    ],
    "indexes": [
@@ -14700,6 +14763,194 @@
     },
     {
      "name": "oauth_authorization_codes_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "name": "oauth_authorization_codes_subject_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (subject_user_id) REFERENCES users(id)"
+    }
+   ]
+  },
+  {
+   "table": "oauth_client_key_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "client_key_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_oauth_client_key_status_log_k",
+     "def": "CREATE INDEX idx_oauth_client_key_status_log_k ON public.oauth_client_key_status_log USING btree (org_id, client_key_id, changed_at)"
+    },
+    {
+     "name": "oauth_client_key_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX oauth_client_key_status_log_pkey ON public.oauth_client_key_status_log USING btree (status_log_id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "oauth_client_key_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "oauth_client_key_status_log_client_key_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (client_key_id) REFERENCES oauth_client_keys(id)"
+    },
+    {
+     "name": "oauth_client_key_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "oauth_client_key_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
+    }
+   ]
+  },
+  {
+   "table": "oauth_client_keys",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "oauth_client_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "kid",
+     "type": "character varying(128)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "alg",
+     "type": "character varying(16)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "jwk",
+     "type": "jsonb",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "oauth_client_keys_pkey",
+     "def": "CREATE UNIQUE INDEX oauth_client_keys_pkey ON public.oauth_client_keys USING btree (id)"
+    },
+    {
+     "name": "uq_oauth_client_keys_kid",
+     "def": "CREATE UNIQUE INDEX uq_oauth_client_keys_kid ON public.oauth_client_keys USING btree (org_id, oauth_client_id, kid) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "oauth_client_keys_oauth_client_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (oauth_client_id) REFERENCES oauth_clients(id)"
+    },
+    {
+     "name": "oauth_client_keys_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "oauth_client_keys_pkey",
      "type": "p",
      "def": "PRIMARY KEY (id)"
     }
@@ -14873,6 +15124,24 @@
      "type": "timestamp with time zone",
      "nullable": true,
      "default": null
+    },
+    {
+     "name": "registration_access_token_hash",
+     "type": "character(64)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "jwks_uri",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "tls_client_cert_thumbprint",
+     "type": "character varying(64)",
+     "nullable": true,
+     "default": null
     }
    ],
    "indexes": [
@@ -14976,9 +15245,25 @@
      "type": "timestamp with time zone",
      "nullable": false,
      "default": "now()"
+    },
+    {
+     "name": "nonce",
+     "type": "character varying(255)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "consent_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
     }
    ],
    "indexes": [
+    {
+     "name": "idx_oauth_par_consent",
+     "def": "CREATE INDEX idx_oauth_par_consent ON public.oauth_pushed_authorization_requests USING btree (org_id, consent_id) WHERE (consent_id IS NOT NULL)"
+    },
     {
      "name": "oauth_pushed_authorization_requests_pkey",
      "def": "CREATE UNIQUE INDEX oauth_pushed_authorization_requests_pkey ON public.oauth_pushed_authorization_requests USING btree (id)"
@@ -15003,6 +15288,398 @@
      "name": "oauth_pushed_authorization_requests_request_uri_key",
      "type": "u",
      "def": "UNIQUE (request_uri)"
+    }
+   ]
+  },
+  {
+   "table": "oauth_refresh_token_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "refresh_token_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_oauth_refresh_token_status_log_t",
+     "def": "CREATE INDEX idx_oauth_refresh_token_status_log_t ON public.oauth_refresh_token_status_log USING btree (org_id, refresh_token_id, changed_at)"
+    },
+    {
+     "name": "oauth_refresh_token_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX oauth_refresh_token_status_log_pkey ON public.oauth_refresh_token_status_log USING btree (status_log_id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "oauth_refresh_token_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "oauth_refresh_token_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "oauth_refresh_token_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "oauth_refresh_token_status_log_refresh_token_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (refresh_token_id) REFERENCES oauth_refresh_tokens(id)"
+    }
+   ]
+  },
+  {
+   "table": "oauth_refresh_tokens",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "oauth_client_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "consent_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "family_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "parent_token_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "token_hash",
+     "type": "character(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "scope",
+     "type": "character varying(500)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "client_cert_thumbprint",
+     "type": "character varying(64)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "rotated_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_oauth_refresh_tokens_consent",
+     "def": "CREATE INDEX idx_oauth_refresh_tokens_consent ON public.oauth_refresh_tokens USING btree (org_id, consent_id) WHERE (deleted_at IS NULL)"
+    },
+    {
+     "name": "idx_oauth_refresh_tokens_family",
+     "def": "CREATE INDEX idx_oauth_refresh_tokens_family ON public.oauth_refresh_tokens USING btree (org_id, family_id) WHERE (deleted_at IS NULL)"
+    },
+    {
+     "name": "oauth_refresh_tokens_pkey",
+     "def": "CREATE UNIQUE INDEX oauth_refresh_tokens_pkey ON public.oauth_refresh_tokens USING btree (id)"
+    },
+    {
+     "name": "uq_oauth_refresh_tokens_hash",
+     "def": "CREATE UNIQUE INDEX uq_oauth_refresh_tokens_hash ON public.oauth_refresh_tokens USING btree (token_hash)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "oauth_refresh_tokens_oauth_client_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (oauth_client_id) REFERENCES oauth_clients(id)"
+    },
+    {
+     "name": "oauth_refresh_tokens_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "oauth_refresh_tokens_parent_token_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (parent_token_id) REFERENCES oauth_refresh_tokens(id)"
+    },
+    {
+     "name": "oauth_refresh_tokens_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "oauth_signing_key_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "signing_key_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_by_user_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_oauth_signing_key_status_log_k",
+     "def": "CREATE INDEX idx_oauth_signing_key_status_log_k ON public.oauth_signing_key_status_log USING btree (org_id, signing_key_id, changed_at)"
+    },
+    {
+     "name": "oauth_signing_key_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX oauth_signing_key_status_log_pkey ON public.oauth_signing_key_status_log USING btree (status_log_id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "oauth_signing_key_status_log_changed_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "oauth_signing_key_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "oauth_signing_key_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "oauth_signing_key_status_log_signing_key_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (signing_key_id) REFERENCES oauth_signing_keys(id)"
+    }
+   ]
+  },
+  {
+   "table": "oauth_signing_keys",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "kid",
+     "type": "character varying(128)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "alg",
+     "type": "character varying(16)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "public_jwk",
+     "type": "jsonb",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "private_key_ciphertext",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(50)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "oauth_signing_keys_pkey",
+     "def": "CREATE UNIQUE INDEX oauth_signing_keys_pkey ON public.oauth_signing_keys USING btree (id)"
+    },
+    {
+     "name": "uq_oauth_signing_keys_kid",
+     "def": "CREATE UNIQUE INDEX uq_oauth_signing_keys_kid ON public.oauth_signing_keys USING btree (org_id, kid) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "oauth_signing_keys_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "oauth_signing_keys_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
     }
    ]
   },

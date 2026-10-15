@@ -63,7 +63,7 @@
           "reglens-service"
         ],
         "summary": "POST /runs",
-        "x-auth": "tenant middleware",
+        "x-auth": "service token (handler)",
         "parameters": [
           {
             "name": "x-org-id",
@@ -196,7 +196,7 @@
           "reglens-service"
         ],
         "summary": "POST /runs/:id/findings",
-        "x-auth": "tenant middleware",
+        "x-auth": "service token (handler)",
         "parameters": [
           {
             "name": "id",
@@ -284,7 +284,7 @@
           "reglens-service"
         ],
         "summary": "POST /findings/:id/validate",
-        "x-auth": "tenant middleware",
+        "x-auth": "service token (handler)",
         "parameters": [
           {
             "name": "id",
@@ -341,7 +341,7 @@
           "reglens-service"
         ],
         "summary": "POST /findings/:id/revise",
-        "x-auth": "tenant middleware",
+        "x-auth": "service token (handler)",
         "parameters": [
           {
             "name": "id",

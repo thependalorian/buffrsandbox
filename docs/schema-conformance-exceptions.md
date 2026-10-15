@@ -46,7 +46,7 @@ Open and not registered: `users`, `sessions` (owner decision).
 | `fmi_penalty_notices`, `namqr_payloads`, `vendor_scorecards`, `niss_settlement_queue` | NO_TRANSITIONS | No code changes status after insert. Create the log in the same change that adds a transition. |
 | `rail_products`, `regulators` | REFERENCE_TABLE | Catalogue rows maintained by seed |
 
-## unconstrained_reference_columns (57 rows)
+## unconstrained_reference_columns (60 rows)
 
 | Category | Count | Columns | Reason |
 |---|---|---|---|
@@ -54,6 +54,8 @@ Open and not registered: `users`, `sessions` (owner decision).
 | POLYMORPHIC_REFERENCE | 3 | `ledger_journals.source_id`, `niss_settlements.source_id`, `audit_events.resource_id` | One of several tables, named by a type column |
 | EXTERNAL_REFERENCE | 2 | `oauth_clients.client_id`, `workspaces.container_id` | Issued outside this database |
 | CROSS_SERVICE_REFERENCE | 41 | `payment_order_id` (10), `account_id` (5), `consent_id` (4), `workspace_id` (4), `quote_id` (3), `application_id` (2), `niss_settlement_id` (2), and one each of `customer_id`, `merchant_id`, `certificate_id`, `csp_accreditation_id`, `policy_evaluation_id`, `risk_alert_id`, `risk_case_id`, `evidence_pack_id`, `mou_id`, `ledger_journal_id`, `settlement_account_id` | The referenced table has another writer service. Services stay unbundled (decision recorded with migration 0046). |
+| CROSS_SERVICE_REFERENCE (W3 additions) | 2 | `oauth_refresh_tokens.consent_id`, `oauth_pushed_authorization_requests.consent_id` | Consents are owned by consent-service |
+| GROUPING_IDENTIFIER | 1 | `oauth_refresh_tokens.family_id` | Names a family of refresh tokens descended from one authorisation; it points at no table (0121) |
 
 ## operational_table_without_tenant_index (3 rows added by 0115, plus the global identifier keys from 0105)
 
@@ -62,6 +64,7 @@ Open and not registered: `users`, `sessions` (owner decision).
 | `idx_oauth_access_tokens_token` | GLOBAL_IDENTIFIER_KEY | Bearer token lookup: the token identifies the tenant |
 | `idx_organization_members_user` | CROSS_TENANT_LOOKUP | Login resolves the organisations of a user before one is chosen |
 | `idx_organizations_active` | CROSS_TENANT_LOOKUP | Operator and regulator directory; organisations are the tenants |
+| `uq_oauth_access_tokens_hash`, `uq_oauth_refresh_tokens_hash` | GLOBAL_IDENTIFIER_KEY | Token lookup: the token identifies the tenant (0119) |
 
 Migration `0115` dropped the 22 old indexes that had an org_id-first twin and rebuilt five unique keys with `org_id` first. The view is now zero apart from these exceptions.
 

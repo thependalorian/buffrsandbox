@@ -28,6 +28,26 @@ Clients call the `gateway` (`api.sandbox.buffr.ai`). One path prefix per service
 - Every operational query filters by `org_id`. Roles gate privileged routes (`PLATFORM_ADMIN`, `REGULATOR`, `BANK_OPS`, `INNOVATOR_USER`); regulator decisions also need fresh MFA (`decisionGate`).
 - No mutation route is unauthenticated. `npm run sweep:routes` sends every non-health route a no-credentials and a forged-role request and expects a refusal (the route sweep result is in the Phase 4 audit, 2026-10-14).
 
+### 3a. Open banking authorisation server (oidc-service, prefix `/ob`)
+
+Third parties call these endpoints with their own client credentials, not a platform session; the tenant middleware leaves them open (`createTenantMiddleware({ openRoutes })`) and each is listed with its reason in `docs/api/public-routes.json`. Issuer: `OIDC_ISSUER`.
+
+| Step | Endpoint | Caller and credential |
+|---|---|---|
+| Discover | `GET /.well-known/openid-configuration`, `GET /jwks.json` | anyone |
+| Register | `POST /register` (RFC 7591) | signed-in member of the owning organisation; returns the client secret once (secret methods) and a registration access token |
+| Manage | `GET`, `PUT`, `DELETE /register/:client_id` (RFC 7592) | registration access token of that client |
+| Activate | `POST /clients/:client_id/status` | platform admin; a client is `PENDING` until then and is refused at every client endpoint |
+| Push | `POST /par` (RFC 9126, returns 201) | client authentication: `client_secret_basic`, `client_secret_post`, `private_key_jwt` or `tls_client_auth`; S256 PKCE only; redirect address must match exactly |
+| Start | `GET /authorize?request_uri&institution_code` | the single-use `request_uri`; checks the client's regulatory status and asks consent-service to create the consent; returns consent-screen data |
+| Approve | `POST /consents/:id/authorize`, `POST /consents/:id/reject` | the customer's platform session plus strong customer authentication (`SESSION_MFA` within 5 minutes, or `SIMULATED_PUSH` with `approve: true`); the code comes back with `state` and `iss` |
+| Exchange | `POST /token` | client authentication; `authorization_code` (PKCE) or `refresh_token` (rotating; a replayed token revokes the family, every access token and the consent) |
+| Revoke | `POST /revoke` (RFC 7009) | client authentication |
+| Identify | `GET /userinfo` | bearer access token with the `openid` scope |
+| Resource servers | `GET /introspect` | service token plus the customer's bearer token in `Authorization` |
+
+Access tokens last 15 minutes, refresh tokens at most 7 days and never past the consent, a consent at most 90 days (BoN PSD-1). Tokens, codes and registration tokens are stored as SHA-256 hashes; ID tokens are ES256, signed with a key held encrypted by key-management. Customers list and revoke their consents at `GET /ob-consents` and `POST /ob-consents/:id/revoke` on consent-service; revoking ends every grant behind the consent.
+
 ## 4. Error shape
 
 Current: JSON `{ "error": "<snake_case_code>", ...detail }` with a meaningful HTTP status (401 no session, 403 wrong role or tenant, 404 `*_not_found`, 409 conflict, 422 validation); simulated faults return `{ error, message, scope }`. Handlers return the error object and `createTenantMiddleware` sets the status from the code (`packages/auth/src/error-status.ts`: `*_not_found` 404, `unauthorized` 401, `forbidden` 403, `invalid_transition` and `invalid_state` 409, `upstream_unavailable` 503, `*_required` and `invalid_*` 400); a code with no mapping keeps the handler's status. Previously these answers were 200 or 201. A contract is only done when its error statuses are tested.

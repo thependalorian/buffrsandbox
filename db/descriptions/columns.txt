@@ -392,8 +392,6 @@ nps_roadmap_reviews.status :: Current status of the review
 nps_roadmap_reviews.title :: Title of the review
 nps_roadmap_reviews.summary :: Summary of findings
 nps_roadmap_reviews.hitl_approved :: Whether a named human approved the review
-oauth_access_tokens.access_token :: The access token value
-oauth_access_tokens.refresh_token :: The refresh token value
 oauth_access_tokens.scope :: Scopes the token carries
 oauth_authorization_codes.code :: The one-time authorisation code
 oauth_authorization_codes.code_challenge :: PKCE challenge the code is bound to
@@ -644,3 +642,35 @@ payment_quotes.status :: Current status of the quote
 payment_quotes.payment_order_id :: Order created from the quote
 payment_quotes.creditor_name :: Name of the beneficiary
 payment_quotes.creditor_account :: Account of the beneficiary
+oauth_access_tokens.token_hash :: SHA-256 of the access token; the token itself is shown once and never stored
+oauth_access_tokens.client_cert_thumbprint :: Thumbprint of the client certificate the token is bound to, null for an unbound bearer token
+oauth_authorization_codes.nonce :: OpenID Connect nonce, echoed in the ID token
+oauth_authorization_codes.subject_user_id :: User who authenticated and approved the consent
+oauth_authorization_codes.auth_time :: When the user authenticated, for the auth_time claim
+oauth_authorization_codes.scope :: Scopes the user approved, which may be fewer than were requested
+oauth_pushed_authorization_requests.nonce :: OpenID Connect nonce, echoed in the ID token
+oauth_clients.registration_access_token_hash :: Hash of the token that lets the client manage its own registration
+oauth_clients.jwks_uri :: Address of the client key set, an alternative to stored keys
+oauth_clients.tls_client_cert_thumbprint :: Thumbprint of the certificate the client authenticates with under mutual TLS
+consent_records.sca_method_code :: How the customer was strongly authenticated when approving the consent
+consent_records.sca_verified_at :: When the strong customer authentication that approved the consent was verified
+oauth_refresh_tokens.consent_id :: Consent the token was issued under; owned by consent-service, so not a database foreign key
+oauth_refresh_tokens.family_id :: Family of tokens descended from one authorisation; a replay revokes all of them
+oauth_refresh_tokens.parent_token_id :: Token this one replaced when it was rotated
+oauth_refresh_tokens.token_hash :: SHA-256 of the refresh token; the token itself is shown once and never stored
+oauth_refresh_tokens.scope :: Scopes the token may be exchanged for
+oauth_refresh_tokens.client_cert_thumbprint :: Thumbprint of the client certificate the token is bound to, null for an unbound token
+oauth_refresh_tokens.status :: Current status of the token: active, rotated, revoked or expired
+oauth_refresh_tokens.expires_at :: When the token stops being accepted
+oauth_refresh_tokens.rotated_at :: When the token was exchanged for a newer one
+oauth_client_keys.kid :: Key identifier the client puts in its signed assertions
+oauth_client_keys.alg :: Signature algorithm the key is used with
+oauth_client_keys.jwk :: The public key as a JSON Web Key
+oauth_client_keys.status :: Current status of the key
+oauth_client_keys.expires_at :: When the key stops being accepted, null if it does not expire
+oauth_signing_keys.kid :: Key identifier published in the key set and set in each token header
+oauth_signing_keys.alg :: Signature algorithm, such as ES256
+oauth_signing_keys.public_jwk :: The public key as a JSON Web Key
+oauth_signing_keys.private_key_ciphertext :: The private key encrypted by the key-management service
+oauth_signing_keys.status :: Current status of the key: active, retired or revoked
+oauth_pushed_authorization_requests.consent_id :: Consent created when the request was used; owned by consent-service, so not a database foreign key

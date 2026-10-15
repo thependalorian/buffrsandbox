@@ -110,4 +110,7 @@ export const MIGRATION_FILES = [
   "0116_reglens_column_alignment.sql",
   "0117_table_and_column_descriptions.sql",
   "0118_payment_table_names.sql",
+  "0119_oidc_tokens_and_keys.sql",
+  "0120_oidc_consent_link_and_client_status.sql",
+  "0121_refresh_family_exception.sql",
 ] as const;

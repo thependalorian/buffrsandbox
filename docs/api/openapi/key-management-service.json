@@ -157,6 +157,65 @@
         }
       }
     },
+    "/keys/ensure": {
+      "post": {
+        "operationId": "key-management-service_post_keys_ensure",
+        "tags": [
+          "key-management-service"
+        ],
+        "summary": "POST /keys/ensure",
+        "x-auth": "service token (handler)",
+        "parameters": [
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "purpose_code": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "purpose_code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
     "/keys/{purpose}/rotate": {
       "post": {
         "operationId": "key-management-service_post_keys_purpose_rotate",

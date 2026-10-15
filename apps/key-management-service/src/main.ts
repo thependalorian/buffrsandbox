@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard, DatabaseErrorFilter } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, DatabaseErrorFilter, isServiceCall } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
@@ -80,6 +80,22 @@ class AppController {
     if (existing.rowCount) return { error: 'key_exists_rotate_instead' };
     const id = await createVersion(pool, org, body.purpose_code, purpose, master, 1, userId);
     return { id, purpose_code: body.purpose_code, version: 1, status: 'ACTIVE' };
+  }
+
+  /** A platform service asks for the first key of a purpose to exist (idempotent). Only a service token qualifies; people use POST /keys. */
+  @Post('keys/ensure')
+  async ensure(@Body() body: { purpose_code: string }, @Headers() headers: Record<string, string | string[] | undefined> = {}, @Headers('x-org-id') orgId?: string) {
+    if (!isServiceCall(headers)) return { error: 'service_call_required' };
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const purpose = body?.purpose_code ? await purposeOf(pool, body.purpose_code) : null;
+    if (!purpose) return { error: 'unknown_purpose' };
+    const master = masterFor(purpose.custody);
+    if (!master) return { error: 'custody_master_unavailable', custody: purpose.custody };
+    const existing = await pool.query(`SELECT id, key_version FROM managed_key WHERE org_id = $1 AND purpose_code = $2 AND status = 'ACTIVE' AND deleted_at IS NULL ORDER BY key_version DESC LIMIT 1`, [org, body.purpose_code]);
+    if (existing.rowCount) return { id: existing.rows[0].id, purpose_code: body.purpose_code, version: existing.rows[0].key_version, status: 'ACTIVE', created: false };
+    const id = await createVersion(pool, org, body.purpose_code, purpose, master, 1, undefined, 'created on first use by a service');
+    return { id, purpose_code: body.purpose_code, version: 1, status: 'ACTIVE', created: true };
   }
 
   /** Issues the next version. The old version keeps decrypting and stops encrypting. */

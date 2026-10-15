@@ -1,5 +1,4 @@
 import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
-import { recordAuditEvent } from '@buffrsandbox/audit';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
@@ -7,6 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { logAuditEvent, writeStatusLog } from './store';
+import { OpenBankingConsentController, OpenBankingCustomerController } from './open-banking';
 
 /**
  * General-purpose consent / data-exchange simulator -- the DPI "data
@@ -17,7 +18,7 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * so a subject can grant a relying-party org access, revoke it, and every
  * actual data share under that grant is recorded.
  * Owns: consent_records rows of type DATA_SHARE, consent_status_log, consent_data_shares (0070, merged into consent_records by 0108).
- * Canonical capability name: consent-service (docs/migrations/M3-1-consent-merge.md); the directory is renamed in M6.
+ * Also the only writer of OPEN_BANKING consent rows (internal/ob-consents, service token only): oidc-service asks, this service writes.
  */
 const SERVICE_NAME = 'consent-service';
 const UPSTREAM_DIGITAL_ID = process.env.UPSTREAM_DIGITAL_ID || 'http://127.0.0.1:3047';
@@ -33,25 +34,6 @@ const CONSENT_SCOPES = [
   'KYC_PROFILE',
 ];
 const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
-
-async function logAuditEvent(orgId: string, resourceId: string, payload: Record<string, unknown>) {
-  await recordAuditEvent({ orgId, eventType: 'CONSENT_STATUS_CHANGE', resourceType: 'consent_record', resourceId, payload });
-}
-
-async function writeStatusLog(
-  orgId: string,
-  requestId: string,
-  oldStatus: string | null,
-  newStatus: string,
-  reason: string,
-) {
-  await getPool().query(
-    `INSERT INTO consent_status_log
-       (status_log_id, org_id, consent_id, old_status, new_status, reason)
-     VALUES ($1, $2, $3, $4, $5, $6)`,
-    [randomUUID(), orgId, requestId, oldStatus, newStatus, reason],
-  );
-}
 
 @Controller()
 class AppController {
@@ -320,7 +302,7 @@ class AppController {
   }
 }
 
-@Module({ controllers: [AppController] })
+@Module({ controllers: [AppController, OpenBankingConsentController, OpenBankingCustomerController] })
 class AppModule {}
 
 async function bootstrap() {
