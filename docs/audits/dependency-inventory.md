@@ -16,6 +16,7 @@ Distinct external and workspace dependencies: 33. Declared with a range or tag (
 
 | Path | Kind | Services importing it |
 |---|---|---:|
+| packages/audit | package | 6 |
 | packages/auth | package | 46 |
 | packages/config | data directory | 0 |
 | packages/contracts | package | 0 |
