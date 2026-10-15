@@ -344,7 +344,7 @@ class AppController {
     await pool.query(
       `INSERT INTO application_regulators (id, org_id, application_id, regulator_id, review_status)
        VALUES ($1, $2, $3, $4, 'PENDING')
-       ON CONFLICT (application_id, regulator_id) DO NOTHING`,
+       ON CONFLICT (org_id, application_id, regulator_id) DO NOTHING`,
       [randomUUID(), org, id, regulatorId],
     );
     return { application_id: id, regulator_id: regulatorId, regulator_code: body.regulator_code, review_status: 'PENDING' };
@@ -427,7 +427,7 @@ class AppController {
     await pool.query(
       `INSERT INTO application_rail_products (id, org_id, application_id, rail_product_id)
        VALUES ($1, $2, $3, $4)
-       ON CONFLICT (application_id, rail_product_id) DO NOTHING`,
+       ON CONFLICT (org_id, application_id, rail_product_id) DO NOTHING`,
       [randomUUID(), org, id, rail.rows[0].id],
     );
     return { application_id: id, rail_code: body.rail_code };

@@ -13,7 +13,7 @@
   "conformance_missing_status_log": 0,
   "conformance_money_without_currency": 0,
   "conformance_mutable_logs": 0,
-  "conformance_operational_table_without_tenant_index": 30,
+  "conformance_operational_table_without_tenant_index": 0,
   "conformance_provenance_named_codes": 0,
   "conformance_report_outcome_columns": 0,
   "conformance_track_assigned_by_non_regulator": 0,

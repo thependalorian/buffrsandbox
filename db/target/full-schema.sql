@@ -3955,15 +3955,12 @@ CREATE INDEX idx_application_rail_products_org ON application_rail_products (org
 CREATE INDEX idx_application_regulator_review_log_assignment ON application_regulator_review_log (org_id, application_regulator_id, changed_at DESC);
 CREATE INDEX idx_application_regulators_mou ON application_regulators (org_id, mou_id) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_application_regulators_org ON application_regulators (org_id) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_atm_terminal_status_log_terminal ON atm_terminal_status_log (org_id, terminal_id, changed_at DESC);
 CREATE INDEX idx_atm_terminals_org ON atm_terminals (org_id, atm_type) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_atm_transaction_status_log_transaction ON atm_transaction_status_log (org_id, transaction_id, changed_at DESC);
 CREATE INDEX idx_atm_transactions_org ON atm_transactions (org_id, terminal_id, created_at DESC) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_audit_events_org_created ON audit_events (org_id, created_at DESC);
 CREATE INDEX idx_audit_events_type ON audit_events (org_id, event_type, created_at DESC);
 CREATE INDEX idx_bank_account_status_log_account ON bank_account_status_log (org_id, account_id, changed_at DESC);
 CREATE INDEX idx_bank_accounts_org ON bank_accounts (org_id, institution_code) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_bank_accounts_product_category ON bank_accounts (org_id, institution_code, product_category) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_bank_payment_idempotency_org ON bank_payment_idempotency (org_id, institution_code) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_card_auth_status_log_auth ON card_authorization_status_log (org_id, authorization_id, changed_at);
 CREATE INDEX idx_card_authorizations_org_status ON card_authorizations (org_id, status, created_at DESC) WHERE (deleted_at IS NULL);
@@ -3973,12 +3970,9 @@ CREATE INDEX idx_channel_sessions_org_ref ON channel_sessions (org_id, reference
 CREATE INDEX idx_channel_sessions_org_status ON channel_sessions (org_id, status, created_at DESC) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_cof_audit_logs_org_consent ON cof_audit_logs (org_id, consent_id, created_at DESC);
 CREATE INDEX idx_committee_meetings_org ON committee_meetings (org_id, status) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_consent_data_shares_request ON consent_data_shares (org_id, consent_id, shared_at DESC);
 CREATE INDEX idx_cop_audit_logs_org_account ON cop_audit_logs (org_id, account_id, created_at DESC);
 CREATE INDEX idx_cop_audit_logs_org_consent ON cop_audit_logs (org_id, consent_id, created_at DESC);
-CREATE INDEX idx_csp_accreditation_status_log_accreditation ON csp_accreditation_status_log (org_id, accreditation_id, changed_at DESC);
 CREATE INDEX idx_csp_accreditations_org ON csp_accreditations (org_id, status) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_digital_certificate_status_log_certificate ON digital_certificate_status_log (org_id, certificate_id, changed_at DESC);
 CREATE INDEX idx_digital_certificates_org ON digital_certificates (org_id, status) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_dispute_cases_org_status ON dispute_cases (org_id, status, created_at DESC) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_dispute_evidence_org_case ON dispute_evidence_items (org_id, case_id) WHERE (deleted_at IS NULL);
@@ -3991,8 +3985,6 @@ CREATE INDEX idx_economics_fee_obs_org_created ON economics_fee_observations (or
 CREATE INDEX idx_economics_fee_standards_org_svc ON economics_fee_standards (org_id, service_code) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_economics_licence_org_status ON economics_licence_obligations (org_id, status, due_at) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_egress_decision_ws ON egress_decision_log (org_id, workspace_id, decided_at);
-CREATE INDEX idx_electronic_signature_status_log_signature ON electronic_signature_status_log (org_id, signature_id, changed_at DESC);
-CREATE INDEX idx_electronic_signature_verifications_signature ON electronic_signature_verifications (org_id, signature_id, verified_at DESC);
 CREATE INDEX idx_electronic_signatures_org ON electronic_signatures (org_id, status) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_eligibility_rubric_org ON eligibility_rubric_configs (org_id) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_emoney_float_recon_org_status ON emoney_float_reconciliations (org_id, status, created_at DESC) WHERE (deleted_at IS NULL);
@@ -4000,9 +3992,7 @@ CREATE INDEX idx_emoney_movements_org_wallet ON emoney_movements (org_id, wallet
 CREATE INDEX idx_emoney_trust_accounts_org ON emoney_trust_accounts (org_id, trust_kind_code) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_emoney_wallets_org_customer ON emoney_wallets (org_id, customer_ref) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_emoney_wallets_org_status ON emoney_wallets (org_id, status, created_at DESC) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_evaluation_invites_listing ON evaluation_invites (org_id, listing_id) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_evaluation_invites_org ON evaluation_invites (org_id, status) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_evaluation_invites_vendor_org ON evaluation_invites (org_id, vendor_org_id, status) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_evidence_pack_items_org_pack ON evidence_pack_items (org_id, pack_id) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_evidence_packs_org_status ON evidence_packs (org_id, status, created_at DESC) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_fi_sanctions_list_entries_name ON fi_sanctions_list_entries (org_id, normalised_name) WHERE (deleted_at IS NULL);
@@ -4016,19 +4006,15 @@ CREATE INDEX idx_gfin_share_partner ON gfin_share_records (org_id, partner_regul
 CREATE INDEX idx_id_verification_checks_org_request ON id_verification_checks (org_id, request_id, checked_at DESC);
 CREATE INDEX idx_id_verification_requests_applicant ON id_verification_requests (org_id, applicant_ref) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_id_verification_requests_org ON id_verification_requests (org_id, status) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_id_verification_status_log_request ON id_verification_status_log (org_id, request_id, changed_at DESC);
 CREATE INDEX idx_institutions_org ON institutions (org_id) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_ips_payments_org_status ON ips_payment_instructions (org_id, status) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_ledger_accounts_org ON ledger_accounts (org_id, institution_code) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_ledger_journals_org_status ON ledger_journals (org_id, status, created_at DESC) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_ledger_postings_org_account ON ledger_postings (org_id, ledger_account_id, created_at);
 CREATE INDEX idx_ledger_postings_org_journal ON ledger_postings (org_id, journal_id);
-CREATE INDEX idx_listing_conformance_results_listing ON listing_conformance_results (org_id, listing_id, created_at DESC) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_listing_openapi_validations_listing ON listing_openapi_validations (org_id, listing_id, created_at DESC) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_managed_key_active ON managed_key (org_id, purpose_code, status) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_managed_key_use_org ON managed_key_use_log (org_id, key_id, used_at);
 CREATE INDEX idx_marketplace_fee_schedule_org_category ON marketplace_fee_schedule (org_id, category) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_marketplace_listing_invoices_listing ON marketplace_listing_invoices (org_id, listing_id, status) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_marketplace_listings_org ON marketplace_listings (org_id, status) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_ml_notebook_runs_org_session ON ml_notebook_runs (org_id, session_id) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_ml_sandbox_scorecards_org_session ON ml_sandbox_scorecards (org_id, session_id) WHERE (deleted_at IS NULL);
@@ -4068,9 +4054,7 @@ CREATE INDEX idx_regulator_directives_org ON regulator_directives (org_id, statu
 CREATE INDEX idx_regulator_mou_org_pair ON regulator_mou (org_id, regulator_a_code, regulator_b_code) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_regulator_mou_commitment_status_log ON regulator_mou_commitment_status_log (org_id, commitment_id, changed_at DESC);
 CREATE INDEX idx_regulator_mou_commitments_mou ON regulator_mou_commitments (org_id, mou_id, status) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_regulator_mou_status_log_mou ON regulator_mou_status_log (org_id, mou_id, changed_at DESC);
 CREATE INDEX idx_regulatory_status_checks_org_tpp ON regulatory_status_checks (org_id, tpp_ref, checked_at DESC);
-CREATE INDEX idx_regulatory_status_fixture_status_log_fixture ON regulatory_status_fixture_status_log (org_id, fixture_id, changed_at DESC);
 CREATE INDEX idx_regulatory_status_fixtures_org ON regulatory_status_fixtures (org_id, tpp_ref) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_risk_alerts_org_created ON risk_alerts (org_id, created_at DESC) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_risk_case_status_log_case ON risk_case_status_log (org_id, case_id, changed_at);
@@ -4092,9 +4076,7 @@ CREATE INDEX idx_transactions_org_account ON transactions (org_id, account_id, b
 CREATE INDEX idx_user_mfa_factor_status_log ON user_mfa_factor_status_log (org_id, factor_id, changed_at);
 CREATE INDEX idx_user_mfa_factors_user ON user_mfa_factors (org_id, user_id) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_usf_coverage_gaps_org ON usf_coverage_gaps (org_id, region);
-CREATE INDEX idx_usf_subsidy_disbursement_status_log_disbursement ON usf_subsidy_disbursement_status_log (org_id, disbursement_id, changed_at DESC);
 CREATE INDEX idx_usf_subsidy_disbursements_org ON usf_subsidy_disbursements (org_id, status) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_usf_tower_status_log_tower ON usf_tower_status_log (org_id, tower_id, changed_at DESC);
 CREATE INDEX idx_usf_towers_org ON usf_towers (org_id, region) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_workspace_usage_ws ON workspace_usage_event (org_id, workspace_id, metric_code, recorded_at);
 CREATE INDEX idx_workspaces_org ON workspaces (org_id, status) WHERE (deleted_at IS NULL);
@@ -4202,6 +4184,9 @@ INSERT INTO type_definition (id, domain, code, label, sort_order, active, metada
  (md5('cx:tenant_index:atm_terminals_terminal_code_key')::uuid, 'conformance_exception', 'tenant_index:atm_terminals_terminal_code_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:tenant_index:csp_accreditations_certificate_number_key')::uuid, 'conformance_exception', 'tenant_index:csp_accreditations_certificate_number_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:tenant_index:digital_certificates_serial_number_key')::uuid, 'conformance_exception', 'tenant_index:digital_certificates_serial_number_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:tenant_index:idx_oauth_access_tokens_token')::uuid, 'conformance_exception', 'tenant_index:idx_oauth_access_tokens_token', 'Bearer token lookup: the token is the credential and identifies the tenant, so the lookup runs before the organisation is known', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:tenant_index:idx_organization_members_user')::uuid, 'conformance_exception', 'tenant_index:idx_organization_members_user', 'Login resolves the organisations of a user before an organisation is chosen', 1, true, '{"owner":"Database owner","category":"CROSS_TENANT_LOOKUP","review_by":"2027-01-14"}'::jsonb),
+ (md5('cx:tenant_index:idx_organizations_active')::uuid, 'conformance_exception', 'tenant_index:idx_organizations_active', 'Operator and regulator directory of organisations by type and status; organisations are the tenants themselves', 1, true, '{"owner":"Database owner","category":"CROSS_TENANT_LOOKUP","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:tenant_index:oauth_access_tokens_access_token_key')::uuid, 'conformance_exception', 'tenant_index:oauth_access_tokens_access_token_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:tenant_index:oauth_authorization_codes_code_key')::uuid, 'conformance_exception', 'tenant_index:oauth_authorization_codes_code_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),
  (md5('cx:tenant_index:oauth_clients_client_id_key')::uuid, 'conformance_exception', 'tenant_index:oauth_clients_client_id_key', 'Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)', 1, true, '{"owner":"Database owner","category":"GLOBAL_IDENTIFIER_KEY","review_by":"2027-01-14"}'::jsonb),

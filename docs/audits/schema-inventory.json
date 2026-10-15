@@ -1,6 +1,6 @@
 {
  "tables": 251,
- "migrations": 101,
+ "migrations": 102,
  "exceptions": [
   {
    "code": "machine_decisions:policy_evaluations",
@@ -1002,6 +1002,33 @@
    }
   },
   {
+   "code": "tenant_index:idx_oauth_access_tokens_token",
+   "label": "Bearer token lookup: the token is the credential and identifies the tenant, so the lookup runs before the organisation is known",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "GLOBAL_IDENTIFIER_KEY",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "tenant_index:idx_organization_members_user",
+   "label": "Login resolves the organisations of a user before an organisation is chosen",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "CROSS_TENANT_LOOKUP",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
+   "code": "tenant_index:idx_organizations_active",
+   "label": "Operator and regulator directory of organisations by type and status; organisations are the tenants themselves",
+   "metadata": {
+    "owner": "Database owner",
+    "category": "CROSS_TENANT_LOOKUP",
+    "review_by": "2027-01-14"
+   }
+  },
+  {
    "code": "tenant_index:oauth_access_tokens_access_token_key",
    "label": "Unique key on a globally unique identifier (token, hash, code, serial number, client id, slug)",
    "metadata": {
@@ -1391,7 +1418,7 @@
     },
     {
      "name": "uq_api_key_dataset",
-     "def": "CREATE UNIQUE INDEX uq_api_key_dataset ON public.api_key_dataset USING btree (api_key_id, dataset_code)"
+     "def": "CREATE UNIQUE INDEX uq_api_key_dataset ON public.api_key_dataset USING btree (org_id, api_key_id, dataset_code)"
     }
    ],
    "constraints": [
@@ -1408,7 +1435,7 @@
     {
      "name": "uq_api_key_dataset",
      "type": "u",
-     "def": "UNIQUE (api_key_id, dataset_code)"
+     "def": "UNIQUE (org_id, api_key_id, dataset_code)"
     }
    ]
   },
@@ -1744,7 +1771,7 @@
     },
     {
      "name": "uq_application_rail_products_app_rail",
-     "def": "CREATE UNIQUE INDEX uq_application_rail_products_app_rail ON public.application_rail_products USING btree (application_id, rail_product_id)"
+     "def": "CREATE UNIQUE INDEX uq_application_rail_products_app_rail ON public.application_rail_products USING btree (org_id, application_id, rail_product_id)"
     }
    ],
    "constraints": [
@@ -1766,7 +1793,7 @@
     {
      "name": "uq_application_rail_products_app_rail",
      "type": "u",
-     "def": "UNIQUE (application_id, rail_product_id)"
+     "def": "UNIQUE (org_id, application_id, rail_product_id)"
     }
    ]
   },
@@ -1935,7 +1962,7 @@
     },
     {
      "name": "uq_application_regulators_app_reg",
-     "def": "CREATE UNIQUE INDEX uq_application_regulators_app_reg ON public.application_regulators USING btree (application_id, regulator_id)"
+     "def": "CREATE UNIQUE INDEX uq_application_regulators_app_reg ON public.application_regulators USING btree (org_id, application_id, regulator_id)"
     }
    ],
    "constraints": [
@@ -1962,7 +1989,7 @@
     {
      "name": "uq_application_regulators_app_reg",
      "type": "u",
-     "def": "UNIQUE (application_id, regulator_id)"
+     "def": "UNIQUE (org_id, application_id, regulator_id)"
     }
    ]
   },
@@ -2022,10 +2049,6 @@
     {
      "name": "atm_terminal_status_log_pkey",
      "def": "CREATE UNIQUE INDEX atm_terminal_status_log_pkey ON public.atm_terminal_status_log USING btree (status_log_id)"
-    },
-    {
-     "name": "idx_atm_terminal_status_log_terminal",
-     "def": "CREATE INDEX idx_atm_terminal_status_log_terminal ON public.atm_terminal_status_log USING btree (terminal_id, changed_at DESC)"
     },
     {
      "name": "idx_atm_terminal_status_log_terminal_org",
@@ -2227,10 +2250,6 @@
     {
      "name": "atm_transaction_status_log_pkey",
      "def": "CREATE UNIQUE INDEX atm_transaction_status_log_pkey ON public.atm_transaction_status_log USING btree (status_log_id)"
-    },
-    {
-     "name": "idx_atm_transaction_status_log_transaction",
-     "def": "CREATE INDEX idx_atm_transaction_status_log_transaction ON public.atm_transaction_status_log USING btree (transaction_id, changed_at DESC)"
     },
     {
      "name": "idx_atm_transaction_status_log_transaction_org",
@@ -2684,10 +2703,6 @@
     {
      "name": "idx_bank_accounts_org",
      "def": "CREATE INDEX idx_bank_accounts_org ON public.bank_accounts USING btree (org_id, institution_code) WHERE (deleted_at IS NULL)"
-    },
-    {
-     "name": "idx_bank_accounts_product_category",
-     "def": "CREATE INDEX idx_bank_accounts_product_category ON public.bank_accounts USING btree (institution_code, product_category) WHERE (deleted_at IS NULL)"
     },
     {
      "name": "idx_bank_accounts_product_category_org",
@@ -3781,10 +3796,6 @@
      "def": "CREATE UNIQUE INDEX consent_data_shares_pkey ON public.consent_data_shares USING btree (id)"
     },
     {
-     "name": "idx_consent_data_shares_request",
-     "def": "CREATE INDEX idx_consent_data_shares_request ON public.consent_data_shares USING btree (consent_id, shared_at DESC)"
-    },
-    {
      "name": "idx_consent_data_shares_request_org",
      "def": "CREATE INDEX idx_consent_data_shares_request_org ON public.consent_data_shares USING btree (org_id, consent_id, shared_at DESC)"
     }
@@ -4023,8 +4034,8 @@
      "def": "CREATE UNIQUE INDEX consent_status_log_pkey ON public.consent_status_log USING btree (status_log_id)"
     },
     {
-     "name": "idx_consent_status_log_request",
-     "def": "CREATE INDEX idx_consent_status_log_request ON public.consent_status_log USING btree (consent_id, changed_at DESC)"
+     "name": "idx_consent_status_log_request_org",
+     "def": "CREATE INDEX idx_consent_status_log_request_org ON public.consent_status_log USING btree (org_id, consent_id, changed_at DESC)"
     }
    ],
    "constraints": [
@@ -4336,10 +4347,6 @@
     {
      "name": "csp_accreditation_status_log_pkey",
      "def": "CREATE UNIQUE INDEX csp_accreditation_status_log_pkey ON public.csp_accreditation_status_log USING btree (status_log_id)"
-    },
-    {
-     "name": "idx_csp_accreditation_status_log_accreditation",
-     "def": "CREATE INDEX idx_csp_accreditation_status_log_accreditation ON public.csp_accreditation_status_log USING btree (accreditation_id, changed_at DESC)"
     },
     {
      "name": "idx_csp_accreditation_status_log_accreditation_org",
@@ -4908,10 +4915,6 @@
     {
      "name": "digital_certificate_status_log_pkey",
      "def": "CREATE UNIQUE INDEX digital_certificate_status_log_pkey ON public.digital_certificate_status_log USING btree (status_log_id)"
-    },
-    {
-     "name": "idx_digital_certificate_status_log_certificate",
-     "def": "CREATE INDEX idx_digital_certificate_status_log_certificate ON public.digital_certificate_status_log USING btree (certificate_id, changed_at DESC)"
     },
     {
      "name": "idx_digital_certificate_status_log_certificate_org",
@@ -6603,10 +6606,6 @@
      "def": "CREATE UNIQUE INDEX electronic_signature_status_log_pkey ON public.electronic_signature_status_log USING btree (status_log_id)"
     },
     {
-     "name": "idx_electronic_signature_status_log_signature",
-     "def": "CREATE INDEX idx_electronic_signature_status_log_signature ON public.electronic_signature_status_log USING btree (signature_id, changed_at DESC)"
-    },
-    {
      "name": "idx_electronic_signature_status_log_signature_org",
      "def": "CREATE INDEX idx_electronic_signature_status_log_signature_org ON public.electronic_signature_status_log USING btree (org_id, signature_id, changed_at DESC)"
     }
@@ -6673,10 +6672,6 @@
     {
      "name": "electronic_signature_verifications_pkey",
      "def": "CREATE UNIQUE INDEX electronic_signature_verifications_pkey ON public.electronic_signature_verifications USING btree (id)"
-    },
-    {
-     "name": "idx_electronic_signature_verifications_signature",
-     "def": "CREATE INDEX idx_electronic_signature_verifications_signature ON public.electronic_signature_verifications USING btree (signature_id, verified_at DESC)"
     },
     {
      "name": "idx_electronic_signature_verifications_signature_org",
@@ -7705,20 +7700,12 @@
      "def": "CREATE UNIQUE INDEX evaluation_invites_pkey ON public.evaluation_invites USING btree (id)"
     },
     {
-     "name": "idx_evaluation_invites_listing",
-     "def": "CREATE INDEX idx_evaluation_invites_listing ON public.evaluation_invites USING btree (listing_id) WHERE (deleted_at IS NULL)"
-    },
-    {
      "name": "idx_evaluation_invites_listing_org",
      "def": "CREATE INDEX idx_evaluation_invites_listing_org ON public.evaluation_invites USING btree (org_id, listing_id) WHERE (deleted_at IS NULL)"
     },
     {
      "name": "idx_evaluation_invites_org",
      "def": "CREATE INDEX idx_evaluation_invites_org ON public.evaluation_invites USING btree (org_id, status) WHERE (deleted_at IS NULL)"
-    },
-    {
-     "name": "idx_evaluation_invites_vendor_org",
-     "def": "CREATE INDEX idx_evaluation_invites_vendor_org ON public.evaluation_invites USING btree (vendor_org_id, status) WHERE (deleted_at IS NULL)"
     },
     {
      "name": "idx_evaluation_invites_vendor_org_org",
@@ -9901,10 +9888,6 @@
      "def": "CREATE UNIQUE INDEX id_verification_status_log_pkey ON public.id_verification_status_log USING btree (status_log_id)"
     },
     {
-     "name": "idx_id_verification_status_log_request",
-     "def": "CREATE INDEX idx_id_verification_status_log_request ON public.id_verification_status_log USING btree (request_id, changed_at DESC)"
-    },
-    {
      "name": "idx_id_verification_status_log_request_org",
      "def": "CREATE INDEX idx_id_verification_status_log_request_org ON public.id_verification_status_log USING btree (org_id, request_id, changed_at DESC)"
     }
@@ -11071,10 +11054,6 @@
    ],
    "indexes": [
     {
-     "name": "idx_listing_conformance_results_listing",
-     "def": "CREATE INDEX idx_listing_conformance_results_listing ON public.listing_conformance_results USING btree (listing_id, created_at DESC) WHERE (deleted_at IS NULL)"
-    },
-    {
      "name": "idx_listing_conformance_results_listing_org",
      "def": "CREATE INDEX idx_listing_conformance_results_listing_org ON public.listing_conformance_results USING btree (org_id, listing_id, created_at DESC) WHERE (deleted_at IS NULL)"
     },
@@ -11155,10 +11134,6 @@
     }
    ],
    "indexes": [
-    {
-     "name": "idx_listing_openapi_validations_listing",
-     "def": "CREATE INDEX idx_listing_openapi_validations_listing ON public.listing_openapi_validations USING btree (listing_id, created_at DESC) WHERE (deleted_at IS NULL)"
-    },
     {
      "name": "idx_listing_openapi_validations_listing_org",
      "def": "CREATE INDEX idx_listing_openapi_validations_listing_org ON public.listing_openapi_validations USING btree (org_id, listing_id, created_at DESC) WHERE (deleted_at IS NULL)"
@@ -11662,10 +11637,6 @@
     }
    ],
    "indexes": [
-    {
-     "name": "idx_marketplace_listing_invoices_listing",
-     "def": "CREATE INDEX idx_marketplace_listing_invoices_listing ON public.marketplace_listing_invoices USING btree (listing_id, status) WHERE (deleted_at IS NULL)"
-    },
     {
      "name": "idx_marketplace_listing_invoices_listing_org",
      "def": "CREATE INDEX idx_marketplace_listing_invoices_listing_org ON public.marketplace_listing_invoices USING btree (org_id, listing_id, status) WHERE (deleted_at IS NULL)"
@@ -17511,10 +17482,6 @@
      "def": "CREATE UNIQUE INDEX buffr_reglens_run_status_log_pkey ON public.reglens_run_status_log USING btree (status_log_id)"
     },
     {
-     "name": "idx_buffr_reglens_run_status_log_run",
-     "def": "CREATE INDEX idx_buffr_reglens_run_status_log_run ON public.reglens_run_status_log USING btree (run_id, changed_at DESC)"
-    },
-    {
      "name": "idx_buffr_reglens_run_status_log_run_org",
      "def": "CREATE INDEX idx_buffr_reglens_run_status_log_run_org ON public.reglens_run_status_log USING btree (org_id, run_id, changed_at DESC)"
     }
@@ -18213,7 +18180,7 @@
     },
     {
      "name": "uq_regulator_mou_commitments_topic",
-     "def": "CREATE UNIQUE INDEX uq_regulator_mou_commitments_topic ON public.regulator_mou_commitments USING btree (mou_id, topic_code)"
+     "def": "CREATE UNIQUE INDEX uq_regulator_mou_commitments_topic ON public.regulator_mou_commitments USING btree (org_id, mou_id, topic_code)"
     }
    ],
    "constraints": [
@@ -18230,7 +18197,7 @@
     {
      "name": "uq_regulator_mou_commitments_topic",
      "type": "u",
-     "def": "UNIQUE (mou_id, topic_code)"
+     "def": "UNIQUE (org_id, mou_id, topic_code)"
     }
    ]
   },
@@ -18287,10 +18254,6 @@
     }
    ],
    "indexes": [
-    {
-     "name": "idx_regulator_mou_status_log_mou",
-     "def": "CREATE INDEX idx_regulator_mou_status_log_mou ON public.regulator_mou_status_log USING btree (mou_id, changed_at DESC)"
-    },
     {
      "name": "idx_regulator_mou_status_log_mou_org",
      "def": "CREATE INDEX idx_regulator_mou_status_log_mou_org ON public.regulator_mou_status_log USING btree (org_id, mou_id, changed_at DESC)"
@@ -18617,10 +18580,6 @@
     }
    ],
    "indexes": [
-    {
-     "name": "idx_regulatory_status_fixture_status_log_fixture",
-     "def": "CREATE INDEX idx_regulatory_status_fixture_status_log_fixture ON public.regulatory_status_fixture_status_log USING btree (fixture_id, changed_at DESC)"
-    },
     {
      "name": "idx_regulatory_status_fixture_status_log_fixture_org",
      "def": "CREATE INDEX idx_regulatory_status_fixture_status_log_fixture_org ON public.regulatory_status_fixture_status_log USING btree (org_id, fixture_id, changed_at DESC)"
@@ -19493,7 +19452,7 @@
     },
     {
      "name": "uq_sandbox_application_items_app_req",
-     "def": "CREATE UNIQUE INDEX uq_sandbox_application_items_app_req ON public.sandbox_application_items USING btree (application_id, requirement_code)"
+     "def": "CREATE UNIQUE INDEX uq_sandbox_application_items_app_req ON public.sandbox_application_items USING btree (org_id, application_id, requirement_code)"
     }
    ],
    "constraints": [
@@ -19510,7 +19469,7 @@
     {
      "name": "uq_sandbox_application_items_app_req",
      "type": "u",
-     "def": "UNIQUE (application_id, requirement_code)"
+     "def": "UNIQUE (org_id, application_id, requirement_code)"
     }
    ]
   },
@@ -19573,10 +19532,6 @@
     }
    ],
    "indexes": [
-    {
-     "name": "idx_sandbox_application_status_log_app",
-     "def": "CREATE INDEX idx_sandbox_application_status_log_app ON public.sandbox_application_status_log USING btree (application_id, changed_at DESC)"
-    },
     {
      "name": "idx_sandbox_application_status_log_app_org",
      "def": "CREATE INDEX idx_sandbox_application_status_log_app_org ON public.sandbox_application_status_log USING btree (org_id, application_id, changed_at DESC)"
@@ -19699,10 +19654,6 @@
     }
    ],
    "indexes": [
-    {
-     "name": "idx_sandbox_applications_applicant",
-     "def": "CREATE INDEX idx_sandbox_applications_applicant ON public.sandbox_applications USING btree (applicant_org_id) WHERE (deleted_at IS NULL)"
-    },
     {
      "name": "idx_sandbox_applications_applicant_org",
      "def": "CREATE INDEX idx_sandbox_applications_applicant_org ON public.sandbox_applications USING btree (org_id, applicant_org_id) WHERE (deleted_at IS NULL)"
@@ -21985,10 +21936,6 @@
    ],
    "indexes": [
     {
-     "name": "idx_usf_subsidy_disbursement_status_log_disbursement",
-     "def": "CREATE INDEX idx_usf_subsidy_disbursement_status_log_disbursement ON public.usf_subsidy_disbursement_status_log USING btree (disbursement_id, changed_at DESC)"
-    },
-    {
      "name": "idx_usf_subsidy_disbursement_status_log_disbursement_org",
      "def": "CREATE INDEX idx_usf_subsidy_disbursement_status_log_disbursement_org ON public.usf_subsidy_disbursement_status_log USING btree (org_id, disbursement_id, changed_at DESC)"
     },
@@ -22167,10 +22114,6 @@
     }
    ],
    "indexes": [
-    {
-     "name": "idx_usf_tower_status_log_tower",
-     "def": "CREATE INDEX idx_usf_tower_status_log_tower ON public.usf_tower_status_log USING btree (tower_id, changed_at DESC)"
-    },
     {
      "name": "idx_usf_tower_status_log_tower_org",
      "def": "CREATE INDEX idx_usf_tower_status_log_tower_org ON public.usf_tower_status_log USING btree (org_id, tower_id, changed_at DESC)"

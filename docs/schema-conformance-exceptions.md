@@ -55,6 +55,16 @@ Open and not registered: `users`, `sessions` (owner decision).
 | EXTERNAL_REFERENCE | 2 | `oauth_clients.client_id`, `workspaces.container_id` | Issued outside this database |
 | CROSS_SERVICE_REFERENCE | 41 | `payment_order_id` (10), `account_id` (5), `consent_id` (4), `workspace_id` (4), `quote_id` (3), `application_id` (2), `niss_settlement_id` (2), and one each of `customer_id`, `merchant_id`, `certificate_id`, `csp_accreditation_id`, `policy_evaluation_id`, `risk_alert_id`, `risk_case_id`, `evidence_pack_id`, `mou_id`, `ledger_journal_id`, `settlement_account_id` | The referenced table has another writer service. Services stay unbundled (decision recorded with migration 0046). |
 
+## operational_table_without_tenant_index (3 rows added by 0115, plus the global identifier keys from 0105)
+
+| Object | Category | Reason |
+|---|---|---|
+| `idx_oauth_access_tokens_token` | GLOBAL_IDENTIFIER_KEY | Bearer token lookup: the token identifies the tenant |
+| `idx_organization_members_user` | CROSS_TENANT_LOOKUP | Login resolves the organisations of a user before one is chosen |
+| `idx_organizations_active` | CROSS_TENANT_LOOKUP | Operator and regulator directory; organisations are the tenants |
+
+Migration `0115` dropped the 22 old indexes that had an org_id-first twin and rebuilt five unique keys with `org_id` first. The view is now zero apart from these exceptions.
+
 ## Policy limit moved to configuration
 
 `chk_testing_agreements_consumer_cap` was dropped in `0088`. The ceiling is the `testing_agreement_limit` /
