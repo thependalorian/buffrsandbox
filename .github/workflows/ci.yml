@@ -29,6 +29,6 @@ jobs:
       - run: npm ci
       - run: npm run ci:static
       - run: npx turbo run build
-      - run: npx turbo run test --force
+      - run: npx turbo run test --force --concurrency=3
       - run: npm run sweep:routes
       - run: npm run db:target:verify

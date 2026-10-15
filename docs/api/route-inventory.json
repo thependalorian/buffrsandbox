@@ -1,6 +1,6 @@
 {
-  "total": 421,
-  "documented": 421,
+  "total": 433,
+  "documented": 433,
   "routes": [
     {
       "service": "ais-service",
@@ -563,6 +563,15 @@
     {
       "service": "consent-service",
       "method": "POST",
+      "path": "/internal/ob-consents/:id/receipt",
+      "source": "apps/consent-service/src/open-banking.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "POST",
       "path": "/internal/ob-consents/:id/reject",
       "source": "apps/consent-service/src/open-banking.ts",
       "auth": "tenant middleware",
@@ -590,7 +599,52 @@
     {
       "service": "consent-service",
       "method": "POST",
+      "path": "/internal/ob-consents/expire-due",
+      "source": "apps/consent-service/src/open-banking.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "POST",
       "path": "/internal/ob-consents",
+      "source": "apps/consent-service/src/open-banking.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "GET",
+      "path": "/ob-consents/:id/receipt.pdf",
+      "source": "apps/consent-service/src/open-banking.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "GET",
+      "path": "/ob-consents/:id/receipt/verify",
+      "source": "apps/consent-service/src/open-banking.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "GET",
+      "path": "/ob-consents/:id/receipt",
+      "source": "apps/consent-service/src/open-banking.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "POST",
+      "path": "/ob-consents/:id/receipt",
       "source": "apps/consent-service/src/open-banking.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
@@ -610,6 +664,33 @@
       "method": "GET",
       "path": "/ob-consents",
       "source": "apps/consent-service/src/open-banking.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "POST",
+      "path": "/scope-texts/:scope/:locale/review",
+      "source": "apps/consent-service/src/scope-texts.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "GET",
+      "path": "/scope-texts/review-queue",
+      "source": "apps/consent-service/src/scope-texts.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "consent-service",
+      "method": "GET",
+      "path": "/scope-texts",
+      "source": "apps/consent-service/src/scope-texts.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
@@ -1533,6 +1614,24 @@
       "documented": true
     },
     {
+      "service": "key-management-service",
+      "method": "POST",
+      "path": "/sign",
+      "source": "apps/key-management-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "key-management-service",
+      "method": "POST",
+      "path": "/verify",
+      "source": "apps/key-management-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
       "service": "ledger-service",
       "method": "GET",
       "path": "/accounts",
@@ -2312,6 +2411,15 @@
       "path": "/health",
       "source": "apps/oidc-service/src/protocol.ts",
       "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "oidc-service",
+      "method": "GET",
+      "path": "/internal/clients/:id",
+      "source": "apps/oidc-service/src/protocol.ts",
+      "auth": "service token (handler)",
       "owner_role": "API owner",
       "documented": true
     },

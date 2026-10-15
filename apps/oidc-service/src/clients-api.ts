@@ -9,6 +9,7 @@ import { ALL_SANDBOX_SCOPES, DIGITAL_ID_REQUIRED, ISSUER, SUPPORTED_SCOPES, UPST
 import { clientByPublicId, type Client } from './clients';
 import { certThumbprint, hashSecret, newSecret, sha256Hex } from './crypto';
 import { oauthError } from './oauth-error';
+import { humanCaller } from './protocol';
 
 type H = Record<string, string | string[] | undefined>;
 type Meta = {
@@ -100,7 +101,7 @@ export class ClientsController {
   /** RFC 7591 dynamic registration, made by a signed-in member of the organisation that will own the client. */
   @Post('register')
   async register(@Body() body: Meta = {}, @Headers() headers: H = {}, @Headers('x-org-id') orgId?: string, @Headers('x-user-id') userId?: string) {
-    if (!orgId || !userId || headers['x-auth-trust-mode'] !== 'session') throw new ForbiddenException({ error: 'session_required', detail: 'a client is registered by a signed-in member of its organisation' });
+    if (!orgId || !userId || !humanCaller(headers)) throw new ForbiddenException({ error: 'session_required', detail: 'a client is registered by a signed-in member of its organisation' });
     const name = (body.client_name ?? body.tpp_name ?? '').trim();
     if (!name) throw oauthError(400, 'invalid_client_metadata', 'client_name is required');
     const redirects = validRedirects(body.redirect_uris);

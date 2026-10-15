@@ -37,7 +37,7 @@
     "db:target:verify": "node scripts/verify-target-schema.mjs",
     "db:target:measure-current": "node scripts/measure-target-views-on-current.mjs",
     "audit:architecture": "node scripts/architecture-inventory.mjs",
-    "test": "turbo run test",
+    "test": "turbo run test --concurrency=3",
     "docs:check": "node scripts/doc-canon-check.mjs",
     "pre:implementation": "node scripts/pre-implementation-gate.mjs --scope=migration",
     "pre:implementation:migration": "node scripts/pre-implementation-gate.mjs --scope=migration",

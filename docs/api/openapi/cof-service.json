@@ -44,6 +44,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "x-client-cert",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {

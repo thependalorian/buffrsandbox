@@ -173,3 +173,4 @@ payment_quotes :: Quotes for payments, with fee, policy version and creditor, ma
 oauth_refresh_tokens :: Refresh tokens issued to clients, stored as hashes and grouped in families so that a replayed token revokes the whole family.
 oauth_client_keys :: Public keys a client registered to authenticate with signed assertions instead of a shared secret.
 oauth_signing_keys :: Keys the authorisation server signs ID tokens with; the private key is held encrypted by key management and the public key is published in the key set.
+consent_receipt_events :: Signed receipts issued to a customer for a consent they approved; immutable, a corrected receipt is a new row.

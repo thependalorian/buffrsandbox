@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware, requirePlatformAdmin } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
-import { contextOf, decryptWith, dueForRotation, encryptWith, newDataKey, parseMaster, unwrapKey, versionOf, wrapKey } from './keyring';
+import { contextOf, decryptWith, dueForRotation, encryptWith, newDataKey, parseMaster, signWith, unwrapKey, verifyWith, versionOf, wrapKey } from './keyring';
 
 /**
  * Key management. Owns managed_key, managed_key_status_log, managed_key_use_log (0085).
@@ -192,6 +192,49 @@ class AppController {
       await logUse(pool, org, row.id, 'DECRYPT', 'REFUSED', userId);
       return { error: 'decryption_failed' };
     }
+  }
+
+  /** Signs a message with the purpose's active key. The key never leaves this service. */
+  @Post('sign')
+  async sign(@Body() body: { purpose_code: string; message_b64: string; context?: string }, @Headers('x-org-id') orgId?: string, @Headers('x-user-id') userId?: string) {
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const purpose = body?.purpose_code ? await purposeOf(pool, body.purpose_code) : null;
+    if (!purpose) return { error: 'unknown_purpose' };
+    if (typeof body.message_b64 !== 'string') return { error: 'message_b64_required' };
+    const master = masterFor(purpose.custody);
+    if (!master) return { error: 'custody_master_unavailable', custody: purpose.custody };
+    const k = await pool.query(
+      `SELECT id, key_version, wrapped_key FROM managed_key WHERE org_id = $1 AND purpose_code = $2 AND status = 'ACTIVE' AND deleted_at IS NULL ORDER BY key_version DESC LIMIT 1`,
+      [org, body.purpose_code],
+    );
+    if (!k.rowCount) return { error: 'no_active_key' };
+    const row = k.rows[0];
+    const signature = signWith(unwrapKey(master, row.wrapped_key, row.id), Buffer.from(body.message_b64, 'base64'), row.key_version, contextOf(org, body.purpose_code, row.key_version, body.context));
+    await logUse(pool, org, row.id, 'SIGN', 'OK', userId);
+    return { signature, key_version: row.key_version };
+  }
+
+  /** Checks a signature against the key version it names, including a version that has since been rotated. */
+  @Post('verify')
+  async verify(@Body() body: { purpose_code: string; message_b64: string; signature: string; context?: string }, @Headers('x-org-id') orgId?: string, @Headers('x-user-id') userId?: string) {
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const purpose = body?.purpose_code ? await purposeOf(pool, body.purpose_code) : null;
+    if (!purpose) return { error: 'unknown_purpose' };
+    const version = typeof body.signature === 'string' ? versionOf(body.signature) : null;
+    if (version === null || typeof body.message_b64 !== 'string') return { error: 'signature_malformed' };
+    const master = masterFor(purpose.custody);
+    if (!master) return { error: 'custody_master_unavailable', custody: purpose.custody };
+    const k = await pool.query(
+      `SELECT id, wrapped_key, status FROM managed_key WHERE org_id = $1 AND purpose_code = $2 AND key_version = $3 AND deleted_at IS NULL`,
+      [org, body.purpose_code, version],
+    );
+    if (!k.rowCount || k.rows[0].status === 'RETIRED') return { error: 'key_not_available' };
+    const row = k.rows[0];
+    const valid = verifyWith(unwrapKey(master, row.wrapped_key, row.id), Buffer.from(body.message_b64, 'base64'), body.signature, contextOf(org, body.purpose_code, version, body.context));
+    await logUse(pool, org, row.id, 'VERIFY', valid ? 'OK' : 'REFUSED', userId);
+    return { valid, key_version: version };
   }
 }
 

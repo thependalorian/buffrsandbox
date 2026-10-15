@@ -40,10 +40,25 @@ export const copy = {
     infrastructure: "USF infrastructure",
     digitalId: "Digital ID",
     consents: "Consents",
+    openBanking: "Open banking access",
     regulatoryStatus: "Regulatory status",
     digitalTrust: "Digital trust (PKI)",
     dpiJourney: "DPI journey",
     platformAdmin: "Platform operator",
+  },
+  openBanking: {
+    consentsTitle: "Access you approved",
+    consentsHelp: "Each row is a third party that can read or act on your bank accounts. Revoking ends access at once, including every token it holds.",
+    consentsEmpty: "You have not approved any third party yet.",
+    receiptHelp: "A receipt is signed when you approve. Verify checks that it has not been changed since.",
+    clientsTitle: "Registered third party clients",
+    clientsHelp: "A client is pending until a platform administrator activates it. Only active clients can request tokens.",
+    clientsEmpty: "No client registered for this organisation.",
+    registerTitle: "Register a client",
+    registerHelp: "Secret clients get a secret once; keep it. Signed-assertion clients register a public key (a JSON Web Key with a kid).",
+    secretShownOnce: "Shown once. Store it now: it cannot be shown again.",
+    discoveryTitle: "Issuer metadata and keys",
+    discoveryHelp: "What a third party reads to integrate: endpoints, supported methods, and the public keys that verify ID tokens.",
   },
   lifecycle: {
     requirementsTitle: "Application checklist",
@@ -97,22 +112,22 @@ export const PERSONA_DEFAULTS: Record<
 > = {
   INNOVATOR: {
     orgId: PLATFORM_OPERATOR_ORG_ID,
-    userId: "demo-innovator",
+    userId: "a0000000-0000-4000-8000-000000000202",
     role: "INNOVATOR_USER",
   },
   HOST: {
     orgId: PLATFORM_OPERATOR_ORG_ID,
-    userId: "demo-bank",
+    userId: "a0000000-0000-4000-8000-000000000203",
     role: "HOST_OPS",
   },
   REGULATOR: {
     orgId: PLATFORM_OPERATOR_ORG_ID,
-    userId: "demo-regulator",
+    userId: "a0000000-0000-4000-8000-000000000204",
     role: "REGULATOR",
   },
   VENDOR: {
     orgId: PLATFORM_OPERATOR_ORG_ID,
-    userId: "demo-vendor",
+    userId: "a0000000-0000-4000-8000-000000000205",
     role: "VENDOR",
   },
   OPERATOR: {

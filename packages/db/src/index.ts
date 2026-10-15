@@ -113,4 +113,7 @@ export const MIGRATION_FILES = [
   "0119_oidc_tokens_and_keys.sql",
   "0120_oidc_consent_link_and_client_status.sql",
   "0121_refresh_family_exception.sql",
+  "0122_consent_receipts_and_scope_texts.sql",
+  "0123_fault_scenario_catalogue.sql",
+  "0124_demo_persona_users.sql",
 ] as const;

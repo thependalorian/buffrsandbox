@@ -17,6 +17,9 @@ import {
 
 type TppTab = "ais" | "cof" | "cop" | "pis";
 
+const REDIRECT = "http://localhost:3100/tpp";
+/** The published demo client of the sandbox; its secret is public by design. */
+const DEMO_SECRET = "sandbox_secret_demo_123";
 const ALL_SCOPES =
   "banking:accounts.basic.read banking:payments.read banking:payments.write banking:payee.verify";
 
@@ -45,7 +48,7 @@ async function makePkce() {
 }
 
 export default function TppPage() {
-  const { fetchApi } = useApi();
+  const { fetchApi, apiBase } = useApi();
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [client, setClient] = useState<Record<string, unknown> | null>(null);
@@ -81,13 +84,42 @@ export default function TppPage() {
     return accessToken ? { authorization: `Bearer ${accessToken}` } : {};
   }
 
+  /** Calls a client endpoint with the third party's own credentials. Not fetchApi: a refused client is not an expired console session. */
+  async function callClient(path: string, init: { method?: string; headers?: Record<string, string>; body?: unknown }) {
+    try {
+      const res = await fetch(`${apiBase}${path}`, {
+        method: init.method || "POST",
+        headers: { "content-type": "application/json", ...(init.headers || {}) },
+        body: init.body === undefined ? undefined : JSON.stringify(init.body),
+        cache: "no-store",
+      });
+      const text = await res.text();
+      let data: Record<string, unknown> = {};
+      try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
+      const reason = String(data.error_description || data.error || "").replace(/_/g, " ");
+      return { ok: res.ok, status: res.status, data, error: res.ok ? undefined : reason || `Request failed (HTTP ${res.status}).` };
+    } catch {
+      return { ok: false, status: 0, data: {} as Record<string, unknown>, error: "Can't reach the sandbox gateway. Check your connection and try again." };
+    }
+  }
+
+  const basic = () => ({ authorization: `Basic ${btoa(`${client?.client_id}:${client?.client_secret}`)}` });
+
+  function useDemoClient() {
+    setError(null);
+    setClient({ client_id: "sandbox_client_demo", client_secret: DEMO_SECRET, status: "ACTIVE" });
+    setAccessToken(null);
+    setConsent(null);
+    setNote("Using the published demo client. It is active, so you can run the whole flow.");
+  }
+
   async function register() {
     setError(null);
     const r = await fetchApi("/ob/register", {
       method: "POST",
       body: JSON.stringify({
-        tpp_name: "Demo third party provider",
-        redirect_uris: ["http://localhost:3100/tpp"],
+        client_name: "Demo third party provider",
+        redirect_uris: [REDIRECT],
         scope: ALL_SCOPES,
       }),
     });
@@ -98,98 +130,74 @@ export default function TppPage() {
     setClient(r.data as Record<string, unknown>);
     setAccessToken(null);
     setConsent(null);
-    setNote("Client registered (account information, confirmation of funds, confirmation of payee, payment initiation scopes). Next: consent, then token.");
+    setNote("Client registered and pending. A platform administrator activates it; until then token calls are refused. Use the demo client to try the flow now.");
   }
 
   async function startConsent() {
     setError(null);
-    if (!client?.client_id) {
-      setError("Register a third party provider client first");
+    if (!client?.client_id || !client?.client_secret) {
+      setError("Use the demo client or register one first");
       return;
     }
     const pkce = await makePkce();
     setVerifier(pkce.verifier);
-    const par = await fetchApi("/ob/par", {
-      method: "POST",
-      body: JSON.stringify({
-        client_id: client.client_id,
-        redirect_uri: "http://localhost:3100/tpp",
-        code_challenge: pkce.challenge,
-        code_challenge_method: "S256",
-        scope: ALL_SCOPES,
-      }),
+    const par = await callClient("/ob/par", {
+      headers: basic(),
+      body: { redirect_uri: REDIRECT, code_challenge: pkce.challenge, code_challenge_method: "S256", scope: ALL_SCOPES, state: crypto.randomUUID() },
     });
     if (!par.ok) {
-      setError(par.error || "PAR failed");
+      setError(par.error || "Pushed authorization request failed");
       return;
     }
-    const parData = par.data as { request_uri?: string };
-    if (!parData.request_uri) {
-      setError("PAR missing request_uri");
+    const requestUri = par.data.request_uri as string | undefined;
+    if (!requestUri) {
+      setError("The server returned no request_uri");
       return;
     }
-    const auth = await fetchApi(
-      `/ob/authorize?request_uri=${encodeURIComponent(parData.request_uri)}&institution_code=${encodeURIComponent(institution)}`,
+    const auth = await callClient(
+      `/ob/authorize?request_uri=${encodeURIComponent(requestUri)}&institution_code=${encodeURIComponent(institution)}`,
+      { method: "GET" },
     );
     if (!auth.ok) {
       setError(auth.error || "Authorize start failed");
       return;
     }
-    const authData = auth.data as {
-      consent_id?: string;
-      status?: string;
-      institution_code?: string;
-    };
     setConsent({
-      id: authData.consent_id,
-      status: authData.status,
-      institution_code: authData.institution_code,
+      id: auth.data.consent_id,
+      status: auth.data.status,
+      institution_code: auth.data.institution_code,
+      scopes: auth.data.scopes,
     });
-    setNote(`Consent ${authData.consent_id} awaiting PSU authorize.`);
+    setNote(`Consent ${String(auth.data.consent_id)} is waiting for the customer to approve.`);
   }
 
+  /** The customer's step (signed in, with a simulated push approval), then the third party exchanges the code. */
   async function authorizeConsent() {
     if (!consent?.id || !verifier) return;
     const r = await fetchApi(`/ob/consents/${consent.id}/authorize`, {
       method: "POST",
-      body: JSON.stringify({}),
+      body: JSON.stringify({ sca: { method: "SIMULATED_PUSH", approve: true } }),
     });
     if (!r.ok) {
-      setError(r.error || "Authorize failed");
+      setError(r.error || "Approval failed");
       return;
     }
-    const data = r.data as {
-      consent_id?: string;
-      status?: string;
-      code?: string;
-      institution_code?: string;
-    };
-    setConsent({
-      id: data.consent_id || consent.id,
-      status: data.status || "AUTHORIZED",
-      institution_code: data.institution_code,
-      code: data.code,
-    });
+    const data = r.data as { consent_id?: string; status?: string; code?: string };
+    setConsent({ ...consent, status: data.status || "AUTHORIZED" });
     if (!data.code) {
-      setError("Authorize returned no code");
+      setError("Approval returned no code");
       return;
     }
-    const tok = await fetchApi("/ob/token", {
-      method: "POST",
-      body: JSON.stringify({
-        grant_type: "authorization_code",
-        code: data.code,
-        code_verifier: verifier,
-        redirect_uri: "http://localhost:3100/tpp",
-      }),
+    const tok = await callClient("/ob/token", {
+      headers: basic(),
+      body: { grant_type: "authorization_code", code: data.code, code_verifier: verifier, redirect_uri: REDIRECT },
     });
     if (!tok.ok) {
       setError(tok.error || "Token exchange failed");
       return;
     }
-    const tokData = tok.data as { access_token?: string; scope?: string };
-    setAccessToken(tokData.access_token || null);
-    setNote(`Token issued. Scope: ${tokData.scope || ALL_SCOPES}`);
+    setAccessToken((tok.data.access_token as string) || null);
+    setNote(`Token issued for 15 minutes. Scope: ${String(tok.data.scope || ALL_SCOPES)}`);
   }
 
   async function aisAccounts() {
@@ -388,7 +396,8 @@ export default function TppPage() {
           </select>
         </div>
         <div className="page-header-actions">
-          <Button onClick={register}>Register third party provider</Button>
+          <Button onClick={useDemoClient}>Use the demo client</Button>
+          <Button variant="ghost" onClick={register}>Register a new client</Button>
           <Button onClick={startConsent} disabled={!client?.client_id}>
             Start consent (PAR)
           </Button>
@@ -397,7 +406,7 @@ export default function TppPage() {
             onClick={authorizeConsent}
             disabled={!consent?.id || !verifier}
           >
-            PSU authorize + token
+            Customer approves, then token
           </Button>
         </div>
         {client ? (
@@ -413,7 +422,7 @@ export default function TppPage() {
             {accessToken ? " · token ready" : ""}
           </p>
         ) : (
-          <EmptyState title="No consent yet" detail="Register, then start PAR." />
+          <EmptyState title="No consent yet" detail="Choose a client, then start the pushed authorization request." />
         )}
       </StepPanel>
 

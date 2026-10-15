@@ -1,7 +1,7 @@
 // Envelope encryption for the key management service. A data key is random, wrapped by a
 // master key held outside the database, and used with AES-256-GCM. Key material never
 // leaves this service in clear.
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 const ALGO = "aes-256-gcm";
 
@@ -56,4 +56,19 @@ export function decryptWith(dataKey: Buffer, token: string, aad: string): Buffer
 /** Keys older than their rotation period are due. */
 export function dueForRotation(createdAt: Date, rotationDays: number, now: Date): boolean {
   return now.getTime() - createdAt.getTime() >= rotationDays * 86_400_000;
+}
+
+/**
+ * Message authentication with a data key: HMAC-SHA256 over the message, bound to the tenant, purpose and key version like an encryption
+ * context. The signature starts with the key version so a verifier knows which version to use after rotation.
+ */
+export function signWith(dataKey: Buffer, message: Buffer, version: number, aad: string): string {
+  const mac = createHmac("sha256", dataKey).update(aad).update("\0").update(message).digest("base64url");
+  return `kv${version}.${mac}`;
+}
+
+export function verifyWith(dataKey: Buffer, message: Buffer, signature: string, aad: string): boolean {
+  const expected = Buffer.from(signWith(dataKey, message, versionOf(signature) ?? -1, aad));
+  const given = Buffer.from(signature);
+  return expected.length === given.length && timingSafeEqual(expected, given);
 }

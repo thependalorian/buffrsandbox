@@ -7,7 +7,8 @@ import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { logAuditEvent, writeStatusLog } from './store';
-import { OpenBankingConsentController, OpenBankingCustomerController } from './open-banking';
+import { expireDueConsents, OpenBankingConsentController, OpenBankingCustomerController } from './open-banking';
+import { ScopeTextsController } from './scope-texts';
 
 /**
  * General-purpose consent / data-exchange simulator -- the DPI "data
@@ -302,7 +303,7 @@ class AppController {
   }
 }
 
-@Module({ controllers: [AppController, OpenBankingConsentController, OpenBankingCustomerController] })
+@Module({ controllers: [AppController, OpenBankingConsentController, OpenBankingCustomerController, ScopeTextsController] })
 class AppModule {}
 
 async function bootstrap() {
@@ -313,6 +314,9 @@ async function bootstrap() {
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(Number(process.env.PORT) || 3048, '0.0.0.0');
+  // Consents end on time even when nobody calls: sweep every ten minutes (CONSENT_EXPIRY_INTERVAL_MS=0 switches it off).
+  const every = Number(process.env.CONSENT_EXPIRY_INTERVAL_MS ?? 600_000);
+  if (every > 0) setInterval(() => expireDueConsents().catch((e) => console.error('consent expiry sweep failed:', e instanceof Error ? e.message : e)), every).unref();
   console.log('consent-service listening on 3048');
 }
 bootstrap();

@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, ForbiddenException, Get, Headers, HttpCode, Param, Post, Query, Req, Res } from '@nestjs/common';
 import { recordAuditEvent } from '@buffrsandbox/audit';
-import { isServiceCall, serviceFetch, serviceJson } from '@buffrsandbox/auth';
+import { headerTrustAllowed, isServiceCall, serviceFetch, serviceJson } from '@buffrsandbox/auth';
 import { getPool } from '@buffrsandbox/db';
 import { randomUUID } from 'node:crypto';
 import {
@@ -10,11 +10,13 @@ import {
 import { authenticateClient, clientByRowId, isAllowedRedirectUri, presentedThumbprint } from './clients';
 import { isValidChallenge, newSecret, pkceMatches, sha256Hex } from './crypto';
 import { invalidClient, invalidGrant, invalidRequest, invalidScope, invalidToken, oauthError, unsupportedGrant } from './oauth-error';
-import { bankingOnly, describeScopes } from './scopes';
+import { bankingOnly } from './scopes';
 import { publicKeySet } from './signing';
 import { consentOf, introspectAccessToken, issueTokens, refreshGrant, revokeConsentTokens, revokeToken } from './tokens';
 
 type H = Record<string, string | string[] | undefined>;
+/** A signed-in person: a verified session, or the demo header identity when header trust is switched on (never in production). */
+export const humanCaller = (headers: H) => headers['x-auth-trust-mode'] === 'session' || (headers['x-auth-trust-mode'] === 'header' && headerTrustAllowed());
 type Body_ = Record<string, unknown>;
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v.length > 0 ? v : undefined);
 const noStore = (res: { setHeader: (k: string, v: string) => void }) => { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Pragma', 'no-cache'); };
@@ -103,7 +105,7 @@ export class ProtocolController {
   @Get('authorize')
   async authorize(
     @Query('request_uri') requestUri?: string, @Query('client_id') clientPublicId?: string, @Query('institution_code') institutionCode?: string,
-    @Headers('x-simulate-regulatory-status') simulate?: string,
+    @Query('ui_locales') uiLocales?: string, @Headers('x-simulate-regulatory-status') simulate?: string,
   ) {
     if (!requestUri) throw invalidRequest('request_uri is required');
     if (!institutionCode || !KNOWN_INSTITUTIONS.includes(institutionCode)) throw oauthError(400, 'invalid_institution_code', undefined, { known_institutions: KNOWN_INSTITUTIONS });
@@ -133,7 +135,7 @@ export class ProtocolController {
     return {
       consent_id: created.data.id, status: 'AWAITING_AUTHORIZATION', institution_code: institutionCode,
       client: { client_id: client.client_id, name: client.tpp_name },
-      scopes: describeScopes(scopes), consent_valid_days: 90, state: par.state,
+      scopes: await this.screenTexts(scopes, uiLocales), consent_valid_days: 90, state: par.state,
     };
   }
 
@@ -162,7 +164,15 @@ export class ProtocolController {
        VALUES ($1, $2, $3, $4, $5, $6, 'S256', $7, $8, $9, $10, $11, now() + make_interval(secs => $12))`,
       [randomUUID(), par.org_id, par.oauth_client_id, consentId, sha256Hex(code), par.code_challenge, par.redirect_uri, scope, par.nonce, user, verifiedAt, AUTH_CODE_TTL_S],
     );
-    return { consent_id: consentId, status: 'AUTHORIZED', code, state: par.state, redirect_uri: par.redirect_uri, iss: ISSUER, scope, sca_method_code: sca.method, expires_at: done.data?.expires_at, diginam_evidence: evidence };
+    // The receipt is the customer's record of what they allowed. If it cannot be issued now the approval stands and it can be requested again.
+    const issued = await serviceJson<{ receipt_id?: string; signature?: string; error?: string }>(`${UPSTREAM.consent}/internal/ob-consents/${consentId}/receipt`, {
+      method: 'POST', headers: SERVICE_HEADERS, body: JSON.stringify({ user_id: user, locale: str(body.locale) ?? 'en' }),
+    }).catch(() => null);
+    return {
+      consent_id: consentId, status: 'AUTHORIZED', code, state: par.state, redirect_uri: par.redirect_uri, iss: ISSUER, scope, sca_method_code: sca.method,
+      expires_at: done.data?.expires_at, diginam_evidence: evidence,
+      receipt: issued?.ok && issued.data?.receipt_id ? { receipt_id: issued.data.receipt_id, signature: issued.data.signature } : null,
+    };
   }
 
   @Post('consents/:id/reject')
@@ -267,9 +277,26 @@ export class ProtocolController {
     return { service: SERVICE_NAME, traces: rows };
   }
 
+  /** Consent screen text in the customer's language; consent-service falls back to English until a translation is reviewed. */
+  private async screenTexts(scopes: string[], uiLocales?: string) {
+    const locale = (uiLocales ?? 'en').split(/[\s,]+/)[0] || 'en';
+    const r = await serviceJson<{ texts?: unknown[] }>(`${UPSTREAM.consent}/scope-texts?scopes=${encodeURIComponent(scopes.join(' '))}&locale=${encodeURIComponent(locale)}`, { headers: SERVICE_HEADERS });
+    if (!r.ok || !r.data?.texts) throw oauthError(502, 'consent_service_unavailable');
+    return r.data.texts;
+  }
+
+  /** consent-service names the third party on a receipt. The caller is a platform service that already holds the consent, so the client is looked up by its id alone. */
+  @Get('internal/clients/:id')
+  async clientName(@Param('id') id: string, @Headers() headers: H = {}) {
+    if (!isServiceCall(headers)) throw new ForbiddenException({ error: 'service_call_required' });
+    const { rows } = await getPool().query(`SELECT client_id, tpp_name FROM oauth_clients WHERE id = $1 AND deleted_at IS NULL`, [id]);
+    if (!rows[0]) throw oauthError(404, 'client_not_found');
+    return { client_id: rows[0].client_id, name: rows[0].tpp_name };
+  }
+
   private sessionUser(headers: H): string {
     const user = String(headers['x-user-id'] ?? '');
-    if (!user || headers['x-auth-trust-mode'] !== 'session') throw new ForbiddenException({ error: 'customer_session_required', detail: 'approval needs a signed-in customer, not a service' });
+    if (!user || !humanCaller(headers)) throw new ForbiddenException({ error: 'customer_session_required', detail: 'approval needs a signed-in customer, not a service' });
     return user;
   }
 

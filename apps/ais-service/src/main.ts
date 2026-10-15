@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Param, Headers, Query, Module } from '@nestjs/common';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
+import { hasScope, introspectToken } from '@buffrsandbox/open-banking-core';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
@@ -17,31 +18,7 @@ const SCOPE_AIS = 'banking:accounts.basic.read';
 const UPSTREAM_OIDC = process.env.UPSTREAM_OIDC || 'http://127.0.0.1:3004';
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
 
-type TokenCtx = {
-  active: boolean;
-  consent_id?: string;
-  scope?: string;
-  institution_code?: string;
-  org_id?: string;
-  error?: string;
-};
-
-
-function hasScope(scope: string | undefined, required: string): boolean {
-  return (scope || '').split(/\s+/).includes(required);
-}
-
-async function introspect(auth?: string): Promise<TokenCtx> {
-  if (!auth) return { active: false, error: 'unauthorized' };
-  try {
-    const r = await serviceFetch(`${UPSTREAM_OIDC}/introspect`, {
-      headers: { authorization: auth },
-    });
-    return (await r.json()) as TokenCtx;
-  } catch {
-    return { active: false, error: 'introspect_unavailable' };
-  }
-}
+const introspect = (auth?: string, cert?: string) => introspectToken(UPSTREAM_OIDC, auth, cert);
 
 @Controller()
 class AppController {
@@ -52,10 +29,10 @@ class AppController {
 
   @Get('accounts')
   async accounts(
-    @Headers('authorization') auth?: string,
+    @Headers('authorization') auth?: string, @Headers('x-client-cert') cert?: string,
     @Query('status') statusFilter?: string,
   ) {
-    const token = await introspect(auth);
+    const token = await introspect(auth, cert);
     if (!token.active) return { error: token.error || 'unauthorized' };
     if (!hasScope(token.scope, SCOPE_AIS)) {
       return { error: 'insufficient_scope', required_scope: SCOPE_AIS };
@@ -83,9 +60,9 @@ class AppController {
   @Get('accounts/:accountId/balances')
   async balances(
     @Param('accountId') accountId: string,
-    @Headers('authorization') auth?: string,
+    @Headers('authorization') auth?: string, @Headers('x-client-cert') cert?: string,
   ) {
-    const token = await introspect(auth);
+    const token = await introspect(auth, cert);
     if (!token.active) return { error: token.error || 'unauthorized' };
     if (!hasScope(token.scope, SCOPE_AIS)) {
       return { error: 'insufficient_scope', required_scope: SCOPE_AIS };
@@ -107,9 +84,9 @@ class AppController {
   @Get('accounts/:accountId/transactions')
   async transactions(
     @Param('accountId') accountId: string,
-    @Headers('authorization') auth?: string,
+    @Headers('authorization') auth?: string, @Headers('x-client-cert') cert?: string,
   ) {
-    const token = await introspect(auth);
+    const token = await introspect(auth, cert);
     if (!token.active) return { error: token.error || 'unauthorized' };
     if (!hasScope(token.scope, SCOPE_AIS)) {
       return { error: 'insufficient_scope', required_scope: SCOPE_AIS };

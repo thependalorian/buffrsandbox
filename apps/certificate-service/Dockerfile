@@ -9,6 +9,7 @@ COPY packages/audit/package.json packages/audit/
 COPY packages/events/package.json packages/events/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/institution-packs/package.json packages/institution-packs/
+COPY packages/open-banking-core/package.json packages/open-banking-core/
 COPY apps/certificate-service/package.json apps/certificate-service/
 
 RUN npm ci --workspace=@buffrsandbox/certificate-service --include-workspace-root

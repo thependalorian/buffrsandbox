@@ -674,3 +674,10 @@ oauth_signing_keys.public_jwk :: The public key as a JSON Web Key
 oauth_signing_keys.private_key_ciphertext :: The private key encrypted by the key-management service
 oauth_signing_keys.status :: Current status of the key: active, retired or revoked
 oauth_pushed_authorization_requests.consent_id :: Consent created when the request was used; owned by consent-service, so not a database foreign key
+consent_receipt_events.consent_id :: Consent the receipt was issued for
+consent_receipt_events.locale_code :: Language the receipt text is written in
+consent_receipt_events.body :: The receipt content that was signed
+consent_receipt_events.content_hash :: SHA-256 of the canonical receipt content
+consent_receipt_events.signature :: Signature over the canonical content, made by key management
+consent_receipt_events.signing_key_version :: Version of the signing key, so the receipt still verifies after a rotation
+consent_receipt_events.issued_by_user_id :: User the receipt was issued to

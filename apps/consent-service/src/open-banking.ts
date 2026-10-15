@@ -1,8 +1,9 @@
-import { Body, Controller, ForbiddenException, Get, Headers, NotFoundException, Param, Post, BadRequestException, ConflictException } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, Headers, NotFoundException, Param, Post, BadRequestException, ConflictException, Query, Res } from '@nestjs/common';
 import { isServiceCall, serviceJson } from '@buffrsandbox/auth';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { randomUUID } from 'node:crypto';
 import { logAuditEvent, writeStatusLog } from './store';
+import { issueReceipt, latestReceipt, renderPdf, verifyReceipt } from './receipts';
 
 /**
  * Open banking consents. oidc-service owns the OAuth protocol and asks this service to create, authorise and revoke the
@@ -94,6 +95,23 @@ export class OpenBankingConsentController {
     return { id, status: 'REJECTED' };
   }
 
+  /** oidc-service asks for the receipt right after the customer approves. */
+  @Post(':id/receipt')
+  async receipt(@Param('id') id: string, @Body() body: { user_id: string; locale?: string }, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    serviceOnly(headers);
+    if (!body?.user_id) throw new BadRequestException({ error: 'user_id_required' });
+    const cur = await load(id);
+    if (cur.status !== 'AUTHORIZED') throw new ConflictException({ error: 'consent_not_authorized', status: cur.status });
+    return issueReceipt(cur, body.user_id, body.locale ?? 'en');
+  }
+
+  /** Ends consents past their expiry. Runs on a timer in this service and can be called by an operator job. */
+  @Post('expire-due')
+  async expire(@Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    serviceOnly(headers);
+    return expireDueConsents();
+  }
+
   /** Service-initiated revoke (token reuse detected, client removed). */
   @Post(':id/revoke')
   async revoke(@Param('id') id: string, @Body() body: { reason: string }, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
@@ -134,6 +152,48 @@ export class OpenBankingCustomerController {
     return { consents: rows };
   }
 
+  /** Issues (or re-issues, in another language) a signed receipt for a consent the customer approved. */
+  @Post(':id/receipt')
+  async issue(@Param('id') id: string, @Body() body: { locale?: string }, @Headers('x-user-id') userId?: string) {
+    const cur = await this.mine(id, userId);
+    if (cur.status === 'AWAITING_AUTHORIZATION' || !cur.authorized_at) throw new ConflictException({ error: 'consent_not_yet_approved' });
+    return issueReceipt(cur, userId as string, body?.locale ?? 'en');
+  }
+
+  @Get(':id/receipt')
+  async latest(@Param('id') id: string, @Headers('x-user-id') userId?: string) {
+    await this.mine(id, userId);
+    const row = await latestReceipt(id);
+    if (!row) throw new NotFoundException({ error: 'receipt_not_found' });
+    return { receipt_id: row.id, body: row.body, content_hash: row.content_hash, signature: row.signature, signing_key_version: row.signing_key_version, issued_at: row.created_at };
+  }
+
+  @Get(':id/receipt/verify')
+  async check(@Param('id') id: string, @Headers('x-user-id') userId?: string) {
+    await this.mine(id, userId);
+    const row = await latestReceipt(id);
+    if (!row) throw new NotFoundException({ error: 'receipt_not_found' });
+    return verifyReceipt(row, id);
+  }
+
+  @Get(':id/receipt.pdf')
+  async pdf(@Param('id') id: string, @Res() res: { setHeader: (k: string, v: string) => void; end: (b: Buffer) => void }, @Headers('x-user-id') userId?: string, @Query('download') download?: string) {
+    await this.mine(id, userId);
+    const row = await latestReceipt(id);
+    if (!row) throw new NotFoundException({ error: 'receipt_not_found' });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `${download === '1' ? 'attachment' : 'inline'}; filename="consent-receipt-${id}.pdf"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(await renderPdf(row));
+  }
+
+  private async mine(id: string, userId?: string) {
+    if (!userId) throw new ForbiddenException({ error: 'session_required' });
+    const cur = await load(id);
+    if (cur.user_id !== userId) throw new NotFoundException({ error: 'consent_not_found' });
+    return cur;
+  }
+
   @Post(':id/revoke')
   async revoke(@Param('id') id: string, @Body() body: { reason?: string }, @Headers('x-user-id') userId?: string) {
     if (!userId) throw new ForbiddenException({ error: 'session_required' });
@@ -141,4 +201,27 @@ export class OpenBankingCustomerController {
     if (cur.user_id !== userId) throw new NotFoundException({ error: 'consent_not_found' });
     return revokeConsent(id, body?.reason?.trim() || 'revoked by the customer', userId);
   }
+}
+
+/** AUTHORIZED open banking consents and GRANTED data-share consents past their expiry become EXPIRED; the grants behind them end. */
+export async function expireDueConsents(): Promise<{ expired: string[] }> {
+  const { rows } = await getPool().query(
+    `SELECT id, consent_type_code, status FROM consent_records
+     WHERE org_id = $1 AND deleted_at IS NULL AND expires_at IS NOT NULL AND expires_at <= now()
+       AND ((consent_type_code = 'OPEN_BANKING' AND status = 'AUTHORIZED') OR (consent_type_code = 'DATA_SHARE' AND status = 'GRANTED'))
+     LIMIT 200`,
+    [ORG],
+  );
+  const expired: string[] = [];
+  for (const c of rows) {
+    await logAuditEvent(ORG, c.id, { old_status: c.status, new_status: 'EXPIRED', reason: 'past its expiry' });
+    const moved = await getPool().query(`UPDATE consent_records SET status = 'EXPIRED', updated_at = now() WHERE id = $1 AND org_id = $2 AND status = $3 RETURNING id`, [c.id, ORG, c.status]);
+    if (moved.rowCount === 0) continue;
+    await writeStatusLog(ORG, c.id, c.status, 'EXPIRED', 'past its expiry');
+    if (c.consent_type_code === 'OPEN_BANKING') {
+      await serviceJson(`${UPSTREAM_OIDC}/internal/consents/${c.id}/tokens-revoked`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-org-id': ORG }, body: JSON.stringify({ reason: 'consent expired' }) });
+    }
+    expired.push(c.id);
+  }
+  return { expired };
 }

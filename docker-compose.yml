@@ -168,6 +168,9 @@ services:
       UPSTREAM_ESIGNATURES: http://esignature-service:3043
       UPSTREAM_CERTIFICATES: http://certificate-service:3042
       UPSTREAM_DIGITAL_ID: http://digital-id-service:3047
+      UPSTREAM_CONSENTS: http://consent-service:3048
+      UPSTREAM_KEYS: http://key-management-service:3050
+      OIDC_ISSUER: ${OIDC_ISSUER:-http://localhost:3000/ob}
       DIGINAM_EVIDENCE_REQUIRED: ${DIGINAM_EVIDENCE_REQUIRED:-0}
       DIGITAL_ID_REQUIRED: ${DIGITAL_ID_REQUIRED:-0}
     depends_on:
@@ -175,6 +178,10 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      consent-service:
+        condition: service_started
+      key-management-service:
+        condition: service_started
       regulatory-status-service:
         condition: service_started
       esignature-service:
@@ -864,12 +871,16 @@ services:
       UPSTREAM_AUDIT: http://audit-service:3012
       UPSTREAM_DIGITAL_ID: http://digital-id-service:3047
       UPSTREAM_ESIGNATURES: http://esignature-service:3043
+      UPSTREAM_KEYS: http://key-management-service:3050
+      UPSTREAM_OIDC: http://oidc-service:3004
       DIGINAM_EVIDENCE_REQUIRED: ${DIGINAM_EVIDENCE_REQUIRED:-0}
     depends_on:
       postgres:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      key-management-service:
+        condition: service_started
       digital-id-service:
         condition: service_started
       esignature-service:

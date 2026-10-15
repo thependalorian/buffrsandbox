@@ -44,6 +44,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "x-client-cert",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -131,6 +139,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "x-client-cert",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -172,6 +188,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "x-client-cert",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -205,6 +229,14 @@
         "parameters": [
           {
             "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-client-cert",
             "in": "header",
             "required": false,
             "schema": {
@@ -310,6 +342,14 @@
           },
           {
             "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-client-cert",
             "in": "header",
             "required": false,
             "schema": {

@@ -9,6 +9,7 @@ COPY packages/audit/package.json packages/audit/
 COPY packages/events/package.json packages/events/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/institution-packs/package.json packages/institution-packs/
+COPY packages/open-banking-core/package.json packages/open-banking-core/
 COPY apps/ledger-service/package.json apps/ledger-service/
 
 RUN npm ci --workspace=@buffrsandbox/ledger-service --include-workspace-root

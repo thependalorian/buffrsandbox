@@ -5,6 +5,7 @@ import { Controller, Get, Post, Body, Headers, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
+import { hasScope, introspectToken } from '@buffrsandbox/open-banking-core';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
@@ -17,31 +18,7 @@ const SCOPE_COP = 'banking:payee.verify';
 const UPSTREAM_OIDC = process.env.UPSTREAM_OIDC || 'http://127.0.0.1:3004';
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
 
-type TokenCtx = {
-  active: boolean;
-  consent_id?: string;
-  scope?: string;
-  institution_code?: string;
-  org_id?: string;
-  error?: string;
-};
-
-
-function hasScope(scope: string | undefined, required: string): boolean {
-  return (scope || '').split(/\s+/).includes(required);
-}
-
-async function introspect(auth?: string): Promise<TokenCtx> {
-  if (!auth) return { active: false, error: 'unauthorized' };
-  try {
-    const r = await serviceFetch(`${UPSTREAM_OIDC}/introspect`, {
-      headers: { authorization: auth },
-    });
-    return (await r.json()) as TokenCtx;
-  } catch {
-    return { active: false, error: 'introspect_unavailable' };
-  }
-}
+const introspect = (auth?: string, cert?: string) => introspectToken(UPSTREAM_OIDC, auth, cert);
 
 @Controller()
 class AppController {
@@ -58,9 +35,9 @@ class AppController {
       payee_name: string;
       account_number_masked?: string;
     },
-    @Headers('authorization') auth?: string,
+    @Headers('authorization') auth?: string, @Headers('x-client-cert') cert?: string,
   ) {
-    const token = await introspect(auth);
+    const token = await introspect(auth, cert);
     if (!token.active) return { error: token.error || 'unauthorized' };
     if (!hasScope(token.scope, SCOPE_COP)) {
       return { error: 'insufficient_scope', required_scope: SCOPE_COP };

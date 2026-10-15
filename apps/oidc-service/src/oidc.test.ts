@@ -41,13 +41,16 @@ const basic = (id: string, secret: string) => ({ authorization: `Basic ${Buffer.
 const DEMO = basic('sandbox_client_demo', 'sandbox_secret_demo_123');
 const svc = { 'x-service-token': SERVICE_TOKEN, 'x-org-id': 'a0000000-0000-4000-8000-000000000001' };
 const challengeOf = (v: string) => createHash('sha256').update(v).digest('base64url');
-let customer: TestUser; let custOrg: string;
+let customer: TestUser; let custOrg: string; let admin: TestUser;
 
 beforeAll(async () => {
   await stack.start();
   custOrg = await fx.org('cust');
   customer = await fx.user('cust', 'INNOVATOR_USER', custOrg);
+  admin = await fx.user('admin', 'PLATFORM_ADMIN', custOrg);
   await fx.login(customer);
+  await fx.login(admin);
+  await fx.enrolAndVerify(admin);
 }, 300_000);
 
 afterAll(async () => {
@@ -309,5 +312,82 @@ describe('dynamic client registration', () => {
     const { privateKey } = await generateKeyPair('ES256', { extractable: true });
     const secretJwk = { ...(await exportJWK(privateKey)), kid: 'k' };
     expect((await custCall('/register', { client_name: 'x', redirect_uris: ['https://tpp.example/cb'], token_endpoint_auth_method: 'private_key_jwt', jwks: { keys: [secretJwk] } })).status).toBe(400);
+  });
+});
+
+describe('receipts, plain-language texts and expiry', () => {
+  const mine = (path: string, method = 'GET', body?: unknown) => stack.call(CM, method, path, { token: customer.token, headers: { 'x-org-id': custOrg }, body });
+
+  it('issues a signed receipt at approval that the customer can fetch, verify and print', async () => {
+    const g = await grant({ scope: 'openid banking:accounts.basic.read banking:payments.write' });
+    expect(g.ok.json.receipt?.receipt_id).toBeTruthy();
+    const r = await mine(`/ob-consents/${g.consentId}/receipt`);
+    expect(r.status, JSON.stringify(r.json)).toBe(200);
+    expect(r.json.body).toMatchObject({ consent_id: g.consentId, institution_code: 'BW', authentication: { method: 'SIMULATED_PUSH' }, third_party: { client_id: 'sandbox_client_demo' } });
+    expect(r.json.body.permissions.map((p: { scope: string }) => p.scope)).toEqual(['banking:accounts.basic.read', 'banking:payments.write']);
+    expect(r.json.signature).toMatch(/^kv\d+\./);
+    expect(r.json.content_hash).toHaveLength(64);
+    expect((await mine(`/ob-consents/${g.consentId}/receipt/verify`)).json).toMatchObject({ valid: true, hash_matches: true, signature_valid: true });
+    const pdf = await fetch(`http://127.0.0.1:${stack.port(CM)}/ob-consents/${g.consentId}/receipt.pdf`, { headers: { authorization: `Bearer ${customer.token}`, 'x-org-id': custOrg } });
+    expect(pdf.headers.get('content-type')).toBe('application/pdf');
+    expect(Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString()).toBe('%PDF-');
+    // a receipt altered after signing no longer verifies
+    await pool.query(`UPDATE consent_receipt_events SET body = jsonb_set(body, '{institution_code}', '"FNB"') WHERE id = $1`, [r.json.receipt_id]);
+    expect((await mine(`/ob-consents/${g.consentId}/receipt/verify`)).json).toMatchObject({ valid: false, hash_matches: false });
+    const other = await fx.user('rcpt', 'INNOVATOR_USER', custOrg);
+    await fx.login(other);
+    expect((await stack.call(CM, 'GET', `/ob-consents/${g.consentId}/receipt`, { token: other.token, headers: { 'x-org-id': custOrg } })).status).toBe(404);
+  });
+
+  it('accepts a fresh multi-factor check as strong customer authentication', async () => {
+    const verifier = randomBytes(32).toString('base64url');
+    const par = await stack.call(OIDC, 'POST', '/par', { headers: DEMO, body: { redirect_uri: REDIRECT, code_challenge: challengeOf(verifier), scope: 'banking:payee.verify' } });
+    const auth = await stack.call(OIDC, 'GET', `/authorize?request_uri=${encodeURIComponent(par.json.request_uri)}&institution_code=NED`);
+    const ok = await stack.call(OIDC, 'POST', `/consents/${auth.json.consent_id}/authorize`, { token: admin.token, headers: { 'x-org-id': custOrg }, body: { sca: { method: 'SESSION_MFA' } } });
+    expect(ok.status, JSON.stringify(ok.json)).toBe(201);
+    expect(ok.json.sca_method_code).toBe('SESSION_MFA');
+    await fx.setMfaAge(admin, 30);
+    const par2 = await stack.call(OIDC, 'POST', '/par', { headers: DEMO, body: { redirect_uri: REDIRECT, code_challenge: challengeOf(verifier), scope: 'banking:payee.verify' } });
+    const auth2 = await stack.call(OIDC, 'GET', `/authorize?request_uri=${encodeURIComponent(par2.json.request_uri)}&institution_code=NED`);
+    const stale = await stack.call(OIDC, 'POST', `/consents/${auth2.json.consent_id}/authorize`, { token: admin.token, headers: { 'x-org-id': custOrg }, body: { sca: { method: 'SESSION_MFA' } } });
+    expect(stale.status).toBeGreaterThanOrEqual(401);
+    expect(await statusOf(auth2.json.consent_id)).toBe('AWAITING_AUTHORIZATION');
+  });
+
+  it('shows a translation only after a named reviewer accepts it, and falls back to English until then', async () => {
+    const scope = 'banking:payee.verify';
+    const text = (locale: string) => stack.call(CM, 'GET', `/scope-texts?scopes=${encodeURIComponent(scope)}&locale=${locale}`, { token: customer.token, headers: { 'x-org-id': custOrg } });
+    await pool.query(`UPDATE type_definition SET metadata = metadata || '{"review_status":"UNREVIEWED"}'::jsonb WHERE domain = 'consent_scope_text' AND code = $1`, [`${scope}/af`]);
+    const before = (await text('af')).json.texts[0];
+    expect(before).toMatchObject({ locale_requested: 'af', locale_served: 'en', fallback: true });
+    expect((await text('xx')).json.texts[0].locale_served).toBe('en');
+    const asCustomerReview = await stack.call(CM, 'POST', `/scope-texts/${encodeURIComponent(scope)}/af/review`, { token: customer.token, headers: { 'x-org-id': custOrg }, body: { decision: 'REVIEWED', notes: 'checked' } });
+    expect(asCustomerReview.status).toBe(403);
+    expect((await stack.call(CM, 'GET', '/scope-texts/review-queue', { token: customer.token, headers: { 'x-org-id': custOrg } })).status).toBe(403);
+    await fx.setMfaAge(admin, 0);
+    const queue = await stack.call(CM, 'GET', '/scope-texts/review-queue', { token: admin.token, headers: { 'x-org-id': custOrg } });
+    expect(queue.json.texts.some((t: { scope: string; locale: string }) => t.scope === scope && t.locale === 'af')).toBe(true);
+    const noNotes = await stack.call(CM, 'POST', `/scope-texts/${encodeURIComponent(scope)}/af/review`, { token: admin.token, headers: { 'x-org-id': custOrg }, body: { decision: 'REVIEWED' } });
+    expect(noNotes.status).toBe(400);
+    const done = await stack.call(CM, 'POST', `/scope-texts/${encodeURIComponent(scope)}/af/review`, { token: admin.token, headers: { 'x-org-id': custOrg }, body: { decision: 'REVIEWED', notes: 'read by a native speaker in the test' } });
+    expect(done.status, JSON.stringify(done.json)).toBe(201);
+    expect((await text('af')).json.texts[0]).toMatchObject({ locale_served: 'af', fallback: false });
+    const row = (await pool.query(`SELECT metadata FROM type_definition WHERE domain = 'consent_scope_text' AND code = $1`, [`${scope}/af`])).rows[0].metadata;
+    expect(row).toMatchObject({ review_status: 'REVIEWED', reviewed_by_user_id: admin.id });
+    await pool.query(`UPDATE type_definition SET metadata = metadata || '{"review_status":"UNREVIEWED"}'::jsonb - 'reviewed_by_user_id' - 'reviewed_at' - 'review_notes' WHERE domain = 'consent_scope_text' AND code = $1`, [`${scope}/af`]);
+  });
+
+  it('expires a consent on time and ends the grants behind it', async () => {
+    const g = await grant();
+    const t = (await redeem(g)).json;
+    expect((await introspect(t.access_token)).json.active).toBe(true);
+    await pool.query(`UPDATE consent_records SET expires_at = now() - interval '1 minute' WHERE id = $1`, [g.consentId]);
+    expect((await introspect(t.access_token)).json).toMatchObject({ active: false, error: 'consent_expired' });
+    const swept = await stack.call(CM, 'POST', '/internal/ob-consents/expire-due', { headers: svc });
+    expect(swept.json.expired).toContain(g.consentId);
+    expect(await statusOf(g.consentId)).toBe('EXPIRED');
+    expect((await introspect(t.access_token)).json.active).toBe(false);
+    expect((await stack.call(OIDC, 'POST', '/token', { headers: DEMO, body: { grant_type: 'refresh_token', refresh_token: t.refresh_token } })).status).toBe(400);
+    expect((await pool.query(`SELECT count(*)::int AS n FROM consent_status_log WHERE consent_id = $1 AND new_status = 'EXPIRED'`, [g.consentId])).rows[0].n).toBe(1);
   });
 });

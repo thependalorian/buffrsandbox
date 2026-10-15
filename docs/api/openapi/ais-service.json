@@ -52,6 +52,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "x-client-cert",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -98,6 +106,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "x-client-cert",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -139,6 +155,14 @@
           },
           {
             "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-client-cert",
             "in": "header",
             "required": false,
             "schema": {

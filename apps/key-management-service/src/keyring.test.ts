@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { contextOf, decryptWith, dueForRotation, encryptWith, newDataKey, parseMaster, unwrapKey, versionOf, wrapKey } from "./keyring.js";
+import { contextOf, decryptWith, dueForRotation, encryptWith, newDataKey, parseMaster, signWith, unwrapKey, verifyWith, versionOf, wrapKey } from "./keyring.js";
 
 describe("wrap and unwrap", () => {
   it("round-trips a data key and refuses another key id or master", () => {
@@ -42,5 +42,23 @@ describe("parseMaster and dueForRotation", () => {
     const created = new Date("2026-07-01T00:00:00Z");
     expect(dueForRotation(created, 90, new Date("2026-09-28T23:59:00Z"))).toBe(false);
     expect(dueForRotation(created, 90, new Date("2026-09-29T00:00:00Z"))).toBe(true);
+  });
+});
+
+describe("signing", () => {
+  const key = Buffer.alloc(32, 3);
+  const msg = Buffer.from("receipt body");
+  it("verifies its own signature and names the key version", () => {
+    const sig = signWith(key, msg, 2, "org:a|purpose:SIGNING|v:2|");
+    expect(sig.startsWith("kv2.")).toBe(true);
+    expect(verifyWith(key, msg, sig, "org:a|purpose:SIGNING|v:2|")).toBe(true);
+  });
+  it("refuses another message, another context, another key, or a truncated signature", () => {
+    const sig = signWith(key, msg, 2, "ctx");
+    expect(verifyWith(key, Buffer.from("other"), sig, "ctx")).toBe(false);
+    expect(verifyWith(key, msg, sig, "other-ctx")).toBe(false);
+    expect(verifyWith(Buffer.alloc(32, 4), msg, sig, "ctx")).toBe(false);
+    expect(verifyWith(key, msg, sig.slice(0, -2), "ctx")).toBe(false);
+    expect(verifyWith(key, msg, "garbage", "ctx")).toBe(false);
   });
 });

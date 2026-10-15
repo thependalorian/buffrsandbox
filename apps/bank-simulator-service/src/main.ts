@@ -51,7 +51,7 @@ async function notifyFaultFired(orgId: string, institution: string, accountId: s
  * Applies for this one request only; never touches the account's persisted
  * metadata.error_behavior (that stays the per-account trigger).
  */
-async function resolveRequestFaultScenario(headerValue?: string): Promise<FaultScenario | null> {
+export async function resolveRequestFaultScenario(headerValue?: string): Promise<FaultScenario | null> {
   if (!headerValue) return null;
   const pool = getPool();
   const { rows } = await pool.query(
@@ -61,6 +61,11 @@ async function resolveRequestFaultScenario(headerValue?: string): Promise<FaultS
   );
   if (rows.length === 0) return null;
   const meta = rows[0].metadata || {};
+  // A slow scenario only delays: the request then proceeds as normal (capped so a bad row cannot hold a connection open).
+  if (meta.delay_ms && !meta.http_status) {
+    await new Promise((r) => setTimeout(r, Math.min(Number(meta.delay_ms), 10_000)));
+    return null;
+  }
   return { code: rows[0].code, http_status: meta.http_status || 500, message: meta.message || rows[0].code };
 }
 

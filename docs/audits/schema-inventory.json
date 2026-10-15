@@ -1,6 +1,6 @@
 {
- "tables": 257,
- "migrations": 108,
+ "tables": 258,
+ "migrations": 111,
  "exceptions": [
   {
    "code": "machine_decisions:policy_evaluations",
@@ -3844,6 +3844,103 @@
     },
     {
      "name": "consent_data_shares_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "consent_receipt_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "consent_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "locale_code",
+     "type": "character varying(8)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "body",
+     "type": "jsonb",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "content_hash",
+     "type": "character(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "signature",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "signing_key_version",
+     "type": "integer",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "issued_by_user_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "consent_receipt_events_pkey",
+     "def": "CREATE UNIQUE INDEX consent_receipt_events_pkey ON public.consent_receipt_events USING btree (id)"
+    },
+    {
+     "name": "idx_consent_receipt_events_consent",
+     "def": "CREATE INDEX idx_consent_receipt_events_consent ON public.consent_receipt_events USING btree (org_id, consent_id, created_at DESC)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "consent_receipt_events_consent_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (consent_id) REFERENCES consent_records(id)"
+    },
+    {
+     "name": "consent_receipt_events_issued_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (issued_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "consent_receipt_events_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "consent_receipt_events_pkey",
      "type": "p",
      "def": "PRIMARY KEY (id)"
     }

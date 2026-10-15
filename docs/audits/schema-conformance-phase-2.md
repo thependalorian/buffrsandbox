@@ -71,8 +71,8 @@ User ids written from the verified session. Not registered as exceptions, becaus
 
 Decision needed from the Database owner: constrain these to `users(id)`, or record them as an intentional
 cross-plane reference (the identity plane owns `users`, every other service only stores the id).
-Facts for the decision: adding the foreign keys is mechanical, but header-trust demo personas write ids such as
-`demo-innovator` that are not users, so the demo mode would start failing writes. The audit trail already records
+Facts for the decision: adding the foreign keys is mechanical, but header-trust demo personas used to write ids such as
+`demo-innovator` that are not users; migration 0124 (2026-10-16) seeds four real persona users so the demo mode keeps working. The audit trail already records
 the actor, and `Never trust client-supplied actor IDs` is enforced by binding the actor from the session.
 
 ## How a finding is closed from here

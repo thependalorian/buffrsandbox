@@ -36,6 +36,11 @@ const NAV_GROUPS: NavGroup[] = [
         personas: ["INNOVATOR", "OPERATOR"],
       },
       {
+        href: "/open-banking",
+        label: copy.nav.openBanking,
+        personas: ["INNOVATOR", "OPERATOR"],
+      },
+      {
         href: "/workspaces",
         label: copy.nav.workspaces,
         personas: ["INNOVATOR", "HOST", "VENDOR", "OPERATOR"],

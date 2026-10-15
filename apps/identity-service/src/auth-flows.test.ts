@@ -199,7 +199,9 @@ describe('MFA enforcement for privileged roles (G-017)', () => {
   });
 
   it('a used code cannot be replayed', async () => {
-    const replay = await call('identity-service', 'POST', '/mfa/verify', { token: admin.token, body: { code: totpCode(admin.secret!, totpStep(Date.now())) } });
+    // Replay the code of the step that was accepted, read back from the factor: the wall clock may have moved to the next 30-second step since.
+    const used = (await pool.query(`SELECT last_used_step FROM user_mfa_factors WHERE user_id = $1 AND deleted_at IS NULL`, [admin.id])).rows[0].last_used_step;
+    const replay = await call('identity-service', 'POST', '/mfa/verify', { token: admin.token, body: { code: totpCode(admin.secret!, Number(used)) } });
     expect(replay.status).toBe(401);
   });
 

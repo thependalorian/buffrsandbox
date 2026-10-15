@@ -16,6 +16,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
+import { hasScope, introspectToken } from '@buffrsandbox/open-banking-core';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
@@ -48,32 +49,7 @@ const ECONOMICS_FAIL_CLOSED = process.env.ECONOMICS_FAIL_CLOSED === 'true';
 const DEFAULT_POLICY_VERSION = 'sandbox.default.limits/2026.08.1';
 const QUOTE_TTL_MS = 15 * 60 * 1000;
 
-type TokenCtx = {
-  active: boolean;
-  consent_id?: string;
-  scope?: string;
-  institution_code?: string;
-  org_id?: string;
-  oauth_client_id?: string;
-  error?: string;
-};
-
-
-function hasScope(scope: string | undefined, required: string): boolean {
-  return (scope || '').split(/\s+/).includes(required);
-}
-
-async function introspect(auth?: string): Promise<TokenCtx> {
-  if (!auth) return { active: false, error: 'unauthorized' };
-  try {
-    const r = await serviceFetch(`${UPSTREAM_OIDC}/introspect`, {
-      headers: { authorization: auth },
-    });
-    return (await r.json()) as TokenCtx;
-  } catch {
-    return { active: false, error: 'introspect_unavailable' };
-  }
-}
+const introspect = (auth?: string, cert?: string) => introspectToken(UPSTREAM_OIDC, auth, cert);
 
 async function writeStatusLog(
   orgId: string,
@@ -303,9 +279,9 @@ class AppController {
       payment_type?: string;
       channel_code?: string;
     },
-    @Headers('authorization') auth?: string,
+    @Headers('authorization') auth?: string, @Headers('x-client-cert') cert?: string,
   ) {
-    const token = await introspect(auth);
+    const token = await introspect(auth, cert);
     if (!token.active) return { error: token.error || 'unauthorized' };
     if (!hasScope(token.scope, SCOPE_PIS)) {
       return { error: 'insufficient_scope', required_scope: SCOPE_PIS };
@@ -432,8 +408,8 @@ class AppController {
   }
 
   @Get('quotes/:id')
-  async getQuote(@Param('id') id: string, @Headers('authorization') auth?: string) {
-    const token = await introspect(auth);
+  async getQuote(@Param('id') id: string, @Headers('authorization') auth?: string, @Headers('x-client-cert') cert?: string) {
+    const token = await introspect(auth, cert);
     if (!token.active) return { error: token.error || 'unauthorized' };
     if (!hasScope(token.scope, SCOPE_PIS) && !hasScope(token.scope, SCOPE_COF)) {
       return { error: 'insufficient_scope', required_scope: SCOPE_PIS };
@@ -465,8 +441,8 @@ class AppController {
   }
 
   @Get('beneficiaries')
-  async beneficiaries(@Headers('authorization') auth?: string) {
-    const token = await introspect(auth);
+  async beneficiaries(@Headers('authorization') auth?: string, @Headers('x-client-cert') cert?: string) {
+    const token = await introspect(auth, cert);
     if (!token.active) return { error: token.error || 'unauthorized' };
     if (!hasScope(token.scope, SCOPE_PIS)) {
       return { error: 'insufficient_scope', required_scope: SCOPE_PIS };
@@ -514,10 +490,10 @@ class AppController {
       electronic_signature_id?: string;
       certificate_serial?: string;
     },
-    @Headers('authorization') auth?: string,
+    @Headers('authorization') auth?: string, @Headers('x-client-cert') cert?: string,
     @Headers('x-simulate-regulatory-status') simulateHeader?: string,
   ) {
-    const token = await introspect(auth);
+    const token = await introspect(auth, cert);
     if (!token.active) return { error: token.error || 'unauthorized' };
     if (!hasScope(token.scope, SCOPE_PIS)) {
       return { error: 'insufficient_scope', required_scope: SCOPE_PIS };
@@ -866,8 +842,8 @@ class AppController {
   }
 
   @Get('payments/:id')
-  async paymentStatus(@Param('id') id: string, @Headers('authorization') auth?: string) {
-    const token = await introspect(auth);
+  async paymentStatus(@Param('id') id: string, @Headers('authorization') auth?: string, @Headers('x-client-cert') cert?: string) {
+    const token = await introspect(auth, cert);
     if (!token.active) return { error: token.error || 'unauthorized' };
     if (!hasScope(token.scope, SCOPE_PIS) && !hasScope(token.scope, SCOPE_COF)) {
       return {
