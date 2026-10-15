@@ -140,8 +140,8 @@ describe('open banking consent through open-banking-service', () => {
     const intro = await stack.call(OB, 'GET', '/introspect', { headers: { authorization: `Bearer ${tok.json.access_token}`, 'x-org-id': aliceOrg } });
     expect(intro.json.active).toBe(true);
     expect(intro.json.consent_id).toBe(id);
-    const row = await pool.query(`SELECT status, institution_code FROM consent_records WHERE id = $1`, [id]);
-    expect(row.rows[0]).toEqual({ status: 'AUTHORIZED', institution_code: 'BW' });
+    const final = await pool.query(`SELECT status, institution_code FROM consent_records WHERE id = $1`, [id]);
+    expect(final.rows[0]).toEqual({ status: 'AUTHORIZED', institution_code: 'BW' });
     await pool.query(`UPDATE consent_records SET deleted_at = now() WHERE id = $1`, [id]);
   });
 });

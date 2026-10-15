@@ -403,7 +403,7 @@ describe('identity-service route classification (G-021)', () => {
     expect((await call('identity-service', 'GET', `/orgs/${otherOrg}/export`, { token: admin.token })).json.error).toBe('break_glass_required');
     const log = (await pool.query(`SELECT new_status FROM access_grant_status_log WHERE access_grant_id = $1 ORDER BY changed_at, status_log_id`, [id])).rows.map((r) => r.new_status);
     expect(log).toEqual(['REQUESTED', 'APPROVED', 'REVOKED']);
-    expect((await pool.query(`SELECT status FROM break_glass_grant_compat WHERE id = $1`, [id])).rows[0].status).toBe('REVOKED');
+    expect((await pool.query(`SELECT status FROM access_grants WHERE id = $1`, [id])).rows[0].status).toBe('REVOKED');
     await pool.query(`UPDATE access_grants SET deleted_at = now() WHERE id = $1`, [id]);
   });
 
