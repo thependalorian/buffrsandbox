@@ -52,12 +52,12 @@ port-source reference only.
 **Operator seed:** `a0000000-0000-4000-8000-000000000001` = Buffr Platform Operator (not NamPost).
 
 **Implementation status (2026-10-14):** Every service listed in `docs/api/route-inventory.json` is real and DB-backed; the counts of routes and tables come from that inventory and from the `conformance_*` views, not from this paragraph. Earlier phases: Phase
-0a/0b, Phase 1 (`bank-simulator-service`, `open-banking-service`,
+0a/0b, Phase 1 (`bank-simulator-service`, `oidc-service`,
 `synthetic-data-service`), Phase 2 (`institution-service`, `regulator-workflow-service`), `identity-service`, `audit-service` (hash-chained `immutable_signature`,
 FORCE RLS), `marketplace-service` + `workspace-service` (the former calls the latter
 over HTTP for `test-in-sandbox`, not a direct table write), `notification-service`
 (schema `0015`), and the innovation sandbox services (`qr-service`,
-`distributed-ledger-sandbox-service`, `ml-sandbox-service`, `tokenisation-sandbox-service`). Open banking is unbundled: `open-banking-service`
+`distributed-ledger-sandbox-service`, `ml-sandbox-service`, `tokenisation-sandbox-service`). Open banking is unbundled: `oidc-service`
 (consent/oauth + introspect), `ais-service`, `pis-service` (`ob_payment_order_list`),
 `cof-service` (`cof_audit_logs` via `POST /cof/confirmations`), `cop-service`
 (`cop_audit_logs` via `POST /cop/verifications`). `bank-simulator-service` is the sole writer of
@@ -91,7 +91,7 @@ up. No table in this file is read/written by fake in-memory stub data any more.
 | institution-service | `institutions`, `rail_products` | `institution_status`, `rail_product_status`, `rail_product_category`, `institution_type` | `institution_status_log` |
 | regulator-workflow-service | `regulators`, `committee_meetings`, `regulator_directives`, `fmi_*` | `regulator_status`, `directive_action`, `directive_status`, `meeting_status`, FMI PSD domains | `regulator_directive_status_log`, `committee_meeting_status_log`, FMI status logs |
 | sandbox-lifecycle-service | `sandbox_applications`, …, `sandbox_exit_certificates` (+ `reject_reason_code`, `reject_notes`), `eligibility_rubric_configs`, `sandbox_application_items`, `sandbox_process_parameters`, `testing_agreements`, `sandbox_progress_reports`, `sandbox_progress_report_status_log`, `application_regulator_review_log`, `evidence_*` | `sandbox_application_status`, `sandbox_track`, `application_regulator_review_status`, `exit_onward_path`, `exit_certificate_status`, `exit_reject_reason`, `sandbox_application_item_status`, `progress_report_status`, `progress_report_type` | `sandbox_application_status_log`, `sandbox_exit_certificate_status_log`, `sandbox_application_item_status_log`, `sandbox_progress_report_status_log`, `application_regulator_review_log` |
-| open-banking-service | `oauth_clients`, `open_banking_consents`, `oauth_authorization_codes`, `oauth_pushed_authorization_requests`, `oauth_access_tokens` | `tpp_status`, `open_banking_consent_status`, `open_banking_scope` | `oauth_client_status_log`, `open_banking_consent_status_log` |
+| oidc-service | `oauth_clients`, `open_banking_consents`, `oauth_authorization_codes`, `oauth_pushed_authorization_requests`, `oauth_access_tokens` | `tpp_status`, `open_banking_consent_status`, `open_banking_scope` | `oauth_client_status_log`, `open_banking_consent_status_log` |
 | ais-service | — (no owned tables) | — | — |
 | pis-service | `ob_payment_order_list`, `ob_payment_quotes` (+ status logs) | `payment_order_status`, `ob_payment_type`, quote status | `ob_payment_order_status_log`, `ob_payment_quote_status_log` |
 | ledger-service | `ledger_*`, `reconciliation_*` | ledger / recon domains | journal + break status logs |

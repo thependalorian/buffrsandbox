@@ -9,11 +9,11 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
  * CoF (Confirmation of Funds) — Namibia OB §9.2.5 market use case on AIS balances.
- * Owns: cof_audit_logs. Split from open-banking-service 2026-08-28.
+ * Owns: cof_audit_logs. Split from oidc-service 2026-08-28.
  */
 const SERVICE_NAME = 'cof-service';
 const SCOPE_COF = 'banking:payments.read';
-const UPSTREAM_OB = process.env.UPSTREAM_OB || 'http://127.0.0.1:3004';
+const UPSTREAM_OIDC = process.env.UPSTREAM_OIDC || 'http://127.0.0.1:3004';
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
 
 type TokenCtx = {
@@ -33,7 +33,7 @@ function hasScope(scope: string | undefined, required: string): boolean {
 async function introspect(auth?: string): Promise<TokenCtx> {
   if (!auth) return { active: false, error: 'unauthorized' };
   try {
-    const r = await serviceFetch(`${UPSTREAM_OB}/introspect`, {
+    const r = await serviceFetch(`${UPSTREAM_OIDC}/introspect`, {
       headers: { authorization: auth },
     });
     return (await r.json()) as TokenCtx;

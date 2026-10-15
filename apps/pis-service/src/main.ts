@@ -22,13 +22,13 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * PIS / PISP — Namibia OB §9.2.5 Make Payment, List Beneficiaries, Get Payment Status.
  * Owns: payment_orders, payment_order_status_log (0025),
  *        payment_quotes, payment_quote_status_log (0032 — masterclass B1).
- * Token introspect → open-banking-service; ledger → bank-simulator-service;
+ * Token introspect → oidc-service; ledger → bank-simulator-service;
  * beneficiaries → synthetic-data-service (merchants owner).
  */
 const SERVICE_NAME = 'pis-service';
 const SCOPE_PIS = 'banking:payments.write';
 const SCOPE_COF = 'banking:payments.read';
-const UPSTREAM_OB = process.env.UPSTREAM_OB || 'http://127.0.0.1:3004';
+const UPSTREAM_OIDC = process.env.UPSTREAM_OIDC || 'http://127.0.0.1:3004';
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
 const UPSTREAM_SYNTHETIC = process.env.UPSTREAM_SYNTHETIC || 'http://127.0.0.1:3008';
 const UPSTREAM_NAMCLEAR = process.env.UPSTREAM_NAMCLEAR || 'http://127.0.0.1:3026';
@@ -66,7 +66,7 @@ function hasScope(scope: string | undefined, required: string): boolean {
 async function introspect(auth?: string): Promise<TokenCtx> {
   if (!auth) return { active: false, error: 'unauthorized' };
   try {
-    const r = await serviceFetch(`${UPSTREAM_OB}/introspect`, {
+    const r = await serviceFetch(`${UPSTREAM_OIDC}/introspect`, {
       headers: { authorization: auth },
     });
     return (await r.json()) as TokenCtx;

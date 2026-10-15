@@ -46,7 +46,7 @@ CRAN ISBP 2023–2026 never mentions a sandbox)
 - **Unbundle / decouple (standing):** Distinct risk, lifecycle, or table ownership →
   separate Nest services, one writer per table family, HTTP (`UPSTREAM_*`) for
   cross-service reads, additive SQL migrations, gateway prefix per service. Executed:
-  open banking → `open-banking-service` + `ais-service` +
+  open banking → `oidc-service` + `ais-service` +
   `pis-service` + `cof-service` + `cop-service`; NPS FMI → `namclear-service` +
   `niss-service` + `ips-service` + `sadc-rtgs-service`; masterclass B1–B12 →
   `ledger-service`, `card-service`, `emoney-service`, `channel-service`, `economics-service`,

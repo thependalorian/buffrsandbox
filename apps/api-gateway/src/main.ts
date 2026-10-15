@@ -19,7 +19,7 @@ const PREFIX_MAP: Record<string, { env: string; fallback: string }> = {
     fallback: "http://127.0.0.1:3002",
   },
   regulators: { env: "UPSTREAM_REGULATORS", fallback: "http://127.0.0.1:3003" },
-  ob: { env: "UPSTREAM_OB", fallback: "http://127.0.0.1:3004" },
+  ob: { env: "UPSTREAM_OIDC", fallback: "http://127.0.0.1:3004" },
   ais: { env: "UPSTREAM_AIS", fallback: "http://127.0.0.1:3022" },
   pis: { env: "UPSTREAM_PIS", fallback: "http://127.0.0.1:3023" },
   cof: { env: "UPSTREAM_COF", fallback: "http://127.0.0.1:3024" },

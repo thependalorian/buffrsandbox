@@ -390,7 +390,7 @@ conflates "sandbox exit" with a licensing signal than Buffr Sandbox's
 The Evaluation pillar's technical core is a mock core-banking system a fintech can
 integrate against without a real host needing to be onboarded first. This is
 **already built**, not a future concept: `bank-simulator-service` (accounts/transactions
-per institution) + unbundled open banking (`open-banking-service` consent/oauth,
+per institution) + unbundled open banking (`oidc-service` consent/oauth,
 `ais-service`, `pis-service`, `cof-service`, `cop-service`) together
 *are* the reference bank, and the open-banking schema (`0006` + `0025` + `0026`) was
 already designed against the real Namibia Open Banking Standards v1.0 shape (scopes named
@@ -418,7 +418,7 @@ meaningfully predictive of behaviour against a real bank's API later.
   exercised via `pis-service` → `bank-simulator-service` `POST /:institution/payments`
   (422).
 - **CoF (Confirmation of Funds)** — owned by `cof-service` (`POST /cof/confirmations`):
-  validates Bearer scope `banking:payments.read` via `open-banking-service` introspect,
+  validates Bearer scope `banking:payments.read` via `oidc-service` introspect,
   calls `bank-simulator-service` for balance, writes `cof_audit_logs`. Snapshot only —
   not a real-time hold/reservation. **Not the same as CoP.**
 - **CoP (Confirmation of Payee)** — owned by `cop-service` (`POST /cop/verifications`):

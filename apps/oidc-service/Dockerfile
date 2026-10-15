@@ -9,14 +9,14 @@ COPY packages/audit/package.json packages/audit/
 COPY packages/events/package.json packages/events/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/institution-packs/package.json packages/institution-packs/
-COPY apps/open-banking-service/package.json apps/open-banking-service/
+COPY apps/oidc-service/package.json apps/oidc-service/
 
-RUN npm ci --workspace=@buffrsandbox/open-banking-service --include-workspace-root
+RUN npm ci --workspace=@buffrsandbox/oidc-service --include-workspace-root
 
 COPY packages packages
-COPY apps/open-banking-service apps/open-banking-service
+COPY apps/oidc-service apps/oidc-service
 
-WORKDIR /app/apps/open-banking-service
+WORKDIR /app/apps/oidc-service
 RUN npx tsc -p tsconfig.json || true
 EXPOSE 3004
 CMD ["npx", "tsx", "src/main.ts"]

@@ -372,7 +372,7 @@ export default function TppPage() {
       {note ? <p className="muted">{note}</p> : null}
 
       <StepPanel title="Register + consent" index={0} current={registrationStep}>
-        <p className="panel-desc" style={{ marginTop: 0 }}>open-banking-service (oauth / consent)</p>
+        <p className="panel-desc" style={{ marginTop: 0 }}>oidc-service (oauth / consent)</p>
         <div className="field" style={{ marginBottom: "0.75rem" }}>
           <label htmlFor="inst">Institution</label>
           <select

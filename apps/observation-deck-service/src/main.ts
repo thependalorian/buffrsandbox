@@ -5,7 +5,7 @@ import { Controller, Get, Param, Headers, Module, ForbiddenException } from '@ne
 
 const UPSTREAM_LIFECYCLE = process.env.UPSTREAM_LIFECYCLE || 'http://127.0.0.1:3006';
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
-const UPSTREAM_OB = process.env.UPSTREAM_OB || 'http://127.0.0.1:3004';
+const UPSTREAM_OIDC = process.env.UPSTREAM_OIDC || 'http://127.0.0.1:3004';
 const UPSTREAM_MARKETPLACE = process.env.UPSTREAM_MARKETPLACE || 'http://127.0.0.1:3009';
 const UPSTREAM_NAMCLEAR = process.env.UPSTREAM_NAMCLEAR || 'http://127.0.0.1:3026';
 const UPSTREAM_NISS = process.env.UPSTREAM_NISS || 'http://127.0.0.1:3027';
@@ -106,19 +106,19 @@ class AppController {
 
   /** Live technical telemetry — closes docs/PRD.md's "shows regulatory state, not
    *  live technical telemetry" gap. Fans out to bank-simulator-service and
-   *  open-banking-service (each owns and filters its own api_request_traces rows)
+   *  oidc-service (each owns and filters its own api_request_traces rows)
    *  rather than this service reading that table directly. */
   @Get('deck/telemetry')
   async deckTelemetry(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
     requireDeckRole(headers);
     const [bank, ob, market] = await Promise.all([
       fetchJson(`${UPSTREAM_BANK}/telemetry?limit=50`, orgId),
-      fetchJson(`${UPSTREAM_OB}/telemetry?limit=50`, orgId),
+      fetchJson(`${UPSTREAM_OIDC}/telemetry?limit=50`, orgId),
       fetchJson(`${UPSTREAM_MARKETPLACE}/telemetry?limit=50`, orgId),
     ]);
     const traces = [
       ...(bank.traces || []).map((t: Record<string, unknown>) => ({ ...t, service: 'bank-simulator-service' })),
-      ...(ob.traces || []).map((t: Record<string, unknown>) => ({ ...t, service: 'open-banking-service' })),
+      ...(ob.traces || []).map((t: Record<string, unknown>) => ({ ...t, service: 'oidc-service' })),
       ...(market.traces || []).map((t: Record<string, unknown>) => ({ ...t, service: 'marketplace-service' })),
     ].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
     return { org_id: orgId || null, traces, marketplace_summary: market.summary || [] };

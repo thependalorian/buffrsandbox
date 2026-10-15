@@ -6,7 +6,7 @@ import { Fixtures, Stack, type TestUser } from '../../../packages/test-support/s
 
 /**
  * M3-1 (DEC-19): open banking consents and data-share consents are one table, consent_records.
- * Runs the real consent-service (session auth), the real open-banking-service (OAuth flow; header
+ * Runs the real consent-service (session auth), the real oidc-service (OAuth flow; header
  * trust on for it only, because the OAuth endpoints are called by third parties with no platform session),
  * regulatory-status-service and audit-service. Every status change must be audited before it happens.
  */
@@ -20,7 +20,7 @@ const stack = new Stack(
     { name: 'consent-service' },
     { name: 'regulatory-status-service' },
     { name: 'audit-service' },
-    { name: 'open-banking-service', headerTrust: true },
+    { name: 'oidc-service', headerTrust: true },
   ],
   {
     MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
@@ -32,7 +32,7 @@ const stack = new Stack(
 );
 const fx = new Fixtures(pool, stack);
 const CM = 'consent-service';
-const OB = 'open-banking-service';
+const OB = 'oidc-service';
 let alice: TestUser; let bob: TestUser; let aliceOrg: string; let bobOrg: string;
 
 beforeAll(async () => {
@@ -120,7 +120,7 @@ describe('data-share consent through consent-service', () => {
   });
 });
 
-describe('open banking consent through open-banking-service', () => {
+describe('open banking consent through oidc-service', () => {
   it('par, authorize, consent authorization, token and introspection run on consent_records', async () => {
     const verifier = randomBytes(32).toString('base64url');
     const challenge = createHash('sha256').update(verifier).digest('base64url');

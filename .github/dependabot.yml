@@ -48,7 +48,7 @@ updates:
       - "/apps/notification-service"
       - "/apps/nps-roadmap-service"
       - "/apps/observation-deck-service"
-      - "/apps/open-banking-service"
+      - "/apps/oidc-service"
       - "/apps/pis-service"
       - "/apps/pki-service"
       - "/apps/policy-service"

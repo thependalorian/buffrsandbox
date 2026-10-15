@@ -33,7 +33,7 @@ const SCOPE_PIS = 'banking:payments.write';
 const SCOPE_COP = 'banking:payee.verify';
 const DEFAULT_SCOPE = SCOPE_AIS;
 const ALL_SANDBOX_SCOPES = `${SCOPE_AIS} ${SCOPE_COF} ${SCOPE_PIS} ${SCOPE_COP}`;
-const SERVICE_NAME = 'open-banking-service';
+const SERVICE_NAME = 'oidc-service';
 const UPSTREAM_REGULATORY_STATUS =
   process.env.UPSTREAM_REGULATORY_STATUS || 'http://127.0.0.1:3040';
 const UPSTREAM_ESIGNATURES = process.env.UPSTREAM_ESIGNATURES || 'http://127.0.0.1:3043';
@@ -549,13 +549,13 @@ class AppModule {}
 
 async function bootstrap() {
   await seedDemoClient();
-  enforceBootGuard('open-banking-service', ['SANDBOX_SERVICE_TOKEN']);
+  enforceBootGuard('oidc-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(Number(process.env.PORT) || 3004, '0.0.0.0');
-  console.log('open-banking-service listening on 3004 (consent/oauth only)');
+  console.log('oidc-service listening on 3004 (consent/oauth only)');
 }
 bootstrap();

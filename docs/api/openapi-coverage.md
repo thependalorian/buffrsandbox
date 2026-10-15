@@ -54,7 +54,7 @@ Contracts live in `docs/api/openapi/<service>.json` (OpenAPI 3 `paths`). Owner r
 | notification-service | 4 | 4 | 0 |
 | nps-roadmap-service | 8 | 8 | 0 |
 | observation-deck-service | 7 | 7 | 0 |
-| open-banking-service | 8 | 8 | 0 |
+| oidc-service | 8 | 8 | 0 |
 | pis-service | 6 | 6 | 0 |
 | pki-service | 11 | 11 | 0 |
 | policy-service | 5 | 5 | 0 |

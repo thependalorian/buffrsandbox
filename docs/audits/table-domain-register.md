@@ -48,8 +48,8 @@ Current tables: 251. Classified with a domain: 251. Unclassified: 0. Stateful ta
 | committee_meeting_status_log | 3 Regulators and supervisor tenants | audit | event | n/a | no | org_id | regulator-workflow-service |
 | committee_meetings | 3 Regulators and supervisor tenants | confidential | yes | committee_meeting_status_log | yes | org_id | regulator-workflow-service |
 | consent_data_shares | 21 Consent records | confidential | no | n/a | yes | org_id | consent-service |
-| consent_records | 21 Consent records | confidential | yes | consent_status_log | yes | org_id | consent-service, open-banking-service |
-| consent_status_log | 21 Consent records | audit | event | n/a | no | org_id | consent-service, open-banking-service |
+| consent_records | 21 Consent records | confidential | yes | consent_status_log | yes | org_id | consent-service, oidc-service |
+| consent_status_log | 21 Consent records | audit | event | n/a | no | org_id | consent-service, oidc-service |
 | cop_audit_logs | 27 CoP verifications | audit | event | n/a | no | org_id | cop-service |
 | corporate_challenge_status_log | 4 Sandbox applications | audit | event | n/a | no | org_id | marketplace-service |
 | corporate_challenges | 4 Sandbox applications | confidential | yes | corporate_challenge_status_log | yes | org_id | marketplace-service |
@@ -174,11 +174,11 @@ Current tables: 251. Classified with a domain: 251. Unclassified: 0. Stateful ta
 | nps_roadmap_commitments | Beyond the 69: payment-system programme | internal | no | n/a | yes | org_id | nps-roadmap-service |
 | nps_roadmap_review_status_log | Beyond the 69: payment-system programme | audit | event | n/a | no | org_id | nps-roadmap-service |
 | nps_roadmap_reviews | Beyond the 69: payment-system programme | internal | yes | nps_roadmap_review_status_log | yes | org_id | nps-roadmap-service |
-| oauth_access_tokens | 23 OAuth and OIDC requests | restricted | no | n/a | yes | org_id | open-banking-service |
-| oauth_authorization_codes | 23 OAuth and OIDC requests | restricted | no | n/a | yes | org_id | open-banking-service |
-| oauth_client_status_log | 22 Open banking clients | audit | event | n/a | no | org_id | open-banking-service |
-| oauth_clients | 22 Open banking clients | restricted | yes | oauth_client_status_log | yes | org_id | open-banking-service |
-| oauth_pushed_authorization_requests | 23 OAuth and OIDC requests | restricted | no | n/a | yes | org_id | open-banking-service |
+| oauth_access_tokens | 23 OAuth and OIDC requests | restricted | no | n/a | yes | org_id | oidc-service |
+| oauth_authorization_codes | 23 OAuth and OIDC requests | restricted | no | n/a | yes | org_id | oidc-service |
+| oauth_client_status_log | 22 Open banking clients | audit | event | n/a | no | org_id | oidc-service |
+| oauth_clients | 22 Open banking clients | restricted | yes | oauth_client_status_log | yes | org_id | oidc-service |
+| oauth_pushed_authorization_requests | 23 OAuth and OIDC requests | restricted | no | n/a | yes | org_id | oidc-service |
 | org_export_artifacts | 1 Tenancy and organisations | confidential | event | n/a | no | org_id | identity-service |
 | organization_members | 1 Tenancy and organisations | confidential | no | n/a | yes | org_id | no writer found by scan |
 | organization_status_log | 1 Tenancy and organisations | audit | event | n/a | no | org_id | identity-service |

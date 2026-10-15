@@ -42,7 +42,7 @@ produced the open-banking AIS / PIS / CoF split.
 
 | Domain | Before | After |
 |---|---|---|
-| Open banking | `open-banking-service` (consent + AIS + CoF + POL) | `open-banking-service` (consent/oauth + introspect), `ais-service`, `pis-service`, `cof-service`, `cop-service` |
+| Open banking | `oidc-service` (consent + AIS + CoF + POL) | `oidc-service` (consent/oauth + introspect), `ais-service`, `pis-service`, `cof-service`, `cop-service` |
 | Bank data write path | synthetic + bank both wrote accounts/txns | `bank-simulator-service` sole writer; synthetic seeds over HTTP |
 
 Bounded-context table (service ↔ prefix): `docs/naming-conventions.md` §1.4. This file
@@ -62,11 +62,11 @@ below is now executed**, not a proposal.
 | institution-service | `institutions`, `rail_products` | — |
 | regulator-workflow-service | `regulators`, `committee_meetings`, `regulator_directives`, `fmi_*` (PSD-6/8/9/13 artefacts), `regulator_mou`, `regulator_mou_commitments` (+ status logs) | — (Namibia pack seeds BoN, NAMFISA, CRAN; assignment on applications is lifecycle) |
 | sandbox-lifecycle-service | `sandbox_applications`, `application_regulators`, `application_rail_products`, `testing_agreements`, `sandbox_activity_logs`, `exit_pack_artifacts`, `sandbox_exit_certificates`, `eligibility_rubric_configs`, `evidence_*`, `sandbox_process_parameters`, `sandbox_application_items`, `sandbox_progress_reports` (+ status logs), `application_regulator_review_log` | — (HITL evidence packs; never auto-licence) |
-| open-banking-service | `oauth_clients`, `open_banking_consents`, `oauth_authorization_codes`, `oauth_pushed_authorization_requests`, `oauth_access_tokens` | `regulatory-status-service`; optional DigiNam evidence via `esignature-service` / `certificate-service` `*/evidence-check`; optional `digital-id-service` `/verifications/:id/check` on TPP register |
-| ais-service | none (AIS proxy only) | `open-banking-service` (`UPSTREAM_OB` introspect), `bank-simulator-service` (`UPSTREAM_BANK`) |
-| pis-service | `ob_payment_order_list`, `ob_payment_order_status_log`, `ob_payment_quotes` (+ status_log) | `open-banking-service`, `bank-simulator-service`, `synthetic-data-service`, `namclear-service` (EnCR/EnDo), `ips-service` (INSTANT), `card-service` (CARD), `channel-service` (soft session), `policy-service` (soft eval), `economics-service` (soft fee-check), DigiNam `esignature-service` / `certificate-service` `*/evidence-check` when `DIGINAM_EVIDENCE_REQUIRED=1` |
-| cof-service | `cof_audit_logs` | `open-banking-service`, `bank-simulator-service` |
-| cop-service | `cop_audit_logs` | `open-banking-service`, `bank-simulator-service` (`POST /:institution/payee-check`) |
+| oidc-service | `oauth_clients`, `open_banking_consents`, `oauth_authorization_codes`, `oauth_pushed_authorization_requests`, `oauth_access_tokens` | `regulatory-status-service`; optional DigiNam evidence via `esignature-service` / `certificate-service` `*/evidence-check`; optional `digital-id-service` `/verifications/:id/check` on TPP register |
+| ais-service | none (AIS proxy only) | `oidc-service` (`UPSTREAM_OB` introspect), `bank-simulator-service` (`UPSTREAM_BANK`) |
+| pis-service | `ob_payment_order_list`, `ob_payment_order_status_log`, `ob_payment_quotes` (+ status_log) | `oidc-service`, `bank-simulator-service`, `synthetic-data-service`, `namclear-service` (EnCR/EnDo), `ips-service` (INSTANT), `card-service` (CARD), `channel-service` (soft session), `policy-service` (soft eval), `economics-service` (soft fee-check), DigiNam `esignature-service` / `certificate-service` `*/evidence-check` when `DIGINAM_EVIDENCE_REQUIRED=1` |
+| cof-service | `cof_audit_logs` | `oidc-service`, `bank-simulator-service` |
+| cop-service | `cop_audit_logs` | `oidc-service`, `bank-simulator-service` (`POST /:institution/payee-check`) |
 | namclear-service | `namclear_*` | `niss-service` (`UPSTREAM_NISS`) |
 | niss-service | `niss_*` | `sadc-rtgs-service` when `cross_border` |
 | ips-service | `ips_*` | `niss-service`, optional `cop-service` |
@@ -183,7 +183,7 @@ and PSD-1 / BoN PSP guidance separates payment-initiation risk from account-read
 
 | Service | Port | Gateway prefix | Owns |
 |---|---|---|---|
-| `open-banking-service` | 3004 | `/ob` | oauth + consent; `GET /introspect` for siblings |
+| `oidc-service` | 3004 | `/ob` | oauth + consent; `GET /introspect` for siblings |
 | `ais-service` | 3022 | `/ais` | no tables — bank-simulator after introspect |
 | `pis-service` | 3023 | `/pis` | `ob_payment_order_*` + `ob_payment_quotes` (quote-then-pay) |
 | `cof-service` | 3024 | `/cof` | `cof_audit_logs` |
@@ -259,7 +259,7 @@ Do not fold fee-cap / capital monitoring into `policy-service` — B9 owns `econ
 
 Six new services, ports 3040-3045. `regulatory-status-service` closes the previously-open
 gap of zero regulatory-status checking on TPP registration (`POST /ob/register` in
-`open-banking-service` created OAuth clients with no verification against any regulator
+`oidc-service` created OAuth clients with no verification against any regulator
 status). `regulator_mou` (0048) replaces the narrative-only BoN<->CRAN / NAMFISA<->CRAN
 MoU text in `docs/DESIGN_SYSTEM.md` Section 4a (Regulator & Tenancy Model) with a real table.
 
@@ -287,7 +287,7 @@ local table read if all three were one service. Accepted because it keeps each s
 table family and legal-basis mapping exact, matching this doc's existing bar for when
 unbundling is worth the extra hop (see the OB AIS/PIS/CoF/CoP split above).
 
-`regulatory-status-service` gates `open-banking-service`'s `GET /authorize` and
+`regulatory-status-service` gates `oidc-service`'s `GET /authorize` and
 `pis-service`'s `POST /payments` — both now call `GET {UPSTREAM_REGULATORY_STATUS}
 /checks/:tpp_ref` (keyed on `oauth_clients.id`, not the external `client_id` string,
 since both callers already carry that internal UUID with zero extra joins) and return
@@ -345,7 +345,7 @@ consent because the credential classes and revocation semantics differ from acco
 data sharing.
 
 Deliberately two services, not one, and not folded into `pki-service` or
-`open-banking-service`: distinct legal basis (Home Affairs civil-identity function vs.
+`oidc-service`: distinct legal basis (Home Affairs civil-identity function vs.
 ETA 2019 Ch.5 signing), distinct table ownership, and distinct consumers (any service
 needing e-KYC or credential-sharing consent calls these via `UPSTREAM_DIGITAL_ID` /
 `UPSTREAM_CONSENTS` HTTP, never a shared-DB join) — matching this doc's unbundling bar.
@@ -365,10 +365,10 @@ Closing the DigiNam island gaps from the DPI audit:
 | Lifecycle: unsuspend / expire (+ expire-due sweep on PKI) | `pki-service`, `certificate-service` |
 | Demo seeds under CRAN Root CA | migration `0071_diginam_demo_seeds.sql` |
 | PIS fail-closed DigiNam evidence when `DIGINAM_EVIDENCE_REQUIRED=1` | `pis-service` `POST /payments` → owner `*/evidence-check` HTTP |
-| OB authorize records DigiNam evidence; optional fail-closed | `open-banking-service` → DigiNam `*/evidence-check` (rules not re-implemented in OB) |
+| OB authorize records DigiNam evidence; optional fail-closed | `oidc-service` → DigiNam `*/evidence-check` (rules not re-implemented in OB) |
 | Consent grant high-assurance DigiNam; share pulls live digital-id `/check` for `ID_VERIFICATION_RESULT` | `consent-service` |
 | DigiNam evidence rules owned by DigiNam services | `GET …/evidence-check` on `esignature-service` + `certificate-service` (unbundle) |
-| Workspace / TPP register optional or required VERIFIED `id_verification_id` (`DIGITAL_ID_REQUIRED=1`) | `workspace-service`, `open-banking-service` |
+| Workspace / TPP register optional or required VERIFIED `id_verification_id` (`DIGITAL_ID_REQUIRED=1`) | `workspace-service`, `oidc-service` |
 | OPERATOR write UI on `/digital-trust`; create/share UX on `/digital-id` `/consents`; stitched `/dpi-journey` | `apps/web` |
 | Ports **3047/3048** (+ DigiNam 3041–3043) in README compose + `scripts/smoke.sh`; `diginam-smoke.sh`, `dpi-journey-smoke.sh` | ops |
 

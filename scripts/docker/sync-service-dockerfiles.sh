@@ -41,7 +41,7 @@ SERVICES=(
   "identity-service:@buffrsandbox/identity-service:3001"
   "institution-service:@buffrsandbox/institution-service:3002"
   "regulator-workflow-service:@buffrsandbox/regulator-workflow-service:3003"
-  "open-banking-service:@buffrsandbox/open-banking-service:3004"
+  "oidc-service:@buffrsandbox/oidc-service:3004"
   "bank-simulator-service:@buffrsandbox/bank-simulator-service:3005"
   "sandbox-lifecycle-service:@buffrsandbox/sandbox-lifecycle-service:3006"
   "observation-deck-service:@buffrsandbox/observation-deck-service:3007"

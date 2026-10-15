@@ -10,7 +10,7 @@ const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 const MIN_PASSWORD_LENGTH = 12;
 
 // Same scrypt-based pattern already used for oauth_clients.client_secret_hash in
-// open-banking-service — real auth against the permission model users.password_hash
+// oidc-service — real auth against the permission model users.password_hash
 // already had (0002_organizations.sql), not a new credential design.
 function hashPassword(password: string): string {
   const salt = randomBytes(16).toString('hex');

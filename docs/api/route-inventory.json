@@ -2163,73 +2163,73 @@
       "documented": true
     },
     {
-      "service": "open-banking-service",
+      "service": "oidc-service",
       "method": "GET",
       "path": "/authorize",
-      "source": "apps/open-banking-service/src/main.ts",
+      "source": "apps/oidc-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
     },
     {
-      "service": "open-banking-service",
+      "service": "oidc-service",
       "method": "POST",
       "path": "/consents/:id/authorize",
-      "source": "apps/open-banking-service/src/main.ts",
+      "source": "apps/oidc-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
     },
     {
-      "service": "open-banking-service",
+      "service": "oidc-service",
       "method": "GET",
       "path": "/health",
-      "source": "apps/open-banking-service/src/main.ts",
+      "source": "apps/oidc-service/src/main.ts",
       "auth": "open (health probe)",
       "owner_role": "API owner",
       "documented": true
     },
     {
-      "service": "open-banking-service",
+      "service": "oidc-service",
       "method": "GET",
       "path": "/introspect",
-      "source": "apps/open-banking-service/src/main.ts",
+      "source": "apps/oidc-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
     },
     {
-      "service": "open-banking-service",
+      "service": "oidc-service",
       "method": "POST",
       "path": "/par",
-      "source": "apps/open-banking-service/src/main.ts",
+      "source": "apps/oidc-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
     },
     {
-      "service": "open-banking-service",
+      "service": "oidc-service",
       "method": "POST",
       "path": "/register",
-      "source": "apps/open-banking-service/src/main.ts",
+      "source": "apps/oidc-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
     },
     {
-      "service": "open-banking-service",
+      "service": "oidc-service",
       "method": "GET",
       "path": "/telemetry",
-      "source": "apps/open-banking-service/src/main.ts",
+      "source": "apps/oidc-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
     },
     {
-      "service": "open-banking-service",
+      "service": "oidc-service",
       "method": "POST",
       "path": "/token",
-      "source": "apps/open-banking-service/src/main.ts",
+      "source": "apps/oidc-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true

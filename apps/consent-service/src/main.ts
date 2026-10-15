@@ -11,7 +11,7 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 /**
  * General-purpose consent / data-exchange simulator -- the DPI "data
  * exchange" layer (DigiLocker / Account Aggregator analogue). Distinct from
- * open-banking-service's AIS-scoped consent (account-information sharing
+ * oidc-service's AIS-scoped consent (account-information sharing
  * under PSD-3/4 only): this generalizes consent to any credential class
  * (identity document, verification result, tax certificate, land record)
  * so a subject can grant a relying-party org access, revoke it, and every

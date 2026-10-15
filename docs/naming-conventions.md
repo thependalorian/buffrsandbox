@@ -97,7 +97,7 @@ SQL when splitting; gateway prefix per service — full standing rule in
 | Institutions & rails | `institution-service` | none (`institutions`, `rail_products`) — Phase 2 |
 | Regulators | `regulator-workflow-service` | `regulator_`, `fmi_` (PSD artefacts) |
 | Sandbox lifecycle | `sandbox-lifecycle-service` | `sandbox_`, `evidence_*` |
-| Open banking (consent) | `open-banking-service` | `oauth_`, `open_banking_` |
+| Open banking (consent) | `oidc-service` | `oauth_`, `open_banking_` |
 | AIS | `ais-service` | none (HTTP to bank + OB introspect) |
 | PIS / PISP | `pis-service` | `ob_` (`ob_payment_order_list`, status log) |
 | CoF | `cof-service` | `cof_` |
@@ -173,7 +173,7 @@ states the *current route inventory* — don't let the two diverge silently).
 
 A service only writes to tables it owns. Cross-service reads go through that service's
 HTTP API, never a shared DB connection — see `ais-service`'s `GET /ais/accounts`
-(introspect on `open-banking-service`, then `bank-simulator-service`), `pis-service`
+(introspect on `oidc-service`, then `bank-simulator-service`), `pis-service`
 beneficiaries via `synthetic-data-service` `GET /merchants`, `synthetic-data-service`
 `/catalog` calling `bank-simulator-service` `GET /stats`, `qr-service`
 orchestration calling `UPSTREAM_BANK` for debit legs, `marketplace-service`'s
@@ -264,7 +264,7 @@ reason for TS-side code to use a different casing than the wire format it produc
 | Verb-first API paths | `/getAccounts` | `/accounts` |
 | Redundant context | `BankSimulatorBankAccount` | `BankAccount` |
 | Native Postgres enum for a catalogue | `CREATE TYPE org_type AS ENUM (...)` | `type_definition` row |
-| A service reading another service's table directly | `open-banking-service` querying `bank_accounts` | HTTP call via `UPSTREAM_BANK` |
+| A service reading another service's table directly | `oidc-service` querying `bank_accounts` | HTTP call via `UPSTREAM_BANK` |
 | DB trigger or stored procedure for a status transition | `CREATE TRIGGER ...` | App-layer write to `*_status_log` + cache update |
 | Hardcoded operator/seed UUID with no named constant | `'a0000000-...'` inline | `PLATFORM_OPERATOR_ORG_ID` from `@buffrsandbox/db` |
 | Mixed response casing (one service camelCase, another snake_case) | — | Keep `snake_case` everywhere until a single BFF transform layer exists |

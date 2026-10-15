@@ -13,7 +13,7 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * a configurable test fixture so fintechs can prove they handle both
  * AUTHORISED and non-AUTHORISED outcomes before approaching a live regulator.
  * Owns: regulatory_status_fixtures, regulatory_status_fixture_status_log,
- * regulatory_status_checks (0050). Called by open-banking-service before
+ * regulatory_status_checks (0050). Called by oidc-service before
  * consent issuance and pis-service before payment initiation.
  */
 const SERVICE_NAME = 'regulatory-status-service';

@@ -23,7 +23,7 @@ flowchart LR
   GW --> RW[regulator-workflow-service]
   GW --> OD[observation-deck-service]
   GW --> RL[reglens-service]
-  GW --> OB[open-banking-service] --> AIS[ais-service] & PIS[pis-service] & COF[cof-service] & COP[cop-service]
+  GW --> OB[oidc-service] --> AIS[ais-service] & PIS[pis-service] & COF[cof-service] & COP[cop-service]
   GW --> RAILS[namclear / niss / ips / sadc-rtgs]
   GW --> DPI[digital-id / consent-manager / pki / certificate / esignature]
   GW --> WS[workspace-service] --> EG[egress-proxy-service]
@@ -87,8 +87,8 @@ buffrsandbox/
 | gateway | api-gateway | rename | Capability name (gateway prefix per service stays) |
 | web | web | keep (D-08) | The prompt lists participant-console, regulator-console, ops-console. One Next.js app with persona route groups already serves all personas; split only when a persona needs a separate deploy or release cadence. Needs written Platform lead approval to deviate |
 | marketing | marketing | keep | |
-| open-banking-service | open-banking-service + oidc-service | split | Authorisation and token endpoints (`oauth_*` tables) have different risk and lifecycle from client registry and consent |
-| consent-service | consent-service | rename and absorb | Owns `consent_records` (merge of consent_requests and open_banking_consents); open-banking-service calls it over HTTP |
+| oidc-service | oidc-service + oidc-service | split | Authorisation and token endpoints (`oauth_*` tables) have different risk and lifecycle from client registry and consent |
+| consent-service | consent-service | rename and absorb | Owns `consent_records` (merge of consent_requests and open_banking_consents); oidc-service calls it over HTTP |
 | qr-service | qr-service | rename | Drop the national prefix |
 | ledger-service | ledger-service + reconciliation-service | split | `reconciliation_runs` and `reconciliation_breaks` have their own lifecycle; ledger-service keeps accounts, journals and postings |
 | reglens-service | reglens-service | rename | Drop the product prefix; the prompt's observation-deck-service stays a separate Deck service (exists) |
@@ -208,7 +208,7 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 
 | Service | Capability sentence | Owns tables (excluding logs) | Reads via API (upstream variables) | Forbidden responsibilities |
 |---|---|---|---|---|
-| ais-service | returns account information for a consented synthetic resource owner | none found by scan | UPSTREAM_BANK, UPSTREAM_OB | payment initiation, consent approval, confirmation of payee |
+| ais-service | returns account information for a consented synthetic resource owner | none found by scan | UPSTREAM_BANK, UPSTREAM_OIDC | payment initiation, consent approval, confirmation of payee |
 | atm-service | simulates ATM terminals and cash transactions | atm_terminals, atm_transactions | UPSTREAM_BANK | card or account writes |
 | audit-service | appends and serves the tamper-evident audit trail | audit_events | - | accepting writes without the service token |
 | bank-simulator-service | is the sole writer of synthetic bank accounts, balances and transactions and executes simulated debits and credits | bank_accounts, transactions, bank_payment_idempotency | UPSTREAM_NOTIFICATIONS | consent decisions, rail settlement |
@@ -216,9 +216,9 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 | card-service | simulates card authorisation and its decline reasons | card_authorizations | UPSTREAM_POLICY, UPSTREAM_RISK | clearing and settlement |
 | certificate-service | issues, suspends and checks simulated digital certificates | digital_certificates, certificate_status_checks | UPSTREAM_PKI | signature creation |
 | channel-service | records channel sessions and their steps | channel_sessions, channel_session_steps | UPSTREAM_POLICY, UPSTREAM_RISK | payment execution |
-| cof-service | answers confirmation-of-funds queries | cof_audit_logs | UPSTREAM_BANK, UPSTREAM_OB, UPSTREAM_UNAVAILABLE | payee name matching, payment initiation |
+| cof-service | answers confirmation-of-funds queries | cof_audit_logs | UPSTREAM_BANK, UPSTREAM_OIDC, UPSTREAM_UNAVAILABLE | payee name matching, payment initiation |
 | consent-service | records and revokes consent to share data | consent_requests, consent_data_shares | UPSTREAM_AUDIT, UPSTREAM_DIGITAL_ID, UPSTREAM_ESIGNATURES | open banking authorisation |
-| cop-service | answers confirmation-of-payee name matching | cop_audit_logs | UPSTREAM_BANK, UPSTREAM_OB, UPSTREAM_UNAVAILABLE | funds checks, payment initiation |
+| cop-service | answers confirmation-of-payee name matching | cop_audit_logs | UPSTREAM_BANK, UPSTREAM_OIDC, UPSTREAM_UNAVAILABLE | funds checks, payment initiation |
 | digital-id-service | simulates identity verification requests and checks | id_verification_requests, id_verification_checks | UPSTREAM_AUDIT | registry storage (nprs-simulator-service will own it) |
 | dispute-service | runs card and payment dispute cases | dispute_cases, dispute_evidence_items | - | money movement |
 | distributed-ledger-sandbox-service | provides a simulated distributed-ledger session for innovators | dlt_blocks, dlt_sandbox_sessions | - | real ledger entries |
@@ -227,7 +227,7 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 | emoney-service | simulates e-money wallets and trust-account float | emoney_wallets, emoney_movements, emoney_trust_accounts, emoney_float_reconciliations | UPSTREAM_LEDGER, UPSTREAM_POLICY | card or rail processing |
 | esignature-service | creates and verifies simulated electronic signatures | electronic_signatures, electronic_signature_verifications | UPSTREAM_CERTIFICATES | certificate issuance |
 | financial-intelligence-service | simulates sanctions screening and suspicious-transaction report drafting with human approval | fi_sanctions_screenings, fi_str_reports | UPSTREAM_RISK | filing with the FIC (nothing files) |
-| gateway | authenticates the caller, resolves the tenant and routes by service prefix | none found by scan | UPSTREAM_AIS, UPSTREAM_ATM, UPSTREAM_AUDIT, UPSTREAM_BANK, UPSTREAM_BUFFR_REGLENS, UPSTREAM_CARD, UPSTREAM_CERTIFICATES, UPSTREAM_CHANNEL, UPSTREAM_COF, UPSTREAM_CONSENTS, UPSTREAM_COP, UPSTREAM_DIGITAL_ID, UPSTREAM_DISPUTE, UPSTREAM_DLT, UPSTREAM_ECONOMICS, UPSTREAM_EMONEY, UPSTREAM_ESIGNATURES, UPSTREAM_FINANCIAL_INTELLIGENCE, UPSTREAM_IDENTITY, UPSTREAM_INFRASTRUCTURE, UPSTREAM_INSTITUTIONS, UPSTREAM_IPS, UPSTREAM_KEYS, UPSTREAM_LEDGER, UPSTREAM_LIFECYCLE, UPSTREAM_MARKETPLACE, UPSTREAM_ML, UPSTREAM_NAMCLEAR, UPSTREAM_NAMQR, UPSTREAM_NISS, UPSTREAM_NOTIFICATIONS, UPSTREAM_NPS_ROADMAP, UPSTREAM_OB, UPSTREAM_OBSERVATION, UPSTREAM_PIS, UPSTREAM_PKI, UPSTREAM_POLICY, UPSTREAM_REGULATORS, UPSTREAM_REGULATORY_STATUS, UPSTREAM_RISK, UPSTREAM_SADC_RTGS, UPSTREAM_SYNTHETIC, UPSTREAM_TOKENISATION, UPSTREAM_WORKSPACES | business logic, database access |
+| gateway | authenticates the caller, resolves the tenant and routes by service prefix | none found by scan | UPSTREAM_AIS, UPSTREAM_ATM, UPSTREAM_AUDIT, UPSTREAM_BANK, UPSTREAM_BUFFR_REGLENS, UPSTREAM_CARD, UPSTREAM_CERTIFICATES, UPSTREAM_CHANNEL, UPSTREAM_COF, UPSTREAM_CONSENTS, UPSTREAM_COP, UPSTREAM_DIGITAL_ID, UPSTREAM_DISPUTE, UPSTREAM_DLT, UPSTREAM_ECONOMICS, UPSTREAM_EMONEY, UPSTREAM_ESIGNATURES, UPSTREAM_FINANCIAL_INTELLIGENCE, UPSTREAM_IDENTITY, UPSTREAM_INFRASTRUCTURE, UPSTREAM_INSTITUTIONS, UPSTREAM_IPS, UPSTREAM_KEYS, UPSTREAM_LEDGER, UPSTREAM_LIFECYCLE, UPSTREAM_MARKETPLACE, UPSTREAM_ML, UPSTREAM_NAMCLEAR, UPSTREAM_NAMQR, UPSTREAM_NISS, UPSTREAM_NOTIFICATIONS, UPSTREAM_NPS_ROADMAP, UPSTREAM_OIDC, UPSTREAM_OBSERVATION, UPSTREAM_PIS, UPSTREAM_PKI, UPSTREAM_POLICY, UPSTREAM_REGULATORS, UPSTREAM_REGULATORY_STATUS, UPSTREAM_RISK, UPSTREAM_SADC_RTGS, UPSTREAM_SYNTHETIC, UPSTREAM_TOKENISATION, UPSTREAM_WORKSPACES | business logic, database access |
 | identity-service | manages organisations, users, sessions, MFA factors, API keys and grants | organizations, break_glass_grant, org_export_artifacts, user_mfa_factors, sessions, users, api_keys, api_key_dataset | - | regulator decisions |
 | infrastructure-service | models universal service fund towers and subsidy disbursements | usf_towers, usf_subsidy_disbursements | - | payments |
 | institution-service | serves the catalogue of simulated institutions | none found by scan | - | account data |
@@ -241,9 +241,9 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 | niss-service | simulates gross settlement, queue and liquidity draws | niss_liquidity_draws, niss_settlement_accounts, niss_settlement_queue, niss_settlement_entries, niss_settlements | UPSTREAM_SADC, UPSTREAM_SADC_RTGS | clearing |
 | notification-service | queues and sends notifications | notifications | - | deciding who is notified |
 | nps-roadmap-service | tracks payment-system roadmap commitments and their reviews | nps_roadmap_reviews, nps_roadmap_commitments | - | rail behaviour |
-| observation-deck-service | serves the regulators' observation view across applications and policy findings | none found by scan | UPSTREAM_BANK, UPSTREAM_CARD, UPSTREAM_CHANNEL, UPSTREAM_ECONOMICS, UPSTREAM_EMONEY, UPSTREAM_IPS, UPSTREAM_LIFECYCLE, UPSTREAM_MARKETPLACE, UPSTREAM_NAMCLEAR, UPSTREAM_NISS, UPSTREAM_NOTIFICATIONS, UPSTREAM_NPS_ROADMAP, UPSTREAM_OB, UPSTREAM_REGULATORS, UPSTREAM_SADC, UPSTREAM_SADC_RTGS | regulator decisions |
-| open-banking-service | registers third-party clients and holds authorisation and consent for open banking | oauth_clients, oauth_pushed_authorization_requests, open_banking_consents, oauth_authorization_codes, oauth_access_tokens | UPSTREAM_AUDIT, UPSTREAM_CERTIFICATES, UPSTREAM_DIGITAL_ID, UPSTREAM_ESIGNATURES, UPSTREAM_REGULATORY_STATUS | account reads, payments |
-| pis-service | creates and executes payment quotes and orders for a consented payer | payment_quotes, payment_orders | UPSTREAM_AUDIT, UPSTREAM_BANK, UPSTREAM_CARD, UPSTREAM_CERTIFICATES, UPSTREAM_CHANNEL, UPSTREAM_ECONOMICS, UPSTREAM_ESIGNATURES, UPSTREAM_IPS, UPSTREAM_NAMCLEAR, UPSTREAM_OB, UPSTREAM_POLICY, UPSTREAM_REGULATORY_STATUS, UPSTREAM_SYNTHETIC | consent approval, rail clearing |
+| observation-deck-service | serves the regulators' observation view across applications and policy findings | none found by scan | UPSTREAM_BANK, UPSTREAM_CARD, UPSTREAM_CHANNEL, UPSTREAM_ECONOMICS, UPSTREAM_EMONEY, UPSTREAM_IPS, UPSTREAM_LIFECYCLE, UPSTREAM_MARKETPLACE, UPSTREAM_NAMCLEAR, UPSTREAM_NISS, UPSTREAM_NOTIFICATIONS, UPSTREAM_NPS_ROADMAP, UPSTREAM_OIDC, UPSTREAM_REGULATORS, UPSTREAM_SADC, UPSTREAM_SADC_RTGS | regulator decisions |
+| oidc-service | registers third-party clients and holds authorisation and consent for open banking | oauth_clients, oauth_pushed_authorization_requests, open_banking_consents, oauth_authorization_codes, oauth_access_tokens | UPSTREAM_AUDIT, UPSTREAM_CERTIFICATES, UPSTREAM_DIGITAL_ID, UPSTREAM_ESIGNATURES, UPSTREAM_REGULATORY_STATUS | account reads, payments |
+| pis-service | creates and executes payment quotes and orders for a consented payer | payment_quotes, payment_orders | UPSTREAM_AUDIT, UPSTREAM_BANK, UPSTREAM_CARD, UPSTREAM_CERTIFICATES, UPSTREAM_CHANNEL, UPSTREAM_ECONOMICS, UPSTREAM_ESIGNATURES, UPSTREAM_IPS, UPSTREAM_NAMCLEAR, UPSTREAM_OIDC, UPSTREAM_POLICY, UPSTREAM_REGULATORY_STATUS, UPSTREAM_SYNTHETIC | consent approval, rail clearing |
 | pki-service | simulates CSP accreditation | csp_accreditations | UPSTREAM_AUDIT | certificate issuance |
 | policy-service | evaluates configured policy and microlending rules | policy_evaluations | - | enforcement elsewhere |
 | regulator-workflow-service | runs regulator directives, MoU commitments, committee meetings and authorisation applications | regulator_mou_commitments, regulator_directives, committee_meetings, fmi_authorisation_applications, fmi_penalty_notices, fmi_eft_conduct_attestations, fmi_stp_attestations, fmi_pfmi_self_assessments, gfin_share_records | - | taking a decision for the regulator |

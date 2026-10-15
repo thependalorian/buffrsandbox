@@ -1,16 +1,16 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "open-banking-service",
+    "title": "oidc-service",
     "version": "0.1.0",
-    "description": "Generated from apps/open-banking-service/src by scripts/generate-openapi.mjs."
+    "description": "Generated from apps/oidc-service/src by scripts/generate-openapi.mjs."
   },
   "paths": {
     "/health": {
       "get": {
-        "operationId": "open-banking-service_get_health",
+        "operationId": "oidc-service_get_health",
         "tags": [
-          "open-banking-service"
+          "oidc-service"
         ],
         "summary": "GET /health",
         "x-auth": "open (health probe)",
@@ -30,9 +30,9 @@
     },
     "/telemetry": {
       "get": {
-        "operationId": "open-banking-service_get_telemetry",
+        "operationId": "oidc-service_get_telemetry",
         "tags": [
-          "open-banking-service"
+          "oidc-service"
         ],
         "summary": "GET /telemetry",
         "x-auth": "tenant middleware",
@@ -76,9 +76,9 @@
     },
     "/introspect": {
       "get": {
-        "operationId": "open-banking-service_get_introspect",
+        "operationId": "oidc-service_get_introspect",
         "tags": [
-          "open-banking-service"
+          "oidc-service"
         ],
         "summary": "GET /introspect",
         "x-auth": "tenant middleware",
@@ -117,9 +117,9 @@
     },
     "/register": {
       "post": {
-        "operationId": "open-banking-service_post_register",
+        "operationId": "oidc-service_post_register",
         "tags": [
-          "open-banking-service"
+          "oidc-service"
         ],
         "summary": "POST /register",
         "x-auth": "tenant middleware",
@@ -190,9 +190,9 @@
     },
     "/par": {
       "post": {
-        "operationId": "open-banking-service_post_par",
+        "operationId": "oidc-service_post_par",
         "tags": [
-          "open-banking-service"
+          "oidc-service"
         ],
         "summary": "POST /par",
         "x-auth": "tenant middleware",
@@ -256,9 +256,9 @@
     },
     "/authorize": {
       "get": {
-        "operationId": "open-banking-service_get_authorize",
+        "operationId": "oidc-service_get_authorize",
         "tags": [
-          "open-banking-service"
+          "oidc-service"
         ],
         "summary": "GET /authorize",
         "x-auth": "tenant middleware",
@@ -321,9 +321,9 @@
     },
     "/consents/{id}/authorize": {
       "post": {
-        "operationId": "open-banking-service_post_consents_id_authorize",
+        "operationId": "oidc-service_post_consents_id_authorize",
         "tags": [
-          "open-banking-service"
+          "oidc-service"
         ],
         "summary": "POST /consents/:id/authorize",
         "x-auth": "tenant middleware",
@@ -383,9 +383,9 @@
     },
     "/token": {
       "post": {
-        "operationId": "open-banking-service_post_token",
+        "operationId": "oidc-service_post_token",
         "tags": [
-          "open-banking-service"
+          "oidc-service"
         ],
         "summary": "POST /token",
         "x-auth": "tenant middleware",

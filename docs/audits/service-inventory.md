@@ -14,17 +14,17 @@ Services: 48. Routes: 400. Tables with more than one writer: 1. Cross-service re
 
 | Service | Routes | Routes with auth none | Tables written (excluding logs) | Upstream env vars | Workspace packages |
 |---|---:|---:|---|---|---|
-| ais-service | 4 | 0 | - | UPSTREAM_BANK, UPSTREAM_OB | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
-| api-gateway | 2 | 0 | - | UPSTREAM_AIS, UPSTREAM_ATM, UPSTREAM_AUDIT, UPSTREAM_BANK, UPSTREAM_BUFFR_REGLENS, UPSTREAM_CARD, UPSTREAM_CERTIFICATES, UPSTREAM_CHANNEL, UPSTREAM_COF, UPSTREAM_CONSENTS, UPSTREAM_COP, UPSTREAM_DIGITAL_ID, UPSTREAM_DISPUTE, UPSTREAM_DLT, UPSTREAM_ECONOMICS, UPSTREAM_EMONEY, UPSTREAM_ESIGNATURES, UPSTREAM_FINANCIAL_INTELLIGENCE, UPSTREAM_IDENTITY, UPSTREAM_INFRASTRUCTURE, UPSTREAM_INSTITUTIONS, UPSTREAM_IPS, UPSTREAM_KEYS, UPSTREAM_LEDGER, UPSTREAM_LIFECYCLE, UPSTREAM_MARKETPLACE, UPSTREAM_ML, UPSTREAM_NAMCLEAR, UPSTREAM_NAMQR, UPSTREAM_NISS, UPSTREAM_NOTIFICATIONS, UPSTREAM_NPS_ROADMAP, UPSTREAM_OB, UPSTREAM_OBSERVATION, UPSTREAM_PIS, UPSTREAM_PKI, UPSTREAM_POLICY, UPSTREAM_REGULATORS, UPSTREAM_REGULATORY_STATUS, UPSTREAM_RISK, UPSTREAM_SADC_RTGS, UPSTREAM_SYNTHETIC, UPSTREAM_TOKENISATION, UPSTREAM_WORKSPACES | @buffrsandbox/auth |
+| ais-service | 4 | 0 | - | UPSTREAM_BANK, UPSTREAM_OIDC | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
+| api-gateway | 2 | 0 | - | UPSTREAM_AIS, UPSTREAM_ATM, UPSTREAM_AUDIT, UPSTREAM_BANK, UPSTREAM_BUFFR_REGLENS, UPSTREAM_CARD, UPSTREAM_CERTIFICATES, UPSTREAM_CHANNEL, UPSTREAM_COF, UPSTREAM_CONSENTS, UPSTREAM_COP, UPSTREAM_DIGITAL_ID, UPSTREAM_DISPUTE, UPSTREAM_DLT, UPSTREAM_ECONOMICS, UPSTREAM_EMONEY, UPSTREAM_ESIGNATURES, UPSTREAM_FINANCIAL_INTELLIGENCE, UPSTREAM_IDENTITY, UPSTREAM_INFRASTRUCTURE, UPSTREAM_INSTITUTIONS, UPSTREAM_IPS, UPSTREAM_KEYS, UPSTREAM_LEDGER, UPSTREAM_LIFECYCLE, UPSTREAM_MARKETPLACE, UPSTREAM_ML, UPSTREAM_NAMCLEAR, UPSTREAM_NAMQR, UPSTREAM_NISS, UPSTREAM_NOTIFICATIONS, UPSTREAM_NPS_ROADMAP, UPSTREAM_OBSERVATION, UPSTREAM_OIDC, UPSTREAM_PIS, UPSTREAM_PKI, UPSTREAM_POLICY, UPSTREAM_REGULATORS, UPSTREAM_REGULATORY_STATUS, UPSTREAM_RISK, UPSTREAM_SADC_RTGS, UPSTREAM_SYNTHETIC, UPSTREAM_TOKENISATION, UPSTREAM_WORKSPACES | @buffrsandbox/auth |
 | atm-service | 6 | 0 | atm_terminals, atm_transactions | UPSTREAM_BANK | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | audit-service | 3 | 0 | audit_events | - | @buffrsandbox/auth, @buffrsandbox/db |
 | bank-simulator-service | 13 | 0 | bank_accounts, bank_payment_idempotency, transactions | UPSTREAM_NOTIFICATIONS | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | card-service | 6 | 0 | card_authorizations | UPSTREAM_POLICY, UPSTREAM_RISK | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | certificate-service | 9 | 0 | certificate_status_checks, digital_certificates | UPSTREAM_PKI | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | channel-service | 7 | 0 | channel_session_steps, channel_sessions | UPSTREAM_POLICY, UPSTREAM_RISK | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
-| cof-service | 2 | 0 | cof_audit_logs | UPSTREAM_BANK, UPSTREAM_OB, UPSTREAM_UNAVAILABLE | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
+| cof-service | 2 | 0 | cof_audit_logs | UPSTREAM_BANK, UPSTREAM_OIDC, UPSTREAM_UNAVAILABLE | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | consent-service | 9 | 0 | consent_data_shares, consent_records | UPSTREAM_DIGITAL_ID, UPSTREAM_ESIGNATURES | @buffrsandbox/audit, @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
-| cop-service | 2 | 0 | cop_audit_logs | UPSTREAM_BANK, UPSTREAM_OB, UPSTREAM_UNAVAILABLE | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
+| cop-service | 2 | 0 | cop_audit_logs | UPSTREAM_BANK, UPSTREAM_OIDC, UPSTREAM_UNAVAILABLE | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | digital-id-service | 6 | 0 | id_verification_checks, id_verification_requests | - | @buffrsandbox/audit, @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | dispute-service | 6 | 0 | dispute_cases, dispute_evidence_items | - | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | distributed-ledger-sandbox-service | 7 | 0 | dlt_blocks, dlt_sandbox_sessions | - | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
@@ -46,9 +46,9 @@ Services: 48. Routes: 400. Tables with more than one writer: 1. Cross-service re
 | niss-service | 13 | 0 | niss_liquidity_draws, niss_settlement_accounts, niss_settlement_entries, niss_settlement_queue, niss_settlements | UPSTREAM_SADC, UPSTREAM_SADC_RTGS | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | notification-service | 4 | 0 | notifications | - | @buffrsandbox/auth, @buffrsandbox/db |
 | nps-roadmap-service | 8 | 0 | nps_roadmap_commitments, nps_roadmap_reviews | - | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
-| observation-deck-service | 7 | 0 | - | UPSTREAM_BANK, UPSTREAM_CARD, UPSTREAM_CHANNEL, UPSTREAM_ECONOMICS, UPSTREAM_EMONEY, UPSTREAM_IPS, UPSTREAM_LIFECYCLE, UPSTREAM_MARKETPLACE, UPSTREAM_NAMCLEAR, UPSTREAM_NISS, UPSTREAM_NOTIFICATIONS, UPSTREAM_NPS_ROADMAP, UPSTREAM_OB, UPSTREAM_REGULATORS, UPSTREAM_SADC, UPSTREAM_SADC_RTGS | @buffrsandbox/auth |
-| open-banking-service | 8 | 0 | consent_records, oauth_access_tokens, oauth_authorization_codes, oauth_clients, oauth_pushed_authorization_requests | UPSTREAM_CERTIFICATES, UPSTREAM_DIGITAL_ID, UPSTREAM_ESIGNATURES, UPSTREAM_REGULATORY_STATUS | @buffrsandbox/audit, @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
-| pis-service | 6 | 0 | payment_orders, payment_quotes | UPSTREAM_BANK, UPSTREAM_CARD, UPSTREAM_CERTIFICATES, UPSTREAM_CHANNEL, UPSTREAM_ECONOMICS, UPSTREAM_ESIGNATURES, UPSTREAM_IPS, UPSTREAM_NAMCLEAR, UPSTREAM_OB, UPSTREAM_POLICY, UPSTREAM_REGULATORY_STATUS, UPSTREAM_SYNTHETIC | @buffrsandbox/audit, @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
+| observation-deck-service | 7 | 0 | - | UPSTREAM_BANK, UPSTREAM_CARD, UPSTREAM_CHANNEL, UPSTREAM_ECONOMICS, UPSTREAM_EMONEY, UPSTREAM_IPS, UPSTREAM_LIFECYCLE, UPSTREAM_MARKETPLACE, UPSTREAM_NAMCLEAR, UPSTREAM_NISS, UPSTREAM_NOTIFICATIONS, UPSTREAM_NPS_ROADMAP, UPSTREAM_OIDC, UPSTREAM_REGULATORS, UPSTREAM_SADC, UPSTREAM_SADC_RTGS | @buffrsandbox/auth |
+| oidc-service | 8 | 0 | consent_records, oauth_access_tokens, oauth_authorization_codes, oauth_clients, oauth_pushed_authorization_requests | UPSTREAM_CERTIFICATES, UPSTREAM_DIGITAL_ID, UPSTREAM_ESIGNATURES, UPSTREAM_REGULATORY_STATUS | @buffrsandbox/audit, @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
+| pis-service | 6 | 0 | payment_orders, payment_quotes | UPSTREAM_BANK, UPSTREAM_CARD, UPSTREAM_CERTIFICATES, UPSTREAM_CHANNEL, UPSTREAM_ECONOMICS, UPSTREAM_ESIGNATURES, UPSTREAM_IPS, UPSTREAM_NAMCLEAR, UPSTREAM_OIDC, UPSTREAM_POLICY, UPSTREAM_REGULATORY_STATUS, UPSTREAM_SYNTHETIC | @buffrsandbox/audit, @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | pki-service | 11 | 0 | csp_accreditations | - | @buffrsandbox/audit, @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | policy-service | 5 | 0 | policy_evaluations | - | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
 | qr-service | 9 | 0 | namqr_payloads, namqr_transactions, namqr_trust_checks | UPSTREAM_BANK | @buffrsandbox/auth, @buffrsandbox/db, @buffrsandbox/telemetry |
@@ -68,4 +68,4 @@ Services: 48. Routes: 400. Tables with more than one writer: 1. Cross-service re
 None.
 
 Multi-writer tables:
-- consent_records: consent-service, open-banking-service
+- consent_records: consent-service, oidc-service

@@ -223,7 +223,7 @@ Primary marketing nav: How it works · The Sandbox · Audiences · Resources · 
 | `/` | Persona home + gateway health | No dedicated schema — aggregates service health only |
 | `/apply` | Create sandbox application | `sandbox_applications` (`sandbox-lifecycle-service`) |
 | `/lifecycle` | List / transition / regulators / rails / eligibility / agreement / activity / exit | `sandbox_applications`, `application_regulators`, `application_rail_products`, `testing_agreements`, `sandbox_activity_logs`, `exit_pack_artifacts`, `sandbox_exit_certificates`, `eligibility_rubric_configs`, `evidence_*` (`sandbox-lifecycle-service`) |
-| `/tpp` | OB consent → AIS / CoF / CoP / PISP | `oauth_clients`, `open_banking_consents`, `oauth_authorization_codes`/`tokens` (`open-banking-service`); no owned tables, HTTP-only (`ais-service`); `payment_orders`, `payment_quotes` (`pis-service`); `cof_audit_logs` (`cof-service`); `cop_audit_logs` (`cop-service`) |
+| `/tpp` | OB consent → AIS / CoF / CoP / PISP | `oauth_clients`, `open_banking_consents`, `oauth_authorization_codes`/`tokens` (`oidc-service`); no owned tables, HTTP-only (`ais-service`); `payment_orders`, `payment_quotes` (`pis-service`); `cof_audit_logs` (`cof-service`); `cop_audit_logs` (`cop-service`) |
 | `/nps` | NPS FMI console (ACH / instant / RTGS / cycle clock / settlement balances + card/emoney/channel) | `namclear_*` (`namclear-service`), `niss_*` (`niss-service`), `ips_*` (`ips-service`), `sadc_rtgs_*` (`sadc-rtgs-service`), `card_authorizations` (`card-service`), `emoney_*` (`emoney-service`), `channel_sessions`/`channel_session_steps` (`channel-service`) |
 | `/namqr` | NAMQR: payload → trust-check → orchestrate | `namqr_trust_checks`, `namqr_payloads`, `namqr_transactions` (`qr-service`) |
 | `/dlt` | Besu-stand-in chain: session → append block → inspect | `dlt_sandbox_sessions`, `dlt_blocks` (`distributed-ledger-sandbox-service`) |
@@ -697,7 +697,7 @@ This is the explicit gap between "code exists, compiles, and was manually exerci
    | PI1 Privacy | `synthetic-data-service` | Any data-preview UI (`/data`, scenario personas, fault-injection accounts) must never present a record in a way that could be mistaken for real customer data — a persistent "synthetic" label wherever account/customer-shaped data renders, not just page-level copy. |
    | A1 Availability | compose / K8s | Any live-status display (Observation Deck, workspace status, NPS FMI health) must be capable of showing a real degraded/unavailable state, never only "all green." Ties to the tri-state fidelity badge specified for `/institutions` (Section 4). |
    | Audit immutability | `audit-service` + DB RLS | `/audit` and any `evidence_*`-backed view must never render an edit/delete affordance on a logged event, not even a disabled one implying the capability exists. Constrains `/audit`'s pending date-range/pagination work (Section 6 Phase 1). |
-   | OB consent | `open-banking-service` | `/tpp`'s consent step must display actual granted scopes and OAuth/PKCE state, not just a pass/fail. |
+   | OB consent | `oidc-service` | `/tpp`'s consent step must display actual granted scopes and OAuth/PKCE state, not just a pass/fail. |
    | AIS evidence | `ais-service` | `/tpp`'s AIS tab must show real account/balance/txn reads as evidence, attributed to this service specifically. |
    | PIS evidence | `pis-service` | `/tpp`'s PIS tab must show payment orders + status log, attributed to this service. |
    | CoF evidence | `cof-service` | `/tpp`'s CoF tab must show `cof_audit_logs`-backed results, attributed to this service. |
@@ -740,7 +740,7 @@ This is the explicit gap between "code exists, compiles, and was manually exerci
 
 ### Group 3 — Reference Bank (C21–C28)
 **Status:** Mostly closed/decided.
-- [BUILD] **C26 — Error taxonomy mapping against real Namibia Open Banking Standards.** Goal: audit every error response in `open-banking-service`/`bank-simulator-service` against the actual published standard's error codes, close gaps incrementally as found — track as a running checklist, not a one-time task.
+- [BUILD] **C26 — Error taxonomy mapping against real Namibia Open Banking Standards.** Goal: audit every error response in `oidc-service`/`bank-simulator-service` against the actual published standard's error codes, close gaps incrementally as found — track as a running checklist, not a one-time task.
 - [EXTERNAL/tracked] C33 (realism reviewed by a real bank) belongs with D33 below — same question.
 
 ### Group 4 — Synthetic Data (D29–D36)

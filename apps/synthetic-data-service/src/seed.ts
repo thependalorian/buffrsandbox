@@ -149,7 +149,7 @@ const RANDOM_TRANSACTIONS = 1500;
 
 /**
  * Named error-simulation accounts, one per institution. `metadata.error_behavior` is
- * checked by bank-simulator-service and open-banking-service to return the matching
+ * checked by bank-simulator-service and oidc-service to return the matching
  * HTTP failure instead of data — real fault injection for TPP integration testing,
  * not just happy-path mock data.
  */

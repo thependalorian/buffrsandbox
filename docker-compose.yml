@@ -41,7 +41,7 @@ services:
       UPSTREAM_IDENTITY: http://identity-service:3001
       UPSTREAM_INSTITUTIONS: http://institution-service:3002
       UPSTREAM_REGULATORS: http://regulator-workflow-service:3003
-      UPSTREAM_OB: http://open-banking-service:3004
+      UPSTREAM_OIDC: http://oidc-service:3004
       UPSTREAM_AIS: http://ais-service:3022
       UPSTREAM_PIS: http://pis-service:3023
       UPSTREAM_COF: http://cof-service:3024
@@ -84,7 +84,7 @@ services:
       UPSTREAM_CONSENTS: http://consent-service:3048
     depends_on:
       - identity-service
-      - open-banking-service
+      - oidc-service
       - ais-service
       - pis-service
       - cof-service
@@ -155,10 +155,10 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  open-banking-service:
+  oidc-service:
     build:
       context: .
-      dockerfile: apps/open-banking-service/Dockerfile
+      dockerfile: apps/oidc-service/Dockerfile
     ports: ["3004:3004"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
@@ -224,14 +224,14 @@ services:
     ports: ["3022:3022"]
     environment:
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
-      UPSTREAM_OB: http://open-banking-service:3004
+      UPSTREAM_OIDC: http://oidc-service:3004
       UPSTREAM_BANK: http://bank-simulator-service:3005
     depends_on:
       postgres:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
-      open-banking-service:
+      oidc-service:
         condition: service_started
       bank-simulator-service:
         condition: service_started
@@ -244,7 +244,7 @@ services:
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
-      UPSTREAM_OB: http://open-banking-service:3004
+      UPSTREAM_OIDC: http://oidc-service:3004
       UPSTREAM_BANK: http://bank-simulator-service:3005
       UPSTREAM_SYNTHETIC: http://synthetic-data-service:3008
       UPSTREAM_NAMCLEAR: http://namclear-service:3026
@@ -264,7 +264,7 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
-      open-banking-service:
+      oidc-service:
         condition: service_started
       bank-simulator-service:
         condition: service_started
@@ -296,14 +296,14 @@ services:
     ports: ["3024:3024"]
     environment:
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
-      UPSTREAM_OB: http://open-banking-service:3004
+      UPSTREAM_OIDC: http://oidc-service:3004
       UPSTREAM_BANK: http://bank-simulator-service:3005
     depends_on:
       postgres:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
-      open-banking-service:
+      oidc-service:
         condition: service_started
       bank-simulator-service:
         condition: service_started
@@ -315,14 +315,14 @@ services:
     ports: ["3025:3025"]
     environment:
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
-      UPSTREAM_OB: http://open-banking-service:3004
+      UPSTREAM_OIDC: http://oidc-service:3004
       UPSTREAM_BANK: http://bank-simulator-service:3005
     depends_on:
       postgres:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
-      open-banking-service:
+      oidc-service:
         condition: service_started
       bank-simulator-service:
         condition: service_started
@@ -580,7 +580,7 @@ services:
       UPSTREAM_LIFECYCLE: http://sandbox-lifecycle-service:3006
       UPSTREAM_REGULATORS: http://regulator-workflow-service:3003
       UPSTREAM_BANK: http://bank-simulator-service:3005
-      UPSTREAM_OB: http://open-banking-service:3004
+      UPSTREAM_OIDC: http://oidc-service:3004
       UPSTREAM_MARKETPLACE: http://marketplace-service:3009
       UPSTREAM_NAMCLEAR: http://namclear-service:3026
       UPSTREAM_NISS: http://niss-service:3027

@@ -94,7 +94,7 @@ npm run sweep:routes         # starts every service and sends each route an unau
 npm run dev -w @buffrsandbox/web        # http://localhost:3100
 npm run dev -w @buffrsandbox/marketing  # http://localhost:3101
 
-docker compose up -d --build api-gateway identity-service institution-service open-banking-service ais-service pis-service cof-service cop-service namclear-service niss-service ips-service sadc-rtgs-service bank-simulator-service sandbox-lifecycle-service observation-deck-service synthetic-data-service marketplace-service workspace-service audit-service notification-service regulator-workflow-service qr-service distributed-ledger-sandbox-service ml-sandbox-service tokenisation-sandbox-service economics-service card-service emoney-service channel-service nps-roadmap-service ledger-service risk-service dispute-service policy-service reglens-service pki-service certificate-service esignature-service digital-id-service consent-service regulatory-status-service
+docker compose up -d --build api-gateway identity-service institution-service oidc-service ais-service pis-service cof-service cop-service namclear-service niss-service ips-service sadc-rtgs-service bank-simulator-service sandbox-lifecycle-service observation-deck-service synthetic-data-service marketplace-service workspace-service audit-service notification-service regulator-workflow-service qr-service distributed-ledger-sandbox-service ml-sandbox-service tokenisation-sandbox-service economics-service card-service emoney-service channel-service nps-roadmap-service ledger-service risk-service dispute-service policy-service reglens-service pki-service certificate-service esignature-service digital-id-service consent-service regulatory-status-service
 npm run smoke
 ```
 

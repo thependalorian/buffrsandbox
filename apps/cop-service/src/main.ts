@@ -14,7 +14,7 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  */
 const SERVICE_NAME = 'cop-service';
 const SCOPE_COP = 'banking:payee.verify';
-const UPSTREAM_OB = process.env.UPSTREAM_OB || 'http://127.0.0.1:3004';
+const UPSTREAM_OIDC = process.env.UPSTREAM_OIDC || 'http://127.0.0.1:3004';
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
 
 type TokenCtx = {
@@ -34,7 +34,7 @@ function hasScope(scope: string | undefined, required: string): boolean {
 async function introspect(auth?: string): Promise<TokenCtx> {
   if (!auth) return { active: false, error: 'unauthorized' };
   try {
-    const r = await serviceFetch(`${UPSTREAM_OB}/introspect`, {
+    const r = await serviceFetch(`${UPSTREAM_OIDC}/introspect`, {
       headers: { authorization: auth },
     });
     return (await r.json()) as TokenCtx;

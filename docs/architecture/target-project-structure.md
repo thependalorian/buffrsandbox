@@ -45,8 +45,8 @@ buffrsandbox/
 | gateway | api-gateway | rename | Capability name (gateway prefix per service stays) |
 | web | web | keep (D-08) | The prompt lists participant-console, regulator-console, ops-console. One Next.js app with persona route groups already serves all personas; split only when a persona needs a separate deploy or release cadence. Needs written Platform lead approval to deviate |
 | marketing | marketing | keep | |
-| open-banking-service | open-banking-service + oidc-service | split | Authorisation and token endpoints (`oauth_*` tables) have different risk and lifecycle from client registry and consent |
-| consent-service | consent-service | rename and absorb | Owns `consent_records` (merge of consent_requests and open_banking_consents); open-banking-service calls it over HTTP |
+| oidc-service | oidc-service + oidc-service | split | Authorisation and token endpoints (`oauth_*` tables) have different risk and lifecycle from client registry and consent |
+| consent-service | consent-service | rename and absorb | Owns `consent_records` (merge of consent_requests and open_banking_consents); oidc-service calls it over HTTP |
 | qr-service | qr-service | rename | Drop the national prefix |
 | ledger-service | ledger-service + reconciliation-service | split | `reconciliation_runs` and `reconciliation_breaks` have their own lifecycle; ledger-service keeps accounts, journals and postings |
 | reglens-service | reglens-service | rename | Drop the product prefix; the prompt's observation-deck-service stays a separate Deck service (exists) |

@@ -1,5 +1,5 @@
 {
-  "name": "@buffrsandbox/open-banking-service",
+  "name": "@buffrsandbox/oidc-service",
   "version": "0.1.0",
   "private": true,
   "scripts": {
