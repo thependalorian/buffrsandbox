@@ -14,7 +14,6 @@ const read = (f) => new Map(fs.readFileSync(path.join(root, "db/descriptions", f
 export const tableTexts = read("tables.txt");
 export const columnTexts = read("columns.txt");
 
-const LOG_PARENT = { ob_payment_order_status_log: "payment order", ob_payment_quote_status_log: "payment quote" };
 const WORDS = { atm: "ATM", api: "API", dlt: "DLT", ml: "ML", fmi: "FMI", ips: "IPS", niss: "NISS", sadc: "SADC", rtgs: "RTGS", usf: "USF",
   nprs: "NPRS", nps: "NPS", mfa: "MFA", gfin: "GFIN", str: "STR", namqr: "NAMQR", oauth: "OAuth", fi: "financial intelligence", ob: "open banking",
   id: "ID", reglens: "RegLens", mou: "MOU", csp: "CSP", cop: "CoP", cof: "CoF" };
@@ -22,7 +21,7 @@ const WORDS = { atm: "ATM", api: "API", dlt: "DLT", ml: "ML", fmi: "FMI", ips: "
 export function tableSentence(t) {
   if (tableTexts.has(t)) return tableTexts.get(t);
   if (t.endsWith("_status_log")) {
-    const parent = LOG_PARENT[t] || t.replace(/_status_log$/, "").split("_").map((w) => WORDS[w] || w).join(" ");
+    const parent = t.replace(/_status_log$/, "").split("_").map((w) => WORDS[w] || w).join(" ");
     return `Append-only status history for each ${parent}: one row per change with the old and new status, the reason, who made it and when.`;
   }
   return null;

@@ -179,14 +179,14 @@ Current tables: 251. Classified with a domain: 251. Unclassified: 0. Stateful ta
 | oauth_client_status_log | 22 Open banking clients | audit | event | n/a | no | org_id | open-banking-service |
 | oauth_clients | 22 Open banking clients | restricted | yes | oauth_client_status_log | yes | org_id | open-banking-service |
 | oauth_pushed_authorization_requests | 23 OAuth and OIDC requests | restricted | no | n/a | yes | org_id | open-banking-service |
-| ob_payment_order_list | 29 Payment orders | internal | yes | ob_payment_order_status_log | yes | org_id | pis-service |
-| ob_payment_order_status_log | 29 Payment orders | audit | event | n/a | no | org_id | pis-service |
-| ob_payment_quote_status_log | 28 Payment quotes | audit | event | n/a | no | org_id | pis-service |
-| ob_payment_quotes | 28 Payment quotes | internal | yes | ob_payment_quote_status_log | yes | org_id | pis-service |
 | org_export_artifacts | 1 Tenancy and organisations | confidential | event | n/a | no | org_id | identity-service |
 | organization_members | 1 Tenancy and organisations | confidential | no | n/a | yes | org_id | no writer found by scan |
 | organization_status_log | 1 Tenancy and organisations | audit | event | n/a | no | org_id | identity-service |
 | organizations | 1 Tenancy and organisations | confidential | yes | access_grant_status_log | yes | org_id | identity-service |
+| payment_order_status_log | 29 Payment orders | audit | event | n/a | no | org_id | pis-service |
+| payment_orders | 29 Payment orders | internal | yes | payment_order_status_log | yes | org_id | pis-service |
+| payment_quote_status_log | 28 Payment quotes | audit | event | n/a | no | org_id | pis-service |
+| payment_quotes | 28 Payment quotes | internal | yes | payment_quote_status_log | yes | org_id | pis-service |
 | pii_attestations | 14 Synthetic persons and parties | restricted | event | n/a | no | org_id | synthetic-data-service |
 | policy_definition_status_log | Beyond the 69: risk and policy | audit | event | n/a | no | org_id | no writer found by scan |
 | policy_definitions | Beyond the 69: risk and policy | internal | yes | policy_definition_status_log | yes | org_id | no writer found by scan |

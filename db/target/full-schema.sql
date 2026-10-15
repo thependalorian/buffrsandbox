@@ -1882,18 +1882,13 @@ CREATE TABLE oauth_pushed_authorization_requests (
     CONSTRAINT oauth_pushed_authorization_requests_request_uri_key UNIQUE (request_uri)
 );
 
-CREATE TABLE payment_orders (
+CREATE TABLE org_export_artifacts (
     id uuid NOT NULL,
     org_id uuid NOT NULL,
-    consent_id uuid,
-    payment_order_id uuid,
-    status character varying(32) NOT NULL,
-    amount numeric(15,2),
-    currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
-    metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+    requested_by_user_id uuid,
+    content_hash character varying(64) NOT NULL,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
-    deleted_at timestamp with time zone,
-    CONSTRAINT payment_orders_pkey PRIMARY KEY (id)
+    CONSTRAINT org_export_artifacts_pkey PRIMARY KEY (id)
 );
 
 CREATE TABLE payment_order_status_log (
@@ -1906,6 +1901,20 @@ CREATE TABLE payment_order_status_log (
     changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT payment_order_status_log_pkey PRIMARY KEY (status_log_id)
+);
+
+CREATE TABLE payment_orders (
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    consent_id uuid,
+    payment_order_id uuid,
+    status character varying(32) NOT NULL,
+    amount numeric(15,2),
+    currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
+    metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    deleted_at timestamp with time zone,
+    CONSTRAINT payment_orders_pkey PRIMARY KEY (id)
 );
 
 CREATE TABLE payment_quote_status_log (
@@ -1940,15 +1949,6 @@ CREATE TABLE payment_quotes (
     updated_at timestamp with time zone NOT NULL DEFAULT now(),
     deleted_at timestamp with time zone,
     CONSTRAINT payment_quotes_pkey PRIMARY KEY (id)
-);
-
-CREATE TABLE org_export_artifacts (
-    id uuid NOT NULL,
-    org_id uuid NOT NULL,
-    requested_by_user_id uuid,
-    content_hash character varying(64) NOT NULL,
-    created_at timestamp with time zone NOT NULL DEFAULT now(),
-    CONSTRAINT org_export_artifacts_pkey PRIMARY KEY (id)
 );
 
 CREATE TABLE pii_attestations (
@@ -3890,10 +3890,10 @@ ALTER TABLE oauth_authorization_codes ADD CONSTRAINT oauth_authorization_codes_o
 ALTER TABLE oauth_client_status_log ADD CONSTRAINT fk_oauth_client_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
 ALTER TABLE oauth_client_status_log ADD CONSTRAINT oauth_client_status_log_oauth_client_id_fkey FOREIGN KEY (oauth_client_id) REFERENCES oauth_clients (id);
 ALTER TABLE oauth_pushed_authorization_requests ADD CONSTRAINT oauth_pushed_authorization_requests_oauth_client_id_fkey FOREIGN KEY (oauth_client_id) REFERENCES oauth_clients (id);
+ALTER TABLE org_export_artifacts ADD CONSTRAINT fk_org_export_artifacts_requested_by_user_id FOREIGN KEY (requested_by_user_id) REFERENCES users (id);
 ALTER TABLE payment_order_status_log ADD CONSTRAINT fk_payment_order_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);
 ALTER TABLE payment_order_status_log ADD CONSTRAINT payment_order_status_log_payment_order_id_fkey FOREIGN KEY (payment_order_id) REFERENCES payment_orders (id);
 ALTER TABLE payment_quote_status_log ADD CONSTRAINT payment_quote_status_log_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES payment_quotes (id);
-ALTER TABLE org_export_artifacts ADD CONSTRAINT fk_org_export_artifacts_requested_by_user_id FOREIGN KEY (requested_by_user_id) REFERENCES users (id);
 ALTER TABLE pii_attestations ADD CONSTRAINT fk_pii_attestations_requested_by_user_id FOREIGN KEY (requested_by_user_id) REFERENCES users (id);
 ALTER TABLE policy_definition_status_log ADD CONSTRAINT policy_definition_status_log_definition_id_fkey FOREIGN KEY (definition_id) REFERENCES policy_definitions (id);
 ALTER TABLE reconciliation_break_status_log ADD CONSTRAINT reconciliation_break_status_log_break_id_fkey FOREIGN KEY (break_id) REFERENCES reconciliation_breaks (id);
@@ -4035,12 +4035,12 @@ CREATE INDEX idx_nps_roadmap_commitments_org_review ON nps_roadmap_commitments (
 CREATE INDEX idx_nps_roadmap_reviews_org_status ON nps_roadmap_reviews (org_id, status, created_at DESC) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_oauth_access_tokens_token ON oauth_access_tokens (org_id, access_token);
 CREATE INDEX idx_oauth_clients_org ON oauth_clients (org_id) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_payment_orders_org_consent ON payment_orders (org_id, consent_id) WHERE (deleted_at IS NULL);
+CREATE INDEX idx_org_export_artifacts_org ON org_export_artifacts (org_id, created_at DESC);
 CREATE INDEX idx_payment_order_status_log_org ON payment_order_status_log (org_id, payment_order_id, changed_at DESC);
+CREATE INDEX idx_payment_orders_org_consent ON payment_orders (org_id, consent_id) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_payment_quote_status_log_quote ON payment_quote_status_log (org_id, quote_id, changed_at);
 CREATE INDEX idx_payment_quotes_org_order ON payment_quotes (org_id, payment_order_id) WHERE ((deleted_at IS NULL) AND (payment_order_id IS NOT NULL));
 CREATE INDEX idx_payment_quotes_org_status ON payment_quotes (org_id, status, created_at DESC) WHERE (deleted_at IS NULL);
-CREATE INDEX idx_org_export_artifacts_org ON org_export_artifacts (org_id, created_at DESC);
 CREATE INDEX idx_pii_attestations_org ON pii_attestations (org_id, created_at DESC);
 CREATE INDEX idx_policy_definitions_org_status ON policy_definitions (org_id, status, family_code) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_policy_evaluations_org_evaluated ON policy_evaluations (org_id, evaluated_at DESC) WHERE (deleted_at IS NULL);

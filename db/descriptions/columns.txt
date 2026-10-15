@@ -416,20 +416,6 @@ oauth_pushed_authorization_requests.code_challenge_method :: PKCE method used fo
 oauth_pushed_authorization_requests.redirect_uri :: Address to return to
 oauth_pushed_authorization_requests.scope :: Scopes requested
 oauth_pushed_authorization_requests.state :: Value the client wants echoed back
-ob_payment_order_list.consent_id :: Consent the payment was made under
-ob_payment_order_list.payment_order_id :: Identifier of the payment order
-ob_payment_order_list.status :: Current status of the order
-ob_payment_order_list.amount :: Amount of the order
-ob_payment_quotes.consent_id :: Consent the quote was made under
-ob_payment_quotes.account_id :: Account that would pay
-ob_payment_quotes.payment_type :: Kind of payment, such as domestic or instant
-ob_payment_quotes.amount :: Amount to be paid
-ob_payment_quotes.fee_amount :: Fee quoted for the payment, in the row's currency
-ob_payment_quotes.policy_version :: Version of the pricing policy used
-ob_payment_quotes.status :: Current status of the quote
-ob_payment_quotes.payment_order_id :: Order created from the quote
-ob_payment_quotes.creditor_name :: Name of the beneficiary
-ob_payment_quotes.creditor_account :: Account of the beneficiary
 org_export_artifacts.content_hash :: Hash of the exported file
 organization_members.member_role :: Role the user holds in the organisation
 organizations.name :: Name of the organisation

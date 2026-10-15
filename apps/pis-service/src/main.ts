@@ -20,8 +20,8 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
  * PIS / PISP — Namibia OB §9.2.5 Make Payment, List Beneficiaries, Get Payment Status.
- * Owns: ob_payment_order_list, ob_payment_order_status_log (0025),
- *        ob_payment_quotes, ob_payment_quote_status_log (0032 — masterclass B1).
+ * Owns: payment_orders, payment_order_status_log (0025),
+ *        payment_quotes, payment_quote_status_log (0032 — masterclass B1).
  * Token introspect → open-banking-service; ledger → bank-simulator-service;
  * beneficiaries → synthetic-data-service (merchants owner).
  */
@@ -83,7 +83,7 @@ async function writeStatusLog(
   reason: string,
 ) {
   await getPool().query(
-    `INSERT INTO ob_payment_order_status_log
+    `INSERT INTO payment_order_status_log
        (status_log_id, org_id, payment_order_id, old_status, new_status, reason)
      VALUES ($1, $2, $3, $4, $5, $6)`,
     [randomUUID(), orgId, paymentOrderId, oldStatus, newStatus, reason],
@@ -98,7 +98,7 @@ async function writeQuoteStatusLog(
   reason: string,
 ) {
   await getPool().query(
-    `INSERT INTO ob_payment_quote_status_log
+    `INSERT INTO payment_quote_status_log
        (status_log_id, org_id, quote_id, old_status, new_status, reason)
      VALUES ($1, $2, $3, $4, $5, $6)`,
     [randomUUID(), orgId, quoteId, oldStatus, newStatus, reason],
@@ -347,7 +347,7 @@ class AppController {
     }
 
     await getPool().query(
-      `INSERT INTO ob_payment_quotes
+      `INSERT INTO payment_quotes
          (id, org_id, consent_id, account_id, payment_type, channel_code,
           amount, fee_amount, currency_code, policy_version, status, expires_at,
           creditor_name, creditor_account, metadata)
@@ -441,7 +441,7 @@ class AppController {
     const { rows } = await getPool().query(
       `SELECT id, account_id, payment_type, channel_code, amount, fee_amount, currency_code,
               policy_version, status, expires_at, payment_order_id, creditor_name, created_at
-       FROM ob_payment_quotes
+       FROM payment_quotes
        WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
       [id, token.org_id || PLATFORM_OPERATOR_ORG_ID],
     );
@@ -568,7 +568,7 @@ class AppController {
     const quoteRes = await pool.query(
       `SELECT id, account_id, payment_type, amount, fee_amount, currency_code, policy_version,
               status, expires_at, creditor_name, creditor_account
-       FROM ob_payment_quotes
+       FROM payment_quotes
        WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
       [body.quote_id, orgId],
     );
@@ -579,7 +579,7 @@ class AppController {
     }
     if (new Date(quote.expires_at).getTime() < Date.now()) {
       await pool.query(
-        `UPDATE ob_payment_quotes SET status = 'EXPIRED', updated_at = now() WHERE id = $1 AND org_id = $2`,
+        `UPDATE payment_quotes SET status = 'EXPIRED', updated_at = now() WHERE id = $1 AND org_id = $2`,
         [quote.id, orgId],
       );
       await writeQuoteStatusLog(orgId, quote.id, 'PRESENTED', 'EXPIRED', 'ttl_elapsed');
@@ -618,7 +618,7 @@ class AppController {
         else if (cardStatus === 'CAPTURED') status = 'COMPLETED';
 
         await pool.query(
-          `INSERT INTO ob_payment_order_list
+          `INSERT INTO payment_orders
              (id, org_id, consent_id, payment_order_id, status, amount, currency_code, metadata)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
           [
@@ -645,7 +645,7 @@ class AppController {
         await writeStatusLog(orgId, paymentId, null, status, 'pis_card_authorization');
         if (status === 'ACCEPTED' || status === 'PENDING' || status === 'COMPLETED') {
           await pool.query(
-            `UPDATE ob_payment_quotes
+            `UPDATE payment_quotes
              SET status = 'ACCEPTED', payment_order_id = $1, updated_at = now()
              WHERE id = $2 AND org_id = $3`,
             [paymentId, quote.id, orgId],
@@ -699,7 +699,7 @@ class AppController {
 
       if (!r.ok) {
         await pool.query(
-          `INSERT INTO ob_payment_order_list
+          `INSERT INTO payment_orders
              (id, org_id, consent_id, payment_order_id, status, amount, currency_code, metadata)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
           [
@@ -798,7 +798,7 @@ class AppController {
       }
 
       await pool.query(
-        `INSERT INTO ob_payment_order_list
+        `INSERT INTO payment_orders
            (id, org_id, consent_id, payment_order_id, status, amount, currency_code, metadata)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
         [
@@ -826,7 +826,7 @@ class AppController {
       );
       await writeStatusLog(orgId, paymentId, null, status, 'pis_make_payment');
       await pool.query(
-        `UPDATE ob_payment_quotes
+        `UPDATE payment_quotes
          SET status = 'ACCEPTED', payment_order_id = $1, updated_at = now()
          WHERE id = $2 AND org_id = $3`,
         [paymentId, quote.id, orgId],
@@ -878,7 +878,7 @@ class AppController {
     const pool = getPool();
     const { rows } = await pool.query(
       `SELECT id, consent_id, payment_order_id, status, amount, currency_code, metadata, created_at
-       FROM ob_payment_order_list
+       FROM payment_orders
        WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
       [id, token.org_id || PLATFORM_OPERATOR_ORG_ID],
     );

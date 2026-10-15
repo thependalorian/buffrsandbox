@@ -109,4 +109,5 @@ export const MIGRATION_FILES = [
   "0115_org_first_index_cutover.sql",
   "0116_reglens_column_alignment.sql",
   "0117_table_and_column_descriptions.sql",
+  "0118_payment_table_names.sql",
 ] as const;

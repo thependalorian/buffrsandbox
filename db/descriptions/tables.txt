@@ -168,7 +168,5 @@ workspace_reset_events :: Immutable record of a workspace being reset to its sta
 workspace_usage_event :: Metered usage of a workspace, one row per quantity recorded.
 workspaces :: Isolated environments in which an innovator or vendor tests, with dataset bundle, endpoint and idle timeout.
 fmi_eft_conduct_attestations :: Attestations by participants that they follow the conduct rules for electronic funds transfers.
-ob_payment_order_list :: Payment orders created from accepted payment quotes, with consent, amount and status.
-ob_payment_quotes :: Quotes for payments, with fee, policy version and creditor, made before an order is created.
 payment_orders :: Payment orders created from accepted payment quotes, with consent, amount and status.
 payment_quotes :: Quotes for payments, with fee, policy version and creditor, made before an order is created.

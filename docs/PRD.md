@@ -430,7 +430,7 @@ meaningfully predictive of behaviour against a real bank's API later.
   `quote_id`, `GET /pis/payments/:id`, `GET /pis/beneficiaries`): On-us (bank-local);
   EnCR / EnDo via Namclear → NISS; INSTANT (NRTC alias) via IPS → NISS; CARD via
   `card-service` (not Namclear/IPS). Soft-opens `channel-service` sessions for
-  USSD/AGENT/MOBILE/WEB. Writes `ob_payment_order_list` + quotes (`0032`).
+  USSD/AGENT/MOBILE/WEB. Writes `payment_orders` + quotes (`0032`).
   AIS / PIS / CoF / CoP / consent are unbundled services (see `docs/service-boundaries.md`).
 - **NPS FMI** — `namclear-service`, `ips-service`, `niss-service`, `sadc-rtgs-service`,
   plus `card-service` / `emoney-service` / `channel-service` / `nps-roadmap-service`
