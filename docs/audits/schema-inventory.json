@@ -1,6 +1,6 @@
 {
  "tables": 251,
- "migrations": 102,
+ "migrations": 103,
  "exceptions": [
   {
    "code": "machine_decisions:policy_evaluations",
@@ -4048,6 +4048,11 @@
      "name": "consent_status_log_pkey",
      "type": "p",
      "def": "PRIMARY KEY (status_log_id)"
+    },
+    {
+     "name": "fk_consent_status_log_changed_by_user_id",
+     "type": "f",
+     "def": "FOREIGN KEY (changed_by_user_id) REFERENCES users(id)"
     }
    ]
   },
@@ -16938,7 +16943,7 @@
      "default": null
     },
     {
-     "name": "finding_class",
+     "name": "finding_type_code",
      "type": "character varying(32)",
      "nullable": false,
      "default": "'HORIZONTAL'::character varying"
@@ -16974,24 +16979,6 @@
      "default": "'DETECTED'::character varying"
     },
     {
-     "name": "hitl_notes",
-     "type": "text",
-     "nullable": true,
-     "default": null
-    },
-    {
-     "name": "hitl_by_user_id",
-     "type": "uuid",
-     "nullable": true,
-     "default": null
-    },
-    {
-     "name": "hitl_at",
-     "type": "timestamp with time zone",
-     "nullable": true,
-     "default": null
-    },
-    {
      "name": "metadata",
      "type": "jsonb",
      "nullable": false,
@@ -17020,18 +17007,6 @@
      "type": "jsonb",
      "nullable": false,
      "default": "'{}'::jsonb"
-    },
-    {
-     "name": "published_at",
-     "type": "timestamp with time zone",
-     "nullable": true,
-     "default": null
-    },
-    {
-     "name": "published_by_user_id",
-     "type": "uuid",
-     "nullable": true,
-     "default": null
     }
    ],
    "indexes": [
@@ -17520,13 +17495,7 @@
      "default": null
     },
     {
-     "name": "regulator_code",
-     "type": "character varying(32)",
-     "nullable": true,
-     "default": null
-    },
-    {
-     "name": "mode",
+     "name": "mode_code",
      "type": "character varying(32)",
      "nullable": false,
      "default": "'FAST'::character varying"
@@ -17578,6 +17547,12 @@
      "type": "timestamp with time zone",
      "nullable": true,
      "default": null
+    },
+    {
+     "name": "regulator_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
     }
    ],
    "indexes": [
@@ -17600,6 +17575,11 @@
      "name": "fk_buffr_reglens_runs_created_by_user_id",
      "type": "f",
      "def": "FOREIGN KEY (created_by_user_id) REFERENCES users(id)"
+    },
+    {
+     "name": "reglens_runs_regulator_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (regulator_id) REFERENCES regulators(id)"
     }
    ]
   },

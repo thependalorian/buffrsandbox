@@ -30,7 +30,7 @@ type DeckTab = "overview" | "reglens" | "directives";
 type RunRow = {
   id: string;
   regulator_code?: string | null;
-  mode?: string;
+  mode_code?: string;
   status?: string;
   query_text?: string;
 };
@@ -39,7 +39,7 @@ type Finding = {
   id: string;
   title?: string;
   summary?: string;
-  hitl_status?: string;
+  status?: string;
 };
 
 type Directive = {
@@ -255,7 +255,7 @@ function ObservationPageInner() {
       method: "POST",
       body: JSON.stringify({
         query_text: queryText || "Bank of Namibia and Communications Regulatory Authority memorandum sludge on unstructured supplementary service data rails",
-        mode: "FAST",
+        mode_code: "FAST",
         regulator_code: regulatorCode,
       }),
     });
@@ -547,7 +547,7 @@ function ObservationPageInner() {
                 rows={runs.map((run) => [
                   run.id,
                   run.regulator_code || "—",
-                  run.mode || "—",
+                  run.mode_code || "—",
                   <StatusBadge key={run.id} status={run.status || "UNKNOWN"} />,
                   <Button
                     key={`o-${run.id}`}
@@ -581,7 +581,7 @@ function ObservationPageInner() {
                   f.summary || "No summary provided",
                   <StatusBadge
                     key={`h-${f.id}`}
-                    status={f.hitl_status || "PENDING"}
+                    status={f.status || "PENDING"}
                   />,
                   <div key={`a-${f.id}`} className="page-header-actions">
                     <Button

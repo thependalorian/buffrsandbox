@@ -92,7 +92,7 @@
                   "query_text": {
                     "type": "string"
                   },
-                  "mode": {
+                  "mode_code": {
                     "type": "string"
                   },
                   "regulator_code": {
@@ -125,6 +125,9 @@
           },
           "403": {
             "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
           }
         }
       },
@@ -227,7 +230,7 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "finding_class": {
+                  "finding_type_code": {
                     "type": "string"
                   },
                   "title": {

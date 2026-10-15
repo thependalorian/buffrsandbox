@@ -45,7 +45,7 @@ afterAll(async () => {
   await pool.end();
 }, 60_000);
 
-const goodFinding = (n: string) => ({ title: `lifecycle-test ${fx.runId} ${n}`, summary: 'Two instruments ask for the same evidence.', finding_class: 'HORIZONTAL', citations: [{ citation_code: corpusCitation.citation_code, verbatim_quote: corpusCitation.quote }] });
+const goodFinding = (n: string) => ({ title: `lifecycle-test ${fx.runId} ${n}`, summary: 'Two instruments ask for the same evidence.', finding_type_code: 'HORIZONTAL', citations: [{ citation_code: corpusCitation.citation_code, verbatim_quote: corpusCitation.quote }] });
 
 async function newRun(): Promise<string> {
   const r = await stack.call(R, 'POST', '/runs', { token: reviewer.token, body: { query_text: `lifecycle-test ${fx.runId} run` } });
@@ -162,9 +162,6 @@ describe('the human decision', () => {
     const ok = await stack.call(R, 'POST', `/findings/${id}/hitl`, { token: reviewer.token, body: { action: 'APPROVE', notes: 'citations and reading confirmed' } });
     expect(ok.status).toBe(201);
     expect(ok.json.status).toBe('APPROVED');
-    const row = (await pool.query(`SELECT hitl_by_user_id, hitl_at, hitl_notes FROM reglens_findings WHERE id = $1`, [id])).rows[0];
-    expect(row.hitl_by_user_id).toBe(reviewer.id);
-    expect(row.hitl_at).not.toBeNull();
     const log = await logOf(id);
     expect(log[log.length - 1]).toEqual({ old_status: 'HITL_PENDING', new_status: 'APPROVED' });
     const review = (await pool.query(`SELECT decision_code, decided_by_user_id, mfa_verified_at FROM reglens_review_events WHERE finding_id = $1`, [id])).rows;
@@ -179,13 +176,15 @@ describe('the human decision', () => {
     const pubEvents = (await pool.query(`SELECT approved_by_user_id FROM reglens_publication_events WHERE finding_id = $1`, [id])).rows;
     expect(pubEvents).toEqual([{ approved_by_user_id: second.id }]);
     expect((await pool.query(`SELECT count(*)::int AS n FROM conformance_unapproved_reglens_publications p JOIN reglens_publication_events e ON e.id::text = p.id WHERE e.finding_id = $1`, [id])).rows[0].n).toBe(0);
-    // the old table name still answers, as a view
-    expect((await pool.query(`SELECT status FROM buffr_reglens_findings WHERE id = $1`, [id])).rows[0].status).toBe('PUBLISHED');
-    const published = (await pool.query(`SELECT published_by_user_id, published_at FROM reglens_findings WHERE id = $1`, [id])).rows[0];
-    expect(published.published_by_user_id).toBe(second.id);
-    expect(published.published_at).not.toBeNull();
+    // the retired columns and compatibility view are gone (0116)
+    expect((await pool.query(`SELECT count(*)::int AS n FROM information_schema.columns WHERE table_name = 'reglens_findings' AND column_name IN ('hitl_by_user_id', 'hitl_at', 'hitl_notes', 'published_at', 'published_by_user_id', 'finding_class')`)).rows[0].n).toBe(0);
+    expect((await pool.query(`SELECT count(*)::int AS n FROM information_schema.views WHERE table_name LIKE 'buffr_reglens_%'`)).rows[0].n).toBe(0);
     const visible = await stack.call(R, 'GET', '/findings/published', { token: outsider.token });
-    expect(visible.json.findings.some((f: { id: string }) => f.id === id)).toBe(true);
+    const seen = visible.json.findings.find((f: { id: string }) => f.id === id);
+    expect(seen).toBeTruthy();
+    expect(seen.published_at).toBeTruthy();
+    expect(seen.finding_type_code).toBe('HORIZONTAL');
+    expect(seen.review_notes).toBeUndefined();
   });
 
   it('an unapproved finding cannot be published', async () => {
