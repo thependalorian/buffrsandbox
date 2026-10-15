@@ -7,9 +7,9 @@
 
 -- Carried tables
 CREATE TABLE api_key_dataset (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    api_key_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    api_key_id uuid NOT NULL,
     dataset_code character varying(128) NOT NULL,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     deleted_at timestamp with time zone,
@@ -18,39 +18,39 @@ CREATE TABLE api_key_dataset (
 );
 
 CREATE TABLE api_key_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    api_key_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    api_key_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT api_key_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE api_keys (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     label character varying(200) NOT NULL,
     key_hash character varying(128) NOT NULL,
     key_prefix character varying(12) NOT NULL,
-    created_by_user_id UUID,
+    created_by_user_id uuid,
     status character varying(32) NOT NULL DEFAULT 'ACTIVE'::character varying,
     last_used_at timestamp with time zone,
     expires_at timestamp with time zone,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     revoked_at timestamp with time zone,
     deleted_at timestamp with time zone,
-    workspace_id UUID,
-    rotated_from_key_id UUID,
+    workspace_id uuid,
+    rotated_from_key_id uuid,
     CONSTRAINT api_keys_pkey PRIMARY KEY (id),
     CONSTRAINT uq_api_keys_hash UNIQUE (key_hash)
 );
 
 CREATE TABLE api_request_traces (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     service character varying(64) NOT NULL,
     method character varying(10) NOT NULL,
     path character varying(255) NOT NULL,
@@ -62,10 +62,10 @@ CREATE TABLE api_request_traces (
 );
 
 CREATE TABLE application_rail_products (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    application_id UUID NOT NULL,
-    rail_product_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    application_id uuid NOT NULL,
+    rail_product_id uuid NOT NULL,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     deleted_at timestamp with time zone,
     CONSTRAINT application_rail_products_pkey PRIMARY KEY (id),
@@ -73,48 +73,48 @@ CREATE TABLE application_rail_products (
 );
 
 CREATE TABLE application_regulator_review_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    application_regulator_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    application_regulator_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT application_regulator_review_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE application_regulators (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    application_id UUID NOT NULL,
-    regulator_id UUID NOT NULL,
-    assigned_officer_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    application_id uuid NOT NULL,
+    regulator_id uuid NOT NULL,
+    assigned_officer_id uuid,
     review_status character varying(32) NOT NULL DEFAULT 'PENDING'::character varying,
     reviewed_at timestamp with time zone,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     updated_at timestamp with time zone NOT NULL DEFAULT now(),
     deleted_at timestamp with time zone,
-    mou_id UUID,
+    mou_id uuid,
     CONSTRAINT application_regulators_pkey PRIMARY KEY (id),
     CONSTRAINT uq_application_regulators_app_reg UNIQUE (org_id, application_id, regulator_id)
 );
 
 CREATE TABLE atm_terminal_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    terminal_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    terminal_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT atm_terminal_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE atm_terminals (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     terminal_code character varying(64) NOT NULL,
     atm_type character varying(32) NOT NULL,
     operator_name character varying(200) NOT NULL,
@@ -133,21 +133,21 @@ CREATE TABLE atm_terminals (
 );
 
 CREATE TABLE atm_transaction_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    transaction_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    transaction_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT atm_transaction_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE atm_transactions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    terminal_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    terminal_id uuid NOT NULL,
     transaction_type character varying(32) NOT NULL,
     amount numeric(15,2),
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
@@ -161,12 +161,12 @@ CREATE TABLE atm_transactions (
 );
 
 CREATE TABLE audit_events (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     event_type character varying(64) NOT NULL,
-    actor_user_id UUID,
+    actor_user_id uuid,
     resource_type character varying(64),
-    resource_id UUID,
+    resource_id character varying(36),
     payload jsonb NOT NULL DEFAULT '{}'::jsonb,
     previous_signature character varying(128),
     immutable_signature character varying(128) NOT NULL,
@@ -176,9 +176,9 @@ CREATE TABLE audit_events (
 );
 
 CREATE TABLE bank_account_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    account_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    account_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -187,10 +187,10 @@ CREATE TABLE bank_account_status_log (
 );
 
 CREATE TABLE bank_accounts (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     institution_code character varying(64) NOT NULL,
-    customer_id UUID NOT NULL,
+    customer_id uuid NOT NULL,
     account_number_masked character varying(32) NOT NULL,
     account_type character varying(32) NOT NULL DEFAULT 'CURRENT'::character varying,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
@@ -205,8 +205,8 @@ CREATE TABLE bank_accounts (
 );
 
 CREATE TABLE bank_payment_idempotency (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     institution_code character varying(64) NOT NULL,
     idempotency_key character varying(200) NOT NULL,
     response_status integer NOT NULL,
@@ -218,9 +218,9 @@ CREATE TABLE bank_payment_idempotency (
 );
 
 CREATE TABLE card_authorization_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    authorization_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    authorization_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -229,8 +229,8 @@ CREATE TABLE card_authorization_status_log (
 );
 
 CREATE TABLE card_authorizations (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     presentment_code character varying(8) NOT NULL,
     jurisdiction_code character varying(32) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'RECEIVED'::character varying,
@@ -241,9 +241,9 @@ CREATE TABLE card_authorizations (
     merchant_country character(2) DEFAULT 'NA'::bpchar,
     issuer_participant_code character varying(32),
     acquirer_participant_code character varying(32),
-    payment_order_id UUID,
-    risk_alert_id UUID,
-    policy_evaluation_id UUID,
+    payment_order_id uuid,
+    risk_alert_id uuid,
+    policy_evaluation_id uuid,
     decline_reason_code character varying(32),
     challenge_required boolean NOT NULL DEFAULT false,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -254,8 +254,8 @@ CREATE TABLE card_authorizations (
 );
 
 CREATE TABLE certificate_status_checks (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     serial_number character varying(64) NOT NULL,
     status_returned character varying(32) NOT NULL,
     requester_ref character varying(64),
@@ -264,9 +264,9 @@ CREATE TABLE certificate_status_checks (
 );
 
 CREATE TABLE channel_session_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    session_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    session_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -275,9 +275,9 @@ CREATE TABLE channel_session_status_log (
 );
 
 CREATE TABLE channel_session_steps (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    session_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    session_id uuid NOT NULL,
     step_kind_code character varying(32) NOT NULL,
     prompt_summary text,
     user_input_summary text,
@@ -287,15 +287,15 @@ CREATE TABLE channel_session_steps (
 );
 
 CREATE TABLE channel_sessions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     channel_code character varying(32) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'OPEN'::character varying,
     customer_ref character varying(128),
     agent_ref character varying(128),
     terminal_ref character varying(128),
-    quote_id UUID,
-    payment_order_id UUID,
+    quote_id uuid,
+    payment_order_id uuid,
     policy_version character varying(64) NOT NULL DEFAULT '2026.08.1'::character varying,
     reference_code character varying(32) NOT NULL,
     expires_at timestamp with time zone NOT NULL,
@@ -307,10 +307,10 @@ CREATE TABLE channel_sessions (
 );
 
 CREATE TABLE cof_audit_logs (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    consent_id UUID,
-    account_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    consent_id uuid,
+    account_id uuid,
     amount numeric(15,2) NOT NULL,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
     result character varying(32) NOT NULL,
@@ -319,20 +319,20 @@ CREATE TABLE cof_audit_logs (
 );
 
 CREATE TABLE committee_meeting_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    meeting_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    meeting_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT committee_meeting_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE committee_meetings (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     title character varying(300) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'SCHEDULED'::character varying,
     scheduled_at timestamp with time zone NOT NULL,
@@ -347,9 +347,9 @@ CREATE TABLE committee_meetings (
 );
 
 CREATE TABLE consent_data_shares (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    consent_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    consent_id uuid NOT NULL,
     shared_resource_type character varying(64) NOT NULL,
     shared_resource_ref character varying(120) NOT NULL,
     shared_at timestamp with time zone NOT NULL DEFAULT now(),
@@ -357,10 +357,10 @@ CREATE TABLE consent_data_shares (
 );
 
 CREATE TABLE cop_audit_logs (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    consent_id UUID,
-    account_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    consent_id uuid,
+    account_id uuid,
     payee_name text NOT NULL,
     account_number_masked character varying(64),
     result character varying(32) NOT NULL,
@@ -371,21 +371,21 @@ CREATE TABLE cop_audit_logs (
 );
 
 CREATE TABLE corporate_challenge_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    challenge_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    challenge_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT corporate_challenge_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE corporate_challenges (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    host_org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    host_org_id uuid NOT NULL,
     title character varying(300) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'OPEN'::character varying,
     brief text,
@@ -397,22 +397,22 @@ CREATE TABLE corporate_challenges (
 );
 
 CREATE TABLE csp_accreditation_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    accreditation_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    accreditation_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT csp_accreditation_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE csp_accreditations (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     applicant_name character varying(300) NOT NULL,
-    applicant_org_id UUID,
+    applicant_org_id uuid,
     accreditation_class character varying(32) NOT NULL,
     product_or_service_name character varying(300) NOT NULL,
     purpose text NOT NULL,
@@ -434,23 +434,23 @@ CREATE TABLE csp_accreditations (
 );
 
 CREATE TABLE digital_certificate_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    certificate_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    certificate_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT digital_certificate_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE digital_certificates (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     subject_name character varying(300) NOT NULL,
-    subject_org_id UUID,
-    csp_accreditation_id UUID,
+    subject_org_id uuid,
+    csp_accreditation_id uuid,
     serial_number character varying(64) NOT NULL,
     public_key_fingerprint character varying(128) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'ISSUED'::character varying,
@@ -467,9 +467,9 @@ CREATE TABLE digital_certificates (
 );
 
 CREATE TABLE dispute_case_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    case_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    case_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -478,12 +478,12 @@ CREATE TABLE dispute_case_status_log (
 );
 
 CREATE TABLE dispute_cases (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     dispute_type_code character varying(32) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'INTAKE'::character varying,
     reason_code character varying(32),
-    payment_order_id UUID,
+    payment_order_id uuid,
     transaction_ref character varying(64),
     amount numeric(15,2),
     currency_code character(3) DEFAULT 'NAD'::bpchar,
@@ -499,9 +499,9 @@ CREATE TABLE dispute_cases (
 );
 
 CREATE TABLE dispute_evidence_items (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    case_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    case_id uuid NOT NULL,
     item_type character varying(64) NOT NULL,
     reference_uri text,
     summary text,
@@ -512,9 +512,9 @@ CREATE TABLE dispute_evidence_items (
 );
 
 CREATE TABLE dlt_blocks (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    session_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    session_id uuid NOT NULL,
     block_number integer NOT NULL,
     previous_hash character varying(128) NOT NULL,
     block_hash character varying(128) NOT NULL,
@@ -524,20 +524,20 @@ CREATE TABLE dlt_blocks (
 );
 
 CREATE TABLE dlt_sandbox_session_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    session_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    session_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT dlt_sandbox_session_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE dlt_sandbox_sessions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'PROVISIONING'::character varying,
     network_profile character varying(64) NOT NULL DEFAULT 'besu-dev'::character varying,
     endpoint_url text,
@@ -549,14 +549,14 @@ CREATE TABLE dlt_sandbox_sessions (
 );
 
 CREATE TABLE economics_alerts (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     alert_kind_code character varying(32) NOT NULL,
     severity_code character varying(16) NOT NULL DEFAULT 'P2'::character varying,
     subject_ref character varying(128) NOT NULL,
     message text NOT NULL,
-    observation_id UUID,
-    run_id UUID,
+    observation_id uuid,
+    run_id uuid,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     deleted_at timestamp with time zone,
@@ -564,8 +564,8 @@ CREATE TABLE economics_alerts (
 );
 
 CREATE TABLE economics_capital_snapshots (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     capital_held numeric(15,2) NOT NULL,
     capital_required numeric(15,2) NOT NULL,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
@@ -579,9 +579,9 @@ CREATE TABLE economics_capital_snapshots (
 );
 
 CREATE TABLE economics_conformance_run_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    run_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    run_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -590,8 +590,8 @@ CREATE TABLE economics_conformance_run_status_log (
 );
 
 CREATE TABLE economics_conformance_runs (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'OPEN'::character varying,
     period_label character varying(32),
     observations_count integer NOT NULL DEFAULT 0,
@@ -605,14 +605,14 @@ CREATE TABLE economics_conformance_runs (
 );
 
 CREATE TABLE economics_fee_observations (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     service_code character varying(64) NOT NULL,
     observed_fee numeric(15,2) NOT NULL,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
     amount_context numeric(15,2),
-    quote_id UUID,
-    payment_order_id UUID,
+    quote_id uuid,
+    payment_order_id uuid,
     institution_code character varying(32),
     conformant boolean NOT NULL,
     breach_detail text,
@@ -623,8 +623,8 @@ CREATE TABLE economics_fee_observations (
 );
 
 CREATE TABLE economics_fee_standards (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     source_code character varying(32) NOT NULL DEFAULT 'PSD10_GG8816'::character varying,
     service_code character varying(64) NOT NULL,
     display_name character varying(200) NOT NULL,
@@ -646,9 +646,9 @@ CREATE TABLE economics_fee_standards (
 );
 
 CREATE TABLE economics_licence_obligation_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    obligation_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    obligation_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -657,8 +657,8 @@ CREATE TABLE economics_licence_obligation_status_log (
 );
 
 CREATE TABLE economics_licence_obligations (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     obligation_code character varying(64) NOT NULL,
     display_name character varying(200) NOT NULL,
     fee_amount numeric(15,2),
@@ -673,9 +673,9 @@ CREATE TABLE economics_licence_obligations (
 );
 
 CREATE TABLE egress_decision_log (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    workspace_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    workspace_id uuid,
     target_host character varying(255) NOT NULL,
     target_port integer NOT NULL,
     decision character varying(16) NOT NULL,
@@ -684,21 +684,21 @@ CREATE TABLE egress_decision_log (
 );
 
 CREATE TABLE electronic_signature_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    signature_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    signature_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT electronic_signature_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE electronic_signature_verifications (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    signature_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    signature_id uuid NOT NULL,
     result character varying(32) NOT NULL,
     verifier_ref character varying(64),
     verified_at timestamp with time zone NOT NULL DEFAULT now(),
@@ -706,13 +706,13 @@ CREATE TABLE electronic_signature_verifications (
 );
 
 CREATE TABLE electronic_signatures (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     signer_name character varying(300) NOT NULL,
-    signer_org_id UUID,
+    signer_org_id uuid,
     document_reference character varying(255) NOT NULL,
     signature_level character varying(32) NOT NULL DEFAULT 'ORDINARY'::character varying,
-    certificate_id UUID,
+    certificate_id uuid,
     signature_payload jsonb NOT NULL DEFAULT '{}'::jsonb,
     status character varying(32) NOT NULL DEFAULT 'CREATED'::character varying,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -723,8 +723,8 @@ CREATE TABLE electronic_signatures (
 );
 
 CREATE TABLE eligibility_rubric_configs (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     name character varying(200) NOT NULL,
     jurisdiction character varying(120) NOT NULL DEFAULT 'NA'::character varying,
     weights jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -739,9 +739,9 @@ CREATE TABLE eligibility_rubric_configs (
 );
 
 CREATE TABLE emoney_float_reconciliation_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    recon_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    recon_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -750,9 +750,9 @@ CREATE TABLE emoney_float_reconciliation_status_log (
 );
 
 CREATE TABLE emoney_float_reconciliations (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    trust_account_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    trust_account_id uuid NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'OPEN'::character varying,
     liabilities_total numeric(15,2) NOT NULL,
     safeguarded_total numeric(15,2) NOT NULL,
@@ -766,17 +766,17 @@ CREATE TABLE emoney_float_reconciliations (
 );
 
 CREATE TABLE emoney_movements (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    wallet_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    wallet_id uuid NOT NULL,
     kind_code character varying(32) NOT NULL,
     amount numeric(15,2) NOT NULL,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
     balance_after numeric(15,2) NOT NULL,
     trust_balance_after numeric(15,2),
     agent_ref character varying(128),
-    counterpart_wallet_id UUID,
-    ledger_journal_id UUID,
+    counterpart_wallet_id uuid,
+    ledger_journal_id uuid,
     idempotency_key character varying(128) NOT NULL,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
@@ -785,8 +785,8 @@ CREATE TABLE emoney_movements (
 );
 
 CREATE TABLE emoney_trust_accounts (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     account_code character varying(64) NOT NULL,
     display_name character varying(200) NOT NULL,
     trust_kind_code character varying(32) NOT NULL DEFAULT 'SAFEGUARDED'::character varying,
@@ -801,9 +801,9 @@ CREATE TABLE emoney_trust_accounts (
 );
 
 CREATE TABLE emoney_wallet_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    wallet_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    wallet_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -812,9 +812,9 @@ CREATE TABLE emoney_wallet_status_log (
 );
 
 CREATE TABLE emoney_wallets (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    trust_account_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    trust_account_id uuid NOT NULL,
     customer_ref character varying(128) NOT NULL,
     tier_code character varying(32) NOT NULL DEFAULT 'TIER_1'::character varying,
     status character varying(32) NOT NULL DEFAULT 'ACTIVE'::character varying,
@@ -829,24 +829,24 @@ CREATE TABLE emoney_wallets (
 );
 
 CREATE TABLE evaluation_invite_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    invite_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    invite_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT evaluation_invite_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE evaluation_invites (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    listing_id UUID NOT NULL,
-    vendor_org_id UUID NOT NULL,
-    host_org_id UUID NOT NULL,
-    workspace_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    listing_id uuid NOT NULL,
+    vendor_org_id uuid NOT NULL,
+    host_org_id uuid NOT NULL,
+    workspace_id uuid,
     status character varying(32) NOT NULL DEFAULT 'INVITED'::character varying,
     invite_message text,
     decline_reason text,
@@ -858,9 +858,9 @@ CREATE TABLE evaluation_invites (
 );
 
 CREATE TABLE evidence_pack_items (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    pack_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    pack_id uuid NOT NULL,
     kind_code character varying(32) NOT NULL,
     title character varying(200) NOT NULL,
     body text,
@@ -872,9 +872,9 @@ CREATE TABLE evidence_pack_items (
 );
 
 CREATE TABLE evidence_pack_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    pack_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    pack_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -883,12 +883,12 @@ CREATE TABLE evidence_pack_status_log (
 );
 
 CREATE TABLE evidence_packs (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     title character varying(200) NOT NULL,
     capability_code character varying(64) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'DRAFT'::character varying,
-    application_id UUID,
+    application_id uuid,
     nps_2030_theme_code character varying(32),
     legal_basis_summary text,
     hitl_approved boolean NOT NULL DEFAULT false,
@@ -900,9 +900,9 @@ CREATE TABLE evidence_packs (
 );
 
 CREATE TABLE exit_pack_artifacts (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    application_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    application_id uuid NOT NULL,
     artifact_type character varying(64) NOT NULL,
     storage_uri text NOT NULL,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
@@ -911,8 +911,8 @@ CREATE TABLE exit_pack_artifacts (
 );
 
 CREATE TABLE fi_sanctions_list_entries (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     list_source_code character varying(32) NOT NULL DEFAULT 'SYNTHETIC_FIXTURE'::character varying,
     full_name character varying(300) NOT NULL,
     normalised_name character varying(300) NOT NULL,
@@ -925,20 +925,20 @@ CREATE TABLE fi_sanctions_list_entries (
 );
 
 CREATE TABLE fi_sanctions_screening_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    screening_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    screening_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT fi_sanctions_screening_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE fi_sanctions_screenings (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     subject_ref character varying(128) NOT NULL,
     screened_name character varying(300) NOT NULL,
     normalised_name character varying(300) NOT NULL,
@@ -953,21 +953,21 @@ CREATE TABLE fi_sanctions_screenings (
 );
 
 CREATE TABLE fi_str_report_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    report_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    report_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT fi_str_report_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE fi_str_reports (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    risk_case_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    risk_case_id uuid,
     subject_ref character varying(128) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'DRAFT'::character varying,
     ground_codes jsonb NOT NULL DEFAULT '[]'::jsonb,
@@ -977,7 +977,7 @@ CREATE TABLE fi_str_reports (
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
     field_mapping_version character varying(64) NOT NULL DEFAULT 'sandbox-0.1-unconfirmed'::character varying,
     simulated_reference character varying(64),
-    reviewed_by_user_id UUID,
+    reviewed_by_user_id uuid,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     updated_at timestamp with time zone NOT NULL DEFAULT now(),
     deleted_at timestamp with time zone,
@@ -985,9 +985,9 @@ CREATE TABLE fi_str_reports (
 );
 
 CREATE TABLE fmi_authorisation_application_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    application_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    application_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -996,8 +996,8 @@ CREATE TABLE fmi_authorisation_application_status_log (
 );
 
 CREATE TABLE fmi_authorisation_applications (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     applicant_name character varying(200) NOT NULL,
     system_code character varying(32) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'DRAFT'::character varying,
@@ -1009,9 +1009,9 @@ CREATE TABLE fmi_authorisation_applications (
 );
 
 CREATE TABLE fmi_designation_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    designation_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    designation_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -1020,8 +1020,8 @@ CREATE TABLE fmi_designation_status_log (
 );
 
 CREATE TABLE fmi_designations (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     system_code character varying(32) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'CANDIDATE'::character varying,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -1032,8 +1032,8 @@ CREATE TABLE fmi_designations (
 );
 
 CREATE TABLE fmi_eft_conduct_attestations (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     participant_code character varying(32) NOT NULL,
     attested_at timestamp with time zone NOT NULL DEFAULT now(),
     metadata jsonb NOT NULL DEFAULT '{"psd": "PSD-9"}'::jsonb,
@@ -1042,8 +1042,8 @@ CREATE TABLE fmi_eft_conduct_attestations (
 );
 
 CREATE TABLE fmi_penalty_notices (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     subject_name character varying(200) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'ISSUED'::character varying,
     amount numeric(15,2),
@@ -1056,8 +1056,8 @@ CREATE TABLE fmi_penalty_notices (
 );
 
 CREATE TABLE fmi_pfmi_self_assessments (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     system_code character varying(32) NOT NULL,
     title character varying(200) NOT NULL,
     hitl_published boolean NOT NULL DEFAULT false,
@@ -1068,8 +1068,8 @@ CREATE TABLE fmi_pfmi_self_assessments (
 );
 
 CREATE TABLE fmi_stp_attestations (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     participant_code character varying(32) NOT NULL,
     attested_at timestamp with time zone NOT NULL DEFAULT now(),
     metadata jsonb NOT NULL DEFAULT '{"note": "operational_stp_not_psd8"}'::jsonb,
@@ -1078,9 +1078,9 @@ CREATE TABLE fmi_stp_attestations (
 );
 
 CREATE TABLE gfin_share_record_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    share_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    share_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -1089,9 +1089,9 @@ CREATE TABLE gfin_share_record_status_log (
 );
 
 CREATE TABLE gfin_share_records (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    application_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    application_id uuid,
     peer_jurisdiction character varying(64) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'DRAFT'::character varying,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -1104,9 +1104,9 @@ CREATE TABLE gfin_share_records (
 );
 
 CREATE TABLE id_verification_checks (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    request_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    request_id uuid NOT NULL,
     requester_ref character varying(64),
     status_returned character varying(32) NOT NULL,
     checked_at timestamp with time zone NOT NULL DEFAULT now(),
@@ -1114,8 +1114,8 @@ CREATE TABLE id_verification_checks (
 );
 
 CREATE TABLE id_verification_requests (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     applicant_ref character varying(120) NOT NULL,
     full_name character varying(300) NOT NULL,
     document_type character varying(32) NOT NULL,
@@ -1133,32 +1133,32 @@ CREATE TABLE id_verification_requests (
 );
 
 CREATE TABLE id_verification_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    request_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    request_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT id_verification_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE institution_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    institution_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    institution_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT institution_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE institutions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     code character varying(64) NOT NULL,
     name character varying(200) NOT NULL,
     pack_slug character varying(128) NOT NULL,
@@ -1173,9 +1173,9 @@ CREATE TABLE institutions (
 );
 
 CREATE TABLE ips_confirmations (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    payment_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    payment_id uuid NOT NULL,
     confirmed_at timestamp with time zone NOT NULL DEFAULT now(),
     cop_result character varying(32),
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -1183,9 +1183,9 @@ CREATE TABLE ips_confirmations (
 );
 
 CREATE TABLE ips_payment_instruction_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    payment_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    payment_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -1194,16 +1194,16 @@ CREATE TABLE ips_payment_instruction_status_log (
 );
 
 CREATE TABLE ips_payment_instructions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     debtor_participant_code character varying(32) NOT NULL,
     creditor_participant_code character varying(32) NOT NULL,
     amount numeric(15,2) NOT NULL,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
     use_case_code character varying(32) NOT NULL DEFAULT 'P2P'::character varying,
     status character varying(32) NOT NULL DEFAULT 'RECEIVED'::character varying,
-    payment_order_id UUID,
-    niss_settlement_id UUID,
+    payment_order_id uuid,
+    niss_settlement_id uuid,
     payee_name text,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
@@ -1212,8 +1212,8 @@ CREATE TABLE ips_payment_instructions (
 );
 
 CREATE TABLE ledger_accounts (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     institution_code character varying(32),
     account_code character varying(64) NOT NULL,
     display_name character varying(200) NOT NULL,
@@ -1231,9 +1231,9 @@ CREATE TABLE ledger_accounts (
 );
 
 CREATE TABLE ledger_journal_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    journal_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    journal_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -1242,15 +1242,15 @@ CREATE TABLE ledger_journal_status_log (
 );
 
 CREATE TABLE ledger_journals (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     idempotency_key character varying(128) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'DRAFT'::character varying,
     value_date date NOT NULL DEFAULT CURRENT_DATE,
     description text,
     source_type character varying(64),
-    source_id UUID,
-    reverses_journal_id UUID,
+    source_id uuid,
+    reverses_journal_id uuid,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
@@ -1261,10 +1261,10 @@ CREATE TABLE ledger_journals (
 );
 
 CREATE TABLE ledger_postings (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    journal_id UUID NOT NULL,
-    ledger_account_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    journal_id uuid NOT NULL,
+    ledger_account_id uuid NOT NULL,
     direction character varying(16) NOT NULL,
     amount numeric(15,2) NOT NULL,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
@@ -1275,9 +1275,9 @@ CREATE TABLE ledger_postings (
 );
 
 CREATE TABLE listing_conformance_results (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    listing_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    listing_id uuid NOT NULL,
     category_code character varying(64) NOT NULL,
     status character varying(32) NOT NULL,
     required_paths_total integer NOT NULL DEFAULT 0,
@@ -1289,9 +1289,9 @@ CREATE TABLE listing_conformance_results (
 );
 
 CREATE TABLE listing_openapi_validations (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    listing_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    listing_id uuid NOT NULL,
     status character varying(32) NOT NULL,
     spec_format character varying(32),
     path_count integer,
@@ -1302,8 +1302,8 @@ CREATE TABLE listing_openapi_validations (
 );
 
 CREATE TABLE managed_key (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     purpose_code character varying(64) NOT NULL,
     key_version integer NOT NULL,
     wrapped_key text NOT NULL,
@@ -1316,33 +1316,33 @@ CREATE TABLE managed_key (
 );
 
 CREATE TABLE managed_key_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    key_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    key_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT managed_key_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE managed_key_use_log (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    key_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    key_id uuid NOT NULL,
     operation character varying(32) NOT NULL,
     outcome character varying(32) NOT NULL,
-    performed_by_user_id UUID,
+    performed_by_user_id uuid,
     used_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT managed_key_use_log_pkey PRIMARY KEY (id)
 );
 
 CREATE TABLE marketplace_fee_schedule (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     category character varying(64) NOT NULL,
-    fee_tier_type_definition_id UUID NOT NULL,
+    fee_tier_type_definition_id uuid NOT NULL,
     amount numeric(15,2) NOT NULL DEFAULT 0,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
     active_from timestamp with time zone NOT NULL DEFAULT now(),
@@ -1353,28 +1353,28 @@ CREATE TABLE marketplace_fee_schedule (
 );
 
 CREATE TABLE marketplace_listing_invoice_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    invoice_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    invoice_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT marketplace_listing_invoice_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE marketplace_listing_invoices (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    listing_id UUID NOT NULL,
-    vendor_org_id UUID NOT NULL,
-    fee_schedule_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    listing_id uuid NOT NULL,
+    vendor_org_id uuid NOT NULL,
+    fee_schedule_id uuid,
     amount numeric(15,2) NOT NULL,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
     status character varying(32) NOT NULL DEFAULT 'PENDING'::character varying,
     paid_at timestamp with time zone,
-    paid_by_user_id UUID,
+    paid_by_user_id uuid,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     updated_at timestamp with time zone NOT NULL DEFAULT now(),
     deleted_at timestamp with time zone,
@@ -1382,21 +1382,21 @@ CREATE TABLE marketplace_listing_invoices (
 );
 
 CREATE TABLE marketplace_listing_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    listing_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    listing_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT marketplace_listing_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE marketplace_listings (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    vendor_org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    vendor_org_id uuid NOT NULL,
     slug character varying(128) NOT NULL,
     title character varying(300) NOT NULL,
     category character varying(64) NOT NULL,
@@ -1411,8 +1411,8 @@ CREATE TABLE marketplace_listings (
 );
 
 CREATE TABLE merchants (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     name character varying(200) NOT NULL,
     mcc character varying(8),
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -1422,9 +1422,9 @@ CREATE TABLE merchants (
 );
 
 CREATE TABLE ml_notebook_runs (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    session_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    session_id uuid NOT NULL,
     notebook_name character varying(128) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'COMPLETED'::character varying,
     input_payload jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -1435,10 +1435,10 @@ CREATE TABLE ml_notebook_runs (
 );
 
 CREATE TABLE ml_sandbox_scorecards (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    session_id UUID NOT NULL,
-    reviewer_user_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    session_id uuid NOT NULL,
+    reviewer_user_id uuid,
     explainability_score numeric(5,2),
     robustness_score numeric(5,2),
     privacy_score numeric(5,2),
@@ -1450,20 +1450,20 @@ CREATE TABLE ml_sandbox_scorecards (
 );
 
 CREATE TABLE ml_sandbox_session_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    session_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    session_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT ml_sandbox_session_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE ml_sandbox_sessions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'PROVISIONING'::character varying,
     notebook_profile character varying(64) NOT NULL DEFAULT 'jupyter-basic'::character varying,
     endpoint_url text,
@@ -1475,9 +1475,9 @@ CREATE TABLE ml_sandbox_sessions (
 );
 
 CREATE TABLE namclear_batch_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    batch_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    batch_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -1486,12 +1486,12 @@ CREATE TABLE namclear_batch_status_log (
 );
 
 CREATE TABLE namclear_batches (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     stream_code character varying(32) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'OPEN'::character varying,
-    cycle_id UUID,
-    niss_settlement_id UUID,
+    cycle_id uuid,
+    niss_settlement_id uuid,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     closed_at timestamp with time zone,
@@ -1500,9 +1500,9 @@ CREATE TABLE namclear_batches (
 );
 
 CREATE TABLE namclear_clearing_instruction_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    instruction_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    instruction_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -1511,16 +1511,16 @@ CREATE TABLE namclear_clearing_instruction_status_log (
 );
 
 CREATE TABLE namclear_clearing_instructions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    batch_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    batch_id uuid,
     stream_code character varying(32) NOT NULL,
     debtor_participant_code character varying(32) NOT NULL,
     creditor_participant_code character varying(32) NOT NULL,
     amount numeric(15,2) NOT NULL,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
     status character varying(32) NOT NULL DEFAULT 'RECEIVED'::character varying,
-    payment_order_id UUID,
+    payment_order_id uuid,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     deleted_at timestamp with time zone,
@@ -1528,9 +1528,9 @@ CREATE TABLE namclear_clearing_instructions (
 );
 
 CREATE TABLE namclear_net_positions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    batch_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    batch_id uuid NOT NULL,
     debtor_participant_code character varying(32) NOT NULL,
     creditor_participant_code character varying(32) NOT NULL,
     net_amount numeric(15,2) NOT NULL,
@@ -1540,9 +1540,9 @@ CREATE TABLE namclear_net_positions (
 );
 
 CREATE TABLE namclear_settlement_cycle_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    cycle_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    cycle_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -1551,8 +1551,8 @@ CREATE TABLE namclear_settlement_cycle_status_log (
 );
 
 CREATE TABLE namclear_settlement_cycles (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     weekday_code character varying(32) NOT NULL,
     label character varying(64) NOT NULL,
     cut_off_at timestamp with time zone NOT NULL,
@@ -1565,8 +1565,8 @@ CREATE TABLE namclear_settlement_cycles (
 );
 
 CREATE TABLE namqr_payloads (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     amount numeric(15,2),
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
     tlv_payload text NOT NULL,
@@ -1578,9 +1578,9 @@ CREATE TABLE namqr_payloads (
 );
 
 CREATE TABLE namqr_transaction_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    namqr_transaction_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    namqr_transaction_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -1589,9 +1589,9 @@ CREATE TABLE namqr_transaction_status_log (
 );
 
 CREATE TABLE namqr_transactions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    account_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    account_id uuid,
     amount numeric(15,2) NOT NULL,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
     payload jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -1601,9 +1601,9 @@ CREATE TABLE namqr_transactions (
 );
 
 CREATE TABLE namqr_trust_check_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    trust_check_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    trust_check_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -1612,9 +1612,9 @@ CREATE TABLE namqr_trust_check_status_log (
 );
 
 CREATE TABLE namqr_trust_checks (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    payload_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    payload_id uuid,
     presentment_code character varying(32) NOT NULL DEFAULT 'PAYEE_PRESENTED'::character varying,
     qr_mode_code character varying(32) NOT NULL DEFAULT 'STATIC'::character varying,
     status character varying(32) NOT NULL DEFAULT 'PASSED'::character varying,
@@ -1630,8 +1630,8 @@ CREATE TABLE namqr_trust_checks (
 );
 
 CREATE TABLE niss_collateral_positions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     participant_code character varying(32) NOT NULL,
     facility_code character varying(32) NOT NULL DEFAULT 'COLLATERALISED_REPO'::character varying,
     face_value numeric(15,2) NOT NULL,
@@ -1643,20 +1643,20 @@ CREATE TABLE niss_collateral_positions (
 );
 
 CREATE TABLE niss_liquidity_draws (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     participant_code character varying(32) NOT NULL,
     facility_code character varying(32) NOT NULL,
     amount numeric(15,2) NOT NULL,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
-    settlement_account_id UUID,
+    settlement_account_id uuid,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT niss_liquidity_draws_pkey PRIMARY KEY (id)
 );
 
 CREATE TABLE niss_mrr_positions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     participant_code character varying(32) NOT NULL,
     amount numeric(15,2) NOT NULL,
     eligible_intraday_pct numeric(15,4) NOT NULL DEFAULT 25.0000,
@@ -1669,8 +1669,8 @@ CREATE TABLE niss_mrr_positions (
 );
 
 CREATE TABLE niss_settlement_accounts (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     participant_code character varying(32) NOT NULL,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
     balance numeric(15,2) NOT NULL DEFAULT 0,
@@ -1683,9 +1683,9 @@ CREATE TABLE niss_settlement_accounts (
 );
 
 CREATE TABLE niss_settlement_entries (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    settlement_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    settlement_id uuid NOT NULL,
     participant_code character varying(32) NOT NULL,
     direction character varying(8) NOT NULL,
     amount numeric(15,2) NOT NULL,
@@ -1696,9 +1696,9 @@ CREATE TABLE niss_settlement_entries (
 );
 
 CREATE TABLE niss_settlement_queue (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    settlement_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    settlement_id uuid NOT NULL,
     priority_code character varying(32) NOT NULL DEFAULT 'RETAIL'::character varying,
     status character varying(32) NOT NULL DEFAULT 'QUEUED'::character varying,
     reason text,
@@ -1708,9 +1708,9 @@ CREATE TABLE niss_settlement_queue (
 );
 
 CREATE TABLE niss_settlement_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    settlement_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    settlement_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -1719,10 +1719,10 @@ CREATE TABLE niss_settlement_status_log (
 );
 
 CREATE TABLE niss_settlements (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     source_type character varying(32) NOT NULL,
-    source_id UUID,
+    source_id uuid,
     priority_code character varying(32) NOT NULL DEFAULT 'RETAIL'::character varying,
     status character varying(32) NOT NULL DEFAULT 'QUEUED'::character varying,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
@@ -1734,9 +1734,9 @@ CREATE TABLE niss_settlements (
 );
 
 CREATE TABLE notification_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    notification_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    notification_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -1745,8 +1745,8 @@ CREATE TABLE notification_status_log (
 );
 
 CREATE TABLE notifications (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     channel character varying(32) NOT NULL,
     template_code character varying(64) NOT NULL,
     to_address character varying(320) NOT NULL,
@@ -1761,14 +1761,14 @@ CREATE TABLE notifications (
 );
 
 CREATE TABLE nps_roadmap_commitments (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    review_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    review_id uuid NOT NULL,
     theme_code character varying(32) NOT NULL,
     capability_kind_code character varying(32) NOT NULL,
     title character varying(200) NOT NULL,
     kpi_summary text,
-    evidence_pack_id UUID,
+    evidence_pack_id uuid,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     deleted_at timestamp with time zone,
@@ -1776,9 +1776,9 @@ CREATE TABLE nps_roadmap_commitments (
 );
 
 CREATE TABLE nps_roadmap_review_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    review_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    review_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -1787,8 +1787,8 @@ CREATE TABLE nps_roadmap_review_status_log (
 );
 
 CREATE TABLE nps_roadmap_reviews (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     period_label character varying(32) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'DRAFT'::character varying,
     title character varying(200) NOT NULL,
@@ -1803,10 +1803,10 @@ CREATE TABLE nps_roadmap_reviews (
 );
 
 CREATE TABLE oauth_access_tokens (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    oauth_client_id UUID NOT NULL,
-    consent_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    oauth_client_id uuid NOT NULL,
+    consent_id uuid,
     access_token character varying(512) NOT NULL,
     refresh_token character varying(512),
     scope character varying(500) NOT NULL,
@@ -1818,10 +1818,10 @@ CREATE TABLE oauth_access_tokens (
 );
 
 CREATE TABLE oauth_authorization_codes (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    oauth_client_id UUID NOT NULL,
-    consent_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    oauth_client_id uuid NOT NULL,
+    consent_id uuid,
     code character varying(128) NOT NULL,
     code_challenge character varying(128) NOT NULL,
     code_challenge_method character varying(16) NOT NULL DEFAULT 'S256'::character varying,
@@ -1834,20 +1834,20 @@ CREATE TABLE oauth_authorization_codes (
 );
 
 CREATE TABLE oauth_client_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    oauth_client_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    oauth_client_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT oauth_client_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE oauth_clients (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     client_id character varying(100) NOT NULL,
     client_secret_hash character varying(200) NOT NULL,
     tpp_name character varying(200) NOT NULL,
@@ -1866,9 +1866,9 @@ CREATE TABLE oauth_clients (
 );
 
 CREATE TABLE oauth_pushed_authorization_requests (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    oauth_client_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    oauth_client_id uuid NOT NULL,
     request_uri character varying(255) NOT NULL,
     code_challenge character varying(128) NOT NULL,
     code_challenge_method character varying(16) NOT NULL DEFAULT 'S256'::character varying,
@@ -1883,10 +1883,10 @@ CREATE TABLE oauth_pushed_authorization_requests (
 );
 
 CREATE TABLE payment_orders (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    consent_id UUID,
-    payment_order_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    consent_id uuid,
+    payment_order_id uuid,
     status character varying(32) NOT NULL,
     amount numeric(15,2),
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
@@ -1897,21 +1897,21 @@ CREATE TABLE payment_orders (
 );
 
 CREATE TABLE payment_order_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    payment_order_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    payment_order_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT payment_order_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE payment_quote_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    quote_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    quote_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -1920,10 +1920,10 @@ CREATE TABLE payment_quote_status_log (
 );
 
 CREATE TABLE payment_quotes (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    consent_id UUID,
-    account_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    consent_id uuid,
+    account_id uuid,
     payment_type character varying(32) NOT NULL,
     channel_code character varying(32) NOT NULL DEFAULT 'API'::character varying,
     amount numeric(15,2) NOT NULL,
@@ -1932,7 +1932,7 @@ CREATE TABLE payment_quotes (
     policy_version character varying(64) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'PRESENTED'::character varying,
     expires_at timestamp with time zone NOT NULL,
-    payment_order_id UUID,
+    payment_order_id uuid,
     creditor_name character varying(200),
     creditor_account character varying(64),
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -1943,18 +1943,18 @@ CREATE TABLE payment_quotes (
 );
 
 CREATE TABLE org_export_artifacts (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    requested_by_user_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    requested_by_user_id uuid,
     content_hash character varying(64) NOT NULL,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT org_export_artifacts_pkey PRIMARY KEY (id)
 );
 
 CREATE TABLE pii_attestations (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    requested_by_user_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    requested_by_user_id uuid,
     records_scanned integer NOT NULL,
     findings_count integer NOT NULL,
     findings jsonb NOT NULL DEFAULT '[]'::jsonb,
@@ -1965,9 +1965,9 @@ CREATE TABLE pii_attestations (
 );
 
 CREATE TABLE policy_definition_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    definition_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    definition_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -1976,8 +1976,8 @@ CREATE TABLE policy_definition_status_log (
 );
 
 CREATE TABLE policy_definitions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     policy_name character varying(128) NOT NULL,
     policy_version character varying(64) NOT NULL,
     family_code character varying(32) NOT NULL,
@@ -1992,16 +1992,16 @@ CREATE TABLE policy_definitions (
 );
 
 CREATE TABLE policy_evaluations (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     policy_name character varying(128) NOT NULL,
     policy_version character varying(64) NOT NULL,
     decision_code character varying(32) NOT NULL,
     reason_codes jsonb NOT NULL DEFAULT '[]'::jsonb,
     subject_ref character varying(128) NOT NULL,
     transaction_ref character varying(64),
-    quote_id UUID,
-    payment_order_id UUID,
+    quote_id uuid,
+    payment_order_id uuid,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
     evaluated_at timestamp with time zone NOT NULL DEFAULT now(),
     deleted_at timestamp with time zone,
@@ -2009,8 +2009,8 @@ CREATE TABLE policy_evaluations (
 );
 
 CREATE TABLE rail_products (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     code character varying(64) NOT NULL,
     name character varying(200) NOT NULL,
     category character varying(32) NOT NULL,
@@ -2024,9 +2024,9 @@ CREATE TABLE rail_products (
 );
 
 CREATE TABLE reconciliation_break_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    break_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    break_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -2035,9 +2035,9 @@ CREATE TABLE reconciliation_break_status_log (
 );
 
 CREATE TABLE reconciliation_breaks (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    run_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    run_id uuid NOT NULL,
     break_type_code character varying(32) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'OPEN'::character varying,
     internal_ref character varying(128),
@@ -2052,9 +2052,9 @@ CREATE TABLE reconciliation_breaks (
 );
 
 CREATE TABLE reconciliation_run_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    run_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    run_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -2063,8 +2063,8 @@ CREATE TABLE reconciliation_run_status_log (
 );
 
 CREATE TABLE reconciliation_runs (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     counterparty_code character varying(64) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'OPEN'::character varying,
     period_start timestamp with time zone NOT NULL,
@@ -2077,8 +2077,8 @@ CREATE TABLE reconciliation_runs (
 );
 
 CREATE TABLE reglens_instruments (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     code character varying(64) NOT NULL,
     title character varying(500) NOT NULL,
     issuer_code character varying(32) NOT NULL,
@@ -2096,9 +2096,9 @@ CREATE TABLE reglens_instruments (
 );
 
 CREATE TABLE reglens_provisions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    instrument_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    instrument_id uuid NOT NULL,
     citation_code character varying(96) NOT NULL,
     provision_ref character varying(64) NOT NULL,
     summary text NOT NULL,
@@ -2110,27 +2110,27 @@ CREATE TABLE reglens_provisions (
 );
 
 CREATE TABLE regulator_directive_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    directive_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    directive_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT regulator_directive_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE regulator_directives (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    application_id UUID,
-    regulator_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    application_id uuid,
+    regulator_id uuid NOT NULL,
     action character varying(64) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'OPEN'::character varying,
     body text NOT NULL,
     due_at timestamp with time zone,
-    created_by_user_id UUID,
+    created_by_user_id uuid,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     updated_at timestamp with time zone NOT NULL DEFAULT now(),
     deleted_at timestamp with time zone,
@@ -2138,13 +2138,13 @@ CREATE TABLE regulator_directives (
 );
 
 CREATE TABLE regulator_mou (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     regulator_a_code character varying(32) NOT NULL,
     regulator_b_code character varying(32) NOT NULL,
     title character varying(300) NOT NULL,
     signed_date date NOT NULL,
-    supersedes_mou_id UUID,
+    supersedes_mou_id uuid,
     scope_summary text NOT NULL,
     join_when jsonb NOT NULL DEFAULT '{}'::jsonb,
     status character varying(32) NOT NULL DEFAULT 'ACTIVE'::character varying,
@@ -2157,22 +2157,22 @@ CREATE TABLE regulator_mou (
 );
 
 CREATE TABLE regulator_mou_commitment_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    commitment_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    commitment_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
     evidence_reference character varying(500),
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT regulator_mou_commitment_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE regulator_mou_commitments (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    mou_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    mou_id uuid NOT NULL,
     topic_code character varying(64) NOT NULL,
     description text NOT NULL,
     lead_regulator_code character varying(32),
@@ -2186,20 +2186,20 @@ CREATE TABLE regulator_mou_commitments (
 );
 
 CREATE TABLE regulator_mou_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    mou_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    mou_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT regulator_mou_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE regulatory_status_checks (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     tpp_ref character varying(36) NOT NULL,
     requested_by_service character varying(64),
     status_returned character varying(32) NOT NULL,
@@ -2210,20 +2210,20 @@ CREATE TABLE regulatory_status_checks (
 );
 
 CREATE TABLE regulatory_status_fixture_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    fixture_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    fixture_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT regulatory_status_fixture_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE regulatory_status_fixtures (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     tpp_ref character varying(36) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'AUTHORISED'::character varying,
     regulators jsonb NOT NULL DEFAULT '[]'::jsonb,
@@ -2239,15 +2239,15 @@ CREATE TABLE regulatory_status_fixtures (
 );
 
 CREATE TABLE risk_alerts (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     case_type_code character varying(32) NOT NULL,
     vector_code character varying(32),
     action_code character varying(32) NOT NULL DEFAULT 'MONITOR'::character varying,
     risk_score numeric(5,4),
     transaction_ref character varying(64),
-    account_id UUID,
-    payment_order_id UUID,
+    account_id uuid,
+    payment_order_id uuid,
     rule_hits jsonb NOT NULL DEFAULT '[]'::jsonb,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
@@ -2256,9 +2256,9 @@ CREATE TABLE risk_alerts (
 );
 
 CREATE TABLE risk_case_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    case_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    case_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -2267,12 +2267,12 @@ CREATE TABLE risk_case_status_log (
 );
 
 CREATE TABLE risk_cases (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     case_type_code character varying(32) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'OPEN'::character varying,
     priority_code character varying(8) NOT NULL DEFAULT 'P2'::character varying,
-    source_alert_id UUID,
+    source_alert_id uuid,
     queue_code character varying(64) NOT NULL,
     sla_due_at timestamp with time zone,
     disposition_code character varying(64),
@@ -2286,9 +2286,9 @@ CREATE TABLE risk_cases (
 );
 
 CREATE TABLE sadc_rtgs_messages (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    settlement_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    settlement_id uuid,
     direction character varying(16) NOT NULL,
     payload jsonb NOT NULL DEFAULT '{}'::jsonb,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
@@ -2296,9 +2296,9 @@ CREATE TABLE sadc_rtgs_messages (
 );
 
 CREATE TABLE sadc_rtgs_settlement_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    settlement_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    settlement_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -2307,8 +2307,8 @@ CREATE TABLE sadc_rtgs_settlement_status_log (
 );
 
 CREATE TABLE sadc_rtgs_settlements (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     debtor_participant_code character varying(32) NOT NULL,
     creditor_participant_code character varying(32) NOT NULL,
     amount numeric(15,2) NOT NULL,
@@ -2324,9 +2324,9 @@ CREATE TABLE sadc_rtgs_settlements (
 );
 
 CREATE TABLE sandbox_activity_logs (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    application_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    application_id uuid NOT NULL,
     activity_type character varying(64) NOT NULL,
     summary text,
     metrics jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -2335,21 +2335,21 @@ CREATE TABLE sandbox_activity_logs (
 );
 
 CREATE TABLE sandbox_application_item_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    item_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    item_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT sandbox_application_item_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE sandbox_application_items (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    application_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    application_id uuid NOT NULL,
     requirement_code character varying(64) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'PROVIDED'::character varying,
     storage_uri text,
@@ -2364,21 +2364,21 @@ CREATE TABLE sandbox_application_items (
 );
 
 CREATE TABLE sandbox_exit_certificate_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    certificate_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    certificate_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT sandbox_exit_certificate_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE sandbox_exit_certificates (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    application_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    application_id uuid NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'DRAFT'::character varying,
     onward_path character varying(32) NOT NULL,
     evidence jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -2392,8 +2392,8 @@ CREATE TABLE sandbox_exit_certificates (
 );
 
 CREATE TABLE sandbox_process_parameters (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     regulator_code character varying(32) NOT NULL,
     param_key character varying(64) NOT NULL,
     value_numeric numeric(15,4),
@@ -2406,21 +2406,21 @@ CREATE TABLE sandbox_process_parameters (
 );
 
 CREATE TABLE sandbox_progress_report_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    report_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    report_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT sandbox_progress_report_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE sandbox_progress_reports (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    application_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    application_id uuid NOT NULL,
     regulator_code character varying(32),
     report_type_code character varying(32) NOT NULL DEFAULT 'PERIODIC'::character varying,
     status character varying(32) NOT NULL DEFAULT 'DUE'::character varying,
@@ -2445,9 +2445,9 @@ CREATE TABLE schema_migrations (
 );
 
 CREATE TABLE tokenisation_asset_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    asset_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    asset_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -2456,8 +2456,8 @@ CREATE TABLE tokenisation_asset_status_log (
 );
 
 CREATE TABLE tokenisation_assets (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     asset_code character varying(32) NOT NULL,
     display_name character varying(128) NOT NULL,
     total_supply numeric(15,2) NOT NULL DEFAULT 0,
@@ -2471,9 +2471,9 @@ CREATE TABLE tokenisation_assets (
 );
 
 CREATE TABLE tokenisation_mint_requests (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    asset_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    asset_id uuid NOT NULL,
     quantity numeric(15,2) NOT NULL,
     recipient_ref character varying(128) NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'PENDING'::character varying,
@@ -2485,9 +2485,9 @@ CREATE TABLE tokenisation_mint_requests (
 );
 
 CREATE TABLE tokenisation_mint_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    mint_request_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    mint_request_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -2496,9 +2496,9 @@ CREATE TABLE tokenisation_mint_status_log (
 );
 
 CREATE TABLE transaction_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    transaction_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    transaction_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
@@ -2507,10 +2507,10 @@ CREATE TABLE transaction_status_log (
 );
 
 CREATE TABLE transactions (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    account_id UUID NOT NULL,
-    merchant_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    account_id uuid NOT NULL,
+    merchant_id uuid,
     amount numeric(15,2) NOT NULL,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
     direction character varying(16) NOT NULL,
@@ -2523,21 +2523,21 @@ CREATE TABLE transactions (
 );
 
 CREATE TABLE user_mfa_factor_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    factor_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    factor_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT user_mfa_factor_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE user_mfa_factors (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    user_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    user_id uuid NOT NULL,
     factor_type character varying(32) NOT NULL DEFAULT 'TOTP'::character varying,
     secret_ciphertext text NOT NULL,
     status character varying(32) NOT NULL DEFAULT 'PENDING'::character varying,
@@ -2551,8 +2551,8 @@ CREATE TABLE user_mfa_factors (
 );
 
 CREATE TABLE usf_coverage_gaps (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     region character varying(120) NOT NULL,
     population integer,
     coverage_pct numeric(5,2),
@@ -2563,21 +2563,21 @@ CREATE TABLE usf_coverage_gaps (
 );
 
 CREATE TABLE usf_subsidy_disbursement_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    disbursement_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    disbursement_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT usf_subsidy_disbursement_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE usf_subsidy_disbursements (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    tower_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    tower_id uuid,
     operator_name character varying(200),
     amount numeric(15,2) NOT NULL,
     currency_code character(3) NOT NULL DEFAULT 'NAD'::bpchar,
@@ -2591,20 +2591,20 @@ CREATE TABLE usf_subsidy_disbursements (
 );
 
 CREATE TABLE usf_tower_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    tower_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    tower_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT usf_tower_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE usf_towers (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
     tower_code character varying(64) NOT NULL,
     region character varying(120) NOT NULL,
     operator_name character varying(200),
@@ -2622,10 +2622,10 @@ CREATE TABLE usf_towers (
 );
 
 CREATE TABLE vendor_scorecards (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    listing_id UUID NOT NULL,
-    workspace_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    listing_id uuid NOT NULL,
+    workspace_id uuid,
     status character varying(32) NOT NULL DEFAULT 'DRAFT'::character varying,
     performance_score numeric(5,2),
     security_score numeric(5,2),
@@ -2639,21 +2639,21 @@ CREATE TABLE vendor_scorecards (
 );
 
 CREATE TABLE workspace_status_log (
-    status_log_id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    workspace_id UUID NOT NULL,
+    status_log_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    workspace_id uuid NOT NULL,
     old_status character varying(32),
     new_status character varying(32) NOT NULL,
     reason text,
-    changed_by_user_id UUID,
+    changed_by_user_id uuid,
     changed_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT workspace_status_log_pkey PRIMARY KEY (status_log_id)
 );
 
 CREATE TABLE workspace_usage_event (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    workspace_id UUID NOT NULL,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    workspace_id uuid NOT NULL,
     metric_code character varying(64) NOT NULL,
     quantity numeric(15,2) NOT NULL,
     recorded_at timestamp with time zone NOT NULL DEFAULT now(),
@@ -2662,10 +2662,10 @@ CREATE TABLE workspace_usage_event (
 );
 
 CREATE TABLE workspaces (
-    id UUID NOT NULL,
-    org_id UUID NOT NULL,
-    listing_id UUID,
-    application_id UUID,
+    id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    listing_id uuid,
+    application_id uuid,
     status character varying(32) NOT NULL DEFAULT 'PROVISIONING'::character varying,
     dataset_bundle character varying(128),
     endpoint_url text,

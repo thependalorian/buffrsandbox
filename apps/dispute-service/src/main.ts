@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
@@ -178,6 +178,7 @@ async function bootstrap() {
   enforceBootGuard('dispute-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.use(createTenantMiddleware());
+  app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
   app.enableCors(corsOptions());
   await app.listen(PORT, '0.0.0.0');

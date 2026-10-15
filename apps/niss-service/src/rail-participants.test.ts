@@ -30,7 +30,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   stack.stop();
-  if (extra.length) await pool.query(`DELETE FROM rail_participants WHERE id = ANY($1::varchar[])`, [extra]);
+  if (extra.length) await pool.query(`DELETE FROM rail_participants WHERE id = ANY($1::uuid[])`, [extra]);
   await fx.retire();
   await pool.end();
 }, 60_000);

@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import { recordAuditEvent } from '@buffrsandbox/audit';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
@@ -909,6 +909,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
+  app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(3023, '0.0.0.0');
   console.log('pis-service listening on 3023');

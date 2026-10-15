@@ -126,12 +126,12 @@ afterAll(async () => {
     const { execFileSync } = await import('node:child_process');
     try { execFileSync('sh', ['-c', `lsof -ti tcp:${port} -sTCP:LISTEN | xargs kill 2>/dev/null; true`]); } catch { /* port already free */ }
   }));
-  await pool.query(`UPDATE sessions SET revoked_at = now() WHERE user_id = ANY($1::varchar[]) AND revoked_at IS NULL`, [createdUsers]);
-  await pool.query(`UPDATE user_mfa_factors SET deleted_at = now(), status = 'REVOKED' WHERE user_id = ANY($1::varchar[]) AND deleted_at IS NULL`, [createdUsers]);
-  await pool.query(`UPDATE organization_members SET deleted_at = now() WHERE user_id = ANY($1::varchar[]) AND deleted_at IS NULL`, [createdUsers]);
-  await pool.query(`UPDATE api_keys SET deleted_at = now() WHERE org_id = ANY($1::varchar[]) AND deleted_at IS NULL`, [createdOrgs]);
-  await pool.query(`UPDATE users SET deleted_at = now() WHERE (id = ANY($1::varchar[]) OR email LIKE $2) AND deleted_at IS NULL`, [createdUsers, `authflow-${runId}-%@test.invalid`]);
-  await pool.query(`UPDATE organizations SET deleted_at = now() WHERE (org_id = ANY($1::varchar[]) OR slug LIKE $2) AND deleted_at IS NULL`, [createdOrgs, `authflow-${runId}-%`]);
+  await pool.query(`UPDATE sessions SET revoked_at = now() WHERE user_id = ANY($1::uuid[]) AND revoked_at IS NULL`, [createdUsers]);
+  await pool.query(`UPDATE user_mfa_factors SET deleted_at = now(), status = 'REVOKED' WHERE user_id = ANY($1::uuid[]) AND deleted_at IS NULL`, [createdUsers]);
+  await pool.query(`UPDATE organization_members SET deleted_at = now() WHERE user_id = ANY($1::uuid[]) AND deleted_at IS NULL`, [createdUsers]);
+  await pool.query(`UPDATE api_keys SET deleted_at = now() WHERE org_id = ANY($1::uuid[]) AND deleted_at IS NULL`, [createdOrgs]);
+  await pool.query(`UPDATE users SET deleted_at = now() WHERE (id = ANY($1::uuid[]) OR email LIKE $2) AND deleted_at IS NULL`, [createdUsers, `authflow-${runId}-%@test.invalid`]);
+  await pool.query(`UPDATE organizations SET deleted_at = now() WHERE (org_id = ANY($1::uuid[]) OR slug LIKE $2) AND deleted_at IS NULL`, [createdOrgs, `authflow-${runId}-%`]);
   await pool.end();
 }, 60_000);
 
@@ -422,7 +422,7 @@ describe('identity-service route classification (G-021)', () => {
       expect((await call('workspace-service', 'GET', q, { headers: { 'x-service-token': SERVICE_TOKEN } })).json).toEqual({ exists: true });
       expect((await call('workspace-service', 'GET', `/internal/orgs/${otherOrg}/workspaces/${own}`, { headers: { 'x-service-token': SERVICE_TOKEN } })).json).toEqual({ exists: false });
     } finally {
-      await pool.query(`UPDATE workspaces SET deleted_at = now(), status = 'DESTROYED' WHERE id = ANY($1::varchar[])`, [[own, foreign]]);
+      await pool.query(`UPDATE workspaces SET deleted_at = now(), status = 'DESTROYED' WHERE id = ANY($1::uuid[])`, [[own, foreign]]);
     }
   });
 

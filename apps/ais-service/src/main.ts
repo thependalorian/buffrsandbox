@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Param, Headers, Query, Module } from '@nestjs/common';
@@ -137,6 +137,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
+  app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(3022, '0.0.0.0');
   console.log('ais-service listening on 3022');

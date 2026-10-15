@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Headers, Module } from '@nestjs/common';
@@ -113,6 +113,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
+  app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(3024, '0.0.0.0');
   console.log('cof-service listening on 3024');

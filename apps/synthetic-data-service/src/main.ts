@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Query, Headers, Module } from '@nestjs/common';
@@ -188,6 +188,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
+  app.useGlobalFilters(new DatabaseErrorFilter());
   await app.listen(Number(process.env.PORT) || 3008, '0.0.0.0');
   console.log('synthetic-data-service listening on 3008');
 }

@@ -1,6 +1,6 @@
 {
  "tables": 261,
- "migrations": 99,
+ "migrations": 100,
  "exceptions": [
   {
    "code": "machine_decisions:policy_evaluations",
@@ -1071,19 +1071,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "access_grant_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -1107,7 +1107,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -1156,13 +1156,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -1174,7 +1174,7 @@
     },
     {
      "name": "grantee_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -1198,13 +1198,13 @@
     },
     {
      "name": "requested_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "decided_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -1282,19 +1282,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "consent_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -1345,19 +1345,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "api_key_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -1417,19 +1417,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "api_key_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -1453,7 +1453,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -1493,13 +1493,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -1523,7 +1523,7 @@
     },
     {
      "name": "created_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -1565,13 +1565,13 @@
     },
     {
      "name": "workspace_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "rotated_from_key_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     }
@@ -1622,13 +1622,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -1698,25 +1698,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "rail_product_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -1775,19 +1775,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_regulator_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -1811,7 +1811,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -1855,31 +1855,31 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "regulator_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "assigned_officer_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -1915,7 +1915,7 @@
     },
     {
      "name": "mou_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     }
@@ -1971,19 +1971,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "terminal_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -2007,7 +2007,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -2055,13 +2055,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -2176,19 +2176,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "transaction_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -2212,7 +2212,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -2260,19 +2260,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "terminal_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -2359,19 +2359,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "head_event_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -2383,7 +2383,7 @@
     },
     {
      "name": "anchored_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -2432,13 +2432,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -2450,7 +2450,7 @@
     },
     {
      "name": "actor_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -2524,19 +2524,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "account_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -2593,13 +2593,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -2611,7 +2611,7 @@
     },
     {
      "name": "customer_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -2707,13 +2707,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -2786,19 +2786,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "requested_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -2816,7 +2816,7 @@
     },
     {
      "name": "decided_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -2874,19 +2874,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "grant_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -2910,7 +2910,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -2945,13 +2945,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -2981,7 +2981,7 @@
     },
     {
      "name": "evidence_item_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -3037,19 +3037,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "capability_register_entry_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -3073,7 +3073,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -3122,19 +3122,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "authorization_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -3191,13 +3191,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -3263,19 +3263,19 @@
     },
     {
      "name": "payment_order_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "risk_alert_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "policy_evaluation_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -3339,13 +3339,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -3397,19 +3397,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "session_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -3462,19 +3462,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "session_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -3537,13 +3537,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -3579,13 +3579,13 @@
     },
     {
      "name": "quote_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "payment_order_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -3659,25 +3659,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "consent_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "account_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -3729,19 +3729,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "meeting_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -3765,7 +3765,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -3805,13 +3805,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -3899,19 +3899,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "consent_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -3966,13 +3966,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -3996,19 +3996,19 @@
     },
     {
      "name": "user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "grantee_org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "oauth_client_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -4129,13 +4129,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -4147,7 +4147,7 @@
     },
     {
      "name": "grantee_org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -4245,19 +4245,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "consent_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -4281,7 +4281,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -4320,25 +4320,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "consent_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "account_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -4406,19 +4406,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "challenge_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -4442,7 +4442,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -4482,19 +4482,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "host_org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -4560,19 +4560,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "accreditation_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -4596,7 +4596,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -4644,13 +4644,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -4662,7 +4662,7 @@
     },
     {
      "name": "applicant_org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -4795,19 +4795,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "data_request_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -4831,7 +4831,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -4880,13 +4880,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -4922,7 +4922,7 @@
     },
     {
      "name": "handled_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -4978,13 +4978,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -4996,7 +4996,7 @@
     },
     {
      "name": "subject_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -5020,7 +5020,7 @@
     },
     {
      "name": "overridden_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -5064,19 +5064,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "disposition_task_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -5132,19 +5132,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "certificate_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -5168,7 +5168,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -5216,13 +5216,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -5234,13 +5234,13 @@
     },
     {
      "name": "subject_org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "csp_accreditation_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -5343,19 +5343,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "disposition_task_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -5379,7 +5379,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -5428,13 +5428,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -5446,7 +5446,7 @@
     },
     {
      "name": "subject_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -5521,19 +5521,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "case_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -5586,13 +5586,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -5616,7 +5616,7 @@
     },
     {
      "name": "payment_order_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -5710,19 +5710,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "case_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -5791,19 +5791,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "session_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -5870,19 +5870,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "session_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -5906,7 +5906,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -5946,13 +5946,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -6018,13 +6018,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -6054,13 +6054,13 @@
     },
     {
      "name": "observation_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "run_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -6116,13 +6116,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -6204,19 +6204,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "run_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -6269,13 +6269,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -6357,13 +6357,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -6393,13 +6393,13 @@
     },
     {
      "name": "quote_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "payment_order_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -6463,13 +6463,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -6602,19 +6602,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "obligation_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -6667,13 +6667,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -6761,19 +6761,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "workspace_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -6825,19 +6825,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "signature_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -6861,7 +6861,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -6909,19 +6909,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "signature_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -6976,13 +6976,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -6994,7 +6994,7 @@
     },
     {
      "name": "signer_org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -7012,7 +7012,7 @@
     },
     {
      "name": "certificate_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -7076,13 +7076,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -7170,19 +7170,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -7212,7 +7212,7 @@
     },
     {
      "name": "decided_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -7261,19 +7261,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "recon_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -7326,19 +7326,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "trust_account_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -7425,19 +7425,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "wallet_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -7479,13 +7479,13 @@
     },
     {
      "name": "counterpart_wallet_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "ledger_journal_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -7550,13 +7550,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -7647,19 +7647,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "wallet_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -7712,19 +7712,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "trust_account_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -7821,19 +7821,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "invite_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -7857,7 +7857,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -7897,37 +7897,37 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "listing_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "vendor_org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "host_org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "workspace_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -8018,19 +8018,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "evidence_item_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -8054,7 +8054,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -8103,19 +8103,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "requirement_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -8127,7 +8127,7 @@
     },
     {
      "name": "subject_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -8151,7 +8151,7 @@
     },
     {
      "name": "submitted_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -8212,19 +8212,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "pack_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -8299,19 +8299,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "pack_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -8364,13 +8364,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -8394,7 +8394,7 @@
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -8469,13 +8469,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -8556,19 +8556,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "evidence_item_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -8586,7 +8586,7 @@
     },
     {
      "name": "verified_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -8641,19 +8641,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -8706,13 +8706,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -8788,19 +8788,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "screening_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -8824,7 +8824,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -8868,13 +8868,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -8962,19 +8962,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "report_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -8998,7 +8998,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -9042,19 +9042,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "risk_case_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -9114,7 +9114,7 @@
     },
     {
      "name": "reviewed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -9169,19 +9169,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -9234,13 +9234,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -9306,19 +9306,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "designation_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -9371,13 +9371,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -9437,13 +9437,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -9491,13 +9491,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -9569,13 +9569,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -9635,13 +9635,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -9689,13 +9689,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -9719,7 +9719,7 @@
     },
     {
      "name": "parent_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -9787,19 +9787,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "share_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -9856,19 +9856,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -9944,19 +9944,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "request_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -10007,13 +10007,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -10123,19 +10123,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "request_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -10159,7 +10159,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -10207,19 +10207,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "incident_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -10243,7 +10243,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -10292,19 +10292,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "incident_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -10322,7 +10322,7 @@
     },
     {
      "name": "actor_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -10371,13 +10371,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -10395,7 +10395,7 @@
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -10425,7 +10425,7 @@
     },
     {
      "name": "reported_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -10486,19 +10486,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "institution_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -10522,7 +10522,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -10562,13 +10562,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -10659,19 +10659,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "payment_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -10718,13 +10718,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -10793,19 +10793,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "payment_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -10858,13 +10858,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -10906,13 +10906,13 @@
     },
     {
      "name": "payment_order_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "niss_settlement_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -10964,13 +10964,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -11079,19 +11079,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "journal_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -11144,13 +11144,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -11186,13 +11186,13 @@
     },
     {
      "name": "source_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "reverses_journal_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -11264,25 +11264,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "journal_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "ledger_account_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -11360,19 +11360,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "listing_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -11451,19 +11451,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "listing_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -11536,13 +11536,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -11621,19 +11621,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "key_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -11657,7 +11657,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -11697,19 +11697,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "key_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -11727,7 +11727,7 @@
     },
     {
      "name": "performed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -11771,13 +11771,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -11789,7 +11789,7 @@
     },
     {
      "name": "fee_tier_type_definition_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -11858,19 +11858,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "invoice_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -11894,7 +11894,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -11934,31 +11934,31 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "listing_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "vendor_org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "fee_schedule_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -11988,7 +11988,7 @@
     },
     {
      "name": "paid_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -12053,19 +12053,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "listing_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -12089,7 +12089,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -12129,19 +12129,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "vendor_org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -12232,13 +12232,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -12292,19 +12292,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "session_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -12373,25 +12373,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "session_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "reviewer_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -12471,19 +12471,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "session_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -12507,7 +12507,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -12547,13 +12547,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -12619,19 +12619,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "batch_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -12684,13 +12684,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -12708,13 +12708,13 @@
     },
     {
      "name": "cycle_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "niss_settlement_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -12771,19 +12771,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "instruction_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -12836,19 +12836,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "batch_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -12890,7 +12890,7 @@
     },
     {
      "name": "payment_order_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -12941,19 +12941,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "batch_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -13016,13 +13016,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -13095,19 +13095,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "cycle_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -13160,13 +13160,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -13242,13 +13242,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -13318,19 +13318,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "namqr_transaction_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -13387,19 +13387,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "account_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -13457,19 +13457,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "trust_check_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -13522,19 +13522,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "payload_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -13633,13 +13633,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -13705,13 +13705,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -13741,7 +13741,7 @@
     },
     {
      "name": "settlement_account_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -13775,13 +13775,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -13856,13 +13856,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -13937,13 +13937,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -14018,19 +14018,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "settlement_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -14099,19 +14099,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "settlement_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -14174,19 +14174,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "settlement_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -14239,13 +14239,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -14257,7 +14257,7 @@
     },
     {
      "name": "source_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -14327,19 +14327,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "notification_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -14392,13 +14392,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -14486,19 +14486,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "nprs_identity_record_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -14548,19 +14548,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "nprs_identity_record_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -14584,7 +14584,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -14633,19 +14633,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "synthetic_party_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -14708,25 +14708,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "nprs_identity_record_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "id_verification_request_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -14781,19 +14781,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "review_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -14823,7 +14823,7 @@
     },
     {
      "name": "evidence_pack_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -14874,19 +14874,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "review_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -14939,13 +14939,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -15036,25 +15036,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "oauth_client_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "consent_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -15141,25 +15141,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "oauth_client_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "consent_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -15244,19 +15244,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "oauth_client_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -15280,7 +15280,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -15320,13 +15320,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -15441,19 +15441,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "oauth_client_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -15545,25 +15545,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "consent_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "payment_order_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -15627,19 +15627,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "payment_order_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -15663,7 +15663,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -15707,19 +15707,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "quote_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -15776,25 +15776,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "consent_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "account_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -15848,7 +15848,7 @@
     },
     {
      "name": "payment_order_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -15916,19 +15916,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "consent_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -15952,7 +15952,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -15987,19 +15987,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "oauth_client_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -16011,7 +16011,7 @@
     },
     {
      "name": "user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -16092,19 +16092,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "requested_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -16149,13 +16149,13 @@
    "columns": [
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -16215,13 +16215,13 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -16245,7 +16245,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -16289,7 +16289,7 @@
    "columns": [
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -16384,19 +16384,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "requested_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -16465,19 +16465,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "definition_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -16530,13 +16530,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -16627,13 +16627,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -16675,13 +16675,13 @@
     },
     {
      "name": "quote_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "payment_order_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -16731,19 +16731,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "proof_of_life_check_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -16767,7 +16767,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -16816,19 +16816,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "nprs_identity_record_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -16902,13 +16902,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -16995,13 +16995,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -17086,19 +17086,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "break_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -17151,19 +17151,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "run_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -17256,19 +17256,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "run_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -17321,13 +17321,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -17403,19 +17403,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "provision_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -17483,25 +17483,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "finding_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "chunk_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -17556,19 +17556,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "finding_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -17592,7 +17592,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -17636,19 +17636,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "run_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -17696,7 +17696,7 @@
     },
     {
      "name": "hitl_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -17744,7 +17744,7 @@
     },
     {
      "name": "published_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     }
@@ -17781,13 +17781,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -17896,19 +17896,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "instrument_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -17986,25 +17986,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "finding_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "approved_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -18059,19 +18059,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "finding_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -18089,7 +18089,7 @@
     },
     {
      "name": "decided_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -18144,19 +18144,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "run_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -18180,7 +18180,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -18228,13 +18228,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -18276,7 +18276,7 @@
     },
     {
      "name": "created_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -18327,25 +18327,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "regulator_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -18375,7 +18375,7 @@
     },
     {
      "name": "decided_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -18435,19 +18435,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "directive_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -18471,7 +18471,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -18511,25 +18511,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "regulator_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -18559,7 +18559,7 @@
     },
     {
      "name": "created_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -18620,13 +18620,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -18656,7 +18656,7 @@
     },
     {
      "name": "supersedes_mou_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -18737,19 +18737,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "commitment_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -18779,7 +18779,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -18823,19 +18823,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "mou_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -18925,19 +18925,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "mou_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -18961,7 +18961,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -19009,19 +19009,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "regulator_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -19045,7 +19045,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -19094,13 +19094,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -19185,13 +19185,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -19255,19 +19255,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "fixture_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -19291,7 +19291,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -19339,13 +19339,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -19442,13 +19442,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -19484,13 +19484,13 @@
     },
     {
      "name": "account_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "payment_order_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -19542,19 +19542,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "case_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -19611,13 +19611,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -19641,7 +19641,7 @@
     },
     {
      "name": "source_alert_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -19728,19 +19728,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "settlement_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -19787,13 +19787,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -19868,19 +19868,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "settlement_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -19933,13 +19933,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -20029,19 +20029,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -20098,19 +20098,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "item_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -20134,7 +20134,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -20178,19 +20178,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -20286,19 +20286,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -20322,7 +20322,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -20376,19 +20376,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "applicant_org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -20454,7 +20454,7 @@
     },
     {
      "name": "assigned_case_officer_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -20501,19 +20501,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "certificate_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -20537,7 +20537,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -20577,19 +20577,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -20676,13 +20676,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -20758,19 +20758,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "report_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -20794,7 +20794,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -20838,19 +20838,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -21001,13 +21001,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -21079,19 +21079,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "synthetic_card_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -21115,7 +21115,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -21164,25 +21164,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "party_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "account_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -21267,13 +21267,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -21343,13 +21343,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -21385,7 +21385,7 @@
     },
     {
      "name": "parent_party_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -21441,13 +21441,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -21522,19 +21522,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "testing_agreement_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -21558,7 +21558,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -21607,19 +21607,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -21766,19 +21766,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "asset_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -21835,13 +21835,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -21923,19 +21923,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "asset_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -22010,19 +22010,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "mint_request_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -22079,25 +22079,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "regulator_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -22109,13 +22109,13 @@
     },
     {
      "name": "assigned_by_org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "assigned_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -22186,19 +22186,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "transaction_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -22255,25 +22255,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "account_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "merchant_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -22354,7 +22354,7 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -22439,19 +22439,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "factor_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -22475,7 +22475,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -22519,19 +22519,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -22618,7 +22618,7 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -22709,13 +22709,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -22779,19 +22779,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "disbursement_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -22815,7 +22815,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -22863,19 +22863,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "tower_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -22962,19 +22962,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "tower_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -22998,7 +22998,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -23046,13 +23046,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -23161,13 +23161,13 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -23260,19 +23260,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "vendor_register_entry_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -23296,7 +23296,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -23345,25 +23345,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "listing_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "workspace_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -23446,19 +23446,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "workspace_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -23470,7 +23470,7 @@
     },
     {
      "name": "requested_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -23519,19 +23519,19 @@
    "columns": [
     {
      "name": "status_log_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "workspace_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -23555,7 +23555,7 @@
     },
     {
      "name": "changed_by_user_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
@@ -23595,19 +23595,19 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "workspace_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
@@ -23664,25 +23664,25 @@
    "columns": [
     {
      "name": "id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "org_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": false,
      "default": null
     },
     {
      "name": "listing_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },
     {
      "name": "application_id",
-     "type": "character varying(36)",
+     "type": "uuid",
      "nullable": true,
      "default": null
     },

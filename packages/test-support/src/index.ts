@@ -184,11 +184,11 @@ export class Fixtures {
 
   /** Soft delete everything this run created. */
   async retire(): Promise<void> {
-    await this.pool.query(`UPDATE sessions SET revoked_at = now() WHERE user_id = ANY($1::varchar[]) AND revoked_at IS NULL`, [this.users]);
-    await this.pool.query(`UPDATE user_mfa_factors SET deleted_at = now(), status = 'REVOKED' WHERE user_id = ANY($1::varchar[]) AND deleted_at IS NULL`, [this.users]);
-    await this.pool.query(`UPDATE organization_members SET deleted_at = now() WHERE user_id = ANY($1::varchar[]) AND deleted_at IS NULL`, [this.users]);
-    await this.pool.query(`UPDATE api_keys SET deleted_at = now() WHERE org_id = ANY($1::varchar[]) AND deleted_at IS NULL`, [this.orgs]);
-    await this.pool.query(`UPDATE users SET deleted_at = now() WHERE (id = ANY($1::varchar[]) OR email LIKE $2) AND deleted_at IS NULL`, [this.users, `test-${this.runId}-%@test.invalid`]);
-    await this.pool.query(`UPDATE organizations SET deleted_at = now() WHERE (org_id = ANY($1::varchar[]) OR slug LIKE $2) AND deleted_at IS NULL`, [this.orgs, `test-${this.runId}-%`]);
+    await this.pool.query(`UPDATE sessions SET revoked_at = now() WHERE user_id = ANY($1::uuid[]) AND revoked_at IS NULL`, [this.users]);
+    await this.pool.query(`UPDATE user_mfa_factors SET deleted_at = now(), status = 'REVOKED' WHERE user_id = ANY($1::uuid[]) AND deleted_at IS NULL`, [this.users]);
+    await this.pool.query(`UPDATE organization_members SET deleted_at = now() WHERE user_id = ANY($1::uuid[]) AND deleted_at IS NULL`, [this.users]);
+    await this.pool.query(`UPDATE api_keys SET deleted_at = now() WHERE org_id = ANY($1::uuid[]) AND deleted_at IS NULL`, [this.orgs]);
+    await this.pool.query(`UPDATE users SET deleted_at = now() WHERE (id = ANY($1::uuid[]) OR email LIKE $2) AND deleted_at IS NULL`, [this.users, `test-${this.runId}-%@test.invalid`]);
+    await this.pool.query(`UPDATE organizations SET deleted_at = now() WHERE (org_id = ANY($1::uuid[]) OR slug LIKE $2) AND deleted_at IS NULL`, [this.orgs, `test-${this.runId}-%`]);
   }
 }

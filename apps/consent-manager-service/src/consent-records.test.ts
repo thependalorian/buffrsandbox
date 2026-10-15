@@ -163,7 +163,7 @@ describe('migration 0108 backfill', () => {
       await c.query(`INSERT INTO open_banking_consents (id, org_id, oauth_client_id, institution_code, scopes, status) VALUES ($1, $2, $3, 'X', '["accounts"]'::jsonb, 'AUTHORIZED')`, [ob, aliceOrg, (await c.query(`SELECT id FROM oauth_clients LIMIT 1`)).rows[0].id]);
       await c.query(`INSERT INTO open_banking_consent_status_log (status_log_id, org_id, consent_id, old_status, new_status) VALUES ($1, $2, $3, NULL, 'AUTHORIZED')`, [obLog, aliceOrg, ob]);
       for (let pass = 0; pass < 2; pass++) await c.query(backfill);
-      const recs = await c.query(`SELECT id, consent_type_code FROM consent_records WHERE id = ANY($1::varchar[]) ORDER BY consent_type_code`, [[dataShare, ob]]);
+      const recs = await c.query(`SELECT id, consent_type_code FROM consent_records WHERE id = ANY($1::uuid[]) ORDER BY consent_type_code`, [[dataShare, ob]]);
       expect(recs.rows.map((r) => r.consent_type_code)).toEqual(['DATA_SHARE', 'OPEN_BANKING']);
       expect((await c.query(`SELECT count(*)::int AS n FROM consent_status_log WHERE status_log_id = $1`, [obLog])).rows[0].n).toBe(1);
     } finally {

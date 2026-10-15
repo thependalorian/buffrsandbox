@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch, safeFetchText, UnsafeUrlError } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch, safeFetchText, UnsafeUrlError, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import { recordAuditEvent } from '@buffrsandbox/audit';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
@@ -666,6 +666,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
+  app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware('marketplace-service'));
   await app.listen(Number(process.env.PORT) || 3009, '0.0.0.0');
   console.log('marketplace-service listening on 3009');

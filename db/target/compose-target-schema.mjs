@@ -43,7 +43,7 @@ for (const t of carried) {
   for (const c of t.columns) {
     const n = colName(t.table, c.name);
     let ty = c.type;
-    if (ty === "character varying(36)" && (c.name === "id" || c.name === "org_id" || /_id$/.test(c.name) || keyCols.has(c.name))) ty = "UUID";
+    if (ty === "character varying(36)" && !(t.table === "audit_events" && c.name === "resource_id") && (c.name === "id" || c.name === "org_id" || /_id$/.test(c.name) || keyCols.has(c.name))) ty = "UUID";
     if (c.default && /nextval|serial/.test(c.default)) errors.push(`${t.table}.${c.name}: sequence default`);
     let def = c.default ? ` DEFAULT ${c.default}` : "";
     lines.push(`    ${n} ${ty}${c.nullable ? "" : " NOT NULL"}${def}`);

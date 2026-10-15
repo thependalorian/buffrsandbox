@@ -28,6 +28,7 @@
     "guard:entropy": "node scripts/entropy-scan.mjs",
     "guard:secrets": "bash scripts/secret-scan.sh",
     "db:inventory": "node scripts/schema-inventory.mjs",
+    "db:uuid-migration": "node scripts/generate-uuid-migration.mjs",
     "db:table-map": "node scripts/table-map.mjs",
     "db:table-map:check": "node scripts/table-map.mjs --check",
     "db:target:build": "node db/target/compose-target-schema.mjs",

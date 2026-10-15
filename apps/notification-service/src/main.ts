@@ -1,4 +1,4 @@
-import { corsOptions, createTenantMiddleware, enforceBootGuard, roleViolation } from '@buffrsandbox/auth';
+import { corsOptions, createTenantMiddleware, enforceBootGuard, roleViolation, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Headers, Module, ForbiddenException } from '@nestjs/common';
@@ -85,6 +85,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
+  app.useGlobalFilters(new DatabaseErrorFilter());
   await app.listen(3013, '0.0.0.0');
   console.log('notification-service listening on 3013');
 }

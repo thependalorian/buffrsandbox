@@ -9,7 +9,7 @@ import { AppController } from "./main.js";
 // this logic (row-locking, balance checks, idempotency-key replay including
 // the concurrent 23505-race branch) is not meaningfully testable with mocks.
 
-const ORG_ID = "test-org-bank-sim";
+const ORG_ID = randomUUID();
 const INSTITUTION = "TEST_BANK";
 
 function fakeRes() {

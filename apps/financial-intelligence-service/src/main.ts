@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module, Req, Res } from '@nestjs/common';
@@ -403,6 +403,7 @@ async function bootstrap() {
   enforceBootGuard('financial-intelligence-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.use(createTenantMiddleware());
+  app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
   app.enableCors(corsOptions());
   await app.listen(PORT, '0.0.0.0');

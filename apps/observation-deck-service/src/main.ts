@@ -1,4 +1,4 @@
-import { corsOptions, createTenantMiddleware, enforceBootGuard, roleViolation, serviceFetch } from '@buffrsandbox/auth';
+import { corsOptions, createTenantMiddleware, enforceBootGuard, roleViolation, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Param, Headers, Module, ForbiddenException } from '@nestjs/common';
@@ -257,6 +257,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
+  app.useGlobalFilters(new DatabaseErrorFilter());
   const port = Number(process.env.PORT) || 3007;
   await app.listen(port, '0.0.0.0');
   console.log(`observation-deck-service listening on ${port}`);

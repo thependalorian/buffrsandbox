@@ -154,6 +154,8 @@ export function isTenantError(
  * resolveTenantContext. Use on money-path Nest services (app.use before listen).
  * open-questions A7/A9/N94 — marks header vs session trust for audit credibility.
  */
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function createTenantMiddleware() {
   return async (
     req: {
@@ -176,6 +178,10 @@ export function createTenantMiddleware() {
     // Health stays open for compose probes
     if (req.path === "/health" || req.path === "health") {
       next();
+      return;
+    }
+    if (orgHdr && !UUID_PATTERN.test(orgHdr)) {
+      res.status(400).json({ error: "invalid_org_id" });
       return;
     }
     try {
@@ -301,6 +307,7 @@ export * from "./service-token.js";
 export * from "./service-fetch.js";
 export * from "./error-status.js";
 export * from "./pagination.js";
+export * from "./database-errors.js";
 export * from "./safe-fetch.js";
 export * from "./mfa.js";
 
