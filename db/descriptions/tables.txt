@@ -1,0 +1,174 @@
+access_grants :: Time-boxed grants that let a named user act inside another organisation, such as an operator break-glass grant, with the mandate that justifies it and who requested, decided and holds it.
+ais_access_events :: One row for every account-information read made under a consent, recording which consent and account were read so the account holder can see who accessed what.
+api_key_dataset :: Join between an API key and the synthetic dataset codes it may read, so a key can be limited to named datasets.
+api_keys :: Hashed API keys issued to an organisation for programmatic access to a workspace, with prefix, status, expiry and the key it was rotated from.
+api_request_traces :: Sampled record of requests that passed through the gateway (service, method, path, duration) used for latency and usage observation.
+application_rail_products :: Join between a sandbox application and the payment rail products it asks to test.
+application_regulator_review_log :: Append-only record of each regulator's review decisions on an application assignment, with the reviewing user and the reason.
+application_regulators :: Assignment of a sandbox application to a supervising regulator, with the regulator's review status, assigned officer and the memorandum that allows the sharing.
+atm_terminals :: Simulated ATM terminals with operator, region, coordinates and the services each supports.
+atm_transactions :: Simulated ATM transactions against a terminal and an account reference, with amount and outcome.
+audit_chain_anchor_events :: Periodic anchors of the audit hash chain: the head event and its signature at the time, recorded by a named user so tampering is detectable.
+audit_events :: Immutable, signature-chained audit trail of privileged and regulated actions, written only by audit-service.
+bank_accounts :: Synthetic bank accounts held by the bank simulator, with masked number, type, balance and product category.
+bank_payment_idempotency :: Remembered responses for payment requests to the bank simulator, keyed by idempotency key so a retry returns the first result.
+capability_register_entries :: Register of the capabilities the platform claims, each tied to the owning service and the evidence that supports the claim.
+card_authorizations :: Simulated card authorisation requests with token, merchant, amount and the risk and policy results that decided them.
+certificate_status_checks :: Log of certificate status lookups (serial number and the status returned), written once per check.
+channel_session_steps :: Ordered steps of a channel session (USSD, agent, terminal), holding a summary of the prompt shown and the input given.
+channel_sessions :: Simulated customer sessions on a channel such as USSD or agent banking, linked to the quote and payment order they produced.
+cof_audit_logs :: Audit record of each confirmation-of-funds request: consent, account, amount and answer.
+committee_meetings :: Meetings of the sandbox supervisory committee with agenda title, minutes and action items.
+consent_data_shares :: Individual disclosures made under a data-share consent, naming the resource type and reference that was shared.
+consent_records :: Every consent given in the platform, open-banking or data-share, with subject, grantee, scopes, purpose, status and the reason it was decided.
+cop_audit_logs :: Audit record of each confirmation-of-payee check: the account, the name supplied, the result and any suggested name.
+corporate_challenges :: Innovation challenges that a host organisation poses to innovators, with the brief.
+csp_accreditations :: Accreditation of certificate service providers, with class, certificate number, suspension and revocation details and public listing.
+data_requests :: Data-subject requests (access, correction, deletion) with a hash of the subject reference, due dates and the handler.
+decision_override_events :: Immutable record of a human overriding an automated or earlier decision, naming the subject, the person and the reason.
+deletion_tombstone_events :: Proof that a record was deleted or anonymised under a disposition task, keeping only a hash of the subject.
+digital_certificates :: Simulated digital certificates issued to a subject, with serial number, key fingerprint, validity window and revocation reason.
+disposition_tasks :: Retention and disposal tasks for a record, tracking whether it is due to be kept, anonymised or deleted.
+dispute_cases :: Payment disputes opened against a payment order or transaction, with the amount and the state of customer communication.
+dispute_evidence_items :: Evidence attached to a dispute case: a typed reference and a short summary.
+dlt_blocks :: Blocks of a simulated distributed-ledger session, each chained to the previous block by hash.
+dlt_sandbox_sessions :: Sessions of the distributed-ledger sandbox, with the network profile and endpoint used.
+economics_alerts :: Alerts raised when a fee observation breaks a fee standard during a conformance run.
+economics_capital_snapshots :: Point-in-time comparison of capital held with capital required for a payment institution.
+economics_conformance_runs :: Runs that test observed fees against the published fee standards for a period, with counts and a summary.
+economics_fee_observations :: Fees charged on a quote or payment order, checked against the applicable standard.
+economics_fee_standards :: Configured fee ceilings and bands by amount range that observed fees are measured against.
+economics_licence_obligations :: Licence fees and similar obligations of a payment institution, with amount and status.
+egress_decision_log :: Record of each outbound network request a workspace made and whether the egress proxy allowed or blocked it.
+electronic_signature_verifications :: Each verification of an electronic signature, with the result and who asked.
+electronic_signatures :: Simulated electronic signatures over a document, with signer, level, certificate and signed payload.
+eligibility_rubric_configs :: Scoring rubrics for sandbox eligibility, with dimension weights and pass thresholds per jurisdiction.
+eligibility_snapshot_events :: Immutable record of an eligibility score for an application at a point in time; the score informs a human and is never the decision.
+emoney_float_reconciliations :: Reconciliations of e-money liabilities against the safeguarded trust balance, with the variance found.
+emoney_movements :: Credits, debits and transfers on e-money wallets, each with the resulting wallet and trust balances.
+emoney_trust_accounts :: Trust accounts that safeguard the funds behind e-money wallets.
+emoney_wallets :: Simulated e-money wallets, each backed by a trust account.
+evaluation_invites :: Invitations from a host organisation to a vendor to evaluate a listing inside a workspace, with the answer and any decline or cancel reason.
+evidence_items :: Evidence submitted against a requirement, held as a source reference and a content hash rather than the content.
+evidence_pack_items :: Sections of an evidence pack: a title, body and optional reference.
+evidence_packs :: Assembled bundles of evidence for an application, with the legal basis summary and whether a human approved the pack.
+evidence_requirements :: Evidence a regulator requires for a decision, with the source of the requirement and whether it can be checked by machine.
+evidence_verification_events :: Immutable record of a person verifying an evidence item, with notes.
+exit_pack_artifacts :: Files that make up an exit pack for an application, by type and storage location.
+fi_sanctions_list_entries :: Synthetic sanctions list entries with normalised names and aliases used for screening.
+fi_sanctions_screenings :: Results of screening a name against the sanctions list, with the entries matched and the basis of the match.
+fi_str_reports :: Draft suspicious-transaction reports prepared for human review; nothing is filed with any authority.
+fmi_authorisation_applications :: Applications to operate a financial market infrastructure under the simulated authorisation process.
+fmi_designations :: Designations of a system as a financial market infrastructure.
+fmi_penalty_notices :: Administrative penalty notices issued to a market participant, with the amount and the notice text; these are penalties, not straight-through processing.
+fmi_pfmi_self_assessments :: Self-assessments against the principles for financial market infrastructures, published only after human review.
+fmi_stp_attestations :: Attestations by participants about straight-through processing of payments.
+geo_units :: Geography of the national statistics simulation: regions and constituencies with census year and population, in a parent-child tree.
+gfin_share_records :: Records of sharing an application with a peer regulator through the global innovation network, with the memorandum that allows it.
+id_verification_checks :: Each lookup made while verifying an identity, with who asked and the status returned.
+id_verification_requests :: Requests to verify a person's identity document, holding a hash of the document number and the method used.
+incident_timeline_events :: Immutable timeline of what happened during an incident, one note per entry with the person who wrote it.
+incidents :: Incident reports, including security incidents, with title, description and status.
+institutions :: Simulated financial institutions the sandbox can model, with code, type and the pack that describes them.
+ips_confirmations :: Confirmations returned for an instant payment, including the confirmation-of-payee result.
+ips_payment_instructions :: Instant payment instructions on the simulated instant payment system, linked to the payment order and settlement.
+ledger_accounts :: Accounts of the double-entry ledger with available, pending and held balances.
+ledger_journals :: Ledger journals: balanced groups of postings with value date, source and idempotency key; corrections are reversing journals.
+ledger_postings :: Individual debit and credit lines of a journal, each with the resulting account balance.
+listing_conformance_results :: Results of checking a marketplace listing's API against the required paths.
+listing_openapi_validations :: Results of validating the OpenAPI document a marketplace listing supplies.
+managed_key :: Versions of keys managed by the key-management service, held wrapped under the master key.
+managed_key_use_log :: Record of each use of a managed key (wrap, unwrap, sign) with the outcome and the user.
+marketplace_fee_schedule :: Fees the marketplace charges for listings, by category and period of effect.
+marketplace_listing_invoices :: Invoices raised against a vendor for a listing, with amount, status and payer.
+marketplace_listings :: Vendor products offered on the marketplace, with category, slug and the OpenAPI document that describes them.
+merchants :: Synthetic merchants with merchant category codes, used by card and QR flows.
+ml_notebook_runs :: Runs of notebooks inside the machine-learning sandbox, with input and output payloads.
+ml_sandbox_scorecards :: Reviewer scores of a machine-learning session for explainability, robustness, privacy and fairness.
+ml_sandbox_sessions :: Sessions in the machine-learning sandbox with the notebook profile and endpoint used.
+namclear_batches :: Batches of clearing instructions in a clearing cycle on the simulated automated clearing house.
+namclear_clearing_instructions :: Individual payment instructions inside a clearing batch.
+namclear_net_positions :: Net amount per batch that participants owe or are owed after clearing.
+namclear_settlement_cycles :: Clearing and settlement cycles of the simulated automated clearing house.
+namqr_payloads :: QR payment payloads generated in the national QR format, with the encoded text and amount.
+namqr_transactions :: Payments made by scanning a QR payload, linked to the debited account.
+namqr_trust_checks :: Trust checks run on a QR payload before payment, with the checks and their results.
+niss_collateral_positions :: Collateral lodged by participants in the simulated real-time gross settlement system, at face value.
+niss_liquidity_draws :: Intraday liquidity drawn against collateral by a settlement account.
+niss_mrr_positions :: Minimum reserve requirement positions and the share eligible as intraday liquidity.
+niss_settlement_accounts :: Settlement accounts of participants in the simulated real-time gross settlement system.
+niss_settlement_entries :: Debit and credit entries on settlement accounts, each with the resulting balance.
+niss_settlement_queue :: Queue of settlements waiting for liquidity before they can settle.
+niss_settlements :: Settlements on the simulated real-time gross settlement system, tied to the source that requested them.
+notifications :: Outgoing notifications by channel with address, subject, payload, status and any error.
+nprs_death_signal_events :: Immutable events of a death signal raised against a simulated population register record, awaiting human confirmation or dispute.
+nprs_identity_records :: Simulated population register records, holding only a hash of the national identity number and the link to a synthetic party.
+nprs_match_events :: Immutable record of each identity verification request matched against the simulated register.
+nps_roadmap_commitments :: Commitments inside a payment-system roadmap review, each tied to its KPI summary and evidence pack.
+nps_roadmap_reviews :: Periodic reviews of the national payment system roadmap, approved by a human before they stand.
+oauth_access_tokens :: Access and refresh tokens issued to a client under a consent.
+oauth_authorization_codes :: Short-lived authorisation codes exchanged for tokens, with the PKCE challenge and redirect address.
+oauth_clients :: Registered third-party client applications, with credentials, redirect addresses, grant types and status.
+oauth_pushed_authorization_requests :: Authorisation requests a client pushed to the server before redirecting the user.
+org_export_artifacts :: Exports of an organisation's data, recorded with a content hash and who requested them.
+organization_members :: Membership of users in organisations, with the role each holds.
+organizations :: Tenant organisations: innovators, banks, regulators, vendors and the platform operator.
+pii_attestations :: Results of scanning data for personal information before an export, with counts and a content hash.
+policy_definitions :: Versioned policy rule sets that the policy service evaluates.
+policy_evaluations :: Immutable record of each policy decision with the policy version, reason codes and the subject.
+proof_of_life_checks :: Liveness checks of a simulated register person, holding only a hash of the biometric template.
+rail_participants :: Participants of the simulated payment rails (clearing, instant, real-time gross settlement, regional), distinguished by rail.
+rail_products :: Payment rail products an application can ask to test, with API base path and status.
+reconciliation_breaks :: Differences found between an internal and an external record during a reconciliation run.
+reconciliation_runs :: Runs that compare internal and external records for a period.
+reglens_corpus_chunks :: Searchable chunks of regulatory text, each with a content hash and its position in a provision.
+reglens_finding_citation_events :: Immutable record that a finding cited a chunk of the corpus, with a hash of the quote.
+reglens_findings :: Findings the analysis produced about regulatory burden or sludge, with citations, validation and status; none is published without human approval.
+reglens_instruments :: Regulatory instruments in the citable corpus, with gazette reference, effect date and the hash of the source file.
+reglens_provisions :: Individual provisions of an instrument, with a summary and the verbatim excerpt.
+reglens_publication_events :: Immutable record of a named person publishing an approved finding.
+reglens_review_events :: Immutable record of each human review decision on a finding, with the reviewer and when multi-factor authentication was verified.
+reglens_runs :: Analysis runs that look for findings, with the question asked, mode and regulator.
+regulator_decision_events :: Immutable record of a regulator's decision on an application, citing the instrument it relied on.
+regulator_directives :: Directives a regulator issues on an application, with action, body and status.
+regulator_mou :: Memoranda of understanding between regulators, with scope, signing date and the memorandum it supersedes.
+regulator_mou_commitments :: Commitments made under a memorandum, with their status and the evidence that they were met.
+regulators :: Supervisory authorities known to the platform (Bank of Namibia, NAMFISA, CRAN), with code, jurisdiction and contact.
+regulatory_status_checks :: Log of each time a service asked whether a third-party provider is registered, with the answer and whether a test override was used.
+regulatory_status_fixtures :: Configured registration statuses of simulated third-party providers, with permissions and validity.
+risk_alerts :: Alerts raised by risk rules on a transaction or payment order, with the score and the rules that fired.
+risk_cases :: Cases opened from a risk alert for a person to review and dispose of, with the rationale.
+sadc_rtgs_messages :: Messages exchanged for a regional settlement, in and out, with their payload.
+sadc_rtgs_settlements :: Settlements on the simulated regional real-time gross settlement system.
+sandbox_activity_logs :: Activity and metrics recorded while an application operates in the sandbox.
+sandbox_application_items :: Items of an application checklist, each with its status and the stored file and its hash.
+sandbox_applications :: Applications to the regulatory sandbox, with track, status, form answers and the eligibility snapshot, handled by a case officer.
+sandbox_exit_certificates :: Certificates recorded when an application leaves the sandbox, with the onward path; exit never grants a licence.
+sandbox_process_parameters :: Effective-dated numbers and text that govern the sandbox process, each citing its source.
+sandbox_progress_reports :: Periodic progress reports from an application in the sandbox, with key results and complaints.
+schema_migrations :: Ledger of the migrations that have been applied to this database.
+sessions :: Login sessions, holding only a hash of the session token.
+synthetic_cards :: Synthetic payment cards, holding a token hash rather than a card number.
+synthetic_parties :: Synthetic people and organisations used as test data, with a segment and an optional parent party.
+synthetic_programmes :: Named groups of synthetic parties, such as a grant programme.
+testing_agreements :: Agreements that set the limits of a sandbox test: consumers, values, volumes, reporting, capital safeguard and consent count.
+tokenisation_assets :: Assets issued in the tokenisation sandbox, with total supply.
+tokenisation_mint_requests :: Requests to mint more of a tokenised asset for a recipient.
+track_assignment_events :: Immutable record of a regulator assigning an application to a track, citing the instrument and the assigning user.
+transactions :: Synthetic account transactions held by the bank simulator; money rows are never deleted and corrections are reversals.
+type_definition :: Configuration table of every fixed list in the platform, keyed by domain and code; adding a value is an insert.
+user_mfa_factors :: Multi-factor authentication factors of users, holding the encrypted secret and the lockout state.
+users :: People who sign in, with email, role and password hash; global because membership is in organization_members.
+usf_coverage_gaps :: Regions where network coverage is below target, with population and coverage percentage.
+usf_subsidy_disbursements :: Universal service fund subsidy payments to an operator for a tower.
+usf_towers :: Network towers in the universal service simulation, with the population and radius they cover.
+vendor_register_entries :: Register of vendors and data processors, with purpose, data categories and contract reference.
+vendor_scorecards :: Scorecards of a vendor's listing in a workspace across performance, security, compliance and cost.
+workspace_reset_events :: Immutable record of a workspace being reset to its starting data, with who asked.
+workspace_usage_event :: Metered usage of a workspace, one row per quantity recorded.
+workspaces :: Isolated environments in which an innovator or vendor tests, with dataset bundle, endpoint and idle timeout.
+fmi_eft_conduct_attestations :: Attestations by participants that they follow the conduct rules for electronic funds transfers.
+ob_payment_order_list :: Payment orders created from accepted payment quotes, with consent, amount and status.
+ob_payment_quotes :: Quotes for payments, with fee, policy version and creditor, made before an order is created.
+payment_orders :: Payment orders created from accepted payment quotes, with consent, amount and status.
+payment_quotes :: Quotes for payments, with fee, policy version and creditor, made before an order is created.

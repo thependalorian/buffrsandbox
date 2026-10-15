@@ -1,6 +1,6 @@
 {
  "tables": 251,
- "migrations": 103,
+ "migrations": 104,
  "exceptions": [
   {
    "code": "machine_decisions:policy_evaluations",

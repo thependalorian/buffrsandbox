@@ -1,0 +1,660 @@
+access_grants.mandate_ref :: Reference to the legal or written mandate that authorises the grant
+access_grants.status :: Current status of the grant: requested, approved, denied, revoked or expired
+ais_access_events.consent_id :: Consent under which the account information was read; owned by consent-service, so not a database foreign key
+ais_access_events.account_ref :: Reference of the account that was read
+api_keys.label :: Name the owner gave the key
+api_keys.key_hash :: Hash of the key secret; the secret itself is shown once and never stored
+api_keys.key_prefix :: First characters of the key, shown so the owner can recognise it
+api_keys.status :: Current status of the key: active, rotated or revoked
+api_keys.workspace_id :: Workspace the key is limited to, null for an organisation-wide key
+api_request_traces.service :: Service that handled the request
+api_request_traces.method :: HTTP method of the request
+api_request_traces.path :: Request path without the query string
+api_request_traces.duration_ms :: Time taken to answer, in milliseconds
+application_regulators.review_status :: The regulator's review position on this application
+application_regulators.mou_id :: Memorandum between regulators that permits this sharing, when one applies
+atm_terminals.atm_type :: Kind of terminal, such as cash dispenser or multi-function
+atm_terminals.operator_name :: Name of the institution operating the terminal
+atm_terminals.region :: Region of Namibia where the terminal stands
+atm_terminals.latitude :: Latitude in degrees
+atm_terminals.longitude :: Longitude in degrees
+atm_terminals.supports_cash :: Whether the terminal dispenses or accepts cash
+atm_terminals.supports_crypto :: Whether the terminal offers crypto-asset services in the simulation
+atm_terminals.status :: Current status of the terminal: online, offline or out of cash
+atm_transactions.transaction_type :: Kind of transaction, such as withdrawal or balance enquiry
+atm_transactions.amount :: Amount in the transaction currency
+atm_transactions.account_ref :: Reference of the account the transaction used
+atm_transactions.status :: Current status of the transaction
+audit_chain_anchor_events.head_signature :: Signature of the chain head at the time of anchoring
+audit_events.event_type :: Kind of event recorded, such as a status change or a privileged read
+audit_events.actor_user_id :: User who acted; kept without a foreign key because audit rows must outlive the user
+audit_events.resource_type :: Kind of record the event concerns
+audit_events.resource_id :: Identifier of the record the event concerns; text because it can point at rows in many tables
+audit_events.payload :: Structured detail of the event, never personal data
+audit_events.previous_signature :: Signature of the previous event in the chain
+audit_events.immutable_signature :: Signature of this event over its content and the previous signature
+audit_events.auth_method :: How the actor authenticated: session, service token or API key
+bank_accounts.customer_id :: Synthetic customer who holds the account
+bank_accounts.account_number_masked :: Account number with the middle digits hidden
+bank_accounts.account_type :: Kind of account, such as current or savings
+bank_accounts.balance :: Current balance in the account currency
+bank_accounts.status :: Current status of the account
+bank_accounts.product_category :: Product category the institution sells the account under
+bank_payment_idempotency.idempotency_key :: Key the caller sent; with the organisation it identifies one payment request
+bank_payment_idempotency.response_status :: HTTP status returned the first time
+bank_payment_idempotency.response_body :: Body returned the first time, replayed on a retry
+capability_register_entries.code :: Stable code of the capability
+capability_register_entries.capability_sentence :: One sentence stating what the platform can do, as claimed in public copy
+capability_register_entries.owning_service :: Service that provides the capability
+capability_register_entries.status :: Current status of the claim: planned, simulated or evidenced
+card_authorizations.status :: Current status of the authorisation
+card_authorizations.amount :: Amount authorised
+card_authorizations.token_ref :: Token that stands for the card number; the number is never stored
+card_authorizations.merchant_ref :: Reference of the merchant
+card_authorizations.merchant_country :: Two-letter country code of the merchant
+card_authorizations.payment_order_id :: Payment order this authorisation belongs to
+card_authorizations.risk_alert_id :: Risk alert raised by the authorisation, if any
+card_authorizations.policy_evaluation_id :: Policy evaluation that decided the authorisation
+card_authorizations.challenge_required :: Whether the cardholder had to be challenged before approval
+certificate_status_checks.serial_number :: Serial number of the certificate checked
+certificate_status_checks.status_returned :: Status the responder returned
+certificate_status_checks.requester_ref :: Who asked for the check
+channel_session_steps.prompt_summary :: Summary of what the channel showed the customer
+channel_session_steps.user_input_summary :: Summary of what the customer entered, with secrets removed
+channel_sessions.status :: Current status of the session
+channel_sessions.customer_ref :: Reference of the synthetic customer
+channel_sessions.agent_ref :: Reference of the agent serving the customer, if any
+channel_sessions.terminal_ref :: Reference of the terminal or handset used
+channel_sessions.quote_id :: Payment quote produced in the session
+channel_sessions.payment_order_id :: Payment order produced in the session
+channel_sessions.policy_version :: Version of the channel playbook the session followed
+cof_audit_logs.consent_id :: Consent the request ran under
+cof_audit_logs.account_id :: Account the funds were checked on
+cof_audit_logs.amount :: Amount asked about
+cof_audit_logs.result :: Answer given: funds available or not
+committee_meetings.title :: Title of the meeting
+committee_meetings.status :: Current status of the meeting
+committee_meetings.cancellation_reason :: Why the meeting was cancelled, when it was
+committee_meetings.action_items :: Actions agreed, with owner and due date
+committee_meetings.minutes :: Minutes of the meeting
+consent_data_shares.shared_resource_type :: Kind of record that was shared
+consent_data_shares.shared_resource_ref :: Reference of the record that was shared
+consent_records.status :: Current status of the consent
+consent_records.subject_ref :: Reference of the person or entity the consent is about
+consent_records.oauth_client_id :: Client application that holds an open-banking consent
+consent_records.scopes :: Scopes granted, as a list
+consent_records.purpose :: Purpose stated to the subject
+consent_records.decided_reason :: Reason given when the consent was granted, refused or revoked
+cop_audit_logs.consent_id :: Consent the request ran under
+cop_audit_logs.account_id :: Account that was checked
+cop_audit_logs.payee_name :: Name the payer supplied
+cop_audit_logs.account_number_masked :: Account number with the middle digits hidden
+cop_audit_logs.result :: Match result: match, close match or no match
+cop_audit_logs.suggested_name :: Name offered back on a close match
+corporate_challenges.host_org_id :: Organisation that poses the challenge
+corporate_challenges.title :: Title of the challenge
+corporate_challenges.status :: Current status of the challenge
+corporate_challenges.brief :: Description of the problem and what a good answer looks like
+csp_accreditations.applicant_name :: Name of the applicant
+csp_accreditations.applicant_org_id :: Organisation of the applicant
+csp_accreditations.accreditation_class :: Class of accreditation applied for
+csp_accreditations.product_or_service_name :: Product or service the accreditation covers
+csp_accreditations.purpose :: What the product or service is for
+csp_accreditations.certificate_number :: Number of the accreditation certificate
+csp_accreditations.status :: Current status of the accreditation
+csp_accreditations.suspended_until :: End of a suspension, when suspended
+csp_accreditations.revoked_reason :: Why the accreditation was revoked
+csp_accreditations.notice_reference :: Reference of the public notice
+csp_accreditations.claimed_by_applicant :: Whether the applicant says it is accredited, as opposed to the regulator confirming it
+csp_accreditations.publicly_listed :: Whether the accreditation appears on the public list
+data_requests.subject_ref_hash :: Hash of the subject reference; the reference itself is not kept
+data_requests.status :: Current status of the request
+decision_override_events.subject_id :: Record whose decision was overridden; the subject type says which table
+deletion_tombstone_events.subject_hash :: Hash of the deleted subject, proving deletion without keeping identity
+digital_certificates.subject_name :: Name of the certificate subject
+digital_certificates.subject_org_id :: Organisation of the subject
+digital_certificates.csp_accreditation_id :: Accreditation of the provider that issued the certificate
+digital_certificates.serial_number :: Serial number, unique across all certificates
+digital_certificates.public_key_fingerprint :: Fingerprint of the public key
+digital_certificates.status :: Current status of the certificate: valid, suspended or revoked
+digital_certificates.not_before :: Start of the validity window
+digital_certificates.not_after :: End of the validity window
+digital_certificates.revocation_reason :: Why the certificate was revoked
+disposition_tasks.subject_id :: Record the task applies to; a subject type says which table
+disposition_tasks.status :: Current status of the task
+dispute_cases.status :: Current status of the dispute
+dispute_cases.payment_order_id :: Payment order in dispute
+dispute_cases.transaction_ref :: Reference of the disputed transaction
+dispute_cases.amount :: Amount in dispute
+dispute_cases.customer_communication_state :: Where the conversation with the customer stands
+dispute_evidence_items.item_type :: Kind of evidence, such as receipt or statement
+dispute_evidence_items.reference_uri :: Where the evidence is held
+dispute_evidence_items.summary :: What the evidence shows
+dlt_blocks.block_number :: Position of the block in the session chain, starting at 1
+dlt_blocks.previous_hash :: Hash of the previous block
+dlt_blocks.block_hash :: Hash of this block over its payload and the previous hash
+dlt_blocks.payload :: Content recorded in the block
+dlt_sandbox_sessions.status :: Current status of the session
+dlt_sandbox_sessions.network_profile :: Simulated network profile, such as permissioned or public
+dlt_sandbox_sessions.endpoint_url :: Endpoint of the simulated node
+economics_alerts.subject_ref :: What the alert is about
+economics_alerts.message :: Text of the alert
+economics_capital_snapshots.capital_held :: Capital the institution holds
+economics_capital_snapshots.capital_required :: Capital the rules require
+economics_capital_snapshots.ratio :: Capital held divided by capital required
+economics_capital_snapshots.within_threshold :: Whether the ratio meets the required threshold
+economics_capital_snapshots.notes :: Comment on the snapshot
+economics_conformance_runs.status :: Current status of the run
+economics_conformance_runs.period_label :: Period the run covers, for example 2026-Q3
+economics_conformance_runs.observations_count :: Fee observations examined
+economics_conformance_runs.breaches_count :: Observations that broke a standard
+economics_conformance_runs.summary :: Plain-language result of the run
+economics_fee_observations.observed_fee :: Fee that was charged
+economics_fee_observations.amount_context :: Transaction amount the fee was charged on
+economics_fee_observations.quote_id :: Quote the fee appeared on
+economics_fee_observations.payment_order_id :: Payment order the fee was charged on
+economics_fee_observations.conformant :: Whether the fee is within the standard
+economics_fee_observations.breach_detail :: How the fee broke the standard
+economics_fee_standards.display_name :: Name shown to users
+economics_fee_standards.amount_min :: Lowest transaction amount the standard applies to
+economics_fee_standards.amount_max :: Highest transaction amount the standard applies to
+economics_fee_standards.fee_min :: Lowest fee the standard allows
+economics_fee_standards.fee_max :: Highest fee the standard allows
+economics_fee_standards.fee_pct :: Percentage fee, when the standard is a rate
+economics_fee_standards.band_amount_min :: Lower edge of the amount band
+economics_fee_standards.band_amount_max :: Upper edge of the amount band
+economics_fee_standards.notes :: Source and remarks
+economics_licence_obligations.display_name :: Name of the obligation
+economics_licence_obligations.fee_amount :: Licence fee due, in the row's currency
+economics_licence_obligations.status :: Current status of the obligation
+egress_decision_log.workspace_id :: Workspace that made the request
+egress_decision_log.target_host :: Host the request was sent to
+egress_decision_log.target_port :: Port the request was sent to
+egress_decision_log.decision :: Whether the proxy allowed or blocked the request
+electronic_signature_verifications.result :: Outcome of the verification
+electronic_signature_verifications.verifier_ref :: Who verified
+electronic_signatures.signer_name :: Name of the signer
+electronic_signatures.signer_org_id :: Organisation of the signer
+electronic_signatures.document_reference :: Reference of the signed document
+electronic_signatures.signature_level :: Level: basic or recognised
+electronic_signatures.certificate_id :: Certificate used to sign
+electronic_signatures.signature_payload :: The signature value and its parameters
+electronic_signatures.status :: Current status of the signature
+eligibility_rubric_configs.name :: Name of the rubric
+eligibility_rubric_configs.jurisdiction :: Regulator or jurisdiction the rubric belongs to
+eligibility_rubric_configs.weights :: Weight of each scoring dimension
+eligibility_rubric_configs.pass_threshold :: Overall score that counts as passing
+eligibility_rubric_configs.min_dimension :: Lowest score any single dimension may have
+eligibility_snapshot_events.rubric_version :: Version of the rubric used
+eligibility_snapshot_events.criteria_results :: Result for each criterion
+eligibility_snapshot_events.score :: Overall score; informs a human decision and never makes it
+emoney_float_reconciliations.status :: Current status of the reconciliation
+emoney_float_reconciliations.liabilities_total :: Total owed to wallet holders
+emoney_float_reconciliations.safeguarded_total :: Total held in the trust account
+emoney_float_reconciliations.variance :: Safeguarded total minus liabilities total
+emoney_movements.amount :: Amount moved
+emoney_movements.balance_after :: Wallet balance after the movement
+emoney_movements.trust_balance_after :: Trust account balance after the movement
+emoney_movements.agent_ref :: Agent who handled a cash-in or cash-out
+emoney_movements.ledger_journal_id :: Ledger journal that records the movement
+emoney_movements.idempotency_key :: Key that makes a retried request return the first result
+emoney_trust_accounts.display_name :: Name shown to users
+emoney_trust_accounts.balance :: Current balance of the trust account
+emoney_wallets.customer_ref :: Reference of the synthetic customer
+emoney_wallets.status :: Current status of the wallet
+emoney_wallets.balance :: Current wallet balance
+emoney_wallets.policy_version :: Version of the wallet policy in force
+evaluation_invites.vendor_org_id :: Vendor invited to evaluate
+evaluation_invites.host_org_id :: Host organisation that sent the invitation
+evaluation_invites.workspace_id :: Workspace the evaluation runs in
+evaluation_invites.status :: Current status of the invitation
+evaluation_invites.invite_message :: Message the host wrote
+evaluation_invites.decline_reason :: Why the vendor declined
+evaluation_invites.cancel_reason :: Why the host cancelled
+evidence_items.subject_id :: Record the evidence supports; a subject type says which table
+evidence_items.source_uri :: Where the evidence is held
+evidence_items.content_hash :: Hash of the content; the content itself is not stored
+evidence_items.status :: Current status of the item
+evidence_pack_items.title :: Heading of the section
+evidence_pack_items.body :: Text of the section
+evidence_pack_items.reference_uri :: Source of the section
+evidence_packs.title :: Title of the pack
+evidence_packs.status :: Current status of the pack
+evidence_packs.legal_basis_summary :: Summary of the legal basis the pack relies on
+evidence_packs.hitl_approved :: Whether a named human approved the pack
+evidence_requirements.code :: Stable code of the requirement
+evidence_requirements.description :: What must be provided
+evidence_requirements.source_ref :: Statute, guideline or notice the requirement comes from
+evidence_requirements.machine_verifiable :: Whether a service can check the evidence without a person
+evidence_verification_events.notes :: What the verifier checked and found
+exit_pack_artifacts.artifact_type :: Kind of file in the exit pack
+exit_pack_artifacts.storage_uri :: Where the file is stored
+fi_sanctions_list_entries.full_name :: Name as listed
+fi_sanctions_list_entries.normalised_name :: Name in the form used for matching
+fi_sanctions_list_entries.aliases :: Other names the entry is known by
+fi_sanctions_list_entries.listed_on :: Date the entry was listed
+fi_sanctions_screenings.subject_ref :: Reference of the person or entity screened
+fi_sanctions_screenings.screened_name :: Name that was screened
+fi_sanctions_screenings.normalised_name :: Screened name in matching form
+fi_sanctions_screenings.status :: Result: clear, possible match or confirmed match
+fi_sanctions_screenings.matched_entry_ids :: List entries the name matched
+fi_sanctions_screenings.match_basis :: How the match was made, such as exact or alias
+fi_str_reports.risk_case_id :: Risk case that prompted the report
+fi_str_reports.subject_ref :: Reference of the subject
+fi_str_reports.status :: Current status of the report
+fi_str_reports.ground_codes :: Grounds for suspicion
+fi_str_reports.narrative :: Written account of the suspicion
+fi_str_reports.transactions :: Transactions the report covers
+fi_str_reports.total_amount :: Total value of those transactions
+fi_str_reports.field_mapping_version :: Version of the mapping to the filing format
+fi_str_reports.simulated_reference :: Reference of the simulated filing; nothing is sent to an authority
+fmi_authorisation_applications.applicant_name :: Name of the applicant
+fmi_authorisation_applications.status :: Current status of the application
+fmi_designations.status :: Current status of the designation
+fmi_penalty_notices.subject_name :: Participant the penalty is issued to
+fmi_penalty_notices.status :: Current status of the notice
+fmi_penalty_notices.amount :: Penalty amount
+fmi_penalty_notices.body :: Text of the notice
+fmi_pfmi_self_assessments.title :: Title of the assessment
+fmi_pfmi_self_assessments.hitl_published :: Whether a named person approved publication
+geo_units.code :: Stable code of the unit within the census
+geo_units.name :: Name of the region or constituency
+geo_units.census_year :: Census the figures come from
+geo_units.population :: Population counted in the unit
+gfin_share_records.application_id :: Application that was shared
+gfin_share_records.peer_jurisdiction :: Peer regulator's jurisdiction
+gfin_share_records.status :: Current status of the share
+gfin_share_records.mou_reference :: Memorandum that permits the share
+id_verification_checks.requester_ref :: Who asked for the check
+id_verification_checks.status_returned :: Status the register returned
+id_verification_requests.applicant_ref :: Reference of the applicant
+id_verification_requests.full_name :: Name as given on the document
+id_verification_requests.document_type :: Kind of identity document
+id_verification_requests.document_number_hash :: Hash of the document number; the number is not stored
+id_verification_requests.method :: How the identity was checked
+id_verification_requests.status :: Current status of the request
+id_verification_requests.rejected_reason :: Why the request was rejected
+incident_timeline_events.note :: What happened or what was done
+incidents.title :: Short title of the incident
+incidents.description :: What happened and its effect
+incidents.status :: Current status of the incident
+institutions.code :: Stable code of the institution
+institutions.name :: Name of the institution
+institutions.pack_slug :: Slug of the pack that describes the institution
+institutions.status :: Current status of the institution
+institutions.institution_type :: Kind of institution, such as bank or e-money issuer
+ips_confirmations.cop_result :: Confirmation-of-payee result returned with the confirmation
+ips_payment_instructions.amount :: Amount to pay
+ips_payment_instructions.status :: Current status of the instruction
+ips_payment_instructions.payment_order_id :: Payment order the instruction serves
+ips_payment_instructions.niss_settlement_id :: Settlement that completed the payment
+ips_payment_instructions.payee_name :: Name of the payee
+ledger_accounts.display_name :: Name shown to users
+ledger_accounts.balance_available :: Balance the owner can spend now
+ledger_accounts.balance_pending :: Amounts awaiting settlement
+ledger_accounts.balance_held :: Amounts set aside and not spendable
+ledger_journals.idempotency_key :: Key that makes a retried posting return the first journal
+ledger_journals.status :: Current status of the journal
+ledger_journals.value_date :: Date the amounts take effect
+ledger_journals.description :: What the journal records
+ledger_journals.source_type :: Kind of record that caused the journal
+ledger_journals.source_id :: Record that caused the journal
+ledger_postings.direction :: Debit or credit
+ledger_postings.amount :: Amount posted, always positive
+ledger_postings.balance_after_available :: Available balance after this posting
+ledger_postings.narrative :: Line description
+listing_conformance_results.status :: Result: pass, partial or fail
+listing_conformance_results.required_paths_total :: Paths the standard requires
+listing_conformance_results.required_paths_matched :: Required paths the listing provides
+listing_conformance_results.findings :: Details of each gap
+listing_openapi_validations.status :: Result of the validation
+listing_openapi_validations.spec_format :: Format of the document, such as OpenAPI 3.0
+listing_openapi_validations.path_count :: Paths found in the document
+listing_openapi_validations.findings :: Problems found
+managed_key.key_version :: Version number of the key
+managed_key.wrapped_key :: Key material encrypted under the master key
+managed_key.status :: Current status of the key version
+managed_key_use_log.operation :: What was done with the key
+managed_key_use_log.outcome :: Whether the operation succeeded
+marketplace_fee_schedule.category :: Listing category the fee applies to
+marketplace_fee_schedule.amount :: Fee charged for the category, in the row's currency
+marketplace_fee_schedule.active_from :: When the fee takes effect
+marketplace_fee_schedule.active_to :: When the fee stops applying, null while current
+marketplace_listing_invoices.vendor_org_id :: Vendor being charged
+marketplace_listing_invoices.amount :: Amount invoiced
+marketplace_listing_invoices.status :: Current status of the invoice
+marketplace_listings.vendor_org_id :: Vendor that owns the listing
+marketplace_listings.slug :: URL-safe name of the listing
+marketplace_listings.title :: Title shown on the marketplace
+marketplace_listings.category :: Kind of product
+marketplace_listings.status :: Current status of the listing
+marketplace_listings.openapi_uri :: Where the vendor's OpenAPI document is
+merchants.name :: Name of the merchant
+merchants.mcc :: Merchant category code
+ml_notebook_runs.notebook_name :: Notebook that was run
+ml_notebook_runs.status :: Current status of the run
+ml_notebook_runs.input_payload :: Input given to the notebook
+ml_notebook_runs.output_payload :: Output the notebook produced
+ml_sandbox_scorecards.explainability_score :: Score for how well decisions can be explained
+ml_sandbox_scorecards.robustness_score :: Score for stability under changed input
+ml_sandbox_scorecards.privacy_score :: Score for protection of personal data
+ml_sandbox_scorecards.fairness_score :: Score for equal treatment across groups
+ml_sandbox_scorecards.notes :: Reviewer's remarks
+ml_sandbox_sessions.status :: Current status of the session
+ml_sandbox_sessions.notebook_profile :: Profile of the notebook environment
+ml_sandbox_sessions.endpoint_url :: Endpoint of the session
+namclear_batches.status :: Current status of the batch
+namclear_batches.niss_settlement_id :: Settlement that settled the batch
+namclear_clearing_instructions.amount :: Amount to clear
+namclear_clearing_instructions.status :: Current status of the instruction
+namclear_clearing_instructions.payment_order_id :: Payment order the instruction serves
+namclear_net_positions.net_amount :: Net amount: positive is owed to the participant, negative is owed by it
+namclear_settlement_cycles.label :: Name of the cycle
+namclear_settlement_cycles.status :: Current status of the cycle
+namqr_payloads.amount :: Amount encoded in the payload
+namqr_payloads.tlv_payload :: The payload in tag-length-value text form
+namqr_payloads.status :: Current status of the payload
+namqr_transactions.account_id :: Account debited
+namqr_transactions.amount :: Amount paid through the QR payment
+namqr_transactions.payload :: Decoded payload that was paid
+namqr_transactions.status :: Current status of the payment
+namqr_trust_checks.status :: Overall result of the checks
+namqr_trust_checks.checks :: Each check and its result
+namqr_trust_checks.merchant_ref :: Merchant named in the payload
+namqr_trust_checks.amount :: Amount checked
+niss_collateral_positions.face_value :: Face value of the collateral lodged
+niss_liquidity_draws.amount :: Amount drawn
+niss_liquidity_draws.settlement_account_id :: Account the liquidity was drawn for
+niss_mrr_positions.amount :: Reserve held
+niss_mrr_positions.eligible_intraday_pct :: Share of the reserve that counts as intraday liquidity
+niss_settlement_accounts.balance :: Current balance
+niss_settlement_entries.direction :: Debit or credit
+niss_settlement_entries.amount :: Amount of the entry
+niss_settlement_entries.balance_after :: Account balance after the entry
+niss_settlement_queue.status :: Whether the settlement is waiting, released or cancelled
+niss_settlements.source_type :: Kind of record that asked for the settlement
+niss_settlements.source_id :: Record that asked for the settlement
+niss_settlements.status :: Current status of the settlement
+notifications.channel :: Channel used, such as email or SMS
+notifications.to_address :: Address the notification went to
+notifications.subject :: Subject line
+notifications.payload :: Content and template values
+notifications.status :: Current status of the delivery
+notifications.error_message :: Why delivery failed
+nprs_identity_records.synthetic_party_id :: Synthetic party the record stands for; owned by synthetic-data-service
+nprs_identity_records.national_id_hash :: Hash of the national identity number; the number is not stored
+nprs_identity_records.status :: Current status of the identity
+nps_roadmap_commitments.title :: Title of the commitment
+nps_roadmap_commitments.kpi_summary :: How progress is measured
+nps_roadmap_commitments.evidence_pack_id :: Evidence pack that supports the commitment
+nps_roadmap_reviews.period_label :: Period reviewed, for example 2026-H1
+nps_roadmap_reviews.status :: Current status of the review
+nps_roadmap_reviews.title :: Title of the review
+nps_roadmap_reviews.summary :: Summary of findings
+nps_roadmap_reviews.hitl_approved :: Whether a named human approved the review
+oauth_access_tokens.access_token :: The access token value
+oauth_access_tokens.refresh_token :: The refresh token value
+oauth_access_tokens.scope :: Scopes the token carries
+oauth_authorization_codes.code :: The one-time authorisation code
+oauth_authorization_codes.code_challenge :: PKCE challenge the code is bound to
+oauth_authorization_codes.code_challenge_method :: PKCE method, normally S256
+oauth_authorization_codes.redirect_uri :: Address the code is sent to
+oauth_clients.client_id :: Public identifier of the client
+oauth_clients.client_secret_hash :: Hash of the client secret
+oauth_clients.tpp_name :: Name of the third-party provider
+oauth_clients.tpp_org_id :: Identifier of the provider's organisation
+oauth_clients.redirect_uris :: Addresses the client may redirect to
+oauth_clients.grant_types :: Grant types the client may use
+oauth_clients.response_types :: Response types the client may ask for
+oauth_clients.scope :: Scopes the client may request
+oauth_clients.token_endpoint_auth_method :: How the client authenticates at the token endpoint
+oauth_clients.status :: Current status of the client
+oauth_clients.client_metadata :: Other registration details the client supplied
+oauth_pushed_authorization_requests.request_uri :: Reference the client uses to continue the request
+oauth_pushed_authorization_requests.code_challenge :: PKCE challenge
+oauth_pushed_authorization_requests.code_challenge_method :: PKCE method used for the challenge, normally S256
+oauth_pushed_authorization_requests.redirect_uri :: Address to return to
+oauth_pushed_authorization_requests.scope :: Scopes requested
+oauth_pushed_authorization_requests.state :: Value the client wants echoed back
+ob_payment_order_list.consent_id :: Consent the payment was made under
+ob_payment_order_list.payment_order_id :: Identifier of the payment order
+ob_payment_order_list.status :: Current status of the order
+ob_payment_order_list.amount :: Amount of the order
+ob_payment_quotes.consent_id :: Consent the quote was made under
+ob_payment_quotes.account_id :: Account that would pay
+ob_payment_quotes.payment_type :: Kind of payment, such as domestic or instant
+ob_payment_quotes.amount :: Amount to be paid
+ob_payment_quotes.fee_amount :: Fee quoted for the payment, in the row's currency
+ob_payment_quotes.policy_version :: Version of the pricing policy used
+ob_payment_quotes.status :: Current status of the quote
+ob_payment_quotes.payment_order_id :: Order created from the quote
+ob_payment_quotes.creditor_name :: Name of the beneficiary
+ob_payment_quotes.creditor_account :: Account of the beneficiary
+org_export_artifacts.content_hash :: Hash of the exported file
+organization_members.member_role :: Role the user holds in the organisation
+organizations.name :: Name of the organisation
+organizations.slug :: URL-safe unique name
+organizations.org_type :: Kind of organisation: innovator, bank, regulator, vendor or operator
+organizations.status :: Current status of the organisation
+organizations.is_operator :: Whether this is the platform operator organisation
+pii_attestations.records_scanned :: Records examined
+pii_attestations.findings_count :: Personal-data findings
+pii_attestations.findings :: Details of each finding
+pii_attestations.passed :: Whether the scan found no personal data
+pii_attestations.content_hash :: Hash of the scanned content
+policy_definitions.policy_name :: Name of the policy
+policy_definitions.policy_version :: Version of the policy
+policy_definitions.status :: Current status of the version
+policy_definitions.rules :: The rules, as data
+policy_evaluations.policy_name :: Policy that was evaluated
+policy_evaluations.policy_version :: Version that was evaluated
+policy_evaluations.reason_codes :: Reasons for the outcome
+policy_evaluations.subject_ref :: What was evaluated
+policy_evaluations.transaction_ref :: Transaction evaluated, if any
+policy_evaluations.quote_id :: Quote evaluated, if any
+policy_evaluations.payment_order_id :: Payment order evaluated, if any
+proof_of_life_checks.template_hash :: Hash of the biometric template; the template is not stored
+proof_of_life_checks.status :: Current status of the check
+rail_participants.display_name :: Name shown to users
+rail_participants.active :: Whether the participant is currently active on the rail
+rail_products.code :: Stable code of the product
+rail_products.name :: Name of the product
+rail_products.category :: Kind of product
+rail_products.api_base_path :: Base path of its API
+rail_products.status :: Current status of the product
+reconciliation_breaks.status :: Current status of the break
+reconciliation_breaks.internal_ref :: Reference in the internal record
+reconciliation_breaks.external_ref :: Reference in the external record
+reconciliation_breaks.amount :: Amount that does not match
+reconciliation_runs.status :: Current status of the run
+reconciliation_runs.period_start :: Start of the period compared
+reconciliation_runs.period_end :: End of the period compared
+reglens_corpus_chunks.chunk_index :: Position of the chunk in its provision
+reglens_corpus_chunks.content :: Text of the chunk
+reglens_corpus_chunks.content_hash :: Hash of the text
+reglens_finding_citation_events.quote_hash :: Hash of the quoted text
+reglens_findings.title :: Title of the finding
+reglens_findings.summary :: What the finding says
+reglens_findings.confidence :: Confidence from 0 to 1
+reglens_findings.citations :: Citations supporting the finding
+reglens_findings.status :: Current status of the finding
+reglens_findings.validation :: Result of checking the citations
+reglens_instruments.code :: Stable code of the instrument
+reglens_instruments.title :: Title of the instrument
+reglens_instruments.gazette_reference :: Government Gazette reference
+reglens_instruments.effective_date :: Date the instrument took effect
+reglens_instruments.in_force :: Whether the instrument is in force
+reglens_instruments.source_file_sha256 :: Hash of the source file read
+reglens_instruments.note :: Remarks about the source
+reglens_provisions.provision_ref :: Section or paragraph reference
+reglens_provisions.summary :: Summary of the provision
+reglens_provisions.verbatim_excerpt :: Exact text of the provision
+reglens_publication_events.publication_ref :: Reference of the publication
+reglens_runs.status :: Current status of the run
+reglens_runs.query_text :: Question the run asked
+reglens_runs.coverage :: What the run covered
+regulator_decision_events.instrument_ref :: Instrument or section relied on
+regulator_directives.action :: Action directed
+regulator_directives.status :: Current status of the directive
+regulator_directives.body :: Text of the directive
+regulator_mou.title :: Title of the memorandum
+regulator_mou.signed_date :: Date it was signed
+regulator_mou.scope_summary :: What it covers
+regulator_mou.join_when :: Conditions under which regulators work together
+regulator_mou.status :: Current status of the memorandum
+regulator_mou.source_reference :: Where the signed text is cited
+regulator_mou_commitments.description :: What was committed
+regulator_mou_commitments.status :: Current status of the commitment
+regulator_mou_commitments.evidence_reference :: Evidence it was met
+regulators.code :: Short code of the regulator, such as BON
+regulators.name :: Full name of the regulator
+regulators.jurisdiction :: What the regulator supervises
+regulators.contact_email :: Where to reach the regulator
+regulators.status :: Current status of the regulator record
+regulatory_status_checks.tpp_ref :: Provider whose status was asked
+regulatory_status_checks.requested_by_service :: Service that asked
+regulatory_status_checks.status_returned :: Status that was answered
+regulatory_status_checks.overridden_via_header :: Whether a test override changed the answer
+regulatory_status_checks.response_snapshot :: Copy of the answer
+regulatory_status_fixtures.tpp_ref :: Provider the fixture describes
+regulatory_status_fixtures.status :: Registration status the fixture returns
+regulatory_status_fixtures.regulators :: Regulators the provider is registered with
+regulatory_status_fixtures.permissions :: Permissions the provider holds
+regulatory_status_fixtures.valid_until :: End of the registration
+regulatory_status_fixtures.simulation_hint :: Note on what the fixture demonstrates
+risk_alerts.risk_score :: Score from 0 to 1
+risk_alerts.transaction_ref :: Transaction that triggered the alert
+risk_alerts.account_id :: Account involved
+risk_alerts.payment_order_id :: Payment order involved
+risk_alerts.rule_hits :: Rules that fired
+risk_cases.status :: Current status of the case
+risk_cases.disposition_rationale :: Why the case was closed the way it was
+sadc_rtgs_messages.direction :: Whether the message was sent or received
+sadc_rtgs_messages.payload :: Message content
+sadc_rtgs_settlements.amount :: Amount settled
+sadc_rtgs_settlements.status :: Current status of the settlement
+sadc_rtgs_settlements.cma_low_value :: Whether the payment was settled as low value under the common monetary area arrangement
+sandbox_activity_logs.activity_type :: Kind of activity
+sandbox_activity_logs.summary :: What happened
+sandbox_activity_logs.metrics :: Numbers recorded with the activity
+sandbox_application_items.status :: Current status of the item
+sandbox_application_items.storage_uri :: Where the file is stored
+sandbox_application_items.content_sha256 :: Hash of the file
+sandbox_application_items.note :: Remarks about the item
+sandbox_applications.applicant_org_id :: Organisation that applied
+sandbox_applications.track :: Track the application follows
+sandbox_applications.status :: Current status of the application
+sandbox_applications.title :: Title of the proposal
+sandbox_applications.form_payload :: Answers given on the application form
+sandbox_applications.eligibility_snapshot :: Eligibility score recorded at submission; it informs and never decides
+sandbox_exit_certificates.status :: Current status of the certificate: draft, issued or revoked
+sandbox_exit_certificates.onward_path :: Where the innovator goes next
+sandbox_exit_certificates.evidence :: Evidence the exit rests on
+sandbox_exit_certificates.reject_notes :: Why an exit was refused
+sandbox_process_parameters.param_key :: Name of the parameter
+sandbox_process_parameters.value_numeric :: Numeric value
+sandbox_process_parameters.value_text :: Text value, used when the parameter is not a number
+sandbox_process_parameters.source_reference :: Source the value comes from
+sandbox_process_parameters.effective_from :: First day the value applies
+sandbox_process_parameters.effective_to :: Last day the value applies, null while current
+sandbox_progress_reports.status :: Current status of the report
+sandbox_progress_reports.period_start :: Start of the period reported
+sandbox_progress_reports.period_end :: End of the period reported
+sandbox_progress_reports.sections :: Text sections of the report
+sandbox_progress_reports.kpi_results :: Results against agreed key indicators
+sandbox_progress_reports.complaints_count :: Complaints received in the period
+sandbox_progress_reports.reviewer_note :: Reviewer's remark
+sessions.token_hash :: Hash of the session token
+synthetic_cards.token_hash :: Hash of the card token
+synthetic_cards.status :: Current status of the card
+synthetic_cards.expires_on :: Expiry date of the card
+synthetic_parties.external_ref :: Reference in the source data set
+synthetic_parties.display_name :: Name shown to users
+synthetic_parties.segment :: Customer segment, such as retail or small business
+synthetic_programmes.code :: Stable code of the programme
+synthetic_programmes.name :: Name of the programme
+testing_agreements.consumer_cap :: Most consumers who may take part
+testing_agreements.max_txn_value :: Largest single transaction allowed
+testing_agreements.total_value_cap :: Largest total value allowed
+testing_agreements.txn_volume_cap :: Largest number of transactions allowed
+testing_agreements.report_frequency_days :: Days between progress reports
+testing_agreements.kpis :: Indicators the test is measured by
+testing_agreements.capital_safeguard_amount :: Capital the applicant must keep aside
+testing_agreements.participant_consent_count :: Participants who consented to take part
+testing_agreements.status :: Current status of the agreement
+tokenisation_assets.display_name :: Name shown to users
+tokenisation_assets.total_supply :: Units in existence
+tokenisation_assets.status :: Current status of the asset
+tokenisation_mint_requests.quantity :: Units to mint
+tokenisation_mint_requests.recipient_ref :: Who receives them
+tokenisation_mint_requests.status :: Current status of the request
+track_assignment_events.instrument_ref :: Instrument or section the assignment relied on
+transactions.merchant_id :: Merchant paid, if any
+transactions.amount :: Amount of the transaction
+transactions.direction :: Debit or credit to the account
+transactions.status :: Current status of the transaction
+transactions.description :: Line shown on the statement
+type_definition.domain :: Name of the list the value belongs to
+type_definition.code :: Stable code of the value within its domain
+type_definition.label :: Name shown to users
+type_definition.sort_order :: Order in which values are shown
+type_definition.active :: Whether the value can still be chosen
+user_mfa_factors.factor_type :: Kind of factor, such as authenticator app
+user_mfa_factors.secret_ciphertext :: The factor's secret, encrypted
+user_mfa_factors.status :: Current status of the factor
+user_mfa_factors.last_used_step :: Last time step accepted, to refuse a replay
+user_mfa_factors.failed_attempts :: Wrong codes since the last success
+user_mfa_factors.locked_until :: End of a lockout after too many wrong codes
+users.email :: Sign-in email address
+users.display_name :: Name shown to others
+users.role :: Platform role of the user
+users.mfa_enabled :: Whether the user has multi-factor authentication switched on
+users.password_hash :: Hash of the password
+usf_coverage_gaps.region :: Region with the gap
+usf_coverage_gaps.population :: People living there
+usf_coverage_gaps.coverage_pct :: Share of the population covered
+usf_coverage_gaps.notes :: Remarks about the gap and how it was measured
+usf_subsidy_disbursements.operator_name :: Operator paid
+usf_subsidy_disbursements.amount :: Subsidy amount paid to the operator
+usf_subsidy_disbursements.status :: Current status of the payment
+usf_towers.region :: Region the tower stands in
+usf_towers.operator_name :: Operator of the tower
+usf_towers.tower_type :: Kind of tower
+usf_towers.population_covered :: People within its coverage
+usf_towers.coverage_radius_km :: Coverage radius in kilometres
+usf_towers.status :: Current status of the tower
+vendor_register_entries.name :: Name of the vendor or processor
+vendor_register_entries.purpose :: What the vendor does with data
+vendor_register_entries.data_categories :: Kinds of data the vendor handles
+vendor_register_entries.contract_ref :: Reference of the contract
+vendor_register_entries.status :: Current status of the entry
+vendor_scorecards.workspace_id :: Workspace the vendor was evaluated in
+vendor_scorecards.status :: Current status of the scorecard
+vendor_scorecards.performance_score :: Score for performance
+vendor_scorecards.security_score :: Score for security
+vendor_scorecards.compliance_score :: Score for compliance
+vendor_scorecards.cost_score :: Score for cost
+vendor_scorecards.evidence :: Evidence behind the scores
+workspace_usage_event.quantity :: Amount of the metered unit used
+workspace_usage_event.note :: What the usage was
+workspaces.application_id :: Sandbox application the workspace belongs to
+workspaces.status :: Current status of the workspace
+workspaces.dataset_bundle :: Synthetic data set loaded into the workspace
+workspaces.endpoint_url :: Address of the workspace
+workspaces.idle_timeout_minutes :: Minutes of inactivity before it is stopped
+workspaces.container_id :: Identifier of the running container
+workspaces.host_port :: Port the container is published on
+payment_orders.consent_id :: Consent the payment was made under
+payment_orders.payment_order_id :: Identifier of the payment order
+payment_orders.status :: Current status of the order
+payment_orders.amount :: Amount of the order
+payment_quotes.consent_id :: Consent the quote was made under
+payment_quotes.account_id :: Account that would pay
+payment_quotes.payment_type :: Kind of payment, such as domestic or instant
+payment_quotes.amount :: Amount to be paid
+payment_quotes.fee_amount :: Fee quoted for the payment, in the row's currency
+payment_quotes.policy_version :: Version of the pricing policy used
+payment_quotes.status :: Current status of the quote
+payment_quotes.payment_order_id :: Order created from the quote
+payment_quotes.creditor_name :: Name of the beneficiary
+payment_quotes.creditor_account :: Account of the beneficiary

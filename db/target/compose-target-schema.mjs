@@ -7,7 +7,7 @@
 // Usage: node db/target/compose-target-schema.mjs [--check]   (--check fails if full-schema.sql is stale)
 import fs from "node:fs";
 import path from "node:path";
-import { root, mapTable, targetNames, domainOf, classOf, statefulOf, loadInventory, overlayDefs, colComment } from "../../scripts/lib/target-rules.mjs";
+import { root, mapTable, targetNames, domainOf, classOf, statefulOf, tableComment, loadInventory, overlayDefs, colComment } from "../../scripts/lib/target-rules.mjs";
 
 const raw = JSON.parse(fs.readFileSync(path.join(root, "docs/audits/schema-inventory.json"), "utf8"));
 const inv = raw.inventory;
@@ -107,7 +107,7 @@ const excSql = excRows.length ? `INSERT INTO type_definition (id, domain, code, 
 const allCols = { ...Object.fromEntries(Object.entries(overlay)), ...commentCols };
 const commentSql = [];
 for (const tn of Object.keys(allCols).sort()) {
-  commentSql.push(`COMMENT ON TABLE ${tn} IS ${q(`domain: ${domainOf(Object.keys(tmap).find((k) => tmap[k] === tn) || tn)}; class: ${classOf(Object.keys(tmap).find((k) => tmap[k] === tn) || tn)}; stateful: ${statefulOf(tn, allCols[tn])}`)};`);
+  commentSql.push(`COMMENT ON TABLE ${tn} IS ${q(tableComment(tn, allCols[tn], Object.keys(tmap).find((k) => tmap[k] === tn) || tn))};`);
   for (const c of allCols[tn]) commentSql.push(`COMMENT ON COLUMN ${tn}.${c} IS ${q(colComment(tn, c))};`);
 }
 

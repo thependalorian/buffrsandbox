@@ -108,4 +108,5 @@ export const MIGRATION_FILES = [
   "0114_retire_frozen_tables.sql",
   "0115_org_first_index_cutover.sql",
   "0116_reglens_column_alignment.sql",
+  "0117_table_and_column_descriptions.sql",
 ] as const;

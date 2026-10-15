@@ -415,7 +415,7 @@ Latest run (2026-10-14): 251 tables, 2463 columns, 25 views and 7 structural che
 ### 7. Limits
 
 - The views run on an empty schema, so the data-dependent ones (machine judgement, ungrounded evidence, unapproved publications and so on) are zero by construction until the tables hold rows.
-- Column comments are derived from column names by rule; they are not authored descriptions. Table comments carry the data class from naming rules. Both need the Database owner's review (gap G-027).
+- Every table has an authored one-sentence description and the non-self-evident columns have authored text (`db/descriptions/tables.txt`, `columns.txt`; applied by migration 0117; regenerate with `npm run db:descriptions-migration`; gate `npm run guard:descriptions`). Status-log tables take one rule sentence. Domain, data class and owner still come from naming rules and need the Database owner's review (gap G-027).
 - `grants.sql` (revoking UPDATE and DELETE from the application role) is not applied by the verify step because roles are cluster-level; the verify step proves instead that no log, event or posting table has the columns an update would need.
 - Seeds (type_definition rows other than exceptions) are data, not schema, and stay in migrations.
 
