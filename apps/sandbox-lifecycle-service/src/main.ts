@@ -462,6 +462,24 @@ class AppController {
     return { reasons: rows };
   }
 
+  /** The BoN FinTech Innovations Regulatory Framework as configuration: programmes, stages, risk considerations, outcomes and periods, each with its source. */
+  @Get('regulatory-programmes')
+  async regulatoryProgrammes() {
+    const { rows } = await getPool().query(
+      `SELECT domain, code, label, metadata FROM type_definition
+       WHERE domain IN ('fintech_programme','fintech_framework_stage','fintech_risk_consideration','fintech_programme_outcome','fintech_framework_policy') AND active = true
+       ORDER BY domain, sort_order`,
+    );
+    const by = (d: string) => rows.filter((r) => r.domain === d).map(({ code, label, metadata }) => ({ code, label, ...metadata }));
+    return {
+      programmes: by('fintech_programme'),
+      stages: by('fintech_framework_stage'),
+      risk_considerations: by('fintech_risk_consideration'),
+      outcomes: by('fintech_programme_outcome'),
+      policy: Object.fromEntries(rows.filter((r) => r.domain === 'fintech_framework_policy').map((r) => [r.code, r.metadata.value])),
+    };
+  }
+
   @Get('exit-onward-paths')
   async exitOnwardPaths() {
     const { rows } = await getPool().query(

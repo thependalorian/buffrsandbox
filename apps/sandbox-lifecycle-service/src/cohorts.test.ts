@@ -123,3 +123,13 @@ describe('cohort rubric and parameters', () => {
     expect(rows.every((r) => /crowdfunding and P2P Guidance Note|Crowdfunding Guidelines/.test(r.source_reference))).toBe(true);
   });
 });
+
+describe('regulatory programmes', () => {
+  it('serves the BoN FinTech framework from configuration, with fees at zero and AML never relaxed', async () => {
+    const r = (await stack.call(SL, 'GET', '/regulatory-programmes', as(applicant, org))).json;
+    expect(r.programmes.map((p: { code: string }) => p.code)).toEqual(['ALLOW_AND_SEE', 'REGULATORY_SANDBOX']);
+    expect(r.programmes[1]).toMatchObject({ min_months: 6, max_months: 18 });
+    expect(r.outcomes).toHaveLength(5);
+    expect(r.policy).toMatchObject({ REAPPLY_AFTER_MONTHS: 6, ADMISSION_FEE_NAD: 0, AML_CFT_RELAXABLE: 0 });
+  });
+});

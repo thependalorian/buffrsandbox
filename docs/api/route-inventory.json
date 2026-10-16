@@ -1,6 +1,6 @@
 {
-  "total": 466,
-  "documented": 466,
+  "total": 467,
+  "documented": 467,
   "routes": [
     {
       "service": "ais-service",
@@ -3975,6 +3975,15 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/progress-reports/:reportId/submit",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/regulatory-programmes",
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",

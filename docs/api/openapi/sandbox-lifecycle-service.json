@@ -821,6 +821,34 @@
         }
       }
     },
+    "/regulatory-programmes": {
+      "get": {
+        "operationId": "sandbox-lifecycle-service_get_regulatory_programmes",
+        "tags": [
+          "sandbox-lifecycle-service"
+        ],
+        "summary": "GET /regulatory-programmes",
+        "x-auth": "tenant middleware",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
     "/exit-onward-paths": {
       "get": {
         "operationId": "sandbox-lifecycle-service_get_exit_onward_paths",
