@@ -1,6 +1,6 @@
 {
-  "total": 467,
-  "documented": 467,
+  "total": 470,
+  "documented": 470,
   "routes": [
     {
       "service": "ais-service",
@@ -3102,6 +3102,33 @@
       "service": "qr-service",
       "method": "POST",
       "path": "/vault/validations",
+      "source": "apps/qr-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "qr-service",
+      "method": "POST",
+      "path": "/verified-address-entries/:id/revoke",
+      "source": "apps/qr-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "qr-service",
+      "method": "GET",
+      "path": "/verified-address-entries",
+      "source": "apps/qr-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "qr-service",
+      "method": "POST",
+      "path": "/verified-address-entries",
       "source": "apps/qr-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",

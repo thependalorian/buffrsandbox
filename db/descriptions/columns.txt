@@ -685,3 +685,6 @@ nprs_death_signal_events.event_type_code :: Whether this event is the signal, a 
 nprs_death_signal_events.source_code :: Where the death signal came from
 nprs_death_signal_events.note :: Resolution notes of a confirmation or dispute; required for both
 nprs_death_signal_events.decided_by_user_id :: Operator who confirmed or disputed the signal
+namqr_verified_address_entries.psp_org_ref :: Org id of the payment service provider as carried in tag 26 sub-tag 02
+namqr_verified_address_entries.address_alias :: Merchant IPP full form alias; empty for a payment service provider key
+namqr_verified_address_entries.key_fingerprint :: SHA-256 fingerprint of the public key

@@ -1,6 +1,6 @@
 {
- "tables": 258,
- "migrations": 120,
+ "tables": 260,
+ "migrations": 121,
  "exceptions": [
   {
    "code": "machine_decisions:policy_evaluations",
@@ -13333,6 +13333,171 @@
      "name": "namqr_trust_checks_pkey",
      "type": "p",
      "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "namqr_verified_address_entries",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "psp_org_ref",
+     "type": "character varying(12)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "address_alias",
+     "type": "character varying(50)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "key_algorithm",
+     "type": "character varying(32)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "public_key_pem",
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "key_fingerprint",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "type": "character varying(32)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_namqr_vae_lookup",
+     "def": "CREATE INDEX idx_namqr_vae_lookup ON public.namqr_verified_address_entries USING btree (org_id, address_alias) WHERE (deleted_at IS NULL)"
+    },
+    {
+     "name": "namqr_verified_address_entries_pkey",
+     "def": "CREATE UNIQUE INDEX namqr_verified_address_entries_pkey ON public.namqr_verified_address_entries USING btree (id)"
+    },
+    {
+     "name": "uq_namqr_vae_active",
+     "def": "CREATE UNIQUE INDEX uq_namqr_vae_active ON public.namqr_verified_address_entries USING btree (org_id, psp_org_ref, COALESCE(address_alias, ''::character varying)) WHERE (((status)::text = 'ACTIVE'::text) AND (deleted_at IS NULL))"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "namqr_verified_address_entries_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "namqr_verified_address_entries_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
+    }
+   ]
+  },
+  {
+   "table": "namqr_verified_address_entry_status_log",
+   "columns": [
+    {
+     "name": "status_log_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "entry_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_status",
+     "type": "character varying(32)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_status",
+     "type": "character varying(32)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "changed_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_namqr_vae_status_log",
+     "def": "CREATE INDEX idx_namqr_vae_status_log ON public.namqr_verified_address_entry_status_log USING btree (org_id, entry_id, changed_at)"
+    },
+    {
+     "name": "namqr_verified_address_entry_status_log_pkey",
+     "def": "CREATE UNIQUE INDEX namqr_verified_address_entry_status_log_pkey ON public.namqr_verified_address_entry_status_log USING btree (status_log_id)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "namqr_verified_address_entry_status_log_entry_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (entry_id) REFERENCES namqr_verified_address_entries(id)"
+    },
+    {
+     "name": "namqr_verified_address_entry_status_log_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "namqr_verified_address_entry_status_log_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (status_log_id)"
     }
    ]
   },

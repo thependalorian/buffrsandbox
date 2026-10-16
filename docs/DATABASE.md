@@ -130,7 +130,7 @@ Maps the 69 required domains to target tables. Status: DRAFT (G-024). "New" tabl
 | 34 | SADC-RTGS simulation | sadc_rtgs_*; participants are rail_participants (rail_code SADC_RTGS) | carried, participants merged |
 | 35 | Card simulation | card_authorizations (+log) | carried |
 | 36 | E-money simulation | emoney_* | carried |
-| 37 | QR simulation | namqr_* (`namqr_payloads.token_vault_ref` holds the tag 65 Token Vault identifier, unique per organisation; migrations 0132 and 0133) | carried |
+| 37 | QR simulation | namqr_*, including namqr_verified_address_entries (+log), the signature keys of Annexure I (`namqr_payloads.token_vault_ref` holds the tag 65 Token Vault identifier, unique per organisation; migrations 0132 and 0133) | carried |
 | 38 | Channel sessions | channel_sessions (+log), channel_session_steps | carried |
 | 39 | Ledger accounts | ledger_accounts | carried |
 | 40 | Ledger journals | ledger_journals (+log), ledger_postings | carried |

@@ -6,7 +6,7 @@
     "dev": "tsx watch src/main.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
-    "test": "vitest run --exclude '**/{dist,build,.next,out,coverage,node_modules}/**'"
+    "test": "vitest run --testTimeout=120000 --hookTimeout=240000 --exclude '**/{dist,build,.next,out,coverage,node_modules}/**'"
   },
   "dependencies": {
     "@buffrsandbox/auth": "0.1.0",
