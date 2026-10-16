@@ -12,26 +12,11 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * Regulatory basis: NAMQR Code Standards (BoN, 09 May 2025) in mba-agent corpus.
  * Bank debit leg via UPSTREAM_BANK HTTP only — never direct bank_accounts SQL.
  */
+import { buildPayeePresented, checkConformance, crc16 as crc16ccitt } from './namqr';
+
 const SERVICE_NAME = 'qr-service';
 const PORT = Number(process.env.PORT) || 3014;
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
-
-function tlv(tag: string, value: string): string {
-  const len = String(value.length).padStart(2, '0');
-  return `${tag}${len}${value}`;
-}
-
-/** CRC-16/CCITT-FALSE — polynomial 0x1021, init 0xFFFF, per the NAMQR spec's checksum rule. */
-function crc16ccitt(input: string): string {
-  let crc = 0xffff;
-  for (let i = 0; i < input.length; i++) {
-    crc ^= input.charCodeAt(i) << 8;
-    for (let j = 0; j < 8; j++) {
-      crc = (crc & 0x8000) !== 0 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
-    }
-  }
-  return crc.toString(16).toUpperCase().padStart(4, '0');
-}
 
 const CURRENCY_NUMERIC: Record<string, string> = { NAD: '516', ZAR: '710', USD: '840' };
 
@@ -71,23 +56,21 @@ function verifyTlvSignature(tlv: string, signature: string): boolean {
   return verify.verify(publicKey, signature, 'base64');
 }
 
-function buildNamqrPayload(params: {
-  amount?: string;
-  currencyCode: string;
-  payeeName: string;
-  payeeCity: string;
-}): string {
-  let payload = '';
-  payload += tlv('00', '01');
-  payload += tlv('01', '11');
-  payload += tlv('52', '0000');
-  payload += tlv('53', CURRENCY_NUMERIC[params.currencyCode] || CURRENCY_NUMERIC.NAD);
-  if (params.amount) payload += tlv('54', params.amount);
-  payload += tlv('58', 'NA');
-  payload += tlv('59', params.payeeName.slice(0, 25));
-  payload += tlv('60', params.payeeCity.slice(0, 15));
-  const withCrcTag = payload + '6304';
-  return withCrcTag + crc16ccitt(withCrcTag);
+/** The sandbox plays the payment system operator: ids below are simulated and say so. */
+const SANDBOX_SYSTEM_ID = 'na.com.buffr.sandbox';
+
+function buildNamqrPayload(params: { amount?: string; currencyCode: string; payeeName: string; payeeCity: string }): string {
+  return buildPayeePresented({
+    amount: params.amount,
+    currencyNumeric: CURRENCY_NUMERIC[params.currencyCode] || CURRENCY_NUMERIC.NAD,
+    payeeName: params.payeeName,
+    payeeCity: params.payeeCity,
+    systemId: SANDBOX_SYSTEM_ID,
+    payeePspId: 'SANDBOX',
+    payeeIdentifier: String(Math.floor(264810000000 + Math.random() * 9999999)),
+    tokenVaultId: String(Math.floor(10000000 + Math.random() * 89999999)),
+    expiresAt: params.amount ? new Date(Date.now() + 15 * 60_000) : undefined,
+  });
 }
 
 @Controller()
@@ -232,6 +215,9 @@ class AppController {
     } else {
       checks.push({ code: 'CRC', passed: false, detail: 'skipped_bad_structure' });
     }
+
+    const conformance = checkConformance(tlv).filter((x) => x.code !== 'CRC_MISMATCH' && x.code !== 'CRC_POSITION');
+    checks.push({ code: 'NAMQR_TAGS', passed: conformance.length === 0, detail: conformance.length ? conformance.map((x) => x.code).join(',') : undefined });
 
     if (signature) {
       const sigOk = verifyTlvSignature(tlv, signature);
