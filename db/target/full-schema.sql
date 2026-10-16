@@ -996,6 +996,8 @@ CREATE TABLE fi_str_reports (
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     updated_at timestamp with time zone NOT NULL DEFAULT now(),
     deleted_at timestamp with time zone,
+    suspicion_arose_at timestamp with time zone,
+    due_by date,
     CONSTRAINT fi_str_reports_pkey PRIMARY KEY (id)
 );
 
@@ -5347,6 +5349,8 @@ COMMENT ON COLUMN fi_str_reports.reviewed_by_user_id IS 'User: reviewed by';
 COMMENT ON COLUMN fi_str_reports.created_at IS 'When the row was created';
 COMMENT ON COLUMN fi_str_reports.updated_at IS 'When the row last changed';
 COMMENT ON COLUMN fi_str_reports.deleted_at IS 'When the row was soft deleted; null while active';
+COMMENT ON COLUMN fi_str_reports.suspicion_arose_at IS 'When the suspicion or belief arose, the start of the reporting clock';
+COMMENT ON COLUMN fi_str_reports.due_by IS 'Last day to send the report to the Centre, counted in working days from the suspicion';
 COMMENT ON TABLE fmi_authorisation_application_status_log IS 'Append-only status history for each FMI authorisation application: one row per change with the old and new status, the reason, who made it and when. [domain: 4 Sandbox applications; class: audit; stateful: event]';
 COMMENT ON COLUMN fmi_authorisation_application_status_log.status_log_id IS 'Primary key of the log row';
 COMMENT ON COLUMN fmi_authorisation_application_status_log.org_id IS 'Owning tenant organisation';

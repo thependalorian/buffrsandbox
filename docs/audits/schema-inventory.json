@@ -1,6 +1,6 @@
 {
  "tables": 260,
- "migrations": 121,
+ "migrations": 124,
  "exceptions": [
   {
    "code": "machine_decisions:policy_evaluations",
@@ -9001,6 +9001,18 @@
     {
      "name": "deleted_at",
      "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "suspicion_arose_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "due_by",
+     "type": "date",
      "nullable": true,
      "default": null
     }

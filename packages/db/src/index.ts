@@ -128,4 +128,5 @@ export const MIGRATION_FILES = [
   "0134_namqr_verified_address_entries.sql",
   "0135_namfisa_levies.sql",
   "0136_payment_system_notice_2_config.sql",
+  "0137_fia_obligations.sql",
 ] as const;

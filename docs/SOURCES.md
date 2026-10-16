@@ -15,6 +15,7 @@ Every source the project rests on, where it lives, and which canonical document 
 | File in `docs/reference/sources/` | What it is | Used by |
 |---|---|---|
 | `Sandbox-Cohort-2_Process_CF_P2P_12Dec-2025.pdf` (+ `.txt`) | NAMFISA Cohort 2 sandbox process for crowdfunding and peer-to-peer lending | PRD, UX_FLOWS (application journey), DATABASE (NAMFISA process tables) |
+| `FIA-Regulations-2015.pdf` (+ `.txt`) | Financial Intelligence Regulations (GN 3 of 2015, as amended), from the Legal Assistance Centre annotated statutes | DATABASE (`fia_obligation`), financial-intelligence-service |
 | `Crowdfunding-Guidelines-12Dec-2025.pdf` (+ `.txt`) | NAMFISA crowdfunding guidelines | PRD, GOVERNANCE |
 | `NAMFISA-Regulatory-Sandbox-Cohort-2-Application-Form.docx` (+ `.txt`) | NAMFISA application form | PRD, UX_FLOWS, DATABASE (`sandbox_application_items`) |
 | `../../../GLOBAL_SANDBOX_RESEARCH.md`, `../../../NAYAONE_ANALYSIS_FOR_NAMIBIA_SANDBOX.md` (workspace root) | AI-written April 2026 research drafts on the FCA, MAS, ASIC, ADGM and HKMA sandboxes and on NayaOne. Unsourced; fees, success rates and portal structures in them are not authority | Design ideas only; no number from them is used |

@@ -1,6 +1,6 @@
 {
-  "total": 472,
-  "documented": 472,
+  "total": 474,
+  "documented": 474,
   "routes": [
     {
       "service": "ais-service",
@@ -1148,9 +1148,27 @@
     {
       "service": "financial-intelligence-service",
       "method": "GET",
+      "path": "/fia-obligations",
+      "source": "apps/financial-intelligence-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "GET",
       "path": "/health",
       "source": "apps/financial-intelligence-service/src/main.ts",
       "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "POST",
+      "path": "/obligation-checks",
+      "source": "apps/financial-intelligence-service/src/main.ts",
+      "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
     },

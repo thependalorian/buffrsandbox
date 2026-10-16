@@ -8,14 +8,15 @@ import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { createTenantMiddleware, restrictedAccess } from '@buffrsandbox/auth';
 import { matchBasis, normaliseName } from './matching';
+import { addWorkingDays, cashReportRequired, eftReportRequired, linkedCashGroups, retainUntil, type CashTx } from './obligations';
 
 /**
  * Financial intelligence (AML/CFT) sandbox tooling. Owns fi_* (0078).
  *  - Sanctions screening against a SYNTHETIC fixture list only.
  *  - Suspicious transaction report (STR) drafts from escalated AML cases in risk-service
  *    (read over HTTP, no shared SQL), reviewed by a human before a SIMULATED submission.
- * Nothing here files with the Financial Intelligence Centre. No Financial Intelligence Act
- * section numbers are cited: the Act text was not in the sandbox corpus when this was built.
+ * Nothing here files with the Financial Intelligence Centre. Clocks and thresholds are configuration (domain
+ * fia_obligation, migration 0137) taken from the Act and the Regulations in docs/reference/sources.
  */
 const SERVICE_NAME = 'financial-intelligence-service';
 const PORT = Number(process.env.PORT) || 3049;
@@ -52,6 +53,11 @@ function guard(req: Request, res: Response): { basis: string } | null {
     return null;
   }
   return { basis: access.basis };
+}
+
+async function fiaConfig(): Promise<Record<string, number>> {
+  const { rows } = await getPool().query(`SELECT code, metadata->>'value' AS v FROM type_definition WHERE domain = 'fia_obligation' AND active = true`);
+  return Object.fromEntries(rows.map((r) => [r.code, Number(r.v)]));
 }
 
 @Controller()
@@ -175,6 +181,8 @@ class AppController {
       narrative?: string;
       transactions?: Array<{ ref: string; amount: number; date: string }>;
       currency_code?: string;
+      suspicion_arose_at?: string;
+      public_holidays?: string[];
     },
     @Headers('x-org-id') orgId?: string,
     @Headers('x-user-id') userId?: string,
@@ -231,12 +239,18 @@ class AppController {
       }
     }
     const total = transactions.reduce((s, t) => s + t.amount, 0);
+    const arose = body.suspicion_arose_at ? new Date(body.suspicion_arose_at) : new Date();
+    if (Number.isNaN(arose.getTime()) || arose.getTime() > Date.now() + 60_000) {
+      res.status(400).json({ error: 'suspicion_arose_at_invalid' });
+      return;
+    }
+    const dueBy = addWorkingDays(arose, (await fiaConfig()).STR_REPORT_WORKING_DAYS ?? 15, body.public_holidays ?? []);
     const id = randomUUID();
     try {
       await pool.query(
         `INSERT INTO fi_str_reports
-           (id, org_id, risk_case_id, subject_ref, status, ground_codes, narrative, transactions, total_amount, currency_code)
-         VALUES ($1, $2, $3, $4, 'DRAFT', $5, $6, $7, $8, $9)`,
+           (id, org_id, risk_case_id, subject_ref, status, ground_codes, narrative, transactions, total_amount, currency_code, suspicion_arose_at, due_by)
+         VALUES ($1, $2, $3, $4, 'DRAFT', $5, $6, $7, $8, $9, $10, $11)`,
         [
           id,
           org,
@@ -247,6 +261,8 @@ class AppController {
           JSON.stringify(transactions),
           transactions.length > 0 ? total.toFixed(2) : null,
           body.currency_code || 'NAD',
+          arose.toISOString(),
+          dueBy,
         ],
       );
     } catch (e: unknown) {
@@ -262,7 +278,50 @@ class AppController {
        VALUES ($1, $2, $3, NULL, 'DRAFT', 'created', $4)`,
       [randomUUID(), org, id, userId || null],
     );
-    res.json({ id, status: 'DRAFT', subject_ref: subjectRef, access_basis: access.basis, note: SIMULATION_NOTE });
+    res.json({ id, status: 'DRAFT', subject_ref: subjectRef, due_by: dueBy, access_basis: access.basis, note: SIMULATION_NOTE });
+  }
+
+  /** The Financial Intelligence Act clocks, thresholds and penalties as configured, each with its source. */
+  @Get('fia-obligations')
+  async fiaObligations(@Req() req: Request, @Res() res: Response) {
+    if (!guard(req, res)) return;
+    const { rows } = await getPool().query(`SELECT code, label, metadata FROM type_definition WHERE domain = 'fia_obligation' AND active = true ORDER BY sort_order`);
+    res.json({ obligations: rows.map((r) => ({ code: r.code, label: r.label, ...r.metadata })) });
+  }
+
+  /** Advisory determination of whether a cash or electronic transfer report is due, by when, and which cash deposits look structured. Nothing is filed. */
+  @Post('obligation-checks')
+  async obligationCheck(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: { kind?: 'CASH' | 'EFT'; amount_nad?: number; item_5?: boolean; cross_border?: boolean; occurred_at?: string; public_holidays?: string[]; recent_cash?: CashTx[]; record_end_date?: string },
+  ) {
+    if (!guard(req, res)) return;
+    const c = await fiaConfig();
+    const th = { cash: c.CASH_THRESHOLD_NAD, cashItem5: c.CASH_THRESHOLD_ITEM_5_NAD, eftDomestic: c.EFT_DOMESTIC_THRESHOLD_NAD };
+    const amount = Number(body?.amount_nad);
+    if (!['CASH', 'EFT'].includes(String(body?.kind)) || !Number.isFinite(amount) || amount < 0) {
+      res.status(400).json({ error: 'kind_and_amount_required' });
+      return;
+    }
+    const at = body.occurred_at ? new Date(body.occurred_at) : new Date();
+    const out: Record<string, unknown> = { kind: body.kind };
+    if (body.kind === 'CASH') {
+      const required = cashReportRequired(amount, th, Boolean(body.item_5));
+      out.report_required = required;
+      out.threshold_nad = body.item_5 ? th.cashItem5 : th.cash;
+      if (required) out.report_due_by = addWorkingDays(at, c.CASH_REPORT_WORKING_DAYS, body.public_holidays ?? []);
+      const threshold = body.item_5 ? th.cashItem5 : th.cash;
+      const linked = linkedCashGroups([...(body.recent_cash ?? []), { at: at.toISOString(), amount, account: body.recent_cash?.[0]?.account }], threshold, c.STRUCTURING_WINDOW_HOURS);
+      if (linked.length) out.structuring_review = { consider_reporting: true, groups: linked };
+    } else {
+      const required = eftReportRequired(amount, Boolean(body.cross_border), th);
+      out.report_required = required;
+      if (required) out.report_due_by = addWorkingDays(at, body.cross_border ? c.EFT_CROSS_BORDER_REPORT_WORKING_DAYS : c.EFT_DOMESTIC_REPORT_WORKING_DAYS, body.public_holidays ?? []);
+    }
+    if (body.record_end_date) out.retain_until = retainUntil(body.record_end_date, c.RECORD_RETENTION_YEARS);
+    out.note = SIMULATION_NOTE;
+    res.json(out);
   }
 
   @Get('str-reports')

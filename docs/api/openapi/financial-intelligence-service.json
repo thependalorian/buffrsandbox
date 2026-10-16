@@ -359,6 +359,13 @@
                   },
                   "currency_code": {
                     "type": "string"
+                  },
+                  "suspicion_arose_at": {
+                    "type": "string"
+                  },
+                  "public_holidays": {
+                    "type": "array",
+                    "items": {}
                   }
                 }
               }
@@ -417,6 +424,107 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/fia-obligations": {
+      "get": {
+        "operationId": "financial-intelligence-service_get_fia_obligations",
+        "tags": [
+          "financial-intelligence-service"
+        ],
+        "summary": "GET /fia-obligations",
+        "x-auth": "tenant middleware",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/obligation-checks": {
+      "post": {
+        "operationId": "financial-intelligence-service_post_obligation_checks",
+        "tags": [
+          "financial-intelligence-service"
+        ],
+        "summary": "POST /obligation-checks",
+        "x-auth": "tenant middleware",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "CASH",
+                      "EFT"
+                    ]
+                  },
+                  "amount_nad": {
+                    "type": "number"
+                  },
+                  "item_5": {
+                    "type": "boolean"
+                  },
+                  "cross_border": {
+                    "type": "boolean"
+                  },
+                  "occurred_at": {
+                    "type": "string"
+                  },
+                  "public_holidays": {
+                    "type": "array",
+                    "items": {}
+                  },
+                  "recent_cash": {
+                    "type": "array",
+                    "items": {}
+                  },
+                  "record_end_date": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
           },
           "401": {
             "description": "No valid credential"

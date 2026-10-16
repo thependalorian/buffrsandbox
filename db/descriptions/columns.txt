@@ -688,3 +688,5 @@ nprs_death_signal_events.decided_by_user_id :: Operator who confirmed or dispute
 namqr_verified_address_entries.psp_org_ref :: Org id of the payment service provider as carried in tag 26 sub-tag 02
 namqr_verified_address_entries.address_alias :: Merchant IPP full form alias; empty for a payment service provider key
 namqr_verified_address_entries.key_fingerprint :: SHA-256 fingerprint of the public key
+fi_str_reports.suspicion_arose_at :: When the suspicion or belief arose, the start of the reporting clock
+fi_str_reports.due_by :: Last day to send the report to the Centre, counted in working days from the suspicion
