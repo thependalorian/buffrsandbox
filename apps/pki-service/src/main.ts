@@ -6,6 +6,7 @@ import { Controller, Get, Post, Body, Param, Headers, Module, ForbiddenException
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
+import { addBusinessDays, classify, type ClassifyInput } from './process';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
@@ -52,6 +53,23 @@ async function requireCran(orgId: string, headers: Record<string, string | undef
 
 @Controller()
 class AppController {
+  /** Regulation 5(2): decide within the configured calendar days of receipt, extendable by the configured maximum. The CRAN briefing's business-day target is returned beside it. */
+  private async decisionTarget(row: { status: string; created_at: Date }) {
+    const cfg = Object.fromEntries((await getPool().query(`SELECT code, metadata->>'value' AS v FROM type_definition WHERE domain = 'cran_accreditation_policy' AND code IN ('DECISION_PERIOD_DAYS', 'DECISION_EXTENSION_MAX_DAYS', 'DECISION_TARGET_BUSINESS_DAYS') AND active = true`)).rows.map((r) => [r.code, Number(r.v)]));
+    const days = cfg.DECISION_PERIOD_DAYS;
+    if (!Number.isFinite(days)) return null;
+    const from = new Date(row.created_at);
+    const plus = (n: number) => new Date(from.getTime() + n * 86_400_000).toISOString();
+    return {
+      days,
+      due_by: plus(days),
+      latest_if_extended: plus(days + (cfg.DECISION_EXTENSION_MAX_DAYS || 0)),
+      business_days: cfg.DECISION_TARGET_BUSINESS_DAYS ?? null,
+      business_days_due_by: Number.isFinite(cfg.DECISION_TARGET_BUSINESS_DAYS) ? addBusinessDays(from, cfg.DECISION_TARGET_BUSINESS_DAYS).toISOString() : null,
+      applies: row.status === 'PENDING',
+    };
+  }
+
   @Get('health')
   health() {
     return { status: 'ok', service: SERVICE_NAME, port: 3041 };
@@ -102,7 +120,7 @@ class AppController {
   @Get('accreditations')
   async list() {
     const { rows } = await getPool().query(
-      `SELECT id, org_id, applicant_name, accreditation_class, product_or_service_name,
+      `SELECT id, applicant_name, accreditation_class, product_or_service_name,
               certificate_number, status, issued_at, expires_at, suspended_until,
               claimed_by_applicant, created_at
        FROM csp_accreditations
@@ -123,7 +141,31 @@ class AppController {
       [id],
     );
     if (rows.length === 0) return { error: 'accreditation_not_found' };
-    return rows[0];
+    return { ...rows[0], decision_target: await this.decisionTarget(rows[0]) };
+  }
+
+  /** The process CRAN described, from configuration: stages, required documents, the two paths, and the numbers. */
+  @Get('accreditation-process')
+  async process() {
+    const { rows } = await getPool().query(
+      `SELECT domain, code, label, sort_order, metadata FROM type_definition
+       WHERE domain IN ('cran_accreditation_stage', 'cran_accreditation_document', 'cran_accreditation_path', 'cran_accreditation_policy') AND active = true
+       ORDER BY domain, sort_order`,
+    );
+    const of = (d: string) => rows.filter((r) => r.domain === d).map((r) => ({ code: r.code, label: r.label, ...r.metadata }));
+    return {
+      stages: of('cran_accreditation_stage'),
+      documents: of('cran_accreditation_document'),
+      paths: of('cran_accreditation_path'),
+      policy: Object.fromEntries(of('cran_accreditation_policy').map((p) => [p.code, p.value])),
+      note: 'Simulation of the process CRAN described on 14 September 2026. CRAN decides; nothing here accredits anyone.',
+    };
+  }
+
+  /** Does a service need accreditation or recognition? The three-question test from the CRAN briefing. */
+  @Post('accreditation-process/classify')
+  classify(@Body() body: ClassifyInput) {
+    return classify(body || {});
   }
 
   @Get('accreditations/:id/certificate')
@@ -334,7 +376,8 @@ async function bootstrap() {
   enforceBootGuard('pki-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
+  // The register of accredited providers is public by law (ETA s.43(2)); everything else needs a session.
+  app.use(createTenantMiddleware({ openRoutes: ['GET /accreditations'] }));
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(Number(process.env.PORT) || 3041, '0.0.0.0');

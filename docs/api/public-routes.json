@@ -96,6 +96,12 @@
       "method": "DELETE",
       "path": "/register/:clientId",
       "reason": "Dynamic client registration management (RFC 7592). The registration access token is the credential."
+    },
+    {
+      "service": "pki-service",
+      "method": "GET",
+      "path": "/accreditations",
+      "reason": "The public database of accredited certification service providers (Electronic Transactions Act 2019, section 43(2)). Lists only providers marked publicly listed and carries no internal identifiers."
     }
   ]
 }

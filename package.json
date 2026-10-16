@@ -32,6 +32,7 @@
     "db:descriptions-migration": "node scripts/generate-descriptions-migration.mjs",
     "db:geo-migration": "node scripts/generate-geo-migration.mjs",
     "db:uuid-migration": "node scripts/generate-uuid-migration.mjs",
+    "db:cohort2-migration": "node scripts/generate-cohort2-migration.mjs",
     "db:table-map": "node scripts/table-map.mjs",
     "db:table-map:check": "node scripts/table-map.mjs --check",
     "db:target:build": "node db/target/compose-target-schema.mjs",

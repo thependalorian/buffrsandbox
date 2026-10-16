@@ -110,7 +110,7 @@
           "pki-service"
         ],
         "summary": "GET /accreditations",
-        "x-auth": "tenant middleware",
+        "x-auth": "public (documented)",
         "parameters": [
           {
             "name": "limit",
@@ -144,12 +144,6 @@
                 }
               }
             }
-          },
-          "401": {
-            "description": "No valid credential"
-          },
-          "403": {
-            "description": "Credential valid, action not permitted"
           }
         }
       }
@@ -191,6 +185,72 @@
           },
           "404": {
             "description": "Resource not found in the caller's organisation"
+          }
+        }
+      }
+    },
+    "/accreditation-process": {
+      "get": {
+        "operationId": "pki-service_get_accreditation_process",
+        "tags": [
+          "pki-service"
+        ],
+        "summary": "GET /accreditation-process",
+        "x-auth": "tenant middleware",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/accreditation-process/classify": {
+      "post": {
+        "operationId": "pki-service_post_accreditation_process_classify",
+        "tags": [
+          "pki-service"
+        ],
+        "summary": "POST /accreditation-process/classify",
+        "x-auth": "tenant middleware",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
           }
         }
       }

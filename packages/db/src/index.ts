@@ -119,4 +119,6 @@ export const MIGRATION_FILES = [
   "0125_nsa_census_geography_and_registry_config.sql",
   "0126_registry_policy.sql",
   "0127_open_banking_standard_alignment.sql",
+  "0128_namfisa_cohort_2_and_cran_process.sql",
+  "0129_cran_accreditation_regulation_periods.sql",
 ] as const;

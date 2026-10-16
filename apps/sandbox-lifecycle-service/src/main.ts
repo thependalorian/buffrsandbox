@@ -47,10 +47,12 @@ async function missingRequirements(pool: Queryable, applicationId: string, regul
   if (regulatorCodes.length === 0) return [];
   const { rows } = await pool.query(
     `SELECT td.code, td.label, td.metadata->>'regulator_code' AS regulator_code
-     FROM type_definition td
+     FROM type_definition td JOIN sandbox_applications app ON app.id = $1 AND app.deleted_at IS NULL
      WHERE td.domain = 'sandbox_application_requirement' AND td.active = true
        AND (td.metadata->>'required')::boolean = true
        AND td.metadata->>'regulator_code' = ANY($2::text[])
+       AND (td.metadata->>'cohort_code' IS NULL OR td.metadata->>'cohort_code' = app.cohort_code)
+       AND (td.metadata->>'category_code' IS NULL OR td.metadata->>'category_code' = app.form_payload->>'category_code')
        AND NOT EXISTS (
          SELECT 1 FROM sandbox_application_items i
          WHERE i.application_id = $1 AND i.requirement_code = td.code
@@ -62,13 +64,14 @@ async function missingRequirements(pool: Queryable, applicationId: string, regul
 }
 
 /** Latest effective parameter for a regulator's sandbox process (0077 sandbox_process_parameters). */
-async function processParameter(pool: Queryable, regulatorCode: string, key: string): Promise<number | null> {
+async function processParameter(pool: Queryable, regulatorCode: string, key: string, cohortCode: string | null = null): Promise<number | null> {
+  // A parameter set for the application's cohort wins over one that applies to every cohort of the regulator.
   const { rows } = await pool.query(
     `SELECT value_numeric FROM sandbox_process_parameters
-     WHERE org_id = $1 AND regulator_code = $2 AND param_key = $3
+     WHERE org_id = $1 AND regulator_code = $2 AND param_key = $3 AND (cohort_code IS NULL OR cohort_code = $4)
        AND effective_from <= current_date AND (effective_to IS NULL OR effective_to > current_date)
-     ORDER BY effective_from DESC LIMIT 1`,
-    [PLATFORM_OPERATOR_ORG_ID, regulatorCode, key],
+     ORDER BY (cohort_code IS NOT NULL) DESC, effective_from DESC LIMIT 1`,
+    [PLATFORM_OPERATOR_ORG_ID, regulatorCode, key, cohortCode],
   );
   return rows[0]?.value_numeric != null ? Number(rows[0].value_numeric) : null;
 }
@@ -156,23 +159,33 @@ class AppController {
 
   @Post('applications')
   async create(
-    @Body() body: { title: string; track?: string; applicant_org_id?: string },
+    @Body() body: { title: string; track?: string; applicant_org_id?: string; cohort_code?: string; category_code?: string },
     @Headers('x-org-id') orgId?: string,
   ) {
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const id = randomUUID();
+    // A NAMFISA cohort and, within it, the applicant's category (for example a crowdfunding platform operator) decide the checklist.
+    if (body.category_code && !body.cohort_code) return { error: 'cohort_code_required_with_category_code' };
+    if (body.cohort_code) {
+      const cohort = await pool.query(`SELECT 1 FROM type_definition WHERE domain = 'namfisa_cohort' AND code = $1 AND active = true`, [body.cohort_code]);
+      if (cohort.rowCount === 0) return { error: 'invalid_cohort_code', code: body.cohort_code };
+      if (body.category_code) {
+        const category = await pool.query(`SELECT 1 FROM type_definition WHERE domain = 'namfisa_cohort_category' AND code = $1 AND metadata->>'cohort_code' = $2 AND active = true`, [body.category_code, body.cohort_code]);
+        if (category.rowCount === 0) return { error: 'invalid_category_code_for_cohort', cohort_code: body.cohort_code, code: body.category_code };
+      }
+    }
     await pool.query(
-      `INSERT INTO sandbox_applications (id, org_id, applicant_org_id, track, status, title)
-       VALUES ($1, $2, $3, $4, 'DRAFT', $5)`,
-      [id, org, body.applicant_org_id || org, body.track || 'FULL', body.title],
+      `INSERT INTO sandbox_applications (id, org_id, applicant_org_id, track, status, title, cohort_code, form_payload)
+       VALUES ($1, $2, $3, $4, 'DRAFT', $5, $6, $7::jsonb)`,
+      [id, org, body.applicant_org_id || org, body.track || 'FULL', body.title, body.cohort_code || null, JSON.stringify(body.category_code ? { category_code: body.category_code } : {})],
     );
     await pool.query(
       `INSERT INTO sandbox_application_status_log (status_log_id, org_id, application_id, old_status, new_status, reason)
        VALUES ($1, $2, $3, NULL, 'DRAFT', 'created')`,
       [randomUUID(), org, id],
     );
-    return { id, status: 'DRAFT', title: body.title };
+    return { id, status: 'DRAFT', title: body.title, cohort_code: body.cohort_code || null, category_code: body.category_code || null };
   }
 
   @Get('applications/:id')
@@ -224,10 +237,13 @@ class AppController {
               COALESCE((td.metadata->>'required')::boolean, false) AS required,
               i.id AS item_id, i.status, i.storage_uri, i.content_sha256, i.note, i.provided_at
        FROM type_definition td
+       JOIN sandbox_applications app ON app.id = $1 AND app.deleted_at IS NULL
        LEFT JOIN sandbox_application_items i
          ON i.requirement_code = td.code AND i.application_id = $1 AND i.deleted_at IS NULL
        WHERE td.domain = 'sandbox_application_requirement' AND td.active = true
          AND td.metadata->>'regulator_code' = ANY($2::text[])
+         AND (td.metadata->>'cohort_code' IS NULL OR td.metadata->>'cohort_code' = app.cohort_code)
+         AND (td.metadata->>'category_code' IS NULL OR td.metadata->>'category_code' = app.form_payload->>'category_code')
        ORDER BY td.sort_order`,
       [id, regulatorCodes],
     );
@@ -347,6 +363,10 @@ class AppController {
        ON CONFLICT (org_id, application_id, regulator_id) DO NOTHING`,
       [randomUUID(), org, id, regulatorId],
     );
+    // An application that reaches NAMFISA without naming a cohort is a Cohort 1 (microlending) application, as before cohorts existed.
+    if (body.regulator_code === 'NAMFISA') {
+      await pool.query(`UPDATE sandbox_applications SET cohort_code = 'MICROLENDING', updated_at = now() WHERE id = $1 AND org_id = $2 AND cohort_code IS NULL`, [id, org]);
+    }
     return { application_id: id, regulator_id: regulatorId, regulator_code: body.regulator_code, review_status: 'PENDING' };
   }
 
@@ -480,8 +500,9 @@ class AppController {
     const rubric = regulatorCode
       ? await pool.query(
           `SELECT name, regulator_code, weights, pass_threshold, min_dimension, metadata FROM eligibility_rubric_configs
-           WHERE org_id = $1 AND regulator_code = $2 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1`,
-          [PLATFORM_OPERATOR_ORG_ID, regulatorCode],
+           WHERE org_id = $1 AND regulator_code = $2 AND (cohort_code IS NULL OR cohort_code = $3) AND deleted_at IS NULL
+           ORDER BY (cohort_code IS NOT NULL) DESC, created_at DESC LIMIT 1`,
+          [PLATFORM_OPERATOR_ORG_ID, regulatorCode, app.rows[0].cohort_code],
         )
       : await pool.query(
           `SELECT name, regulator_code, weights, pass_threshold, min_dimension, metadata FROM eligibility_rubric_configs
@@ -796,7 +817,7 @@ class AppController {
     }
     // Testing period limit from the regulator's process parameters (NAMFISA: 24 months).
     if (regulatorCode && body.starts_at && body.ends_at) {
-      const maxMonths = await processParameter(pool, regulatorCode, 'max_testing_months');
+      const maxMonths = await processParameter(pool, regulatorCode, 'max_testing_months', app.rows[0].cohort_code);
       const start = new Date(body.starts_at);
       const end = new Date(body.ends_at);
       if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
@@ -817,7 +838,7 @@ class AppController {
     }
     const reportFrequency =
       body.report_frequency_days ??
-      (regulatorCode ? await processParameter(pool, regulatorCode, 'default_report_frequency_days') : null);
+      (regulatorCode ? await processParameter(pool, regulatorCode, 'default_report_frequency_days', app.rows[0].cohort_code) : null);
     const consumerCap = body.consumer_cap ?? 100;
     const limit = await pool.query(
       `SELECT metadata->>'value' AS v FROM type_definition

@@ -1,6 +1,6 @@
 {
  "tables": 258,
- "migrations": 113,
+ "migrations": 116,
  "exceptions": [
   {
    "code": "machine_decisions:policy_evaluations",
@@ -7013,6 +7013,12 @@
     {
      "name": "regulator_code",
      "type": "character varying(32)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "cohort_code",
+     "type": "character varying(64)",
      "nullable": true,
      "default": null
     }
@@ -20434,6 +20440,12 @@
      "type": "timestamp with time zone",
      "nullable": true,
      "default": null
+    },
+    {
+     "name": "cohort_code",
+     "type": "character varying(64)",
+     "nullable": true,
+     "default": null
     }
    ],
    "indexes": [
@@ -20700,6 +20712,12 @@
      "type": "timestamp with time zone",
      "nullable": false,
      "default": "now()"
+    },
+    {
+     "name": "cohort_code",
+     "type": "character varying(64)",
+     "nullable": true,
+     "default": null
     }
    ],
    "indexes": [

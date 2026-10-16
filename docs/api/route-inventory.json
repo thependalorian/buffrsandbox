@@ -1,6 +1,6 @@
 {
-  "total": 458,
-  "documented": 458,
+  "total": 465,
+  "documented": 465,
   "routes": [
     {
       "service": "ais-service",
@@ -2759,6 +2759,24 @@
     {
       "service": "pki-service",
       "method": "POST",
+      "path": "/accreditation-process/classify",
+      "source": "apps/pki-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "pki-service",
+      "method": "GET",
+      "path": "/accreditation-process",
+      "source": "apps/pki-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "pki-service",
+      "method": "POST",
       "path": "/accreditations/:id/accredit",
       "source": "apps/pki-service/src/main.ts",
       "auth": "tenant middleware",
@@ -2833,7 +2851,7 @@
       "method": "GET",
       "path": "/accreditations",
       "source": "apps/pki-service/src/main.ts",
-      "auth": "tenant middleware",
+      "auth": "public (documented)",
       "owner_role": "API owner",
       "documented": true
     },
@@ -2852,6 +2870,42 @@
       "path": "/health",
       "source": "apps/pki-service/src/main.ts",
       "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "policy-service",
+      "method": "POST",
+      "path": "/crowdfunding/investment-checks",
+      "source": "apps/policy-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "policy-service",
+      "method": "POST",
+      "path": "/crowdfunding/offer-checks",
+      "source": "apps/policy-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "policy-service",
+      "method": "POST",
+      "path": "/crowdfunding/operator-checks",
+      "source": "apps/policy-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "policy-service",
+      "method": "POST",
+      "path": "/crowdfunding/round-checks",
+      "source": "apps/policy-service/src/main.ts",
+      "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
     },
@@ -2895,6 +2949,15 @@
       "service": "policy-service",
       "method": "POST",
       "path": "/microlending/product-checks",
+      "source": "apps/policy-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "policy-service",
+      "method": "POST",
+      "path": "/p2p/loan-checks",
       "source": "apps/policy-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",

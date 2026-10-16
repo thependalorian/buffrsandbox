@@ -126,6 +126,12 @@
                   },
                   "applicant_org_id": {
                     "type": "string"
+                  },
+                  "cohort_code": {
+                    "type": "string"
+                  },
+                  "category_code": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -145,6 +151,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
           },
           "401": {
             "description": "No valid credential"

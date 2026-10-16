@@ -6,7 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { evaluateMicrolending, type MicrolendingRules, type ProductTerms } from './microlending';
+import { evaluateMicrolending, type MicrolendingRules, type ProductTerms, type RuleResult } from './microlending';
+import { evaluateInvestment, evaluateOffer, evaluateOperator, evaluateP2pLoan, evaluateRound, type CrowdfundingRules, type Decision } from './crowdfunding';
 
 /**
  * Policy-as-code evaluations — B11. Owns policy_*.
@@ -15,6 +16,25 @@ import { evaluateMicrolending, type MicrolendingRules, type ProductTerms } from 
 const SERVICE_NAME = 'policy-service';
 const PORT = Number(process.env.PORT) || 3033;
 
+
+
+async function activeDefinition(policyName: string): Promise<{ policy_version: string; rules: unknown } | null> {
+  const { rows } = await getPool().query(
+    `SELECT policy_version, rules FROM policy_definitions WHERE org_id = $1 AND policy_name = $2 AND status = 'ACTIVE' AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1`,
+    [PLATFORM_OPERATOR_ORG_ID, policyName],
+  );
+  return rows[0] ?? null;
+}
+
+async function recordEvaluation(pool: ReturnType<typeof getPool>, orgId: string | undefined, policyName: string, version: string, decision: Decision, results: RuleResult[], terms: unknown, defaultRef: string, note: string) {
+  const id = randomUUID();
+  await pool.query(
+    `INSERT INTO policy_evaluations (id, org_id, policy_name, policy_version, decision_code, reason_codes, subject_ref, metadata) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [id, orgId || PLATFORM_OPERATOR_ORG_ID, policyName, version, decision, JSON.stringify(results.filter((r) => r.outcome !== 'PASS').map((r) => `${r.rule}:${r.outcome}`)),
+      (terms as { subject_ref?: string } | undefined)?.subject_ref || defaultRef, JSON.stringify({ terms, results })],
+  );
+  return { id, policy_name: policyName, policy_version: version, decision_code: decision, results, note };
+}
 
 @Controller()
 class AppController {
@@ -151,6 +171,46 @@ class AppController {
       results,
       note: 'Advisory conduct check against the Microlending Act 2018, GN 571 and GN 263 of 2018. Not legal advice, not a NAMFISA determination, and never a licence.',
     };
+  }
+
+  /** Crowdfunding Guidelines checks (Cohort 2). Each takes the facts as JSON and answers rule by rule; see src/crowdfunding.ts. */
+  @Post('crowdfunding/offer-checks')
+  offerCheck(@Body() body: Parameters<typeof evaluateOffer>[0] & { subject_ref?: string }, @Headers('x-org-id') orgId?: string) {
+    return this.runCrowdfunding('offer', evaluateOffer, body, orgId);
+  }
+
+  @Post('crowdfunding/investment-checks')
+  investmentCheck(@Body() body: Parameters<typeof evaluateInvestment>[0] & { subject_ref?: string }, @Headers('x-org-id') orgId?: string) {
+    return this.runCrowdfunding('investment', evaluateInvestment, body, orgId);
+  }
+
+  @Post('crowdfunding/round-checks')
+  roundCheck(@Body() body: Parameters<typeof evaluateRound>[0] & { subject_ref?: string }, @Headers('x-org-id') orgId?: string) {
+    return this.runCrowdfunding('round', evaluateRound, body, orgId);
+  }
+
+  @Post('crowdfunding/operator-checks')
+  operatorCheck(@Body() body: Parameters<typeof evaluateOperator>[0] & { subject_ref?: string }, @Headers('x-org-id') orgId?: string) {
+    return this.runCrowdfunding('operator', evaluateOperator, body, orgId);
+  }
+
+  /** Peer-to-peer loan: the microlending pack plus the sandbox safeguards (consent letter, sandbox disclosure). */
+  @Post('p2p/loan-checks')
+  async p2pLoanCheck(@Body() body: Parameters<typeof evaluateP2pLoan>[0] & { subject_ref?: string }, @Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    const [p2p, ml] = await Promise.all(['namfisa.p2p.sandbox', 'namfisa.microlending.conduct'].map((name) => activeDefinition(name)));
+    if (!p2p || !ml) return { error: 'p2p_policy_not_configured' };
+    const { results, decision } = evaluateP2pLoan(body || {}, ml.rules as MicrolendingRules, (p2p.rules as { citations: Record<string, string> }).citations);
+    return recordEvaluation(pool, orgId, 'namfisa.p2p.sandbox', p2p.policy_version, decision, results, body, 'p2p-loan-check',
+      'Advisory check against the Microlending Act 2018, GN 571 and GN 263 of 2018 and the Cohort 2 sandbox safeguards. Not legal advice, not a NAMFISA determination, and never a licence.');
+  }
+
+  private async runCrowdfunding<T>(kind: string, evaluate: (terms: T, rules: CrowdfundingRules) => { results: RuleResult[]; decision: Decision }, body: T & { subject_ref?: string }, orgId?: string) {
+    const def = await activeDefinition('namfisa.crowdfunding.guidelines');
+    if (!def) return { error: 'crowdfunding_policy_not_configured' };
+    const { results, decision } = evaluate(body || ({} as T), def.rules as CrowdfundingRules);
+    return recordEvaluation(getPool(), orgId, 'namfisa.crowdfunding.guidelines', def.policy_version, decision, results, body, `crowdfunding-${kind}-check`,
+      'Advisory check against the NAMFISA Crowdfunding Guidelines (effective 28 November 2025). Not legal advice, not a NAMFISA determination, and never a licence.');
   }
 
   @Get('evaluations/:id')

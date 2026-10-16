@@ -69,3 +69,39 @@ describe('accreditation decisions', () => {
     expect((await pool.query(`SELECT count(*)::int AS n FROM csp_accreditation_status_log WHERE accreditation_id = $1`, [id])).rows[0].n).toBe(2);
   });
 });
+
+describe('the CRAN accreditation process', () => {
+  it('describes the stages, documents, paths and numbers CRAN published, from configuration', async () => {
+    const p = (await stack.call(PKI, 'GET', '/accreditation-process', as(applicant, applicantOrg))).json;
+    expect(p.stages.map((s: { code: string }) => s.code)).toEqual(['CLASSIFY', 'APPLY', 'EVALUATE', 'DECIDE', 'ACCREDITED']);
+    expect(p.documents.map((d: { code: string }) => d.code)).toEqual(expect.arrayContaining(['CERTIFICATE_POLICY', 'CERTIFICATION_PRACTICE_STATEMENT', 'BUSINESS_CONTINUITY_PLAN']));
+    expect(p.paths.map((x: { code: string }) => x.code)).toEqual(['NAMIBIA_ACCREDITATION', 'FOREIGN_RECOGNITION']);
+    expect(p.policy).toMatchObject({ DECISION_TARGET_BUSINESS_DAYS: 90, DECISION_PERIOD_DAYS: 90, DECISION_EXTENSION_MAX_DAYS: 60, CERTIFICATE_VALIDITY_YEARS: 4, CONDITION_BREACH_MAX_FINE_NAD: 500000, EXISTING_PROVIDER_REGULARISATION_MONTHS: 12, OFFENCE_MAX_FINE_NAD: 50000 });
+  });
+
+  it('classifies a service with the three-question test', async () => {
+    const yes = { supplies_service: true, performs_certification_function: true, claims_recognised_status: true };
+    const call = (body: object) => stack.call(PKI, 'POST', '/accreditation-process/classify', { ...as(applicant, applicantOrg), body });
+    expect((await call({ ...yes, applicant_origin: 'FOREIGN' })).json).toMatchObject({ result: 'APPLICATION_REQUIRED', path: 'FOREIGN_RECOGNITION' });
+    expect((await call({ ...yes, performs_certification_function: false, applicant_origin: 'NAMIBIA_BASED' })).json).toMatchObject({ result: 'NOT_A_CERTIFICATION_SERVICE', holding_out_warning: true });
+    expect((await call({ unsure: true })).json.result).toBe('WRITE_TO_CRAN');
+  });
+
+  it('gives a pending application the regulation decision period and the briefing target', async () => {
+    const made = await stack.call(PKI, 'POST', '/accreditations', { ...as(applicant, applicantOrg), body: { applicant_name: 'Target Co', accreditation_class: 'SERVICE', product_or_service_name: 'Sign', purpose: 'test' } });
+    const got = (await stack.call(PKI, 'GET', `/accreditations/${made.json.id}`, as(applicant, applicantOrg))).json;
+    expect(got.decision_target).toMatchObject({ days: 90, business_days: 90, applies: true });
+    const span = (iso: string) => Math.round((new Date(iso).getTime() - new Date(got.created_at).getTime()) / 86_400_000);
+    expect(span(got.decision_target.due_by)).toBe(90);
+    expect(span(got.decision_target.latest_if_extended)).toBe(150);
+    expect(span(got.decision_target.business_days_due_by)).toBeGreaterThan(125);
+  });
+
+  it('publishes the register without a session and without internal identifiers', async () => {
+    const res = await stack.call(PKI, 'GET', '/accreditations', {});
+    expect(res.status).toBe(200);
+    expect(res.json.accreditations.length).toBeGreaterThan(0);
+    expect(res.json.accreditations.every((a: Record<string, unknown>) => !('org_id' in a))).toBe(true);
+    expect((await stack.call(PKI, 'GET', `/accreditations/${randomBytes(1).length}`, {})).status).toBe(401);
+  });
+});
