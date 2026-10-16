@@ -849,6 +849,44 @@
         }
       }
     },
+    "/cohort-kpis": {
+      "get": {
+        "operationId": "sandbox-lifecycle-service_get_cohort_kpis",
+        "tags": [
+          "sandbox-lifecycle-service"
+        ],
+        "summary": "GET /cohort-kpis",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
     "/exit-onward-paths": {
       "get": {
         "operationId": "sandbox-lifecycle-service_get_exit_onward_paths",

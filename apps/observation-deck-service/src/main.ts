@@ -84,6 +84,13 @@ class AppController {
     };
   }
 
+  /** Per-cohort KPIs from the lifecycle service: statuses, active tests, testing time against the cohort limit, report status. */
+  @Get('deck/cohort-kpis')
+  async deckCohortKpis(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    requireDeckRole(headers);
+    return fetchJson(`${UPSTREAM_LIFECYCLE}/cohort-kpis`, orgId);
+  }
+
   @Get('applications')
   async applications(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
     requireDeckRole(headers);

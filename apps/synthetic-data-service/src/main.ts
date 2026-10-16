@@ -6,6 +6,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { seedIfEmpty } from './seed.js';
+import { seedCrowdfundingParties } from './crowdfunding-seed.js';
 
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
 
@@ -184,6 +185,7 @@ class AppModule {}
 
 async function bootstrap() {
   await seedIfEmpty();
+  await seedCrowdfundingParties();
   enforceBootGuard('synthetic-data-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   app.enableCors(corsOptions());

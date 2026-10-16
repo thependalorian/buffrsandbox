@@ -66,6 +66,44 @@
         }
       }
     },
+    "/deck/cohort-kpis": {
+      "get": {
+        "operationId": "observation-deck-service_get_deck_cohort_kpis",
+        "tags": [
+          "observation-deck-service"
+        ],
+        "summary": "GET /deck/cohort-kpis",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
     "/applications": {
       "get": {
         "operationId": "observation-deck-service_get_applications",

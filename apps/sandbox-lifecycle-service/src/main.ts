@@ -480,6 +480,58 @@ class AppController {
     };
   }
 
+  /** Observation Deck KPIs per cohort: applications by status, active tests, testing time used against the cohort limit, and progress reports due, late and submitted. Org scoped. */
+  @Get('cohort-kpis')
+  async cohortKpis(@Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const [apps, agreements, reports, limits] = await Promise.all([
+      pool.query(`SELECT COALESCE(cohort_code, 'NONE') AS cohort, status, count(*)::int AS n FROM sandbox_applications WHERE org_id = $1 AND deleted_at IS NULL GROUP BY 1, 2`, [org]),
+      pool.query(
+        `SELECT COALESCE(a.cohort_code, 'NONE') AS cohort, t.starts_at, t.ends_at, t.status
+         FROM testing_agreements t JOIN sandbox_applications a ON a.id = t.application_id
+         WHERE t.org_id = $1 AND t.deleted_at IS NULL AND a.deleted_at IS NULL`,
+        [org],
+      ),
+      pool.query(
+        `SELECT COALESCE(a.cohort_code, 'NONE') AS cohort, r.status, count(*)::int AS n, COALESCE(sum(r.complaints_count), 0)::int AS complaints
+         FROM sandbox_progress_reports r JOIN sandbox_applications a ON a.id = r.application_id
+         WHERE r.org_id = $1 AND r.deleted_at IS NULL AND a.deleted_at IS NULL GROUP BY 1, 2`,
+        [org],
+      ),
+      pool.query(`SELECT COALESCE(cohort_code, 'NONE') AS cohort, value_numeric FROM sandbox_process_parameters WHERE param_key = 'max_testing_months' AND effective_to IS NULL`),
+    ]);
+    const active = ['SUBMITTED', 'UNDER_REVIEW', 'SELECTED', 'AGREEMENT', 'TESTING', 'REPORTING'];
+    const limitBy = new Map<string, number>(limits.rows.map((r) => [r.cohort, Number(r.value_numeric)]));
+    const cohorts = new Map<string, any>();
+    const get = (c: string) => {
+      if (!cohorts.has(c)) cohorts.set(c, { cohort: c, applications: { total: 0, active_tests: 0, by_status: {} as Record<string, number> }, testing: { agreements: 0, limit_months: limitBy.get(c) ?? null, over_limit: 0, longest_months: 0 }, reports: { by_status: {} as Record<string, number>, complaints: 0 } });
+      return cohorts.get(c);
+    };
+    for (const r of apps.rows) {
+      const c = get(r.cohort);
+      c.applications.total += r.n;
+      c.applications.by_status[r.status] = r.n;
+      if (active.includes(r.status)) c.applications.active_tests += r.n;
+    }
+    const now = Date.now();
+    for (const r of agreements.rows) {
+      if (!r.starts_at) continue;
+      const c = get(r.cohort);
+      const end = r.ends_at ? Math.min(new Date(r.ends_at).getTime(), now) : now;
+      const months = Math.max(0, (end - new Date(r.starts_at).getTime()) / (30.4375 * 86_400_000));
+      c.testing.agreements += 1;
+      c.testing.longest_months = Math.max(c.testing.longest_months, Math.round(months * 10) / 10);
+      if (c.testing.limit_months != null && months > c.testing.limit_months) c.testing.over_limit += 1;
+    }
+    for (const r of reports.rows) {
+      const c = get(r.cohort);
+      c.reports.by_status[r.status] = r.n;
+      c.reports.complaints += r.complaints;
+    }
+    return { org_id: org, generated_at: new Date().toISOString(), cohorts: [...cohorts.values()] };
+  }
+
   @Get('exit-onward-paths')
   async exitOnwardPaths() {
     const { rows } = await getPool().query(

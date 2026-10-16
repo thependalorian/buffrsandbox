@@ -1,6 +1,6 @@
 {
-  "total": 474,
-  "documented": 474,
+  "total": 476,
+  "documented": 476,
   "routes": [
     {
       "service": "ais-service",
@@ -2498,6 +2498,15 @@
     {
       "service": "observation-deck-service",
       "method": "GET",
+      "path": "/deck/cohort-kpis",
+      "source": "apps/observation-deck-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "observation-deck-service",
+      "method": "GET",
       "path": "/deck/leaderboard",
       "source": "apps/observation-deck-service/src/main.ts",
       "auth": "tenant middleware",
@@ -3912,6 +3921,15 @@
       "service": "sandbox-lifecycle-service",
       "method": "GET",
       "path": "/case-officers/:userId/caseload",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/cohort-kpis",
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",

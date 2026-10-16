@@ -133,3 +133,16 @@ describe('regulatory programmes', () => {
     expect(r.policy).toMatchObject({ REAPPLY_AFTER_MONTHS: 6, ADMISSION_FEE_NAD: 0, AML_CFT_RELAXABLE: 0 });
   });
 });
+
+describe('cohort KPIs', () => {
+  it('counts applications by status per cohort and reports the cohort testing limit', async () => {
+    const a = await newApp({ cohort_code: 'CF_P2P', category_code: 'CROWDFUNDING_PLATFORM_OPERATOR' });
+    expect(a.status).toBe(201);
+    const k = (await stack.call(SL, 'GET', '/cohort-kpis', as(applicant, org))).json;
+    const cf = k.cohorts.find((c: { cohort: string }) => c.cohort === 'CF_P2P');
+    expect(cf.applications.total).toBeGreaterThanOrEqual(1);
+    expect(cf.applications.by_status.DRAFT).toBeGreaterThanOrEqual(1);
+    expect(cf.testing.limit_months).toBe(24);
+    expect(cf.testing.over_limit).toBe(0);
+  });
+});
