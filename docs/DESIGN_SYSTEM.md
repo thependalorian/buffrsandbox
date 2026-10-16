@@ -497,7 +497,7 @@ Documentation only — there is no `cran-integration-service` and nothing here f
 
 **Could add once CRAN asks:** a trust-services cohort that rehearses accreditation, USSD fault scenarios, and recognised-signature interoperability tests against DigiNam. Joint BoN and CRAN assessment applies to USSD and mobile money.
 
-**Owner needs from CRAN:** nothing blocks the build. When CRAN publishes its framework, criteria, legal basis and dates, align the rows to it (gap G-036).
+**Framework:** these rows are Buffr Sandbox's own framework and are canonical here (owner decision, G-036). A regulator framework published later is added as a separate programme row, not a replacement.
 
 ## 4b. NPS FMI Rail Representation Rules (absorbed from `docs/nps-fmi.md` and `docs/regulatory-nps.md`, both retired)
 
