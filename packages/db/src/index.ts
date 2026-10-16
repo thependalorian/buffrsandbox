@@ -121,4 +121,5 @@ export const MIGRATION_FILES = [
   "0127_open_banking_standard_alignment.sql",
   "0128_crowdfunding_p2p_and_cran_process.sql",
   "0129_cran_accreditation_regulation_periods.sql",
+  "0130_bon_fintech_framework_config.sql",
 ] as const;
