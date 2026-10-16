@@ -153,7 +153,7 @@ async function bootstrap() {
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(3028, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3028, '0.0.0.0');
   console.log('sadc-rtgs-service listening on 3028');
 }
 bootstrap();

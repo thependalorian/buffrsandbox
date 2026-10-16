@@ -8,7 +8,7 @@ import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 const SERVICE_NAME = 'tokenisation-sandbox-service';
-const PORT = 3039;
+const PORT = Number(process.env.PORT) || 3039;
 
 @Controller()
 class AppController {

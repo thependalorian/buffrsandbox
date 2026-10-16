@@ -681,3 +681,7 @@ consent_receipt_events.content_hash :: SHA-256 of the canonical receipt content
 consent_receipt_events.signature :: Signature over the canonical content, made by key management
 consent_receipt_events.signing_key_version :: Version of the signing key, so the receipt still verifies after a rotation
 consent_receipt_events.issued_by_user_id :: User the receipt was issued to
+nprs_death_signal_events.event_type_code :: Whether this event is the signal, a confirmation or a dispute
+nprs_death_signal_events.source_code :: Where the death signal came from
+nprs_death_signal_events.note :: Resolution notes of a confirmation or dispute; required for both
+nprs_death_signal_events.decided_by_user_id :: Operator who confirmed or disputed the signal

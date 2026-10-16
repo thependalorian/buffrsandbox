@@ -92,8 +92,8 @@ buffrsandbox/
 | qr-service | qr-service | rename | Drop the national prefix |
 | ledger-service | ledger-service + reconciliation-service | split | `reconciliation_runs` and `reconciliation_breaks` have their own lifecycle; ledger-service keeps accounts, journals and postings |
 | reglens-service | reglens-service | rename | Drop the product prefix; the prompt's observation-deck-service stays a separate Deck service (exists) |
-| (none) | proof-of-life-service | new | First consumer: digital-id-service verification |
-| (none) | nprs-simulator-service, nsa-simulator-service | new | Gap G-023; hostnames `nprs.` and `nsa.sandbox.buffr.ai` |
+| (none) | proof-of-life-service | new, built 2026-10-16 | Consumers: digital-id-service verification sequence and any programme that pays people; port 3054, gateway prefix `/proof-of-life` |
+| (none) | nprs-simulator-service, nsa-simulator-service | new, built 2026-10-16 | Gap G-023 closed; ports 3052 and 3053, gateway prefixes `/nprs` and `/nsa`; hostnames `nprs.` and `nsa.sandbox.buffr.ai` planned |
 | ais, pis, cof, cop, namclear, niss, ips, sadc-rtgs, card, emoney, channel, economics, digital-id, pki, bank-simulator, synthetic-data, marketplace, workspace, sandbox-lifecycle, regulator-workflow, observation-deck | same | keep | Already match |
 | identity, audit, key-management, notification, policy, egress-proxy, institution, regulatory-status, financial-intelligence, risk, dispute, atm, infrastructure, nps-roadmap, certificate, esignature, ml-sandbox, tokenisation-sandbox, distributed-ledger-sandbox | same | keep | Executed unbundles in `buffrsandbox/CLAUDE.md`; absent from the prompt's tree, which is explicitly "unless approved". The prompt's list is truncated, so these are kept, not deleted |
 
@@ -115,9 +115,9 @@ See `docs/ARCHITECTURE.md`.
 | oidc-service | authorisation server for third-party clients: OAuth 2.0 and OpenID Connect with PAR, PKCE, rotating refresh tokens, revocation, discovery, JWKS, dynamic client registration and private_key_jwt or certificate-bound client authentication |
 | consent-service | records and revokes a resource owner's consent to share data or initiate payment |
 | reconciliation-service | compares ledger balances with rail and wallet records and records each break |
-| proof-of-life-service | simulates a liveness check against a stored template hash |
-| nprs-simulator-service | simulates a national population register lookup and identity state |
-| nsa-simulator-service | serves the synthetic geography and census reference |
+| proof-of-life-service | records mobile and in-person liveness checks (template hashes only), computes life status from configured periods, and answers whether a payment to a person may go ahead |
+| nprs-simulator-service | simulates a national population register: subjects by identity-number hash, match answers, deterministic fault modes, and the death signal with operator confirmation or dispute |
+| nsa-simulator-service | serves the 2023 census geography (14 regions, 121 constituencies), validates region and constituency pairs, and issues population returns signed by key management |
 | reglens-service | detects policy findings in the corpus and routes each to a named human reviewer |
 
 ## 4. Dependency direction
@@ -219,7 +219,7 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 | cof-service | answers confirmation-of-funds queries | cof_audit_logs | UPSTREAM_BANK, UPSTREAM_OIDC, UPSTREAM_UNAVAILABLE | payee name matching, payment initiation |
 | consent-service | records and revokes consent to share data | consent_requests, consent_data_shares | UPSTREAM_AUDIT, UPSTREAM_DIGITAL_ID, UPSTREAM_ESIGNATURES | open banking authorisation |
 | cop-service | answers confirmation-of-payee name matching | cop_audit_logs | UPSTREAM_BANK, UPSTREAM_OIDC, UPSTREAM_UNAVAILABLE | funds checks, payment initiation |
-| digital-id-service | simulates identity verification requests and checks | id_verification_requests, id_verification_checks | UPSTREAM_AUDIT | registry storage (nprs-simulator-service will own it) |
+| digital-id-service | simulates identity verification requests and checks, and runs the triangular verification sequence (consent, geography, register match, proof of life) | id_verification_requests, id_verification_checks | UPSTREAM_AUDIT, UPSTREAM_CONSENTS, UPSTREAM_NSA, UPSTREAM_NPRS, UPSTREAM_PROOF_OF_LIFE | register storage |
 | dispute-service | runs card and payment dispute cases | dispute_cases, dispute_evidence_items | - | money movement |
 | distributed-ledger-sandbox-service | provides a simulated distributed-ledger session for innovators | dlt_blocks, dlt_sandbox_sessions | - | real ledger entries |
 | economics-service | checks fees against configured standards and records drift | economics_fee_observations, economics_alerts, economics_conformance_runs, economics_capital_snapshots | - | setting fees |
@@ -255,7 +255,7 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 | tokenisation-sandbox-service | simulates asset tokenisation and minting | tokenisation_assets, tokenisation_mint_requests | - | real assets |
 | workspace-service | provisions and tears down isolated innovator workspaces and records usage | workspaces, workspace_usage_event | UPSTREAM_DIGITAL_ID, UPSTREAM_NOTIFICATIONS | data access inside a workspace |
 
-New services in the target (no code yet): reconciliation-service, proof-of-life-service, nprs-simulator-service, nsa-simulator-service. Their sentences are in `docs/ARCHITECTURE.md`.
+New services in the target (no code yet): reconciliation-service. Its sentence is in `docs/ARCHITECTURE.md`.
 
 ## 8. Data flow, events and failure behaviour
 

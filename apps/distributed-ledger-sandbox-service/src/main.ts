@@ -8,7 +8,7 @@ import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 const SERVICE_NAME = 'distributed-ledger-sandbox-service';
-const PORT = 3016;
+const PORT = Number(process.env.PORT) || 3016;
 const GENESIS_PREVIOUS = '0'.repeat(64);
 
 const VALID_TRANSITIONS: Record<string, string[]> = {

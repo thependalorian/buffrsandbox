@@ -116,7 +116,7 @@ async function bootstrap() {
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(3022, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3022, '0.0.0.0');
   console.log('ais-service listening on 3022');
 }
 bootstrap();

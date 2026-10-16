@@ -86,7 +86,7 @@ async function bootstrap() {
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
-  await app.listen(3013, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3013, '0.0.0.0');
   console.log('notification-service listening on 3013');
 }
 bootstrap();

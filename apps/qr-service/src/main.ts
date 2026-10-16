@@ -13,7 +13,7 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * Bank debit leg via UPSTREAM_BANK HTTP only — never direct bank_accounts SQL.
  */
 const SERVICE_NAME = 'qr-service';
-const PORT = 3014;
+const PORT = Number(process.env.PORT) || 3014;
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
 
 function tlv(tag: string, value: string): string {

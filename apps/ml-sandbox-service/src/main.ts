@@ -8,7 +8,7 @@ import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 const SERVICE_NAME = 'ml-sandbox-service';
-const PORT = 3017;
+const PORT = Number(process.env.PORT) || 3017;
 
 const VALID_TRANSITIONS: Record<string, string[]> = {
   PROVISIONING: ['READY'],

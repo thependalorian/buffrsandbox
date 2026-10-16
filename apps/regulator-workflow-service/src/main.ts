@@ -624,7 +624,7 @@ async function bootstrap() {
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
-  await app.listen(3003, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3003, '0.0.0.0');
   console.log('regulator-workflow-service listening on 3003');
 }
 bootstrap();

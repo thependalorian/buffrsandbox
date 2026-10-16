@@ -116,4 +116,6 @@ export const MIGRATION_FILES = [
   "0122_consent_receipts_and_scope_texts.sql",
   "0123_fault_scenario_catalogue.sql",
   "0124_demo_persona_users.sql",
+  "0125_nsa_census_geography_and_registry_config.sql",
+  "0126_registry_policy.sql",
 ] as const;

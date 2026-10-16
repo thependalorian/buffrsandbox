@@ -1,0 +1,1204 @@
+{
+  "version": "2023-phc-v1",
+  "censusVintage": "2023-phc",
+  "generatedAt": "2026-06-24T16:36:11.163Z",
+  "nationalPopulation2023": 3022401,
+  "nationalTotals": {
+    "totalPopulation": 3022401,
+    "malePopulation": 1474224,
+    "femalePopulation": 1548177,
+    "sexRatioMalesPer100Females": 95.5,
+    "households": 756339,
+    "avgHouseholdSize": 3.8,
+    "densityPerKm2": 3.7,
+    "areaKm2": 825239,
+    "urbanPopulation": 1494992,
+    "ruralPopulation": 1527409,
+    "ageBand0to14Pct": 37,
+    "ageBand15to59Pct": 56.1,
+    "ageBand60PlusPct": 6.8,
+    "population2011": 2113077,
+    "growthPct2011_2023": 43,
+    "annualGrowthRatePct": 3
+  },
+  "regions": [
+    {
+      "code": "ER",
+      "name": "Erongo",
+      "capital": "Swakopmund",
+      "population2023": 240206,
+      "areaKm2": 63640,
+      "densityPerKm2": 3.8,
+      "population2011": 150809,
+      "growthPct2011_2023": 59.3,
+      "avgHouseholdSize": 3.1,
+      "literacyRatePct": 95.9,
+      "censusVintage": "2023-phc",
+      "constituencies": [
+        {
+          "code": "ER-ARANDIS",
+          "name": "Arandis",
+          "regionCode": "ER",
+          "population2023": 13542,
+          "densityPerKm2": 1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "ER-DAURES",
+          "name": "Dâures",
+          "regionCode": "ER",
+          "population2023": 14601,
+          "densityPerKm2": 0.8,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "ER-KARIBIB",
+          "name": "Karibib",
+          "regionCode": "ER",
+          "population2023": 19705,
+          "densityPerKm2": 1.4,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "ER-OMARURU",
+          "name": "Omaruru",
+          "regionCode": "ER",
+          "population2023": 13322,
+          "densityPerKm2": 1.6,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "ER-SWAKOPMUND",
+          "name": "Swakopmund",
+          "regionCode": "ER",
+          "population2023": 75921,
+          "densityPerKm2": 387.4,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "ER-WALVIS-BAY",
+          "name": "Walvis Bay",
+          "regionCode": "ER",
+          "population2023": 51497,
+          "densityPerKm2": 5.6,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "ER-WALVIS-BAY-CITY",
+          "name": "Walvis Bay City",
+          "regionCode": "ER",
+          "population2023": 51618,
+          "densityPerKm2": 2716.7,
+          "censusVintage": "2023-phc"
+        }
+      ]
+    },
+    {
+      "code": "HA",
+      "name": "Hardap",
+      "capital": "Mariental",
+      "population2023": 106680,
+      "areaKm2": 109713,
+      "densityPerKm2": 1,
+      "population2011": 79507,
+      "growthPct2011_2023": 34.2,
+      "avgHouseholdSize": 3.6,
+      "literacyRatePct": null,
+      "censusVintage": "2023-phc",
+      "constituencies": [
+        {
+          "code": "HA-ARANOS",
+          "name": "Aranos",
+          "regionCode": "HA",
+          "population2023": 10722,
+          "densityPerKm2": 0.4,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "HA-DAWEB",
+          "name": "Daweb",
+          "regionCode": "HA",
+          "population2023": 6092,
+          "densityPerKm2": 0.2,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "HA-GIBEON",
+          "name": "Gibeon",
+          "regionCode": "HA",
+          "population2023": 8034,
+          "densityPerKm2": 0.8,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "HA-MARIENTAL",
+          "name": "Mariental",
+          "regionCode": "HA",
+          "population2023": 12812,
+          "densityPerKm2": 0.9,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "HA-MARIENTAL-CITY",
+          "name": "Mariental City",
+          "regionCode": "HA",
+          "population2023": 18368,
+          "densityPerKm2": 3.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "HA-REHOBOTH",
+          "name": "Rehoboth",
+          "regionCode": "HA",
+          "population2023": 9439,
+          "densityPerKm2": 0.8,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "HA-REHOBOTH-EAST-CITY",
+          "name": "Rehoboth East City",
+          "regionCode": "HA",
+          "population2023": 29299,
+          "densityPerKm2": 101.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "HA-REHOBOTH-WEST-CITY",
+          "name": "Rehoboth West City",
+          "regionCode": "HA",
+          "population2023": 11914,
+          "densityPerKm2": 36.7,
+          "censusVintage": "2023-phc"
+        }
+      ]
+    },
+    {
+      "code": "KA",
+      "name": "ǁKaras",
+      "capital": "Keetmanshoop",
+      "population2023": 109893,
+      "areaKm2": 161394,
+      "densityPerKm2": 0.7,
+      "population2011": 77421,
+      "growthPct2011_2023": 42,
+      "avgHouseholdSize": 3.6,
+      "literacyRatePct": null,
+      "censusVintage": "2023-phc",
+      "constituencies": [
+        {
+          "code": "KA-BERSEBA",
+          "name": "Berseba",
+          "regionCode": "KA",
+          "population2023": 11258,
+          "densityPerKm2": 0.4,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KA-KARASBURG-EAST",
+          "name": "Karasburg East",
+          "regionCode": "KA",
+          "population2023": 13821,
+          "densityPerKm2": 0.6,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KA-KARASBURG-WEST",
+          "name": "Karasburg West",
+          "regionCode": "KA",
+          "population2023": 17741,
+          "densityPerKm2": 1.3,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KA-KEETMANSHOOP",
+          "name": "Keetmanshoop",
+          "regionCode": "KA",
+          "population2023": 8744,
+          "densityPerKm2": 0.2,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KA-KEETMANSHOOP-CITY",
+          "name": "Keetmanshoop City",
+          "regionCode": "KA",
+          "population2023": 27862,
+          "densityPerKm2": 53.2,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KA-LUDERITZ",
+          "name": "Lüderitz",
+          "regionCode": "KA",
+          "population2023": 17243,
+          "densityPerKm2": 0.4,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KA-ORANJEMUND",
+          "name": "Oranjemund",
+          "regionCode": "KA",
+          "population2023": 13224,
+          "densityPerKm2": 2.9,
+          "censusVintage": "2023-phc"
+        }
+      ]
+    },
+    {
+      "code": "KE",
+      "name": "Kavango East",
+      "capital": "Rundu",
+      "population2023": 218421,
+      "areaKm2": 23988,
+      "densityPerKm2": 9.1,
+      "population2011": 136823,
+      "growthPct2011_2023": 59.6,
+      "avgHouseholdSize": 5.3,
+      "literacyRatePct": null,
+      "censusVintage": "2023-phc",
+      "constituencies": [
+        {
+          "code": "KE-MASHARE",
+          "name": "Mashare",
+          "regionCode": "KE",
+          "population2023": 19478,
+          "densityPerKm2": 2.1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KE-MUKWE",
+          "name": "Mukwe",
+          "regionCode": "KE",
+          "population2023": 39170,
+          "densityPerKm2": 7.1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KE-NDIYONA",
+          "name": "Ndiyona",
+          "regionCode": "KE",
+          "population2023": 13800,
+          "densityPerKm2": 2.6,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KE-NDONGA-LINENA",
+          "name": "Ndonga Linena",
+          "regionCode": "KE",
+          "population2023": 14936,
+          "densityPerKm2": 5.2,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KE-RUNDU",
+          "name": "Rundu",
+          "regionCode": "KE",
+          "population2023": 12405,
+          "densityPerKm2": 11.6,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KE-RUNDU-CITY",
+          "name": "Rundu City",
+          "regionCode": "KE",
+          "population2023": 118632,
+          "densityPerKm2": 760.5,
+          "censusVintage": "2023-phc"
+        }
+      ]
+    },
+    {
+      "code": "KW",
+      "name": "Kavango West",
+      "capital": "Nkurenkuru",
+      "population2023": 123266,
+      "areaKm2": 24592,
+      "densityPerKm2": 5,
+      "population2011": 86529,
+      "growthPct2011_2023": 42.4,
+      "avgHouseholdSize": 5.5,
+      "literacyRatePct": null,
+      "censusVintage": "2023-phc",
+      "constituencies": [
+        {
+          "code": "KW-KAPAKO",
+          "name": "Kapako",
+          "regionCode": "KW",
+          "population2023": 27823,
+          "densityPerKm2": 22.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KW-MANKUMPI",
+          "name": "Mankumpi",
+          "regionCode": "KW",
+          "population2023": 6910,
+          "densityPerKm2": 3,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KW-MPUNGU",
+          "name": "Mpungu",
+          "regionCode": "KW",
+          "population2023": 21098,
+          "densityPerKm2": 2.6,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KW-MUSESE",
+          "name": "Musese",
+          "regionCode": "KW",
+          "population2023": 13659,
+          "densityPerKm2": 9.6,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KW-NCAMAGORO",
+          "name": "Ncamagoro",
+          "regionCode": "KW",
+          "population2023": 8449,
+          "densityPerKm2": 1.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KW-NCUNCUNI",
+          "name": "Ncuncuni",
+          "regionCode": "KW",
+          "population2023": 10943,
+          "densityPerKm2": 7.8,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KW-NKURENKURU",
+          "name": "Nkurenkuru",
+          "regionCode": "KW",
+          "population2023": 15887,
+          "densityPerKm2": 58.4,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KW-TONDORO",
+          "name": "Tondoro",
+          "regionCode": "KW",
+          "population2023": 18497,
+          "densityPerKm2": 3.8,
+          "censusVintage": "2023-phc"
+        }
+      ]
+    },
+    {
+      "code": "KH",
+      "name": "Khomas",
+      "capital": "Windhoek",
+      "population2023": 494605,
+      "areaKm2": 36950,
+      "densityPerKm2": 13.4,
+      "population2011": 342141,
+      "growthPct2011_2023": 44.5,
+      "avgHouseholdSize": 3.6,
+      "literacyRatePct": 96.7,
+      "censusVintage": "2023-phc",
+      "constituencies": [
+        {
+          "code": "KH-JOHN-PANDENI",
+          "name": "John Pandeni",
+          "regionCode": "KH",
+          "population2023": 25457,
+          "densityPerKm2": 8485.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KH-KATUTURA-CENTRAL",
+          "name": "Katutura Central",
+          "regionCode": "KH",
+          "population2023": 30557,
+          "densityPerKm2": 10185.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KH-KATUTURA-EAST",
+          "name": "Katutura East",
+          "regionCode": "KH",
+          "population2023": 22940,
+          "densityPerKm2": 5735,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KH-KHOMASDAL",
+          "name": "Khomasdal",
+          "regionCode": "KH",
+          "population2023": 67211,
+          "densityPerKm2": 2800.5,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KH-MOSES-GAROEB",
+          "name": "Moses Garoëb",
+          "regionCode": "KH",
+          "population2023": 68932,
+          "densityPerKm2": 2154.1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KH-SAMORA-MACHEL",
+          "name": "Samora Machel",
+          "regionCode": "KH",
+          "population2023": 92401,
+          "densityPerKm2": 4620.1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KH-TOBIAS-HAINYEKO",
+          "name": "Tobias Hainyeko",
+          "regionCode": "KH",
+          "population2023": 67067,
+          "densityPerKm2": 3529.8,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KH-WINDHOEK-EAST",
+          "name": "Windhoek East",
+          "regionCode": "KH",
+          "population2023": 30054,
+          "densityPerKm2": 137.2,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KH-WINDHOEK-RURAL",
+          "name": "Windhoek Rural",
+          "regionCode": "KH",
+          "population2023": 30079,
+          "densityPerKm2": 0.8,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KH-WINDHOEK-WEST",
+          "name": "Windhoek West",
+          "regionCode": "KH",
+          "population2023": 59907,
+          "densityPerKm2": 288,
+          "censusVintage": "2023-phc"
+        }
+      ]
+    },
+    {
+      "code": "KU",
+      "name": "Kunene",
+      "capital": "Opuwo",
+      "population2023": 120762,
+      "areaKm2": 115616,
+      "densityPerKm2": 1,
+      "population2011": 86856,
+      "growthPct2011_2023": 39.1,
+      "avgHouseholdSize": 3.8,
+      "literacyRatePct": null,
+      "censusVintage": "2023-phc",
+      "constituencies": [
+        {
+          "code": "KU-EPUPA",
+          "name": "Epupa",
+          "regionCode": "KU",
+          "population2023": 26491,
+          "densityPerKm2": 1.1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KU-KAMANJAB",
+          "name": "Kamanjab",
+          "regionCode": "KU",
+          "population2023": 11349,
+          "densityPerKm2": 0.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KU-KHORIXAS",
+          "name": "Khorixas",
+          "regionCode": "KU",
+          "population2023": 15506,
+          "densityPerKm2": 0.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KU-OPUWO",
+          "name": "Opuwo",
+          "regionCode": "KU",
+          "population2023": 14894,
+          "densityPerKm2": 0.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KU-OPUWO-CITY",
+          "name": "Opuwo City",
+          "regionCode": "KU",
+          "population2023": 23934,
+          "densityPerKm2": 13.8,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KU-OUTJO",
+          "name": "Outjo",
+          "regionCode": "KU",
+          "population2023": 19743,
+          "densityPerKm2": 2.6,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "KU-SESFONTEIN",
+          "name": "Sesfontein",
+          "regionCode": "KU",
+          "population2023": 8845,
+          "densityPerKm2": 0.4,
+          "censusVintage": "2023-phc"
+        }
+      ]
+    },
+    {
+      "code": "OW",
+      "name": "Ohangwena",
+      "capital": "Eenhana",
+      "population2023": 337729,
+      "areaKm2": 10711,
+      "densityPerKm2": 31.5,
+      "population2011": 245446,
+      "growthPct2011_2023": 37.6,
+      "avgHouseholdSize": 4.8,
+      "literacyRatePct": 85.6,
+      "censusVintage": "2023-phc",
+      "constituencies": [
+        {
+          "code": "OW-EENHANA",
+          "name": "Eenhana",
+          "regionCode": "OW",
+          "population2023": 35304,
+          "densityPerKm2": 39.1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OW-ENDOLA",
+          "name": "Endola",
+          "regionCode": "OW",
+          "population2023": 32698,
+          "densityPerKm2": 100,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OW-ENGELA",
+          "name": "Engela",
+          "regionCode": "OW",
+          "population2023": 30004,
+          "densityPerKm2": 97.4,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OW-EPEMBE",
+          "name": "Epembe",
+          "regionCode": "OW",
+          "population2023": 16336,
+          "densityPerKm2": 13.6,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OW-OHANGWENA",
+          "name": "Ohangwena",
+          "regionCode": "OW",
+          "population2023": 31491,
+          "densityPerKm2": 136.9,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OW-OKONGO",
+          "name": "Okongo",
+          "regionCode": "OW",
+          "population2023": 31746,
+          "densityPerKm2": 8.3,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OW-OMULONGA",
+          "name": "Omulonga",
+          "regionCode": "OW",
+          "population2023": 32802,
+          "densityPerKm2": 65.5,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OW-OMUNDAUNGILO",
+          "name": "Omundaungilo",
+          "regionCode": "OW",
+          "population2023": 15009,
+          "densityPerKm2": 18.9,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OW-ONDOBE",
+          "name": "Ondobe",
+          "regionCode": "OW",
+          "population2023": 32622,
+          "densityPerKm2": 71.4,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OW-ONGENGA",
+          "name": "Ongenga",
+          "regionCode": "OW",
+          "population2023": 27296,
+          "densityPerKm2": 86.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OW-OSHIKANGO",
+          "name": "Oshikango",
+          "regionCode": "OW",
+          "population2023": 30531,
+          "densityPerKm2": 136.3,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OW-OSHIKUNDE",
+          "name": "Oshikunde",
+          "regionCode": "OW",
+          "population2023": 21890,
+          "densityPerKm2": 13.4,
+          "censusVintage": "2023-phc"
+        }
+      ]
+    },
+    {
+      "code": "OH",
+      "name": "Omaheke",
+      "capital": "Gobabis",
+      "population2023": 102881,
+      "areaKm2": 84744,
+      "densityPerKm2": 1.2,
+      "population2011": 71233,
+      "growthPct2011_2023": 44.4,
+      "avgHouseholdSize": 3.6,
+      "literacyRatePct": null,
+      "censusVintage": "2023-phc",
+      "constituencies": [
+        {
+          "code": "OH-AMINUIS",
+          "name": "Aminuis",
+          "regionCode": "OH",
+          "population2023": 13801,
+          "densityPerKm2": 1.1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OH-EPUKIRO",
+          "name": "Epukiro",
+          "regionCode": "OH",
+          "population2023": 7880,
+          "densityPerKm2": 0.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OH-GOBABIS",
+          "name": "Gobabis",
+          "regionCode": "OH",
+          "population2023": 35452,
+          "densityPerKm2": 6.1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OH-KALAHARI",
+          "name": "Kalahari",
+          "regionCode": "OH",
+          "population2023": 12021,
+          "densityPerKm2": 1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OH-OKORUKAMBE",
+          "name": "Okorukambe",
+          "regionCode": "OH",
+          "population2023": 12271,
+          "densityPerKm2": 0.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OH-OTJINENE",
+          "name": "Otjinene",
+          "regionCode": "OH",
+          "population2023": 12415,
+          "densityPerKm2": 1.9,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OH-OTJOMBINDE",
+          "name": "Otjombinde",
+          "regionCode": "OH",
+          "population2023": 9041,
+          "densityPerKm2": 0.5,
+          "censusVintage": "2023-phc"
+        }
+      ]
+    },
+    {
+      "code": "OU",
+      "name": "Omusati",
+      "capital": "Outapi",
+      "population2023": 316671,
+      "areaKm2": 26601,
+      "densityPerKm2": 11.9,
+      "population2011": 243166,
+      "growthPct2011_2023": 30.2,
+      "avgHouseholdSize": 4.5,
+      "literacyRatePct": 87.6,
+      "censusVintage": "2023-phc",
+      "constituencies": [
+        {
+          "code": "OU-ANAMULENGE",
+          "name": "Anamulenge",
+          "regionCode": "OU",
+          "population2023": 20344,
+          "densityPerKm2": 51.6,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OU-ELIM",
+          "name": "Elim",
+          "regionCode": "OU",
+          "population2023": 13400,
+          "densityPerKm2": 28.5,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OU-ETAYI",
+          "name": "Etayi",
+          "regionCode": "OU",
+          "population2023": 33088,
+          "densityPerKm2": 60.8,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OU-OGONGO",
+          "name": "Ogongo",
+          "regionCode": "OU",
+          "population2023": 17649,
+          "densityPerKm2": 26,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OU-OKAHAO",
+          "name": "Okahao",
+          "regionCode": "OU",
+          "population2023": 24909,
+          "densityPerKm2": 2.5,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OU-OKALONGO",
+          "name": "Okalongo",
+          "regionCode": "OU",
+          "population2023": 32663,
+          "densityPerKm2": 61.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OU-ONESI",
+          "name": "Onesi",
+          "regionCode": "OU",
+          "population2023": 23364,
+          "densityPerKm2": 30.1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OU-OSHIKUKU",
+          "name": "Oshikuku",
+          "regionCode": "OU",
+          "population2023": 19693,
+          "densityPerKm2": 46.4,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OU-OTAMANZI",
+          "name": "Otamanzi",
+          "regionCode": "OU",
+          "population2023": 16399,
+          "densityPerKm2": 3.9,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OU-OUTAPI",
+          "name": "Outapi",
+          "regionCode": "OU",
+          "population2023": 53594,
+          "densityPerKm2": 56.4,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OU-RUACANA",
+          "name": "Ruacana",
+          "regionCode": "OU",
+          "population2023": 27261,
+          "densityPerKm2": 5.1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OU-TSANDI",
+          "name": "Tsandi",
+          "regionCode": "OU",
+          "population2023": 34307,
+          "densityPerKm2": 14.9,
+          "censusVintage": "2023-phc"
+        }
+      ]
+    },
+    {
+      "code": "OS",
+      "name": "Oshana",
+      "capital": "Oshakati",
+      "population2023": 230801,
+      "areaKm2": 8657,
+      "densityPerKm2": 26.7,
+      "population2011": 176674,
+      "growthPct2011_2023": 30.6,
+      "avgHouseholdSize": null,
+      "literacyRatePct": 94,
+      "censusVintage": "2023-phc",
+      "constituencies": [
+        {
+          "code": "OS-OKAKU",
+          "name": "Okaku",
+          "regionCode": "OS",
+          "population2023": 21892,
+          "densityPerKm2": 97.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OS-OKATANA",
+          "name": "Okatana",
+          "regionCode": "OS",
+          "population2023": 19974,
+          "densityPerKm2": 46.8,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OS-OKATYALI",
+          "name": "Okatyali",
+          "regionCode": "OS",
+          "population2023": 4502,
+          "densityPerKm2": 8.1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OS-OMPUNDJA",
+          "name": "Ompundja",
+          "regionCode": "OS",
+          "population2023": 4582,
+          "densityPerKm2": 9.8,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OS-ONDANGWA",
+          "name": "Ondangwa",
+          "regionCode": "OS",
+          "population2023": 14959,
+          "densityPerKm2": 99.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OS-ONDANGWA-CITY",
+          "name": "Ondangwa City",
+          "regionCode": "OS",
+          "population2023": 31466,
+          "densityPerKm2": 533.3,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OS-ONGWEDIVA",
+          "name": "Ongwediva",
+          "regionCode": "OS",
+          "population2023": 44166,
+          "densityPerKm2": 198.9,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OS-OSHAKATI-EAST",
+          "name": "Oshakati East",
+          "regionCode": "OS",
+          "population2023": 39915,
+          "densityPerKm2": 213.4,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OS-OSHAKATI-WEST",
+          "name": "Oshakati West",
+          "regionCode": "OS",
+          "population2023": 30665,
+          "densityPerKm2": 128.3,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OS-UUKWIYU",
+          "name": "Uukwiyu",
+          "regionCode": "OS",
+          "population2023": 13033,
+          "densityPerKm2": 43.4,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OS-UUVUDHIYA",
+          "name": "Uuvudhiya",
+          "regionCode": "OS",
+          "population2023": 5647,
+          "densityPerKm2": 1,
+          "censusVintage": "2023-phc"
+        }
+      ]
+    },
+    {
+      "code": "OT",
+      "name": "Oshikoto",
+      "capital": "Tsumeb",
+      "population2023": 257302,
+      "areaKm2": 38674,
+      "densityPerKm2": 6.7,
+      "population2011": 181973,
+      "growthPct2011_2023": 41.4,
+      "avgHouseholdSize": null,
+      "literacyRatePct": 88,
+      "censusVintage": "2023-phc",
+      "constituencies": [
+        {
+          "code": "OT-EENGODI",
+          "name": "Eengodi",
+          "regionCode": "OT",
+          "population2023": 24208,
+          "densityPerKm2": 11.5,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OT-GUINAS",
+          "name": "Guinas",
+          "regionCode": "OT",
+          "population2023": 8578,
+          "densityPerKm2": 1.9,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OT-NEHALE-LYAMPINGANA",
+          "name": "Nehale lyaMpingana",
+          "regionCode": "OT",
+          "population2023": 17317,
+          "densityPerKm2": 1.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OT-OKANKOLO",
+          "name": "Okankolo",
+          "regionCode": "OT",
+          "population2023": 17988,
+          "densityPerKm2": 10.9,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OT-OLUKONDA",
+          "name": "Olukonda",
+          "regionCode": "OT",
+          "population2023": 14318,
+          "densityPerKm2": 59.4,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OT-OMUNTELE",
+          "name": "Omuntele",
+          "regionCode": "OT",
+          "population2023": 21043,
+          "densityPerKm2": 12.9,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OT-OMUTHIYAGWIIPUNDI",
+          "name": "Omuthiyagwiipundi",
+          "regionCode": "OT",
+          "population2023": 39855,
+          "densityPerKm2": 3,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OT-ONAYENA",
+          "name": "Onayena",
+          "regionCode": "OT",
+          "population2023": 16669,
+          "densityPerKm2": 37.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OT-ONIIPA",
+          "name": "Oniipa",
+          "regionCode": "OT",
+          "population2023": 33727,
+          "densityPerKm2": 90.7,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OT-ONYAANYA",
+          "name": "Onyaanya",
+          "regionCode": "OT",
+          "population2023": 25465,
+          "densityPerKm2": 34.8,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OT-TSUMEB",
+          "name": "Tsumeb",
+          "regionCode": "OT",
+          "population2023": 38134,
+          "densityPerKm2": 10.6,
+          "censusVintage": "2023-phc"
+        }
+      ]
+    },
+    {
+      "code": "OD",
+      "name": "Otjozondjupa",
+      "capital": "Grootfontein",
+      "population2023": 220811,
+      "areaKm2": 105295,
+      "densityPerKm2": 2.1,
+      "population2011": 143903,
+      "growthPct2011_2023": 53.4,
+      "avgHouseholdSize": null,
+      "literacyRatePct": null,
+      "censusVintage": "2023-phc",
+      "constituencies": [
+        {
+          "code": "OD-GROOTFONTEIN",
+          "name": "Grootfontein",
+          "regionCode": "OD",
+          "population2023": 36951,
+          "densityPerKm2": 3.3,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OD-OKAHANDJA",
+          "name": "Okahandja",
+          "regionCode": "OD",
+          "population2023": 46061,
+          "densityPerKm2": 7.9,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OD-OKAKARARA",
+          "name": "Okakarara",
+          "regionCode": "OD",
+          "population2023": 30987,
+          "densityPerKm2": 2.1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OD-OMATAKO",
+          "name": "Omatako",
+          "regionCode": "OD",
+          "population2023": 18283,
+          "densityPerKm2": 0.8,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OD-OTAVI",
+          "name": "Otavi",
+          "regionCode": "OD",
+          "population2023": 18279,
+          "densityPerKm2": 1.3,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OD-OTJIWARONGO",
+          "name": "Otjiwarongo",
+          "regionCode": "OD",
+          "population2023": 54893,
+          "densityPerKm2": 8.6,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "OD-TSUMKWE",
+          "name": "Tsumkwe",
+          "regionCode": "OD",
+          "population2023": 15357,
+          "densityPerKm2": 0.5,
+          "censusVintage": "2023-phc"
+        }
+      ]
+    },
+    {
+      "code": "ZA",
+      "name": "Zambezi",
+      "capital": "Katima Mulilo",
+      "population2023": 142373,
+      "areaKm2": 14664,
+      "densityPerKm2": 9.7,
+      "population2011": 90596,
+      "growthPct2011_2023": 57.2,
+      "avgHouseholdSize": 5,
+      "literacyRatePct": null,
+      "censusVintage": "2023-phc",
+      "constituencies": [
+        {
+          "code": "ZA-JUDEA-LYABOLOMA",
+          "name": "Judea Lyaboloma",
+          "regionCode": "ZA",
+          "population2023": 8738,
+          "densityPerKm2": 5.1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "ZA-KABBE-NORTH",
+          "name": "Kabbe North",
+          "regionCode": "ZA",
+          "population2023": 12253,
+          "densityPerKm2": 10.4,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "ZA-KABBE-SOUTH",
+          "name": "Kabbe South",
+          "regionCode": "ZA",
+          "population2023": 11345,
+          "densityPerKm2": 9,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "ZA-KATIMA-MULILO",
+          "name": "Katima Mulilo",
+          "regionCode": "ZA",
+          "population2023": 24016,
+          "densityPerKm2": 14.8,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "ZA-KATIMA-MULILO-CITY",
+          "name": "Katima Mulilo City",
+          "regionCode": "ZA",
+          "population2023": 46401,
+          "densityPerKm2": 1031.1,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "ZA-KONGOLA",
+          "name": "Kongola",
+          "regionCode": "ZA",
+          "population2023": 12069,
+          "densityPerKm2": 2.3,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "ZA-LINYANTI",
+          "name": "Linyanti",
+          "regionCode": "ZA",
+          "population2023": 10425,
+          "densityPerKm2": 5.8,
+          "censusVintage": "2023-phc"
+        },
+        {
+          "code": "ZA-SIBBINDA",
+          "name": "Sibbinda",
+          "regionCode": "ZA",
+          "population2023": 17126,
+          "densityPerKm2": 9.2,
+          "censusVintage": "2023-phc"
+        }
+      ]
+    }
+  ]
+}

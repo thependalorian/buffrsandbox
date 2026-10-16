@@ -13,7 +13,7 @@ import { evaluateMicrolending, type MicrolendingRules, type ProductTerms } from 
  * PIS soft-calls POST /evaluations when presenting quotes.
  */
 const SERVICE_NAME = 'policy-service';
-const PORT = 3033;
+const PORT = Number(process.env.PORT) || 3033;
 
 
 @Controller()

@@ -62,7 +62,7 @@ async function bootstrap() {
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
-  await app.listen(3002, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3002, '0.0.0.0');
   console.log('institution-service listening on 3002');
 }
 bootstrap();

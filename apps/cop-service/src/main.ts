@@ -129,7 +129,7 @@ async function bootstrap() {
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(3025, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3025, '0.0.0.0');
   console.log('cop-service listening on 3025');
 }
 bootstrap();

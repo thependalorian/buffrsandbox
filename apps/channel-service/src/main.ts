@@ -13,7 +13,7 @@ import { createTenantMiddleware } from '@buffrsandbox/auth';
  * Do not fold USSD/agent into pis-service.
  */
 const SERVICE_NAME = 'channel-service';
-const PORT = 3036;
+const PORT = Number(process.env.PORT) || 3036;
 const UPSTREAM_POLICY = process.env.UPSTREAM_POLICY || 'http://127.0.0.1:3033';
 const UPSTREAM_RISK = process.env.UPSTREAM_RISK || 'http://127.0.0.1:3031';
 const CHANNELS = ['MOBILE', 'WEB', 'USSD', 'AGENT', 'API'] as const;

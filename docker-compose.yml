@@ -82,6 +82,9 @@ services:
       UPSTREAM_FINANCIAL_INTELLIGENCE: http://financial-intelligence-service:3049
       UPSTREAM_DIGITAL_ID: http://digital-id-service:3047
       UPSTREAM_CONSENTS: http://consent-service:3048
+      UPSTREAM_NPRS: http://nprs-simulator-service:3052
+      UPSTREAM_NSA: http://nsa-simulator-service:3053
+      UPSTREAM_PROOF_OF_LIFE: http://proof-of-life-service:3054
     depends_on:
       - identity-service
       - oidc-service
@@ -884,6 +887,56 @@ services:
       digital-id-service:
         condition: service_started
       esignature-service:
+        condition: service_started
+
+  nprs-simulator-service:
+    build:
+      context: .
+      dockerfile: apps/nprs-simulator-service/Dockerfile
+    ports: ["3052:3052"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_AUDIT: http://audit-service:3012
+      NPRS_ID_PEPPER: ${NPRS_ID_PEPPER:-sandbox-synthetic-pepper}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  nsa-simulator-service:
+    build:
+      context: .
+      dockerfile: apps/nsa-simulator-service/Dockerfile
+    ports: ["3053:3053"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_KEYS: http://key-management-service:3050
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      key-management-service:
+        condition: service_started
+
+  proof-of-life-service:
+    build:
+      context: .
+      dockerfile: apps/proof-of-life-service/Dockerfile
+    ports: ["3054:3054"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_NPRS: http://nprs-simulator-service:3052
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      nprs-simulator-service:
         condition: service_started
 
   data-api:

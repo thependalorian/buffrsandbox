@@ -453,6 +453,9 @@ Rules for every phase: additive SQL migrations only (`NNNN_*.sql`, shipped files
 | M5 retire (0114 and 0116 applied to the dev database 2026-10-15: ten frozen tables and eight compat views dropped; 251 tables remain; 0116 aligned the RegLens columns, dropped the six compat views and gave consent_status_log its actor foreign key) | Drop the 15 old table names, the old columns moved in M3 and the old `type_definition` domains (set inactive first; delete only the tables) | One full release after M3 with no reads of the old names (query log shows none) | `information_schema` has none of the old names; services start; conformance views still at target |
 | M6 layout (done 2026-10-15; 0115 dropped the old non-org-first indexes, conformance baseline now zero for indexes: service renames, migrations in `db/migrations`, baseline in `db/conformance/baseline.json`) | Move `packages/db/src/migrations` to `db/migrations`, `conformance-baseline.json` to `db/conformance`, update the canonical-schema row in both `CLAUDE.md` files, `migrate.ts`, `provision-test-db.sh`, `conformance.test.ts` | M5, or earlier if the owner wants the move first (G-025) | `npm run migrate:check` lists all files; test floor holds |
 
+Additive migrations after M6 (all applied to the dev database): `0115` org-first index cutover; `0116` RegLens columns; `0117` descriptions; `0118` payment table names; `0119` to `0121` authorisation server (hashed tokens, refresh tokens, client and signing keys, SCA on the consent, client statuses); `0122` consent receipts and reviewed scope texts; `0123` twelve fault scenarios; `0124` demo persona users; `0125` census geography (14 regions, 121 constituencies), death-review columns and registry configuration; `0126` register policy. Each has a rollback note in its header.
+
+
 Safety nets:
 
 - Every phase runs first on a Neon branch of the dev project and the result is checked there; the dev database is changed only after that.

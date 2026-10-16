@@ -11,7 +11,7 @@ import { createTenantMiddleware } from '@buffrsandbox/auth';
  * Dispute / refund / chargeback lifecycle — B6. Owns dispute_*. Distinct from risk_cases.
  */
 const SERVICE_NAME = 'dispute-service';
-const PORT = 3032;
+const PORT = Number(process.env.PORT) || 3032;
 
 const TRANSITIONS: Record<string, string[]> = {
   INTAKE: ['EVIDENCE', 'REJECTED'],

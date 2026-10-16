@@ -16,16 +16,16 @@ Distinct external and workspace dependencies: 37. Declared with a range or tag (
 
 | Path | Kind | Services importing it |
 |---|---|---:|
-| packages/audit | package | 6 |
-| packages/auth | package | 46 |
+| packages/audit | package | 7 |
+| packages/auth | package | 49 |
 | packages/config | data directory | 0 |
 | packages/contracts | package | 0 |
-| packages/db | package | 44 |
+| packages/db | package | 47 |
 | packages/events | package | 0 |
 | packages/institution-packs | package | 0 |
 | packages/jurisdiction-packs | data directory | 0 |
 | packages/open-banking-core | package | 5 |
-| packages/telemetry | package | 34 |
+| packages/telemetry | package | 37 |
 | packages/test-support | package | 0 |
 
 ## Pin violations

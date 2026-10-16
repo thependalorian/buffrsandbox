@@ -11,7 +11,7 @@ import { createTenantMiddleware } from '@buffrsandbox/auth';
  * Fraud / AML case engine — B5. Owns risk_*. Wiebe: AML and FRAUD share risk_cases via case_type_code.
  */
 const SERVICE_NAME = 'risk-service';
-const PORT = 3031;
+const PORT = Number(process.env.PORT) || 3031;
 const UPSTREAM_FINANCIAL_INTELLIGENCE =
   process.env.UPSTREAM_FINANCIAL_INTELLIGENCE || 'http://127.0.0.1:3049';
 

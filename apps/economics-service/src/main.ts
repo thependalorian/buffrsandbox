@@ -17,7 +17,7 @@ import {
  * Never auto-licence. Alerts are HITL / Observation evidence only.
  */
 const SERVICE_NAME = 'economics-service';
-const PORT = 3038;
+const PORT = Number(process.env.PORT) || 3038;
 
 type FeeStandard = {
   id: string;

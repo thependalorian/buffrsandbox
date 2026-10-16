@@ -241,7 +241,7 @@ async function bootstrap() {
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(3044, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3044, '0.0.0.0');
   console.log('atm-service listening on 3044');
 }
 bootstrap();

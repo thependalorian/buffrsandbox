@@ -13,7 +13,7 @@ import { createTenantMiddleware } from '@buffrsandbox/auth';
  * Themes from type_definition nps_2030_theme. Never auto-licence.
  */
 const SERVICE_NAME = 'nps-roadmap-service';
-const PORT = 3037;
+const PORT = Number(process.env.PORT) || 3037;
 const REQUIRED_KINDS = ['INTEROPERABILITY', 'RESILIENCE', 'INCLUSION'] as const;
 const THEMES = [
   'USER_CENTRICITY',

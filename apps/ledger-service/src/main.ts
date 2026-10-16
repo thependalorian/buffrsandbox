@@ -12,7 +12,7 @@ import { createTenantMiddleware } from '@buffrsandbox/auth';
  * Distinct from niss_* settlement. Immutable postings; corrections = reverse journals.
  */
 const SERVICE_NAME = 'ledger-service';
-const PORT = 3030;
+const PORT = Number(process.env.PORT) || 3030;
 
 
 @Controller()

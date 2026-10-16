@@ -690,7 +690,7 @@ async function bootstrap() {
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME, { institutionFromPath: true }));
-  await app.listen(3005, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3005, '0.0.0.0');
   console.log('bank-simulator-service listening on 3005');
 }
 // Skip under the test runner — importing this module for unit tests must not

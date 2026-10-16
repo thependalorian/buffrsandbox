@@ -13,7 +13,7 @@ import { createTenantMiddleware } from '@buffrsandbox/auth';
  * Never auto-licence an e-money issuer.
  */
 const SERVICE_NAME = 'emoney-service';
-const PORT = 3035;
+const PORT = Number(process.env.PORT) || 3035;
 const UPSTREAM_LEDGER = process.env.UPSTREAM_LEDGER || 'http://127.0.0.1:3030';
 const UPSTREAM_POLICY = process.env.UPSTREAM_POLICY || 'http://127.0.0.1:3033';
 

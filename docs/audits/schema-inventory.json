@@ -1,6 +1,6 @@
 {
  "tables": 258,
- "migrations": 111,
+ "migrations": 113,
  "exceptions": [
   {
    "code": "machine_decisions:policy_evaluations",
@@ -14124,6 +14124,30 @@
      "type": "timestamp with time zone",
      "nullable": false,
      "default": "now()"
+    },
+    {
+     "name": "event_type_code",
+     "type": "character varying(64)",
+     "nullable": false,
+     "default": "'SIGNALLED'::character varying"
+    },
+    {
+     "name": "source_code",
+     "type": "character varying(64)",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "note",
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "decided_by_user_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null
     }
    ],
    "indexes": [
@@ -14137,6 +14161,11 @@
     }
    ],
    "constraints": [
+    {
+     "name": "nprs_death_signal_events_decided_by_user_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (decided_by_user_id) REFERENCES users(id)"
+    },
     {
      "name": "nprs_death_signal_events_nprs_identity_record_id_fkey",
      "type": "f",

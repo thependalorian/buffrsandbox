@@ -30,6 +30,7 @@
     "db:inventory": "node scripts/schema-inventory.mjs",
     "guard:descriptions": "node scripts/descriptions-check.mjs",
     "db:descriptions-migration": "node scripts/generate-descriptions-migration.mjs",
+    "db:geo-migration": "node scripts/generate-geo-migration.mjs",
     "db:uuid-migration": "node scripts/generate-uuid-migration.mjs",
     "db:table-map": "node scripts/table-map.mjs",
     "db:table-map:check": "node scripts/table-map.mjs --check",

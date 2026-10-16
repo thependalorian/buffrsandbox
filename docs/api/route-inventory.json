@@ -1,6 +1,6 @@
 {
-  "total": 433,
-  "documented": 433,
+  "total": 458,
+  "documented": 458,
   "routes": [
     {
       "service": "ais-service",
@@ -727,6 +727,15 @@
       "method": "GET",
       "path": "/verifications/:id/check",
       "source": "apps/digital-id-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "digital-id-service",
+      "method": "POST",
+      "path": "/verifications/:id/registry-check",
+      "source": "apps/digital-id-service/src/tvm.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
@@ -2199,6 +2208,96 @@
       "documented": true
     },
     {
+      "service": "nprs-simulator-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/nprs-simulator-service/src/main.ts",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nprs-simulator-service",
+      "method": "POST",
+      "path": "/maintenance/mark-stale",
+      "source": "apps/nprs-simulator-service/src/main.ts",
+      "auth": "service token (handler)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nprs-simulator-service",
+      "method": "POST",
+      "path": "/match",
+      "source": "apps/nprs-simulator-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nprs-simulator-service",
+      "method": "POST",
+      "path": "/subjects/:id/death-signal/confirm",
+      "source": "apps/nprs-simulator-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nprs-simulator-service",
+      "method": "POST",
+      "path": "/subjects/:id/death-signal/dispute",
+      "source": "apps/nprs-simulator-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nprs-simulator-service",
+      "method": "POST",
+      "path": "/subjects/:id/death-signal",
+      "source": "apps/nprs-simulator-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nprs-simulator-service",
+      "method": "GET",
+      "path": "/subjects/:id/events",
+      "source": "apps/nprs-simulator-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nprs-simulator-service",
+      "method": "GET",
+      "path": "/subjects/:id",
+      "source": "apps/nprs-simulator-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nprs-simulator-service",
+      "method": "GET",
+      "path": "/subjects",
+      "source": "apps/nprs-simulator-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nprs-simulator-service",
+      "method": "POST",
+      "path": "/subjects",
+      "source": "apps/nprs-simulator-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
       "service": "nps-roadmap-service",
       "method": "GET",
       "path": "/health",
@@ -2266,6 +2365,78 @@
       "method": "GET",
       "path": "/themes",
       "source": "apps/nps-roadmap-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nsa-simulator-service",
+      "method": "GET",
+      "path": "/geo/dataset",
+      "source": "apps/nsa-simulator-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nsa-simulator-service",
+      "method": "GET",
+      "path": "/geo/units/:code",
+      "source": "apps/nsa-simulator-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nsa-simulator-service",
+      "method": "GET",
+      "path": "/geo/units",
+      "source": "apps/nsa-simulator-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nsa-simulator-service",
+      "method": "POST",
+      "path": "/geo/validate",
+      "source": "apps/nsa-simulator-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nsa-simulator-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/nsa-simulator-service/src/main.ts",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nsa-simulator-service",
+      "method": "GET",
+      "path": "/statistics/population",
+      "source": "apps/nsa-simulator-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nsa-simulator-service",
+      "method": "GET",
+      "path": "/statistics/returns/population",
+      "source": "apps/nsa-simulator-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "nsa-simulator-service",
+      "method": "POST",
+      "path": "/statistics/returns/verify",
+      "source": "apps/nsa-simulator-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
@@ -2725,6 +2896,60 @@
       "method": "POST",
       "path": "/microlending/product-checks",
       "source": "apps/policy-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "proof-of-life-service",
+      "method": "GET",
+      "path": "/checks",
+      "source": "apps/proof-of-life-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "proof-of-life-service",
+      "method": "POST",
+      "path": "/checks",
+      "source": "apps/proof-of-life-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "proof-of-life-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/proof-of-life-service/src/main.ts",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "proof-of-life-service",
+      "method": "POST",
+      "path": "/maintenance/expire-overdue",
+      "source": "apps/proof-of-life-service/src/main.ts",
+      "auth": "service token (handler)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "proof-of-life-service",
+      "method": "GET",
+      "path": "/subjects/:id/life-status",
+      "source": "apps/proof-of-life-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "proof-of-life-service",
+      "method": "GET",
+      "path": "/subjects/:id/payment-clearance",
+      "source": "apps/proof-of-life-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true

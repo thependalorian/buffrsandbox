@@ -245,7 +245,7 @@ async function bootstrap() {
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(3029, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3029, '0.0.0.0');
   console.log('ips-service listening on 3029');
 }
 bootstrap();

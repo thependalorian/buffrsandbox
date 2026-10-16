@@ -18,7 +18,7 @@ import { matchBasis, normaliseName } from './matching';
  * section numbers are cited: the Act text was not in the sandbox corpus when this was built.
  */
 const SERVICE_NAME = 'financial-intelligence-service';
-const PORT = 3049;
+const PORT = Number(process.env.PORT) || 3049;
 const UPSTREAM_RISK = process.env.UPSTREAM_RISK || 'http://127.0.0.1:3031';
 const STR_ROLES = ['REGULATOR', 'PLATFORM_ADMIN'];
 const SIMULATION_NOTE =

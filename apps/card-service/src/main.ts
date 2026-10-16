@@ -13,7 +13,7 @@ import { createTenantMiddleware } from '@buffrsandbox/auth';
  * Jurisdiction classifier + CNP challenge path per masterclass §76.
  */
 const SERVICE_NAME = 'card-service';
-const PORT = 3034;
+const PORT = Number(process.env.PORT) || 3034;
 const UPSTREAM_RISK = process.env.UPSTREAM_RISK || 'http://127.0.0.1:3031';
 const UPSTREAM_POLICY = process.env.UPSTREAM_POLICY || 'http://127.0.0.1:3033';
 const POLICY_FAIL_CLOSED = process.env.POLICY_FAIL_CLOSED === 'true';

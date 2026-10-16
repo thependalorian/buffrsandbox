@@ -168,10 +168,10 @@ Current tables: 258. Classified with a domain: 258. Unclassified: 0. Stateful ta
 | niss_settlements | 32 NISS simulation | internal | yes | niss_settlement_status_log | yes | org_id | niss-service |
 | notification_status_log | 61 Notifications | audit | event | n/a | no | org_id | notification-service |
 | notifications | 61 Notifications | internal | yes | notification_status_log | yes | org_id | notification-service |
-| nprs_death_signal_events | 45 NPRS simulation | internal | event | n/a | no | org_id | no writer found by scan |
-| nprs_identity_record_status_log | 45 NPRS simulation | audit | event | n/a | no | org_id | no writer found by scan |
-| nprs_identity_records | 45 NPRS simulation | internal | yes | nprs_identity_record_status_log | yes | org_id | no writer found by scan |
-| nprs_match_events | 45 NPRS simulation | internal | event | n/a | no | org_id | no writer found by scan |
+| nprs_death_signal_events | 45 NPRS simulation | internal | event | n/a | no | org_id | nprs-simulator-service |
+| nprs_identity_record_status_log | 45 NPRS simulation | audit | event | n/a | no | org_id | nprs-simulator-service |
+| nprs_identity_records | 45 NPRS simulation | internal | yes | nprs_identity_record_status_log | yes | org_id | nprs-simulator-service |
+| nprs_match_events | 45 NPRS simulation | internal | event | n/a | no | org_id | nprs-simulator-service |
 | nps_roadmap_commitments | Beyond the 69: payment-system programme | internal | no | n/a | yes | org_id | nps-roadmap-service |
 | nps_roadmap_review_status_log | Beyond the 69: payment-system programme | audit | event | n/a | no | org_id | nps-roadmap-service |
 | nps_roadmap_reviews | Beyond the 69: payment-system programme | internal | yes | nps_roadmap_review_status_log | yes | org_id | nps-roadmap-service |
@@ -198,8 +198,8 @@ Current tables: 258. Classified with a domain: 258. Unclassified: 0. Stateful ta
 | policy_definition_status_log | Beyond the 69: risk and policy | audit | event | n/a | no | org_id | no writer found by scan |
 | policy_definitions | Beyond the 69: risk and policy | internal | yes | policy_definition_status_log | yes | org_id | no writer found by scan |
 | policy_evaluations | Beyond the 69: risk and policy | internal | no | n/a | yes | org_id | policy-service |
-| proof_of_life_check_status_log | 44 Proof-of-life simulation | audit | event | n/a | no | org_id | no writer found by scan |
-| proof_of_life_checks | 44 Proof-of-life simulation | internal | yes | proof_of_life_check_status_log | yes | org_id | no writer found by scan |
+| proof_of_life_check_status_log | 44 Proof-of-life simulation | audit | event | n/a | no | org_id | proof-of-life-service |
+| proof_of_life_checks | 44 Proof-of-life simulation | internal | yes | proof_of_life_check_status_log | yes | org_id | proof-of-life-service |
 | rail_participants | 31-34 NPS rail participants | internal | no | n/a | yes | org_id | no writer found by scan |
 | rail_products | 20 Synthetic programmes and rail products | public | config | n/a | no | org_id | no writer found by scan |
 | reconciliation_break_status_log | 42 Reconciliation breaks | audit | event | n/a | no | org_id | ledger-service |

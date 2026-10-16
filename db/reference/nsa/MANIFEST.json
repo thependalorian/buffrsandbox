@@ -1,0 +1,59 @@
+{
+  "dataset": "2023-census-geo.json",
+  "version": "2023-phc-v1",
+  "censusVintage": "2023-phc",
+  "generatedAt": "2026-06-24T16:36:11.163Z",
+  "generatedBy": "backend/scripts/build-geo-seed.mjs",
+  "expectedCounts": {
+    "regions": 14,
+    "constituencies": 121
+  },
+  "actualCounts": {
+    "regions": 14,
+    "constituencies": 121
+  },
+  "nationalPopulation2023": 3022401,
+  "sources": [
+    {
+      "title": "NSA Census Dissemination dashboard (census.nsanamibia.com)",
+      "capturedAs": "Namibia Statistics Agency _ Census Disemination.pdf",
+      "capturedDate": "2024-08-21",
+      "usedFor": "National totals (population, sex split, households, urban/rural)"
+    },
+    {
+      "title": "geo-ref.net — Namibia Census 2023 administrative division tables",
+      "url": "https://www.geo-ref.net/pdf/namibia.pdf",
+      "versionDate": "2025-03-13",
+      "usedFor": "Region-level area/population/density; 121-constituency (\"ward\") table"
+    },
+    {
+      "title": "citypopulation.de — Namibia regions admin-division page",
+      "url": "https://www.citypopulation.de/en/namibia/admin/",
+      "usedFor": "2011 region populations, used to compute 2011->2023 growth % per region"
+    },
+    {
+      "title": "NSA 2023 Population & Housing Census Preliminary Report",
+      "url": "https://nsa.org.na/wp-content/uploads/2024/07/Preliminary-Report-2023-Population-and-Housing-Census_compressed.pdf",
+      "publishedDate": "2024-07",
+      "usedFor": "Corroborating national totals; preliminary results released 2024-03-13"
+    },
+    {
+      "title": "NSA Main Report launch media statement",
+      "url": "https://nsa.org.na/wp-content/uploads/2024/10/Media-Statement-2023-Census-Main-Report-30-October-2024.pdf",
+      "publishedDate": "2024-10-30",
+      "usedFor": "Confirms Main Report supersedes Preliminary Report as of 2024-10-30"
+    },
+    {
+      "title": "MICT Namibia (quoting NSA Statistician-General Alex Shimuafeni)",
+      "url": "https://x.com/MICTNamibia/status/1767833781321322883",
+      "publishedDate": "2024-03-13",
+      "usedFor": "Official +43% national growth figure (2.1M -> 3.0M), 2011->2023"
+    },
+    {
+      "title": "NSA 2023 PHC regional profile reports",
+      "usedFor": "Literacy rate by region (6 of 14 regions only — others not located this pass)"
+    }
+  ],
+  "legalBasis": "Statistics Act No. 9 of 2011",
+  "knownDiscrepancy": "The NSA dissemination dashboard PDF itself states national growth as \"30.08 percent\" on one card, which is mathematically inconsistent with its own 2,113,077 -> 3,022,401 figures (that pair is +43.0%, matching the official press statement). Treated as an NSA-side dashboard display anomaly; +43.0% is used throughout this dataset and zenaprd.md."
+}

@@ -48,6 +48,17 @@ Third parties call these endpoints with their own client credentials, not a plat
 
 Access tokens last 15 minutes, refresh tokens at most 7 days and never past the consent, a consent at most 90 days (BoN PSD-1). Tokens, codes and registration tokens are stored as SHA-256 hashes; ID tokens are ES256, signed with a key held encrypted by key-management. Customers list and revoke their consents at `GET /ob-consents` and `POST /ob-consents/:id/revoke` on consent-service; revoking ends every grant behind the consent.
 
+### 3b. National registry simulation (nprs, nsa, proof-of-life)
+
+All three sit behind the tenant middleware and are reached at `/nprs`, `/nsa` and `/proof-of-life`. They simulate; none is connected to any government system.
+
+| Service | Routes |
+|---|---|
+| nprs-simulator-service | `POST /subjects` (identity number hashed on arrival), `GET /subjects`, `GET /subjects/:id`, `POST /match` (header `x-nprs-fault`: UNAVAILABLE, STALE_RECORD, MISMATCH, DECEASED_FLAG), `POST /subjects/:id/death-signal`, `POST /subjects/:id/death-signal/confirm` and `/dispute` (a named operator with fresh MFA and resolution notes), `GET /subjects/:id/events`, `POST /maintenance/mark-stale` (service token) |
+| nsa-simulator-service | `GET /geo/dataset`, `GET /geo/units`, `GET /geo/units/:code`, `POST /geo/validate`, `GET /statistics/population`, `GET /statistics/returns/population` (signed), `POST /statistics/returns/verify` |
+| proof-of-life-service | `POST /checks` (template hashed), `GET /checks`, `GET /subjects/:id/life-status`, `GET /subjects/:id/payment-clearance`, `POST /maintenance/expire-overdue` (service token) |
+| digital-id-service | `POST /verifications/:id/registry-check`: needs a VERIFIED verification and a granted, unexpired `ID_VERIFICATION_RESULT` consent; runs consent, geography, register match and proof of life in that order and records the share on the consent |
+
 ## 4. Error shape
 
 Current: JSON `{ "error": "<snake_case_code>", ...detail }` with a meaningful HTTP status (401 no session, 403 wrong role or tenant, 404 `*_not_found`, 409 conflict, 422 validation); simulated faults return `{ error, message, scope }`. Handlers return the error object and `createTenantMiddleware` sets the status from the code (`packages/auth/src/error-status.ts`: `*_not_found` 404, `unauthorized` 401, `forbidden` 403, `invalid_transition` and `invalid_state` 409, `upstream_unavailable` 503, `*_required` and `invalid_*` 400); a code with no mapping keeps the handler's status. Previously these answers were 200 or 201. A contract is only done when its error statuses are tested.

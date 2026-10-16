@@ -274,7 +274,7 @@ async function bootstrap() {
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(3042, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3042, '0.0.0.0');
   console.log('certificate-service listening on 3042');
 }
 bootstrap();

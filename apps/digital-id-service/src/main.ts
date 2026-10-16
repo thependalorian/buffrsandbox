@@ -7,6 +7,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { TvmController } from './tvm';
 
 /**
  * Synthetic national digital-ID (e-KYC) verification simulator -- the
@@ -193,7 +194,7 @@ class AppController {
   }
 }
 
-@Module({ controllers: [AppController] })
+@Module({ controllers: [AppController, TvmController] })
 class AppModule {}
 
 async function bootstrap() {
@@ -203,7 +204,7 @@ async function bootstrap() {
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(3047, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3047, '0.0.0.0');
   console.log('digital-id-service listening on 3047');
 }
 bootstrap();
