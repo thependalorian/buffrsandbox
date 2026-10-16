@@ -218,7 +218,7 @@ Current tables: 260. Classified with a domain: 260. Unclassified: 0. Stateful ta
 | reglens_review_events | 52 RegLens HITL reviews and publication | confidential | event | n/a | no | org_id | reglens-service |
 | reglens_run_status_log | 51 RegLens findings | audit | event | n/a | no | org_id | reglens-service |
 | reglens_runs | 51 RegLens findings | confidential | yes | reglens_run_status_log | yes | org_id | reglens-service |
-| regulator_decision_events | 4 Sandbox applications (regulator decisions and overrides) | confidential | event | n/a | no | org_id | no writer found by scan |
+| regulator_decision_events | 4 Sandbox applications (regulator decisions and overrides) | confidential | event | n/a | no | org_id | sandbox-lifecycle-service |
 | regulator_directive_status_log | 3 Regulators and supervisor tenants | audit | event | n/a | no | org_id | regulator-workflow-service |
 | regulator_directives | 3 Regulators and supervisor tenants | confidential | yes | regulator_directive_status_log | yes | org_id | regulator-workflow-service |
 | regulator_mou | 3 Regulators and supervisor tenants | confidential | yes | regulator_mou_status_log | yes | org_id | no writer found by scan |
@@ -258,7 +258,7 @@ Current tables: 260. Classified with a domain: 260. Unclassified: 0. Stateful ta
 | tokenisation_assets | Beyond the 69: innovation sandboxes | internal | yes | tokenisation_asset_status_log | yes | org_id | tokenisation-sandbox-service |
 | tokenisation_mint_requests | Beyond the 69: innovation sandboxes | internal | yes | tokenisation_mint_status_log | yes | org_id | tokenisation-sandbox-service |
 | tokenisation_mint_status_log | Beyond the 69: innovation sandboxes | audit | event | n/a | no | org_id | tokenisation-sandbox-service |
-| track_assignment_events | 6 Track assignment records | internal | event | n/a | no | org_id | no writer found by scan |
+| track_assignment_events | 6 Track assignment records | internal | event | n/a | no | org_id | sandbox-lifecycle-service |
 | transaction_status_log | 18 Synthetic transactions | audit | event | n/a | no | org_id | bank-simulator-service |
 | transactions | 18 Synthetic transactions | internal | ledger | n/a | no | org_id | bank-simulator-service |
 | type_definition | 69 Configuration domains | public | config | n/a | no | global (shared configuration) | consent-service |

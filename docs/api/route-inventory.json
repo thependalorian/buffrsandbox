@@ -1,6 +1,6 @@
 {
-  "total": 476,
-  "documented": 476,
+  "total": 479,
+  "documented": 479,
   "routes": [
     {
       "service": "ais-service",
@@ -3820,6 +3820,24 @@
     },
     {
       "service": "sandbox-lifecycle-service",
+      "method": "GET",
+      "path": "/applications/:id/regulator-decisions",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/regulator-decisions",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/regulators/:regulatorId/review",
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
@@ -3876,6 +3894,15 @@
       "service": "sandbox-lifecycle-service",
       "method": "POST",
       "path": "/applications/:id/testing-agreement",
+      "source": "apps/sandbox-lifecycle-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications/:id/track-assignment",
       "source": "apps/sandbox-lifecycle-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",

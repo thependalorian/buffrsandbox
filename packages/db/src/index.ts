@@ -130,4 +130,5 @@ export const MIGRATION_FILES = [
   "0136_payment_system_notice_2_config.sql",
   "0137_fia_obligations.sql",
   "0138_synthetic_crowdfunding_party_types.sql",
+  "0139_regulator_decision_types.sql",
 ] as const;

@@ -370,6 +370,76 @@ class AppController {
     return { application_id: id, regulator_id: regulatorId, regulator_code: body.regulator_code, review_status: 'PENDING' };
   }
 
+  /** The supervisor's own act of placing an application on a track. Append-only event; the track column follows. */
+  @Post('applications/:id/track-assignment')
+  async assignTrack(
+    @Param('id') id: string,
+    @Body() body: { regulator_id?: string; track_code?: string; instrument_ref?: string; reason?: string },
+    @Headers('x-user-id') userId?: string,
+    @Headers('x-org-id') callerOrg?: string,
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
+  ) {
+    await requireDecision(headers);
+    const pool = getPool();
+    const auth = await authorizedApplication(pool, id, callerOrg, 'supervisor');
+    if (auth.rowCount === 0) return { error: 'application_not_found' };
+    if (!body.regulator_id || !(await isSupervisorFor(pool, body.regulator_id, callerOrg))) return { error: 'regulator_not_assigned' };
+    const tracks = await domainCodes(pool, 'sandbox_track');
+    if (!body.track_code || !tracks.includes(body.track_code)) return { error: 'invalid_track_code', valid: tracks };
+    if (!body.instrument_ref?.trim() || !body.reason?.trim() || !userId) return { error: 'instrument_ref_and_reason_required' };
+    const eventId = randomUUID();
+    await pool.query(
+      `INSERT INTO track_assignment_events (id, org_id, application_id, regulator_id, track_code, assigned_by_org_id, assigned_by_user_id, instrument_ref, reason)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [eventId, auth.rows[0].org_id, id, body.regulator_id, body.track_code, callerOrg, userId, body.instrument_ref.trim(), body.reason.trim()],
+    );
+    await pool.query(`UPDATE sandbox_applications SET track = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [body.track_code, id, auth.rows[0].org_id]);
+    return { id: eventId, application_id: id, track_code: body.track_code };
+  }
+
+  /** A supervisor decision: named human, fresh MFA, an instrument and a reason. Append-only. */
+  @Post('applications/:id/regulator-decisions')
+  async recordDecision(
+    @Param('id') id: string,
+    @Body() body: { regulator_id?: string; decision_type_code?: string; decision_code?: string; instrument_ref?: string; reason?: string },
+    @Headers('x-user-id') userId?: string,
+    @Headers('x-org-id') callerOrg?: string,
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
+  ) {
+    await requireDecision(headers);
+    const pool = getPool();
+    const auth = await authorizedApplication(pool, id, callerOrg, 'supervisor');
+    if (auth.rowCount === 0) return { error: 'application_not_found' };
+    if (!body.regulator_id || !(await isSupervisorFor(pool, body.regulator_id, callerOrg))) return { error: 'regulator_not_assigned' };
+    const types = await pool.query(`SELECT code, metadata->>'decision_domain' AS dom FROM type_definition WHERE domain = 'regulator_decision_type' AND active = true`);
+    const type = types.rows.find((t) => t.code === body.decision_type_code);
+    if (!type) return { error: 'invalid_decision_type_code', valid: types.rows.map((t) => t.code) };
+    const codes = await domainCodes(pool, type.dom);
+    if (!body.decision_code || !codes.includes(body.decision_code)) return { error: 'invalid_decision_code', valid: codes };
+    if (!body.instrument_ref?.trim() || !body.reason?.trim()) return { error: 'instrument_ref_and_reason_required' };
+    const mfa = String(headers['x-mfa-verified-at'] || '');
+    if (!userId || !mfa) return { error: 'named_reviewer_required' };
+    const eventId = randomUUID();
+    await pool.query(
+      `INSERT INTO regulator_decision_events (id, org_id, application_id, regulator_id, decision_type_code, decision_code, instrument_ref, reason, decided_by_user_id, mfa_verified_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      [eventId, auth.rows[0].org_id, id, body.regulator_id, body.decision_type_code, body.decision_code, body.instrument_ref.trim(), body.reason.trim(), userId, mfa],
+    );
+    return { id: eventId, application_id: id, decision_type_code: body.decision_type_code, decision_code: body.decision_code };
+  }
+
+  @Get('applications/:id/regulator-decisions')
+  async listDecisions(@Param('id') id: string, @Headers('x-org-id') callerOrg?: string) {
+    const pool = getPool();
+    const auth = await authorizedApplication(pool, id, callerOrg, 'read');
+    if (auth.rowCount === 0) return { error: 'application_not_found' };
+    const [decisions, tracks] = await Promise.all([
+      pool.query(`SELECT * FROM regulator_decision_events WHERE application_id = $1 AND org_id = $2 ORDER BY created_at`, [id, auth.rows[0].org_id]),
+      pool.query(`SELECT * FROM track_assignment_events WHERE application_id = $1 AND org_id = $2 ORDER BY created_at`, [id, auth.rows[0].org_id]),
+    ]);
+    return { decisions: decisions.rows, track_assignments: tracks.rows };
+  }
+
   @Post('applications/:id/regulators/:regulatorId/review')
   async reviewRegulator(
     @Param('id') id: string,
