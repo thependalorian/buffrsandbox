@@ -135,7 +135,7 @@ export class ProtocolController {
     return {
       consent_id: created.data.id, status: 'AWAITING_AUTHORIZATION', institution_code: institutionCode,
       client: { client_id: client.client_id, name: client.tpp_name },
-      scopes: await this.screenTexts(scopes, uiLocales), consent_valid_days: 90, state: par.state,
+      scopes: await this.screenTexts(scopes, uiLocales), consent_valid_days: await this.maxConsentDays(), state: par.state,
     };
   }
 
@@ -275,6 +275,12 @@ export class ProtocolController {
       [orgId || ORG, SERVICE_NAME, limit],
     );
     return { service: SERVICE_NAME, traces: rows };
+  }
+
+  private async maxConsentDays(): Promise<number> {
+    const { rows } = await getPool().query(`SELECT metadata->>'value' AS v FROM type_definition WHERE domain = 'open_banking_policy' AND code = 'MAX_CONSENT_DAYS' AND active = true`);
+    const n = Number(rows[0]?.v);
+    return Number.isFinite(n) && n > 0 ? n : 180;
   }
 
   /** Consent screen text in the customer's language; consent-service falls back to English until a translation is reviewed. */

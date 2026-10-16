@@ -46,7 +46,7 @@ Third parties call these endpoints with their own client credentials, not a plat
 | Identify | `GET /userinfo` | bearer access token with the `openid` scope |
 | Resource servers | `GET /introspect` | service token plus the customer's bearer token in `Authorization` |
 
-Access tokens last 15 minutes, refresh tokens at most 7 days and never past the consent, a consent at most 90 days (BoN PSD-1). Tokens, codes and registration tokens are stored as SHA-256 hashes; ID tokens are ES256, signed with a key held encrypted by key-management. Customers list and revoke their consents at `GET /ob-consents` and `POST /ob-consents/:id/revoke` on consent-service; revoking ends every grant behind the consent.
+Access tokens last 15 minutes, refresh tokens at most 7 days and never past the consent, a consent at most 180 days (Namibian Open Banking Standards section 9.5.3; configuration row `open_banking_policy` / `MAX_CONSENT_DAYS`). Scopes: the three the standards define (`banking:accounts.basic.read`, `banking:payments.write`, `banking:payments.read` for payment status) and two sandbox extensions with no counterpart in the standards (`sandbox:funds.confirm`, `sandbox:payee.verify`). Tokens, codes and registration tokens are stored as SHA-256 hashes; ID tokens are ES256, signed with a key held encrypted by key-management. Customers list and revoke their consents at `GET /ob-consents` and `POST /ob-consents/:id/revoke` on consent-service; revoking ends every grant behind the consent.
 
 ### 3b. National registry simulation (nprs, nsa, proof-of-life)
 

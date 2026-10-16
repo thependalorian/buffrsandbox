@@ -204,7 +204,7 @@ unbundle bar as AIS / PIS / CoF.
 | Piece | Choice |
 |---|---|
 | Service | `cop-service` port 3025, gateway `/cop` |
-| Scope | `banking:payee.verify` |
+| Scope | `sandbox:payee.verify` |
 | API | `POST /cop/verifications` |
 | Bank | `POST /:institution/payee-check` |
 | SQL | `0026_confirmation_of_payee.sql` (`cop_audit_logs`, `cop_result`) |

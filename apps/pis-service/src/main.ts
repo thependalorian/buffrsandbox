@@ -16,7 +16,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { hasScope, introspectToken } from '@buffrsandbox/open-banking-core';
+import { hasScope, introspectToken, SCOPE_PAYMENT_STATUS, SCOPE_PIS } from '@buffrsandbox/open-banking-core';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
@@ -27,8 +27,6 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * beneficiaries → synthetic-data-service (merchants owner).
  */
 const SERVICE_NAME = 'pis-service';
-const SCOPE_PIS = 'banking:payments.write';
-const SCOPE_COF = 'banking:payments.read';
 const UPSTREAM_OIDC = process.env.UPSTREAM_OIDC || 'http://127.0.0.1:3004';
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
 const UPSTREAM_SYNTHETIC = process.env.UPSTREAM_SYNTHETIC || 'http://127.0.0.1:3008';
@@ -411,7 +409,7 @@ class AppController {
   async getQuote(@Param('id') id: string, @Headers('authorization') auth?: string, @Headers('x-client-cert') cert?: string) {
     const token = await introspect(auth, cert);
     if (!token.active) return { error: token.error || 'unauthorized' };
-    if (!hasScope(token.scope, SCOPE_PIS) && !hasScope(token.scope, SCOPE_COF)) {
+    if (!hasScope(token.scope, SCOPE_PIS) && !hasScope(token.scope, SCOPE_PAYMENT_STATUS)) {
       return { error: 'insufficient_scope', required_scope: SCOPE_PIS };
     }
     const { rows } = await getPool().query(
@@ -845,10 +843,10 @@ class AppController {
   async paymentStatus(@Param('id') id: string, @Headers('authorization') auth?: string, @Headers('x-client-cert') cert?: string) {
     const token = await introspect(auth, cert);
     if (!token.active) return { error: token.error || 'unauthorized' };
-    if (!hasScope(token.scope, SCOPE_PIS) && !hasScope(token.scope, SCOPE_COF)) {
+    if (!hasScope(token.scope, SCOPE_PIS) && !hasScope(token.scope, SCOPE_PAYMENT_STATUS)) {
       return {
         error: 'insufficient_scope',
-        required_scope: `${SCOPE_PIS} or ${SCOPE_COF}`,
+        required_scope: `${SCOPE_PIS} or ${SCOPE_PAYMENT_STATUS}`,
       };
     }
     const pool = getPool();

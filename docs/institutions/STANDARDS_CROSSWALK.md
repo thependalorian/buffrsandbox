@@ -50,7 +50,7 @@ or `camt` as appropriate.
 | UK comparative | — | OBIE CoP / Pay.UK; CRM Code is separate |
 | Buffr service | `cof-service` | `cop-service` |
 | Gateway | `POST /cof/confirmations` | `POST /cop/verifications` |
-| Scope | `banking:payments.read` | `banking:payee.verify` |
+| Scope | `sandbox:funds.confirm` (a sandbox extension) | `sandbox:payee.verify` (a sandbox extension) |
 | Audit table | `cof_audit_logs` | `cop_audit_logs` |
 | Upstream | Bank account balance | Bank payee-check (customer `display_name`) |
 

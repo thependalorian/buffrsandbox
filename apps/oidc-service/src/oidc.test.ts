@@ -107,7 +107,9 @@ describe('authorization code flow with PKCE, ID token and rotating refresh token
     const consent = (await pool.query(`SELECT status, user_id, sca_method_code, sca_verified_at, expires_at FROM consent_records WHERE id = $1`, [g.consentId])).rows[0];
     expect(consent).toMatchObject({ status: 'AUTHORIZED', user_id: customer.id, sca_method_code: 'SIMULATED_PUSH' });
     expect(consent.sca_verified_at).not.toBeNull();
-    expect(consent.expires_at.getTime() - Date.now()).toBeLessThanOrEqual(90 * 86_400_000);
+    expect(consent.expires_at.getTime() - Date.now()).toBeLessThanOrEqual(180 * 86_400_000);
+    expect(consent.expires_at.getTime() - Date.now()).toBeGreaterThan(179 * 86_400_000);
+    expect(g.auth.json.consent_valid_days).toBe(180);
     const tok = await redeem(g);
     expect(tok.status, JSON.stringify(tok.json)).toBe(200);
     expect(tok.json).toMatchObject({ token_type: 'Bearer', expires_in: 900, consent_id: g.consentId });
@@ -341,13 +343,13 @@ describe('receipts, plain-language texts and expiry', () => {
 
   it('accepts a fresh multi-factor check as strong customer authentication', async () => {
     const verifier = randomBytes(32).toString('base64url');
-    const par = await stack.call(OIDC, 'POST', '/par', { headers: DEMO, body: { redirect_uri: REDIRECT, code_challenge: challengeOf(verifier), scope: 'banking:payee.verify' } });
+    const par = await stack.call(OIDC, 'POST', '/par', { headers: DEMO, body: { redirect_uri: REDIRECT, code_challenge: challengeOf(verifier), scope: 'sandbox:payee.verify' } });
     const auth = await stack.call(OIDC, 'GET', `/authorize?request_uri=${encodeURIComponent(par.json.request_uri)}&institution_code=NED`);
     const ok = await stack.call(OIDC, 'POST', `/consents/${auth.json.consent_id}/authorize`, { token: admin.token, headers: { 'x-org-id': custOrg }, body: { sca: { method: 'SESSION_MFA' } } });
     expect(ok.status, JSON.stringify(ok.json)).toBe(201);
     expect(ok.json.sca_method_code).toBe('SESSION_MFA');
     await fx.setMfaAge(admin, 30);
-    const par2 = await stack.call(OIDC, 'POST', '/par', { headers: DEMO, body: { redirect_uri: REDIRECT, code_challenge: challengeOf(verifier), scope: 'banking:payee.verify' } });
+    const par2 = await stack.call(OIDC, 'POST', '/par', { headers: DEMO, body: { redirect_uri: REDIRECT, code_challenge: challengeOf(verifier), scope: 'sandbox:payee.verify' } });
     const auth2 = await stack.call(OIDC, 'GET', `/authorize?request_uri=${encodeURIComponent(par2.json.request_uri)}&institution_code=NED`);
     const stale = await stack.call(OIDC, 'POST', `/consents/${auth2.json.consent_id}/authorize`, { token: admin.token, headers: { 'x-org-id': custOrg }, body: { sca: { method: 'SESSION_MFA' } } });
     expect(stale.status).toBeGreaterThanOrEqual(401);
@@ -355,7 +357,7 @@ describe('receipts, plain-language texts and expiry', () => {
   });
 
   it('shows a translation only after a named reviewer accepts it, and falls back to English until then', async () => {
-    const scope = 'banking:payee.verify';
+    const scope = 'sandbox:payee.verify';
     const text = (locale: string) => stack.call(CM, 'GET', `/scope-texts?scopes=${encodeURIComponent(scope)}&locale=${locale}`, { token: customer.token, headers: { 'x-org-id': custOrg } });
     await pool.query(`UPDATE type_definition SET metadata = metadata || '{"review_status":"UNREVIEWED"}'::jsonb WHERE domain = 'consent_scope_text' AND code = $1`, [`${scope}/af`]);
     const before = (await text('af')).json.texts[0];

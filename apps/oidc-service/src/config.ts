@@ -1,5 +1,5 @@
 import { PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
-import { SCOPE_AIS, SCOPE_COF, SCOPE_COP, SCOPE_PIS } from '@buffrsandbox/open-banking-core';
+import { SCOPE_AIS, SCOPE_COF, SCOPE_COP, SCOPE_PAYMENT_STATUS, SCOPE_PIS } from '@buffrsandbox/open-banking-core';
 
 export const SERVICE_NAME = 'oidc-service';
 /** The issuer identifier: the address clients reach this service at through the gateway. Discovery, ID tokens and assertions are bound to it. */
@@ -16,7 +16,8 @@ export const UPSTREAM = {
 };
 
 export const KNOWN_INSTITUTIONS = ['FNB', 'SB', 'BW', 'NED', 'NAMPOST'];
-export const BANKING_SCOPES = [SCOPE_AIS, SCOPE_COF, SCOPE_PIS, SCOPE_COP];
+/** Every scope that has a consent behind it: the three the standards define, then the two sandbox extensions. */
+export const BANKING_SCOPES = [SCOPE_AIS, SCOPE_PIS, SCOPE_PAYMENT_STATUS, SCOPE_COF, SCOPE_COP];
 export const SUPPORTED_SCOPES = ['openid', ...BANKING_SCOPES];
 export const ALL_SANDBOX_SCOPES = BANKING_SCOPES.join(' ');
 

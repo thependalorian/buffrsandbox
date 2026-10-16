@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Param, Headers, Query, Module } from '@nestjs/common';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { hasScope, introspectToken } from '@buffrsandbox/open-banking-core';
+import { hasScope, introspectToken, SCOPE_AIS } from '@buffrsandbox/open-banking-core';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
@@ -14,7 +14,6 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * via bank-simulator-service. Split from oidc-service 2026-08-28.
  */
 const SERVICE_NAME = 'ais-service';
-const SCOPE_AIS = 'banking:accounts.basic.read';
 const UPSTREAM_OIDC = process.env.UPSTREAM_OIDC || 'http://127.0.0.1:3004';
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
 

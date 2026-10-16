@@ -5,7 +5,7 @@ import { Controller, Get, Post, Body, Headers, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { hasScope, introspectToken } from '@buffrsandbox/open-banking-core';
+import { hasScope, introspectToken, SCOPE_COF } from '@buffrsandbox/open-banking-core';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
@@ -13,7 +13,6 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * Owns: cof_audit_logs. Split from oidc-service 2026-08-28.
  */
 const SERVICE_NAME = 'cof-service';
-const SCOPE_COF = 'banking:payments.read';
 const UPSTREAM_OIDC = process.env.UPSTREAM_OIDC || 'http://127.0.0.1:3004';
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
 

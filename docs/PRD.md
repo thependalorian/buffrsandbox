@@ -418,11 +418,11 @@ meaningfully predictive of behaviour against a real bank's API later.
   exercised via `pis-service` → `bank-simulator-service` `POST /:institution/payments`
   (422).
 - **CoF (Confirmation of Funds)** — owned by `cof-service` (`POST /cof/confirmations`):
-  validates Bearer scope `banking:payments.read` via `oidc-service` introspect,
+  validates Bearer scope `sandbox:funds.confirm` (a sandbox extension: the Namibian Open Banking Standards define no confirmation of funds) via `oidc-service` introspect,
   calls `bank-simulator-service` for balance, writes `cof_audit_logs`. Snapshot only —
   not a real-time hold/reservation. **Not the same as CoP.**
 - **CoP (Confirmation of Payee)** — owned by `cop-service` (`POST /cop/verifications`):
-  scope `banking:payee.verify`; bank `POST /:institution/payee-check` name-match against
+  scope `sandbox:payee.verify` (a sandbox extension: the standards define no confirmation of payee); bank `POST /:institution/payee-check` name-match against
   synthetic customer `display_name`; writes `cop_audit_logs` (`0026`). Results:
   MATCH / CLOSE_MATCH / NO_MATCH / ACCOUNT_UNAVAILABLE / UPSTREAM_UNAVAILABLE.
   UK CoP/CRM draft is comparative only — no CRM liability engine.

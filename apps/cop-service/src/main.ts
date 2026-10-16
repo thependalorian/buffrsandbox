@@ -5,7 +5,7 @@ import { Controller, Get, Post, Body, Headers, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { hasScope, introspectToken } from '@buffrsandbox/open-banking-core';
+import { hasScope, introspectToken, SCOPE_COP } from '@buffrsandbox/open-banking-core';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
@@ -14,7 +14,6 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * UK CoP/CRM draft = comparative only (docs/institutions/STANDARDS_CROSSWALK.md).
  */
 const SERVICE_NAME = 'cop-service';
-const SCOPE_COP = 'banking:payee.verify';
 const UPSTREAM_OIDC = process.env.UPSTREAM_OIDC || 'http://127.0.0.1:3004';
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
 

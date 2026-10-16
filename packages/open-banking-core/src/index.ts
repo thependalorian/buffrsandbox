@@ -1,10 +1,15 @@
 import { serviceFetch } from '@buffrsandbox/auth';
 
-/** The scopes of the open banking resource servers. oidc-service issues them; ais, pis, cof and cop require them. */
+/**
+ * Scopes. The first three are the ones the Namibian Open Banking Standards define (section 9.5.2): read accounts, initiate a payment,
+ * read the status of a payment. The standards define no confirmation of funds and no confirmation of payee, so those two are sandbox
+ * extensions under their own `sandbox:` prefix and never reuse a standard name.
+ */
 export const SCOPE_AIS = 'banking:accounts.basic.read';
-export const SCOPE_COF = 'banking:payments.read';
 export const SCOPE_PIS = 'banking:payments.write';
-export const SCOPE_COP = 'banking:payee.verify';
+export const SCOPE_PAYMENT_STATUS = 'banking:payments.read';
+export const SCOPE_COF = 'sandbox:funds.confirm';
+export const SCOPE_COP = 'sandbox:payee.verify';
 
 /** What oidc-service answers to GET /introspect for a customer's access token. */
 export type TokenCtx = {

@@ -21,7 +21,7 @@ const REDIRECT = "http://localhost:3100/tpp";
 /** The published demo client of the sandbox; its secret is public by design. */
 const DEMO_SECRET = "sandbox_secret_demo_123";
 const ALL_SCOPES =
-  "banking:accounts.basic.read banking:payments.read banking:payments.write banking:payee.verify";
+  "banking:accounts.basic.read banking:payments.write banking:payments.read sandbox:funds.confirm sandbox:payee.verify";
 
 const INSTITUTIONS = [
   { code: "FNB", label: "FNB Namibia" },

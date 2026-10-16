@@ -9,13 +9,18 @@ import { issueReceipt, latestReceipt, renderPdf, verifyReceipt } from './receipt
  * Open banking consents. oidc-service owns the OAuth protocol and asks this service to create, authorise and revoke the
  * consent behind a grant; this service is the only writer of consent_records. The caller is always another service
  * (service token); the customer-facing revoke goes through POST /ob-consents/:id/revoke with a platform session.
- * BoN PSD-1 caps a consent at 90 days.
+ * The Namibian Open Banking Standards (section 9.5.3) cap a consent at 180 days; the cap is the configuration row open_banking_policy / MAX_CONSENT_DAYS.
  */
 const UPSTREAM_OIDC = process.env.UPSTREAM_OIDC || 'http://127.0.0.1:3004';
-const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
 const ORG = PLATFORM_OPERATOR_ORG_ID;
 const SELECT = `SELECT id, status, institution_code, oauth_client_id, scopes, expires_at, authorized_at, sca_method_code, sca_verified_at, user_id, created_at
                 FROM consent_records WHERE id = $1 AND org_id = $2 AND consent_type_code = 'OPEN_BANKING' AND deleted_at IS NULL`;
+
+async function maxConsentDays(): Promise<number> {
+  const { rows } = await getPool().query(`SELECT metadata->>'value' AS v FROM type_definition WHERE domain = 'open_banking_policy' AND code = 'MAX_CONSENT_DAYS' AND active = true`);
+  const n = Number(rows[0]?.v);
+  return Number.isFinite(n) && n > 0 ? n : 180;
+}
 
 function serviceOnly(headers: Record<string, string | string[] | undefined>) {
   if (!isServiceCall(headers)) throw new ForbiddenException({ error: 'service_call_required' });
@@ -71,7 +76,7 @@ export class OpenBankingConsentController {
     if (approved.length === 0 || approved.some((s) => !requested.includes(s))) {
       throw new BadRequestException({ error: 'scopes_exceed_request', requested });
     }
-    const expiresAt = new Date(Date.now() + NINETY_DAYS_MS);
+    const expiresAt = new Date(Date.now() + (await maxConsentDays()) * 86_400_000);
     await logAuditEvent(ORG, id, { old_status: 'AWAITING_AUTHORIZATION', new_status: 'AUTHORIZED', sca_method_code: body.sca_method_code, user_id: body.user_id, evidence: body.evidence ?? null });
     await getPool().query(
       `UPDATE consent_records SET status = 'AUTHORIZED', authorized_at = now(), decided_at = now(), expires_at = $2, user_id = $3,
