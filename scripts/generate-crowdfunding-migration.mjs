@@ -1,7 +1,7 @@
-// Prints the SQL that loads the Cohort 2 corpus rows (two instruments and their cited provisions) into reglens_instruments and
+// Prints the SQL that loads the crowdfunding and P2P corpus rows (two instruments and their cited provisions) into reglens_instruments and
 // reglens_provisions. Every excerpt is cut from the source text under docs/reference/sources by two anchor phrases; the script fails if an
 // anchor is missing, so no excerpt can drift from the source. Whitespace is collapsed, which is also how RegLens compares quotes.
-// Usage: node scripts/generate-cohort2-migration.mjs > fragment.sql
+// Usage: node scripts/generate-crowdfunding-migration.mjs > fragment.sql
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 
@@ -16,7 +16,7 @@ const CFG = "Crowdfunding-Guidelines-12Dec-2025.pdf";
 const GN2 = "Sandbox-Cohort-2_Process_CF_P2P_12Dec-2025.pdf";
 const instruments = [
   { code: "NAMFISA-CF-GUIDELINES-2025", file: CFG, title: "NAMFISA Regulatory Sandbox Crowdfunding Guidelines", effective: "2025-11-28", note: "Provision numbers are those of the Guidelines. Not gazetted: effective 28 November 2025 for crowdfunding platform operators admitted to the Regulatory Sandbox." },
-  { code: "NAMFISA-SANDBOX-COHORT2-GN", file: GN2, title: "NAMFISA Regulatory Sandbox Cohort 2 Guidance Note: Crowdfunding (CF) and Peer-to-Peer (P2P) Lending", effective: "2025-11-28", note: "Section numbers are those of the Guidance Note." },
+  { code: "NAMFISA-SANDBOX-CF-P2P-GN", file: GN2, title: "NAMFISA Regulatory Sandbox Guidance Note: Crowdfunding (CF) and Peer-to-Peer (P2P) Lending", effective: "2025-11-28", note: "Section numbers are those of the Guidance Note." },
 ];
 // [instrument, citation code, provision ref, summary, start anchor, end anchor]
 const P = [
@@ -44,13 +44,13 @@ const P = [
   ["NAMFISA-CF-GUIDELINES-2025", "CFG-2025-p42", "42", "A post-offer inspection within three months, reported to NAMFISA within two weeks.", "42. A crowdfunding platform operator shall conduct a post -offer inspection", "completion of the inspection"],
   ["NAMFISA-CF-GUIDELINES-2025", "CFG-2025-p43", "43", "A custodian holds funds in a separate trust account for each funding round.", "43. (1) A crowdfunding platform operator shall appoint a custodian", "licensed by the Bank of Namibia"],
   ["NAMFISA-CF-GUIDELINES-2025", "CFG-2025-p46-5", "46(5)", "Records are kept for at least seven years.", "(5) All records shall be kept", "lodged in the portal"],
-  ["NAMFISA-SANDBOX-COHORT2-GN", "C2GN-2025-s4", "4", "Cohort 2 frameworks: the Crowdfunding Guidelines for platform operators and users; the Usury Act, the Microlending Act and subordinate legislation for P2P lending platforms.", "4. Framework Participants in this cohort", "new law"],
-  ["NAMFISA-SANDBOX-COHORT2-GN", "C2GN-2025-s6", "6", "Participants report data breaches within 72 hours and obtain written consumer consent before participation begins.", "Maintain adequate data security controls", "commencement of participation"],
-  ["NAMFISA-SANDBOX-COHORT2-GN", "C2GN-2025-s7-fee", "7 (Stage 1)", "A non-refundable application fee of N$500.", "Proof that the associated non-refundable application fee", "Application Form"],
-  ["NAMFISA-SANDBOX-COHORT2-GN", "C2GN-2025-s7-pillar5", "7 (Stage 2)", "Financial soundness: sufficient capital for operating expenses and consumer obligations for at least three months.", "Sufficient capital to meet operational expenses", "at least 3 months"],
-  ["NAMFISA-SANDBOX-COHORT2-GN", "C2GN-2025-s7-period", "7 (Stage 3)", "The testing period is agreed beforehand and is not longer than two years.", "the testing period is agreed upon with the Participant beforehand", "two years"],
-  ["NAMFISA-SANDBOX-COHORT2-GN", "C2GN-2025-s7-consent", "7 (Stage 3)", "Consumers are told they are in a sandbox test and sign a consent letter before the loan agreement.", "5. Full and clear disclosures", "consent letter"],
-  ["NAMFISA-SANDBOX-COHORT2-GN", "C2GN-2025-s8", "8", "Quarterly financial reports, immediate reporting of material breaches, records for five years after exit, inspections.", "Submit quarterly reports covering their financial performance", "at any reasonable time"],
+  ["NAMFISA-SANDBOX-CF-P2P-GN", "CFP2PGN-2025-s4", "4", "Frameworks: the Crowdfunding Guidelines for platform operators and users; the Usury Act, the Microlending Act and subordinate legislation for P2P lending platforms.", "4. Framework Participants in this cohort", "new law"],
+  ["NAMFISA-SANDBOX-CF-P2P-GN", "CFP2PGN-2025-s6", "6", "Participants report data breaches within 72 hours and obtain written consumer consent before participation begins.", "Maintain adequate data security controls", "commencement of participation"],
+  ["NAMFISA-SANDBOX-CF-P2P-GN", "CFP2PGN-2025-s7-fee", "7 (Stage 1)", "A non-refundable application fee of N$500.", "Proof that the associated non-refundable application fee", "Application Form"],
+  ["NAMFISA-SANDBOX-CF-P2P-GN", "CFP2PGN-2025-s7-pillar5", "7 (Stage 2)", "Financial soundness: sufficient capital for operating expenses and consumer obligations for at least three months.", "Sufficient capital to meet operational expenses", "at least 3 months"],
+  ["NAMFISA-SANDBOX-CF-P2P-GN", "CFP2PGN-2025-s7-period", "7 (Stage 3)", "The testing period is agreed beforehand and is not longer than two years.", "the testing period is agreed upon with the Participant beforehand", "two years"],
+  ["NAMFISA-SANDBOX-CF-P2P-GN", "CFP2PGN-2025-s7-consent", "7 (Stage 3)", "Consumers are told they are in a sandbox test and sign a consent letter before the loan agreement.", "5. Full and clear disclosures", "consent letter"],
+  ["NAMFISA-SANDBOX-CF-P2P-GN", "CFP2PGN-2025-s8", "8", "Quarterly financial reports, immediate reporting of material breaches, records for five years after exit, inspections.", "Submit quarterly reports covering their financial performance", "at any reasonable time"],
 ];
 
 const out = [];

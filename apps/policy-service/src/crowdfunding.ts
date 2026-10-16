@@ -1,10 +1,10 @@
 /**
- * Crowdfunding and peer-to-peer lending conduct checks for NAMFISA Regulatory Sandbox Cohort 2 (RegTech, advisory). Pure functions:
+ * Crowdfunding and peer-to-peer lending conduct checks for NAMFISA Regulatory Sandbox for crowdfunding and P2P lending (RegTech, advisory). Pure functions:
  * every threshold and citation comes from the policy_definitions row `namfisa.crowdfunding.guidelines` (0128), never from constants here.
  *
  * Sources (read in full for this build, text under docs/reference/sources):
  *  - NAMFISA Regulatory Sandbox Crowdfunding Guidelines, effective 28 November 2025 ("provision N")
- *  - NAMFISA Regulatory Sandbox Cohort 2 Guidance Note, effective 28 November 2025 ("section N")
+ *  - NAMFISA Regulatory Sandbox Guidance Note, effective 28 November 2025 ("section N")
  * An outcome is never a NAMFISA determination and never a licence.
  */
 import { evaluateMicrolending, type MicrolendingRules, type ProductTerms, type RuleResult } from './microlending';
@@ -207,7 +207,7 @@ export function evaluateOperator(t: OperatorTerms, r: CrowdfundingRules) {
 
 export type P2pLoanTerms = ProductTerms & { consent_letter_signed?: boolean; sandbox_status_disclosed?: boolean };
 
-/** A P2P loan is judged by the Microlending Act pack plus the sandbox safeguards of Cohort 2 (section 7, Stage 3). */
+/** A P2P loan is judged by the Microlending Act pack plus the sandbox safeguards of the crowdfunding and P2P Guidance Note (section 7, Stage 3). */
 export function evaluateP2pLoan(t: P2pLoanTerms, ml: MicrolendingRules, c: Record<string, string>) {
   const base = evaluateMicrolending(t, ml);
   const results = [

@@ -139,7 +139,7 @@ describe('peer-to-peer lending', () => {
     penalty_interest_max_months: 3, no_fee_without_transaction: true, early_settlement_pro_rata: true, cooling_off_business_days_min: 3, bureau_notice_business_days: 28, citations: {},
   };
   const loan = { principal: 1000, term_days: 150, finance_charges: { interest: 250, fees: 50 }, penalty: { monthly_rate: 0.05, max_months: 1 }, fee_when_no_transaction: false, early_settlement_method: 'PRO_RATA', cooling_off_business_days: 7, bureau_notice_business_days: 28 };
-  const cites = { SANDBOX_STATUS_DISCLOSED: 'C2GN-2025-s7-consent', SANDBOX_CONSENT_LETTER: 'C2GN-2025-s7-consent' };
+  const cites = { SANDBOX_STATUS_DISCLOSED: 'CFP2PGN-2025-s7-consent', SANDBOX_CONSENT_LETTER: 'CFP2PGN-2025-s7-consent' };
 
   it('runs the microlending rules and adds the sandbox safeguards', () => {
     expect(evaluateP2pLoan({ ...loan, consent_letter_signed: true, sandbox_status_disclosed: true }, ML, cites).decision).toBe('ALLOW');

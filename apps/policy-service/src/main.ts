@@ -173,7 +173,7 @@ class AppController {
     };
   }
 
-  /** Crowdfunding Guidelines checks (Cohort 2). Each takes the facts as JSON and answers rule by rule; see src/crowdfunding.ts. */
+  /** Crowdfunding Guidelines checks. Each takes the facts as JSON and answers rule by rule; see src/crowdfunding.ts. */
   @Post('crowdfunding/offer-checks')
   offerCheck(@Body() body: Parameters<typeof evaluateOffer>[0] & { subject_ref?: string }, @Headers('x-org-id') orgId?: string) {
     return this.runCrowdfunding('offer', evaluateOffer, body, orgId);
@@ -202,7 +202,7 @@ class AppController {
     if (!p2p || !ml) return { error: 'p2p_policy_not_configured' };
     const { results, decision } = evaluateP2pLoan(body || {}, ml.rules as MicrolendingRules, (p2p.rules as { citations: Record<string, string> }).citations);
     return recordEvaluation(pool, orgId, 'namfisa.p2p.sandbox', p2p.policy_version, decision, results, body, 'p2p-loan-check',
-      'Advisory check against the Microlending Act 2018, GN 571 and GN 263 of 2018 and the Cohort 2 sandbox safeguards. Not legal advice, not a NAMFISA determination, and never a licence.');
+      'Advisory check against the Microlending Act 2018, GN 571 and GN 263 of 2018 and the crowdfunding and P2P sandbox safeguards. Not legal advice, not a NAMFISA determination, and never a licence.');
   }
 
   private async runCrowdfunding<T>(kind: string, evaluate: (terms: T, rules: CrowdfundingRules) => { results: RuleResult[]; decision: Decision }, body: T & { subject_ref?: string }, orgId?: string) {
