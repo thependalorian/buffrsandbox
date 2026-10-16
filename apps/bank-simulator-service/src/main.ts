@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Query, Headers, Module, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
@@ -686,6 +686,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('bank-simulator-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'bank-simulator-service');
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());

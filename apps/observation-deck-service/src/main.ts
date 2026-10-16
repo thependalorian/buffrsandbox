@@ -1,4 +1,4 @@
-import { corsOptions, createTenantMiddleware, enforceBootGuard, roleViolation, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
+import { hardenEdgeService, corsOptions, createTenantMiddleware, enforceBootGuard, roleViolation, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Param, Headers, Module, ForbiddenException } from '@nestjs/common';
@@ -262,6 +262,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('observation-deck-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenEdgeService(app);
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());

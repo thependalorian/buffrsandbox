@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { createTenantMiddleware, restrictedAccess } from '@buffrsandbox/auth';
 import { matchBasis, normaliseName } from './matching';
@@ -461,6 +461,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('financial-intelligence-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'financial-intelligence-service');
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));

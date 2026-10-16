@@ -3,7 +3,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { BadRequestException, Controller, Get, Post, Body, Param, Query, Headers, Module } from '@nestjs/common';
 import { createHash, createPublicKey, generateKeyPairSync, randomUUID, sign as cryptoSign, verify as cryptoVerify } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
@@ -611,6 +611,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('qr-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'qr-service');
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());

@@ -690,3 +690,9 @@ namqr_verified_address_entries.address_alias :: Merchant IPP full form alias; em
 namqr_verified_address_entries.key_fingerprint :: SHA-256 fingerprint of the public key
 fi_str_reports.suspicion_arose_at :: When the suspicion or belief arose, the start of the reporting clock
 fi_str_reports.due_by :: Last day to send the report to the Centre, counted in working days from the suspicion
+idempotency_records.scope :: The service and route the key was used on; the same key on another route is a different request
+idempotency_records.idempotency_key :: Key the caller sent; with the organisation and scope it identifies one request
+idempotency_records.request_hash :: SHA-256 of the query, path parameters and body, so the same key with a different request is refused
+idempotency_records.response_status :: HTTP status returned the first time
+idempotency_records.response_body :: Body returned the first time, replayed on a retry
+idempotency_records.expires_at :: After this time the key can be used again

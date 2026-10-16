@@ -1,4 +1,4 @@
-import { corsOptions, enforceBootGuard, headerTrustAllowed } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, headerTrustAllowed, hardenEdgeService, RateLimiter, rateLimitMiddleware, policiesFromEnv } from '@buffrsandbox/auth';
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import {
@@ -125,6 +125,7 @@ async function verifiedSession(
   if (!auth || !auth.startsWith("Bearer ")) return null;
   try {
     const r = await fetch(`${UPSTREAM_IDENTITY}/sessions/verify`, {
+      signal: AbortSignal.timeout(10_000),
       headers: { authorization: auth },
     });
     if (!r.ok) return null;
@@ -195,6 +196,7 @@ async function proxy(
         "x-user-id": boundUser,
         "x-auth-trust-mode": trustMode,
         authorization: authHeader,
+        "x-request-id": String(req.headers["x-request-id"] || ""),
         ...(req.headers["x-simulate-regulatory-status"]
           ? {
               "x-simulate-regulatory-status": String(
@@ -206,6 +208,8 @@ async function proxy(
       body: ["GET", "HEAD"].includes(req.method || "")
         ? undefined
         : JSON.stringify(req.body ?? {}),
+      // An upstream that hangs must not hold the caller open forever.
+      signal: AbortSignal.timeout(Number(process.env.GATEWAY_UPSTREAM_TIMEOUT_MS ?? 30_000)),
     });
     const text = await r.text();
     res.status(r.status).type("json").send(text || "{}");
@@ -259,7 +263,12 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     logger: ["error", "warn", "log"],
   });
+  hardenEdgeService(app);
+  // Behind a proxy, count hops so the limiter keys on the real client address, not the proxy's.
+  const hops = Number(process.env.GATEWAY_TRUST_PROXY_HOPS ?? 0);
+  if (hops > 0) (app.getHttpAdapter().getInstance() as { set: (k: string, v: unknown) => void }).set("trust proxy", hops);
   app.enableCors(corsOptions());
+  app.use(rateLimitMiddleware(new RateLimiter(policiesFromEnv(process.env.GATEWAY_RATE_POLICIES))));
   await app.listen(Number(process.env.PORT ?? 3000), "0.0.0.0");
   console.log(`gateway listening on ${process.env.PORT ?? 3000}`);
 }

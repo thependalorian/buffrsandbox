@@ -3,7 +3,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module, ForbiddenException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 
 async function requireDecision(headers: Record<string, string | string[] | undefined>): Promise<void> {
@@ -621,6 +621,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('regulator-workflow-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'regulator-workflow-service');
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());

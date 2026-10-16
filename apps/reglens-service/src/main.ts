@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, Post, Body, Param, Headers, Module, NotFoundException, Query } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
-import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 
 /**
  * RegLens finding lifecycle (tables reglens_*, renamed from buffr_reglens_* by 0109). A finding moves DETECTED, MECHANICALLY_VALIDATED, HITL_PENDING,
@@ -452,6 +452,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('reglens-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'reglens-service');
   app.enableCors(corsOptions());
   const tenant = createTenantMiddleware();
   // The analysis service carries the service token. Everyone else needs a tenant session.

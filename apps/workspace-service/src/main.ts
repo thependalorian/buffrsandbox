@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module, UnauthorizedException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import Docker from 'dockerode';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTenantMiddleware, requirePlatformAdmin, metricFromRow, quotaState, wouldExceed, windowStart } from '@buffrsandbox/auth';
 
 // Real per-workspace VDI compute (workstream 4): each workspace gets its own
@@ -548,6 +548,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('workspace-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'workspace-service');
   app.enableCors(corsOptions());
   // /internal/ routes carry the service token and check it in the handler; everything else needs a tenant.
   const tenant = createTenantMiddleware();

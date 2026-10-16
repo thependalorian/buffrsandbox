@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { Controller, ForbiddenException, Get, Post, Body, Param, Headers, Query, Module, Res } from '@nestjs/common';
 import { randomUUID, createHash } from 'node:crypto';
 import type { Response } from 'express';
-import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTenantMiddleware, requirePlatformAdmin } from '@buffrsandbox/auth';
 import { authorizedApplication, authorizedChild, isSupervisorFor } from './access.js';
 
@@ -1569,6 +1569,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('sandbox-lifecycle-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'sandbox-lifecycle-service');
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());

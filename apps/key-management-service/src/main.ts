@@ -3,7 +3,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTenantMiddleware, requirePlatformAdmin } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { contextOf, decryptWith, dueForRotation, encryptWith, newDataKey, parseMaster, signWith, unwrapKey, verifyWith, versionOf, wrapKey } from './keyring';
@@ -244,6 +244,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('key-management-service', ['KMS_MASTER_KEY', 'KMS_AUDIT_MASTER_KEY']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'key-management-service');
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());

@@ -259,6 +259,7 @@ New services in the target (no code yet): reconciliation-service. Its sentence i
 
 ## 8. Data flow, events and failure behaviour
 
+- **Service hardening:** every service calls `hardenService` (`hardenEdgeService` for the gateway and the deck proxy) before any other middleware: request id, `/ready`, `/metrics` (token-gated), a global idempotency interceptor and graceful shutdown. `npm run guard:hardening` fails a service that omits it and any code that builds its own database pool. Detail: `docs/OPERATIONS.md` 5.1.
 - **Request path:** client to `gateway` (prefix per service) to the owning service. The gateway authenticates the session, resolves the tenant and routes; it holds no business logic.
 - **Writes:** a service validates, writes its own tables inside one transaction, writes the status log row in the same transaction, then calls `audit-service` with the service token.
 - **Events:** none are emitted today. The target emits one event per status change after the log row commits, from the owning service, when the first consumer needs it (`packages/events`). Until then cross-service effects are HTTP calls.

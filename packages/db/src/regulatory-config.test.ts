@@ -27,6 +27,6 @@ describe("regulatory configuration", () => {
     const per = Object.fromEntries((await rows("regulatory_period")).map((r) => [r.code, r.metadata]));
     expect(per.PSMA_COMPLAINT_REPLY_BUSINESS_DAYS.value).toBe(15);
     expect(per.PSD8_PENALTY_MAX_PER_CASE_NAD.value).toBe(1000000);
-    for (const m of Object.values(per)) expect(String(m.source).length).toBeGreaterThan(5);
+    for (const m of Object.values(per) as Array<{ source: unknown }>) expect(String(m.source).length).toBeGreaterThan(5);
   });
 });

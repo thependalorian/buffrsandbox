@@ -2,7 +2,7 @@ import { corsOptions, createTenantMiddleware, enforceBootGuard, DatabaseErrorFil
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Param, Module } from '@nestjs/common';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 
 @Controller()
 class AppController {
@@ -59,6 +59,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('institution-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'institution-service');
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());

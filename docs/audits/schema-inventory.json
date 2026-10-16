@@ -1,6 +1,6 @@
 {
- "tables": 260,
- "migrations": 126,
+ "tables": 261,
+ "migrations": 128,
  "exceptions": [
   {
    "code": "machine_decisions:policy_evaluations",
@@ -10075,6 +10075,97 @@
      "name": "id_verification_status_log_request_id_fkey",
      "type": "f",
      "def": "FOREIGN KEY (request_id) REFERENCES id_verification_requests(id)"
+    }
+   ]
+  },
+  {
+   "table": "idempotency_records",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "org_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "scope",
+     "type": "character varying(200)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "idempotency_key",
+     "type": "character varying(128)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "request_hash",
+     "type": "character(64)",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "response_status",
+     "type": "integer",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "response_body",
+     "type": "jsonb",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp with time zone",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idempotency_records_pkey",
+     "def": "CREATE UNIQUE INDEX idempotency_records_pkey ON public.idempotency_records USING btree (id)"
+    },
+    {
+     "name": "idx_idempotency_records_expiry",
+     "def": "CREATE INDEX idx_idempotency_records_expiry ON public.idempotency_records USING btree (org_id, expires_at) WHERE (deleted_at IS NULL)"
+    },
+    {
+     "name": "uq_idempotency_records_active",
+     "def": "CREATE UNIQUE INDEX uq_idempotency_records_active ON public.idempotency_records USING btree (org_id, scope, idempotency_key) WHERE (deleted_at IS NULL)"
+    }
+   ],
+   "constraints": [
+    {
+     "name": "idempotency_records_org_id_fkey",
+     "type": "f",
+     "def": "FOREIGN KEY (org_id) REFERENCES organizations(org_id)"
+    },
+    {
+     "name": "idempotency_records_pkey",
+     "type": "p",
+     "def": "PRIMARY KEY (id)"
     }
    ]
   },

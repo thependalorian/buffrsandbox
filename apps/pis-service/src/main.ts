@@ -14,7 +14,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { hasScope, introspectToken, SCOPE_PAYMENT_STATUS, SCOPE_PIS } from '@buffrsandbox/open-banking-core';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
@@ -881,6 +881,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('pis-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'pis-service');
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());

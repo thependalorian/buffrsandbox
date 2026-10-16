@@ -176,3 +176,4 @@ oauth_signing_keys :: Keys the authorisation server signs ID tokens with; the pr
 consent_receipt_events :: Signed receipts issued to a customer for a consent they approved; immutable, a corrected receipt is a new row.
 namqr_verified_address_entries :: Public keys against which signed NAMQR codes are checked: a merchant alias key registered by an acquirer, or a payment service provider key with no alias.
 namqr_verified_address_entry_status_log :: Immutable record of each status change of a verified address entry key, with the reason.
+idempotency_records :: Remembered responses for any request that carried an Idempotency-Key, so a retry returns the first result and never repeats the action.

@@ -4,7 +4,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module, ForbiddenException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { addBusinessDays, classify, type ClassifyInput } from './process';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
@@ -375,6 +375,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('pki-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'pki-service');
   app.enableCors(corsOptions());
   // The register of accredited providers is public by law (ETA s.43(2)); everything else needs a session.
   app.use(createTenantMiddleware({ openRoutes: ['GET /accreditations'] }));

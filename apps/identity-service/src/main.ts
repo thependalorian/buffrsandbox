@@ -3,7 +3,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, HttpException, HttpStatus, Module, NotFoundException, Post, Body, Param, Headers, Query, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import { randomUUID, randomBytes, scryptSync, createHash } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { headerTrustAllowed, requirePlatformAdmin, policyFromRows, resolveExpiry, rotationExpiry, checkScope, breakGlassPolicyFromRows, grantExpiry, grantActive, mayDecide, mfaRequiredForRole, MFA_REQUIRED_ROLES, parseMfaKey, generateTotpSecret, encryptSecret, decryptSecret, verifyTotp, stepUpSatisfied, DEFAULT_STEP_UP_MINUTES } from '@buffrsandbox/auth';
 
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -772,6 +772,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('identity-service', ['MFA_ENCRYPTION_KEY']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'identity-service');
   app.enableCors(corsOptions());
   const port = Number(process.env.PORT) || 3001;
   await app.listen(port, '0.0.0.0');

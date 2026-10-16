@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { BadGatewayException, BadRequestException, Body, Controller, ForbiddenException, Get, Headers, Module, NotFoundException, Param, Post, Query } from '@nestjs/common';
 import { corsOptions, createTenantMiddleware, DatabaseErrorFilter, enforceBootGuard, isServiceCall, serviceJson } from '@buffrsandbox/auth';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { createHash, randomUUID } from 'node:crypto';
 import { computeLifeStatus, dueAt, paymentClearance, verificationTier, type Intervals, type LastPassed, type Method } from './rules';
@@ -146,6 +146,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard(SERVICE_NAME, ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'proof-of-life-service');
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());

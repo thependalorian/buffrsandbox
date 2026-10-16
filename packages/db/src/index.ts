@@ -1,5 +1,7 @@
 export * from "./decision-gate.js";
-export { getPool } from "./pool.js";
+export { getPool, closePool, poolOptions } from "./pool.js";
+export * from "./service-lifecycle.js";
+export { Metrics, metricsMiddleware } from "./metrics.js";
 
 export const PLATFORM_OPERATOR_ORG_ID =
   "a0000000-0000-4000-8000-000000000001";
@@ -131,4 +133,6 @@ export const MIGRATION_FILES = [
   "0137_fia_obligations.sql",
   "0138_synthetic_crowdfunding_party_types.sql",
   "0139_regulator_decision_types.sql",
+  "0140_idempotency_records.sql",
+  "0141_idempotency_required_routes.sql",
 ] as const;

@@ -9,7 +9,7 @@ const pool = getPool();
 const stack = new Stack(
   ROOT,
   [{ name: 'identity-service' }, { name: 'qr-service' }],
-  { MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64'), SANDBOX_SERVICE_TOKEN: `t-${randomBytes(8).toString('hex')}`, UPSTREAM_IDENTITY: 'http://127.0.0.1:{identity-service}' },
+  { METRICS_TOKEN: 'metrics-token-for-tests-0123456789', MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64'), SANDBOX_SERVICE_TOKEN: `t-${randomBytes(8).toString('hex')}`, UPSTREAM_IDENTITY: 'http://127.0.0.1:{identity-service}' },
 );
 const fx = new Fixtures(pool, stack);
 const QR = 'qr-service';
@@ -29,11 +29,56 @@ afterAll(async () => {
   stack.stop();
   await pool.query(`UPDATE namqr_payloads SET deleted_at = now() WHERE org_id = $1`, [org]);
   await pool.query(`UPDATE namqr_verified_address_entries SET deleted_at = now() WHERE org_id = $1`, [org]);
+  await pool.query(`UPDATE idempotency_records SET deleted_at = now() WHERE org_id = $1`, [org]);
   await fx.retire();
   await pool.end();
 }, 60_000);
 
 describe('NAMQR service', () => {
+  it('answers readiness without a session, echoes a well-formed request id and replaces a malformed one', async () => {
+    const ready = await stack.call(QR, 'GET', '/ready', {});
+    expect(ready.status).toBe(200);
+    expect(ready.json.status).toBe('ready');
+    const echoed = await stack.call(QR, 'GET', '/health', { headers: { 'x-request-id': 'trace-abc12345' } });
+    expect(echoed.headers.get('x-request-id')).toBe('trace-abc12345');
+    const replaced = await stack.call(QR, 'GET', '/health', { headers: { 'x-request-id': 'x' } });
+    expect(replaced.headers.get('x-request-id')).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it('serves metrics only to the scraper token and counts requests by route and status class', async () => {
+    await stack.call(QR, 'GET', '/health', {});
+    expect((await stack.call(QR, 'GET', '/metrics', {})).status).toBe(404);
+    expect((await stack.call(QR, 'GET', '/metrics', { headers: { authorization: 'Bearer wrong' } })).status).toBe(404);
+    const ok = await stack.call(QR, 'GET', '/metrics', { headers: { authorization: 'Bearer metrics-token-for-tests-0123456789' } });
+    expect(ok.status).toBe(200);
+    expect(ok.json).toContain('http_requests_total{service="qr-service"');
+    expect(ok.json).toContain('http_request_duration_ms_bucket');
+    expect(ok.json).toContain('db_pool_connections');
+  });
+
+  it('runs a POST once per Idempotency-Key: a retry replays the first answer, a changed body is refused, no key means a new run', async () => {
+    const withKey = (key: string, body: object) => stack.call(QR, 'POST', '/payloads', { token: user.token, headers: { 'x-org-id': org, 'idempotency-key': key }, body });
+    const key = `key-${fx.runId}-a`;
+    const first = await withKey(key, { amount: '3.00' });
+    expect(first.status).toBe(201);
+    const retry = await withKey(key, { amount: '3.00' });
+    expect(retry.status).toBe(201);
+    expect(retry.json).toEqual(first.json);
+    expect(retry.headers.get('idempotent-replay')).toBe('true');
+    const changed = await withKey(key, { amount: '4.00' });
+    expect(changed.status).toBe(422);
+    expect(changed.json.error).toBe('idempotency_key_reused');
+    expect((await withKey('short', { amount: '3.00' })).status).toBe(400);
+    const a = await gen({ amount: '3.00' });
+    const b = await gen({ amount: '3.00' });
+    expect(a.json.id).not.toBe(b.json.id);
+    const [x, y] = await Promise.all([withKey(`key-${fx.runId}-b`, { amount: '5.00' }), withKey(`key-${fx.runId}-b`, { amount: '5.00' })]);
+    expect([x.status, y.status].every((c) => c === 201 || c === 409)).toBe(true);
+    expect([x.status, y.status]).toContain(201);
+    const stored = await pool.query(`SELECT count(*)::int AS n FROM idempotency_records WHERE org_id = $1 AND idempotency_key = $2`, [org, `key-${fx.runId}-b`]);
+    expect(stored.rows[0].n).toBe(1);
+  });
+
   it('generates a signed dynamic code that passes the trust check, and fails once tampered', async () => {
     const g = await gen({ amount: '25.00', signed: true, payee_name: 'Test Shop' });
     expect(g.status).toBe(201);

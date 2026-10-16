@@ -97,6 +97,7 @@ const domainRules = [
   [/^fi_/, "Beyond the 69: financial intelligence"], [/^economics_/, "Beyond the 69: economics"],
   [/^risk_|^policy_/, "Beyond the 69: risk and policy"], [/^nps_roadmap|^usf_/, "Beyond the 69: payment-system programme"],
   [/^regulatory_status/, "22 Open banking clients (TPP regulatory status)"],
+  [/^idempotency_records/, "Beyond the 69: request idempotency"],
   [/^type_definition|^schema_migrations/, "69 Configuration domains"],
 ];
 export const domainOf = (t) => (domainRules.find(([re]) => re.test(t)) || [0, "UNASSIGNED"])[1];

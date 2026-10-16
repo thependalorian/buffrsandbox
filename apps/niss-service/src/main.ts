@@ -3,7 +3,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module, Query } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 import type { PoolClient } from 'pg';
@@ -329,7 +329,7 @@ class AppController {
       try {
         const r = await serviceFetch(`${UPSTREAM_SADC}/payments`, {
           method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-org-id': org },
+          headers: { 'content-type': 'application/json', 'x-org-id': org, 'idempotency-key': `niss-xb-${randomUUID()}` },
           body: JSON.stringify(body),
         });
         return await r.json();
@@ -538,6 +538,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('niss-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'niss-service');
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());

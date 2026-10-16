@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Module } from '@nestjs/common';
 import { corsOptions, createTenantMiddleware, DatabaseErrorFilter, enforceBootGuard } from '@buffrsandbox/auth';
-import { getPool } from '@buffrsandbox/db';
+import { getPool, hardenService } from '@buffrsandbox/db';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { randomUUID } from 'node:crypto';
 import { ALL_SANDBOX_SCOPES, ORG, SERVICE_NAME } from './config';
@@ -50,6 +50,7 @@ async function bootstrap() {
   enforceBootGuard(SERVICE_NAME, ['SANDBOX_SERVICE_TOKEN']);
   await seedDemoClient();
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'oidc-service');
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware({ openRoutes: OPEN_ROUTES }));
   app.useGlobalFilters(new DatabaseErrorFilter());

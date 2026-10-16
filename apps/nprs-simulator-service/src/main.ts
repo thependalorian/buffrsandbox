@@ -3,7 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, Headers, Module, NotFoundException, Param, Post } from '@nestjs/common';
 import { recordAuditEvent } from '@buffrsandbox/audit';
 import { corsOptions, createTenantMiddleware, DatabaseErrorFilter, enforceBootGuard, headerTrustAllowed, isServiceCall } from '@buffrsandbox/auth';
-import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
@@ -227,6 +227,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard(SERVICE_NAME, ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'nprs-simulator-service');
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());

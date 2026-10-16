@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { BadRequestException, Body, Controller, Get, Headers, Module, NotFoundException, Param, Post, Query, ServiceUnavailableException } from '@nestjs/common';
 import { corsOptions, createTenantMiddleware, DatabaseErrorFilter, enforceBootGuard, serviceJson } from '@buffrsandbox/auth';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { createHash } from 'node:crypto';
 
@@ -147,6 +147,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard(SERVICE_NAME, ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'nsa-simulator-service');
   app.enableCors(corsOptions());
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());

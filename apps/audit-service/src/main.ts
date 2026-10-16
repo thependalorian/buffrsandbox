@@ -3,7 +3,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Headers, Query, Module, UnauthorizedException } from '@nestjs/common';
 import { randomUUID, createHash } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 
 @Controller()
 class AppController {
@@ -150,6 +150,7 @@ class AppModule {}
 async function bootstrap() {
   enforceBootGuard('audit-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  hardenService(app, 'audit-service');
   app.enableCors(corsOptions());
   const tenant = createTenantMiddleware();
   // Internal writers carry the service token; every other caller needs a tenant session.

@@ -26,7 +26,7 @@ export type ServiceSpec = {
    */
   headerTrust?: boolean;
 };
-export type Res = { status: number; json: any };
+export type Res = { status: number; json: any; headers: Headers };
 type Pool = ReturnType<typeof getPool>;
 
 function portBusy(port: number): Promise<boolean> {
@@ -127,7 +127,7 @@ export class Stack {
     const text = await res.text();
     let json: any = null;
     try { json = text ? JSON.parse(text) : null; } catch { json = text; }
-    return { status: res.status, json };
+    return { status: res.status, json, headers: res.headers };
   }
 }
 

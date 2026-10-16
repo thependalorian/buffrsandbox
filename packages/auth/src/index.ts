@@ -1,3 +1,4 @@
+import { requestIdMiddleware } from "./request-context.js";
 import { headerTrustAllowed } from "./boot-guard.js";
 import { MFA_REQUIRED_ROLES, stepUpViolation } from "./mfa.js";
 import { applyErrorStatus } from "./error-status.js";
@@ -168,7 +169,7 @@ export function createTenantMiddleware(options: { openRoutes?: string[] } = {}) 
   });
   const isOpen = (method: string | undefined, path: string | undefined) =>
     open.some((o) => o.method === (method || "GET").toUpperCase() && (o.exact !== null ? o.exact === path : (path || "").startsWith(o.prefix as string)));
-  return async (
+  const handle = async (
     req: {
       headers: Record<string, string | string[] | undefined>;
       method?: string;
@@ -232,6 +233,10 @@ export function createTenantMiddleware(options: { openRoutes?: string[] } = {}) 
       next(e);
     }
   };
+  const withRequestId = requestIdMiddleware();
+  // Every request gets a request id before any other work, so a refusal and an upstream call carry it too.
+  return (req: Parameters<typeof handle>[0], res: Parameters<typeof handle>[1], next: Parameters<typeof handle>[2]) =>
+    new Promise<void>((done) => withRequestId(req, res as { setHeader?: (n: string, v: string) => unknown }, () => { void handle(req, res, next).finally(done); }));
 }
 
 /**
@@ -295,6 +300,10 @@ export function mfaRequiredForRole(role: string): boolean {
 }
 
 export * from "./api-key-policy.js";
+
+export * from "./request-context.js";
+
+export * from "./rate-limit.js";
 
 export * from "./quota-policy.js";
 
