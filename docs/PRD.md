@@ -508,9 +508,9 @@ service splits already done, and
 
 ## National framework alignment
 
-The regulator-facing proposal for this platform is `../reglens/reglens/docs/national-sandbox-framework.md` (section 3.1 states the mental model, section 16 is the case study of this platform). This PRD and that framework must agree. Where they differ, fix the one that is wrong against the primary source, not against each other.
+The regulator-facing proposal for this platform is `../reglens/reglens/docs/national-sandbox-framework.md` (section 4 states the mental model, section 20 is the case study of this platform). The framework is brand-agnostic and is intended for custody by the Ministry responsible for ICT (framework section 1.2): it names no product, and this platform is its reference implementation. Where a supervisor has published no sandbox policy, framework section 7.6 is the working process, held as configuration. This PRD and that framework must agree. Where they differ, fix the one that is wrong against the primary source, not against each other.
 
-Mental model, in one place (detail and rail table: framework section 3.1; display rules: `docs/DESIGN_SYSTEM.md` Section 4b):
+Mental model, in one place (detail and rail table: framework section 4; display rules: `docs/DESIGN_SYSTEM.md` Section 4b):
 
 - Five layers: actors; instruments and channels; clearing and switching; settlement and finality; oversight and obligations.
 - Four invariants: accepted is not settled; instant and RTGS settlement is irrevocable and a reversal is a new row; every money movement leaves a reconciliation artefact; cut-offs and cycles use real clock times (Africa/Windhoek).
