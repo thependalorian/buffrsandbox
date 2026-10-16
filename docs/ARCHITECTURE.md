@@ -237,7 +237,7 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 | marketplace-service | lists vendor services and records evaluations and scorecards | marketplace_listings, marketplace_listing_invoices, evaluation_invites, listing_openapi_validations, listing_conformance_results, vendor_scorecards, corporate_challenges | UPSTREAM_AUDIT, UPSTREAM_WORKSPACES | payment collection |
 | ml-sandbox-service | provides simulated notebook sessions on synthetic data | ml_sandbox_sessions, ml_notebook_runs, ml_sandbox_scorecards | - | real data access |
 | namclear-service | simulates ACH batches, netting and settlement cycles | namclear_clearing_instructions, namclear_batches, namclear_net_positions, namclear_settlement_cycles | UPSTREAM_NISS | instant payments |
-| qr-service | generates and checks simulated QR payloads | namqr_payloads, namqr_trust_checks, namqr_transactions | UPSTREAM_BANK | account writes |
+| qr-service | generates NAMQR v5.0 payee presented payloads with the mandatory tags, checks tags and CRC, and validates scanned codes against the stored Token Vault parameters | namqr_payloads, namqr_trust_checks, namqr_transactions | UPSTREAM_BANK | account writes |
 | niss-service | simulates gross settlement, queue and liquidity draws | niss_liquidity_draws, niss_settlement_accounts, niss_settlement_queue, niss_settlement_entries, niss_settlements | UPSTREAM_SADC, UPSTREAM_SADC_RTGS | clearing |
 | notification-service | queues and sends notifications | notifications | - | deciding who is notified |
 | nps-roadmap-service | tracks payment-system roadmap commitments and their reviews | nps_roadmap_reviews, nps_roadmap_commitments | - | rail behaviour |

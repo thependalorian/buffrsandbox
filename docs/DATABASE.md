@@ -130,7 +130,7 @@ Maps the 69 required domains to target tables. Status: DRAFT (G-024). "New" tabl
 | 34 | SADC-RTGS simulation | sadc_rtgs_*; participants are rail_participants (rail_code SADC_RTGS) | carried, participants merged |
 | 35 | Card simulation | card_authorizations (+log) | carried |
 | 36 | E-money simulation | emoney_* | carried |
-| 37 | QR simulation | namqr_* | carried |
+| 37 | QR simulation | namqr_* (`namqr_payloads.token_vault_ref` holds the tag 65 Token Vault identifier, unique per organisation; migrations 0132 and 0133) | carried |
 | 38 | Channel sessions | channel_sessions (+log), channel_session_steps | carried |
 | 39 | Ledger accounts | ledger_accounts | carried |
 | 40 | Ledger journals | ledger_journals (+log), ledger_postings | carried |
@@ -474,3 +474,7 @@ Known current-state notes for the plan:
 - Data requests (`data_requests`), disposition tasks (`disposition_tasks`) and deletion tombstones (`deletion_tombstone_events`) hold the deletion workflow: a tombstone keeps a hash of the subject, never the subject.
 - Retention periods are configuration (`type_definition`), set by the Governance owner (`docs/GOVERNANCE.md`); none are hardcoded.
 - Data is synthetic (Security Standard EN-6). Real personal data does not enter any environment.
+
+## Regulatory configuration domains (migrations 0128 to 0131)
+
+Fixed lists that come from an instrument live in `type_definition`, each row citing its provision in `metadata.source`. Adding a value is an INSERT. Domains: `namfisa_cohort`, `namfisa_cohort_category` (crowdfunding and P2P cohort); `cran_accreditation_policy`, `cran_accreditation_stage`, `cran_accreditation_document`, `cran_accreditation_path` (Accreditation Regulations GN 953/2025 periods beside the CRAN briefing figures); `cran_sandbox_model`, `cran_sandbox_evaluation`, `cran_sandbox_safeguard` (this platform's own framework, status `BUFFR_SANDBOX_FRAMEWORK`, not CRAN policy); `fintech_programme`, `fintech_framework_stage`, `fintech_risk_consideration`, `fintech_programme_outcome`, `fintech_framework_policy` (BoN FinTech Innovations Regulatory Framework, 3 October 2022); `incident_type` (adds `CYBER_ATTACK` 24 hours, `DATA_BREACH` 72 hours, `SYSTEM_EVENT_IMPAIRING_ACCESS`) and `regulatory_period` (PSMA 2023, PSD-1, PSD-8, PSD-12, ETA periods and caps). Business days follow the instrument that states them: the PSMA counts Saturdays; the Virtual Assets Act does not.

@@ -354,7 +354,7 @@ namclear_settlement_cycles.status :: Current status of the cycle
 namqr_payloads.amount :: Amount encoded in the payload
 namqr_payloads.tlv_payload :: The payload in tag-length-value text form
 namqr_payloads.status :: Current status of the payload
-namqr_payloads.token_vault_id :: Token Vault Unique Identifier carried in tag 65 of the payloadnamqr_transactions.account_id :: Account debited
+namqr_payloads.token_vault_ref :: Token Vault Unique Identifier carried in tag 65 of the payloadnamqr_transactions.account_id :: Account debited
 namqr_transactions.amount :: Amount paid through the QR payment
 namqr_transactions.payload :: Decoded payload that was paid
 namqr_transactions.status :: Current status of the payment

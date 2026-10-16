@@ -1589,7 +1589,7 @@ CREATE TABLE namqr_payloads (
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     deleted_at timestamp with time zone,
-    token_vault_id character varying(16),
+    token_vault_ref character varying(16),
     CONSTRAINT namqr_payloads_pkey PRIMARY KEY (id)
 );
 
@@ -4152,7 +4152,7 @@ CREATE INDEX idx_namclear_instructions_org_status ON namclear_clearing_instructi
 CREATE INDEX idx_namclear_net_positions_batch ON namclear_net_positions (org_id, batch_id);
 CREATE INDEX idx_namclear_cycles_org_status ON namclear_settlement_cycles (org_id, status, cut_off_at) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_namqr_payloads_org ON namqr_payloads (org_id) WHERE (deleted_at IS NULL);
-CREATE UNIQUE INDEX uq_namqr_payloads_vault ON namqr_payloads (org_id, token_vault_id) WHERE ((deleted_at IS NULL) AND (token_vault_id IS NOT NULL));
+CREATE UNIQUE INDEX uq_namqr_payloads_vault_ref ON namqr_payloads (org_id, token_vault_ref) WHERE ((deleted_at IS NULL) AND (token_vault_ref IS NOT NULL));
 CREATE INDEX idx_namqr_transaction_status_log_txn ON namqr_transaction_status_log (org_id, namqr_transaction_id, changed_at DESC);
 CREATE INDEX idx_namqr_transactions_org ON namqr_transactions (org_id, created_at DESC);
 CREATE INDEX idx_namqr_trust_checks_org_created ON namqr_trust_checks (org_id, created_at DESC) WHERE (deleted_at IS NULL);
@@ -5812,7 +5812,7 @@ COMMENT ON COLUMN namqr_payloads.status IS 'Current status of the payload';
 COMMENT ON COLUMN namqr_payloads.metadata IS 'Free-form attributes';
 COMMENT ON COLUMN namqr_payloads.created_at IS 'When the row was created';
 COMMENT ON COLUMN namqr_payloads.deleted_at IS 'When the row was soft deleted; null while active';
-COMMENT ON COLUMN namqr_payloads.token_vault_id IS 'Token Vault Unique Identifier carried in tag 65 of the payloadnamqr_transactions.account_id :: Account debited';
+COMMENT ON COLUMN namqr_payloads.token_vault_ref IS 'Token Vault Unique Identifier carried in tag 65 of the payloadnamqr_transactions.account_id :: Account debited';
 COMMENT ON TABLE namqr_transaction_status_log IS 'Append-only status history for each NAMQR transaction: one row per change with the old and new status, the reason, who made it and when. [domain: 37 QR simulation; class: audit; stateful: event]';
 COMMENT ON COLUMN namqr_transaction_status_log.status_log_id IS 'Primary key of the log row';
 COMMENT ON COLUMN namqr_transaction_status_log.org_id IS 'Owning tenant organisation';

@@ -132,7 +132,7 @@ class AppController {
       }
       try {
         await pool.query(
-          `INSERT INTO namqr_payloads (id, org_id, amount, currency_code, tlv_payload, status, metadata, token_vault_id)
+          `INSERT INTO namqr_payloads (id, org_id, amount, currency_code, tlv_payload, status, metadata, token_vault_ref)
            VALUES ($1, $2, $3, $4, $5, 'GENERATED', $6, $7)`,
           [id, org, body.amount || null, currencyCode, tlvPayload, JSON.stringify(metadata), tokenVaultId],
         );
@@ -172,7 +172,7 @@ class AppController {
     const vaultId = parseTlv(scanned)?.find((o) => o.tag === '65')?.value;
     if (!vaultId) return { valid: false, reasons: ['TOKEN_VAULT_ID_MISSING'] };
     const { rows } = await getPool().query(
-      `SELECT tlv_payload FROM namqr_payloads WHERE org_id = $1 AND token_vault_id = $2 AND deleted_at IS NULL`,
+      `SELECT tlv_payload FROM namqr_payloads WHERE org_id = $1 AND token_vault_ref = $2 AND deleted_at IS NULL`,
       [orgId || PLATFORM_OPERATOR_ORG_ID, vaultId],
     );
     if (rows.length === 0) return { valid: false, reasons: ['TOKEN_VAULT_ID_UNKNOWN'] };

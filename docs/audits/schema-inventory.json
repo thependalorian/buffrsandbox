@@ -1,6 +1,6 @@
 {
  "tables": 258,
- "migrations": 119,
+ "migrations": 120,
  "exceptions": [
   {
    "code": "machine_decisions:policy_evaluations",
@@ -12993,7 +12993,7 @@
      "default": null
     },
     {
-     "name": "token_vault_id",
+     "name": "token_vault_ref",
      "type": "character varying(16)",
      "nullable": true,
      "default": null
@@ -13009,8 +13009,8 @@
      "def": "CREATE UNIQUE INDEX namqr_payloads_pkey ON public.namqr_payloads USING btree (id)"
     },
     {
-     "name": "uq_namqr_payloads_vault",
-     "def": "CREATE UNIQUE INDEX uq_namqr_payloads_vault ON public.namqr_payloads USING btree (org_id, token_vault_id) WHERE ((deleted_at IS NULL) AND (token_vault_id IS NOT NULL))"
+     "name": "uq_namqr_payloads_vault_ref",
+     "def": "CREATE UNIQUE INDEX uq_namqr_payloads_vault_ref ON public.namqr_payloads USING btree (org_id, token_vault_ref) WHERE ((deleted_at IS NULL) AND (token_vault_ref IS NOT NULL))"
     }
    ],
    "constraints": [
