@@ -119,6 +119,13 @@ export const copy = {
     help:
       "Tests product terms against the Microlending Act 2018, the 30% finance charge ceiling (General Notice 571 of 2018) and the penalty interest limit (Government Notice 263 of 2018). Treat the result as advice for your own review. NAMFISA makes the decisions.",
   },
+  cohortKpis: {
+    title: "Cohort measures",
+    description: "Applications, active tests, testing time used against each cohort's limit, and progress reports, grouped by cohort.",
+    empty: "No applications yet",
+    emptyDetail: "Cohort measures appear once an application has been created.",
+    columns: ["Cohort", "Applications", "Active tests", "Testing agreements", "Longest test (months)", "Limit (months)", "Over limit", "Reports late", "Complaints"],
+  },
 } as const;
 
 export type PersonaId = keyof typeof copy.personas;

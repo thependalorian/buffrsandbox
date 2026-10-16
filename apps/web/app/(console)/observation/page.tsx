@@ -108,6 +108,54 @@ function LiveTelemetry() {
   );
 }
 
+type CohortKpi = {
+  cohort: string;
+  applications: { total: number; active_tests: number };
+  testing: { agreements: number; limit_months: number | null; over_limit: number; longest_months: number };
+  reports: { by_status: Record<string, number>; complaints: number };
+};
+
+// Per-cohort measures from the lifecycle service: how far each cohort's tests have run against the testing limit and how reporting is going.
+function CohortMeasures() {
+  const { fetchApi } = useApi();
+  const [cohorts, setCohorts] = useState<CohortKpi[] | null>(null);
+  useEffect(() => {
+    let stop = false;
+    fetchApi("/observation/deck/cohort-kpis").then((r) => {
+      if (stop) return;
+      setCohorts(r.ok ? ((r.data as { cohorts?: CohortKpi[] }).cohorts ?? []) : []);
+    });
+    return () => {
+      stop = true;
+    };
+  }, [fetchApi]);
+  const label = (c: string) => (c === "NONE" ? "No cohort" : c.replace(/_/g, " "));
+  return (
+    <Panel title={copy.cohortKpis.title} description={copy.cohortKpis.description}>
+      {cohorts === null ? (
+        <Skeleton />
+      ) : cohorts.length === 0 ? (
+        <EmptyState title={copy.cohortKpis.empty} detail={copy.cohortKpis.emptyDetail} />
+      ) : (
+        <DataTable
+          columns={[...copy.cohortKpis.columns]}
+          rows={cohorts.map((c) => [
+            label(c.cohort),
+            c.applications.total,
+            c.applications.active_tests,
+            c.testing.agreements,
+            c.testing.longest_months,
+            c.testing.limit_months ?? "Not set",
+            c.testing.over_limit,
+            c.reports.by_status.LATE ?? 0,
+            c.reports.complaints,
+          ])}
+        />
+      )}
+    </Panel>
+  );
+}
+
 function ObservationPageInner() {
   const { fetchApi } = useApi();
   const searchParams = useSearchParams();
@@ -537,6 +585,7 @@ function ObservationPageInner() {
             </Button>
           </Panel>
 
+          <CohortMeasures />
           <LiveTelemetry />
           <Panel title="Runs" description="Buffr RegLens scaffold runs, past and in progress.">
             {runs.length === 0 ? (
