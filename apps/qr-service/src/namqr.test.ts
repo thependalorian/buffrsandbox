@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPayeePresented, checkConformance, crc16, parseTlv, tlv } from './namqr';
+import { buildPayeePresented, checkConformance, compareToStored, crc16, expiryOf, parseTlv, tlv } from './namqr';
 
 const base = { currencyNumeric: '516', payeeName: 'Shoprite Windhoek', payeeCity: 'Windhoek', systemId: 'na.com.namclear.nrtc', payeePspId: 'BANKWHK', payeeIdentifier: '264811234567', tokenVaultId: '40012345' };
 
@@ -35,5 +35,14 @@ describe('NAMQR payload', () => {
 
   it('refuses a value longer than 99 characters', () => {
     expect(() => tlv('62', 'x'.repeat(100))).toThrow();
+  });
+
+  it('compares a scanned code to the stored one tag by tag and reads the expiry', () => {
+    const stored = buildPayeePresented({ ...base, amount: '10.00', expiresAt: new Date('2026-10-16T10:00:00Z') });
+    expect(compareToStored(stored, stored)).toEqual([]);
+    const tampered = buildPayeePresented({ ...base, amount: '99.00', expiresAt: new Date('2026-10-16T10:00:00Z') });
+    expect(compareToStored(tampered, stored)).toEqual(['54', '63']);
+    expect(expiryOf(stored)?.toISOString()).toBe('2026-10-16T10:00:00.000Z');
+    expect(expiryOf(buildPayeePresented(base))).toBeNull();
   });
 });

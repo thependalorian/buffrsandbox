@@ -1,6 +1,6 @@
 {
-  "total": 465,
-  "documented": 465,
+  "total": 466,
+  "documented": 466,
   "routes": [
     {
       "service": "ais-service",
@@ -3093,6 +3093,15 @@
       "service": "qr-service",
       "method": "POST",
       "path": "/trust-checks",
+      "source": "apps/qr-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "qr-service",
+      "method": "POST",
+      "path": "/vault/validations",
       "source": "apps/qr-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",

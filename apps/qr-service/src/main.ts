@@ -12,7 +12,7 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  * Regulatory basis: NAMQR Code Standards (BoN, 09 May 2025) in mba-agent corpus.
  * Bank debit leg via UPSTREAM_BANK HTTP only — never direct bank_accounts SQL.
  */
-import { buildPayeePresented, checkConformance, crc16 as crc16ccitt } from './namqr';
+import { buildPayeePresented, checkConformance, compareToStored, crc16 as crc16ccitt, expiryOf, parseTlv } from './namqr';
 
 const SERVICE_NAME = 'qr-service';
 const PORT = Number(process.env.PORT) || 3014;
@@ -59,7 +59,7 @@ function verifyTlvSignature(tlv: string, signature: string): boolean {
 /** The sandbox plays the payment system operator: ids below are simulated and say so. */
 const SANDBOX_SYSTEM_ID = 'na.com.buffr.sandbox';
 
-function buildNamqrPayload(params: { amount?: string; currencyCode: string; payeeName: string; payeeCity: string }): string {
+function buildNamqrPayload(params: { amount?: string; currencyCode: string; payeeName: string; payeeCity: string; tokenVaultId: string }): string {
   return buildPayeePresented({
     amount: params.amount,
     currencyNumeric: CURRENCY_NUMERIC[params.currencyCode] || CURRENCY_NUMERIC.NAD,
@@ -68,7 +68,7 @@ function buildNamqrPayload(params: { amount?: string; currencyCode: string; paye
     systemId: SANDBOX_SYSTEM_ID,
     payeePspId: 'SANDBOX',
     payeeIdentifier: String(Math.floor(264810000000 + Math.random() * 9999999)),
-    tokenVaultId: String(Math.floor(10000000 + Math.random() * 89999999)),
+    tokenVaultId: params.tokenVaultId,
     expiresAt: params.amount ? new Date(Date.now() + 15 * 60_000) : undefined,
   });
 }
@@ -108,36 +108,39 @@ class AppController {
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const currencyCode = body.currency_code || 'NAD';
-    const tlvPayload = buildNamqrPayload({
-      amount: body.amount,
-      currencyCode,
-      payeeName: body.payee_name || 'Buffr Sandbox Merchant',
-      payeeCity: body.payee_city || 'Windhoek',
-    });
     const id = randomUUID();
     const metadata: Record<string, unknown> = {
       payee_name: body.payee_name || null,
       payee_city: body.payee_city || null,
     };
-    if (body.signed) {
-      const { signature, keyId } = signTlvPayload(tlvPayload);
-      metadata.signed = true;
-      metadata.signature_base64 = signature;
-      metadata.signing_key_id = keyId;
-      metadata.annex = 'I';
-    }
-    await pool.query(
-      `INSERT INTO namqr_payloads (id, org_id, amount, currency_code, tlv_payload, status, metadata)
-       VALUES ($1, $2, $3, $4, $5, 'GENERATED', $6)`,
-      [
-        id,
-        org,
-        body.amount || null,
+    let tlvPayload = '';
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const tokenVaultId = String(Math.floor(10000000 + Math.random() * 89999999));
+      tlvPayload = buildNamqrPayload({
+        amount: body.amount,
         currencyCode,
-        tlvPayload,
-        JSON.stringify(metadata),
-      ],
-    );
+        payeeName: body.payee_name || 'Buffr Sandbox Merchant',
+        payeeCity: body.payee_city || 'Windhoek',
+        tokenVaultId,
+      });
+      if (body.signed) {
+        const { signature, keyId } = signTlvPayload(tlvPayload);
+        metadata.signed = true;
+        metadata.signature_base64 = signature;
+        metadata.signing_key_id = keyId;
+        metadata.annex = 'I';
+      }
+      try {
+        await pool.query(
+          `INSERT INTO namqr_payloads (id, org_id, amount, currency_code, tlv_payload, status, metadata, token_vault_id)
+           VALUES ($1, $2, $3, $4, $5, 'GENERATED', $6, $7)`,
+          [id, org, body.amount || null, currencyCode, tlvPayload, JSON.stringify(metadata), tokenVaultId],
+        );
+        break;
+      } catch (e) {
+        if ((e as { code?: string }).code !== '23505' || attempt === 4) throw e;
+      }
+    }
     return {
       id,
       status: 'GENERATED',
@@ -160,6 +163,24 @@ class AppController {
       return { error: 'payload_not_found' };
     }
     return rows[0];
+  }
+
+  /** Token Vault check (NAMQR v5.0, 6.4.2): the scanned parameters must equal those stored at generation, and the code must not be expired. */
+  @Post('vault/validations')
+  async vaultValidate(@Body() body: { tlv_payload?: string }, @Headers('x-org-id') orgId?: string) {
+    const scanned = body.tlv_payload || '';
+    const vaultId = parseTlv(scanned)?.find((o) => o.tag === '65')?.value;
+    if (!vaultId) return { valid: false, reasons: ['TOKEN_VAULT_ID_MISSING'] };
+    const { rows } = await getPool().query(
+      `SELECT tlv_payload FROM namqr_payloads WHERE org_id = $1 AND token_vault_id = $2 AND deleted_at IS NULL`,
+      [orgId || PLATFORM_OPERATOR_ORG_ID, vaultId],
+    );
+    if (rows.length === 0) return { valid: false, reasons: ['TOKEN_VAULT_ID_UNKNOWN'] };
+    const stored = String(rows[0].tlv_payload);
+    const reasons = compareToStored(scanned, stored).map((t) => `TAG_${t}_DIFFERS`);
+    const expiry = expiryOf(stored);
+    if (expiry && expiry.getTime() < Date.now()) reasons.push('EXPIRED');
+    return { valid: reasons.length === 0, reasons };
   }
 
   /** B7 — trust chain before orchestration (structure + CRC + Annex I signature when present). */

@@ -105,3 +105,24 @@ export function checkConformance(payload: string): Finding[] {
   if (!sub80 || !sub80.some((o) => o.tag === '00') || !sub80.some((o) => o.tag === '01' && /^\d{2}$/.test(o.value))) add('INITIATION_MODE', 'tag 80 needs sub-tag 00 (reverse domain) and sub-tag 01 (two-digit initiation mode)');
   return f;
 }
+
+/** The Token Vault check: every parameter scanned must equal the one stored at generation. Returns the tags that differ or are missing; an empty list means valid. */
+export function compareToStored(scanned: string, stored: string): string[] {
+  const a = parseTlv(scanned);
+  const b = parseTlv(stored);
+  if (!a || !b) return ['MALFORMED'];
+  const map = (o: Tlv[]) => new Map(o.map((x) => [x.tag, x.value]));
+  const sa = map(a);
+  const sb = map(b);
+  const differing: string[] = [];
+  for (const tag of new Set([...sa.keys(), ...sb.keys()])) if (sa.get(tag) !== sb.get(tag)) differing.push(tag);
+  return differing.sort();
+}
+
+/** Expiry from tag 82 (sub-tag 02), when present. */
+export function expiryOf(payload: string): Date | null {
+  const t82 = parseTlv(payload)?.find((o) => o.tag === '82')?.value;
+  const iso = t82 ? parseTlv(t82)?.find((o) => o.tag === '02')?.value : undefined;
+  const d = iso ? new Date(iso) : null;
+  return d && !Number.isNaN(d.getTime()) ? d : null;
+}

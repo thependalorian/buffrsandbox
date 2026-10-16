@@ -123,4 +123,5 @@ export const MIGRATION_FILES = [
   "0129_cran_accreditation_regulation_periods.sql",
   "0130_bon_fintech_framework_config.sql",
   "0131_incident_clocks_and_statutory_periods.sql",
+  "0132_namqr_token_vault_id.sql",
 ] as const;
