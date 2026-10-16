@@ -1,6 +1,6 @@
 {
-  "total": 470,
-  "documented": 470,
+  "total": 472,
+  "documented": 472,
   "routes": [
     {
       "service": "ais-service",
@@ -944,6 +944,24 @@
       "path": "/health",
       "source": "apps/economics-service/src/main.ts",
       "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "economics-service",
+      "method": "GET",
+      "path": "/levies",
+      "source": "apps/economics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "economics-service",
+      "method": "POST",
+      "path": "/levy-calculations",
+      "source": "apps/economics-service/src/main.ts",
+      "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
     },

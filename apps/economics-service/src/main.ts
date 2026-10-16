@@ -16,6 +16,8 @@ import {
  * Owns economics_*. Fee catalogue seeded from PSD-10 (Gazette No. 8816, 24 Dec 2025).
  * Never auto-licence. Alerts are HITL / Observation evidence only.
  */
+import { brokerLevy, dueDates, fromCents, levySchedule, paymentReference, provisionalShortfallInterest, toCents, type LevyRule } from './levy';
+
 const SERVICE_NAME = 'economics-service';
 const PORT = Number(process.env.PORT) || 3038;
 
@@ -167,6 +169,80 @@ class AppController {
       standards: rows,
       citation: 'Government Gazette No. 8816 (24 Dec 2025) / PSD-10; Notice 2025 stubs marked Synthetic',
     };
+  }
+
+  /** NAMFISA levies (Government Notice 265 of 2017) from configuration: rate, base and due rule per institution type, and the interest policy. */
+  @Get('levies')
+  async listLevies(@Headers('authorization') auth?: string, @Headers('x-org-id') orgHdr?: string) {
+    const org = await resolveOrg(auth, orgHdr);
+    if ('error' in org) return org;
+    const { rows } = await getPool().query(
+      `SELECT domain, code, label, metadata FROM type_definition WHERE domain IN ('namfisa_levy','namfisa_levy_policy') AND active = true ORDER BY domain, sort_order`,
+    );
+    return {
+      levies: rows.filter((r) => r.domain === 'namfisa_levy').map((r) => ({ code: r.code, label: r.label, ...r.metadata })),
+      policy: Object.fromEntries(rows.filter((r) => r.domain === 'namfisa_levy_policy').map((r) => [r.code, r.metadata.value])),
+    };
+  }
+
+  /** Advisory calculation of the levy payments, due dates and interest. Nothing is filed or paid; the figures are for the institution to check against its own return. */
+  @Post('levy-calculations')
+  async calculateLevy(
+    @Body()
+    body: {
+      levy_code?: string;
+      financial_year_start?: string;
+      financial_year?: string;
+      licence_number?: string;
+      first_half_base?: string;
+      year_base?: string;
+      audited_base?: string;
+      month_end_values?: string[];
+      first_paid?: string;
+      second_paid?: string;
+      broker_premiums?: string;
+      public_holidays?: string[];
+      final_paid_date?: string;
+    },
+    @Headers('authorization') auth?: string,
+    @Headers('x-org-id') orgHdr?: string,
+  ) {
+    const org = await resolveOrg(auth, orgHdr);
+    if ('error' in org) return org;
+    const { rows } = await getPool().query(
+      `SELECT domain, code, metadata FROM type_definition WHERE domain IN ('namfisa_levy','namfisa_levy_policy') AND active = true`,
+    );
+    const row = rows.find((r) => r.domain === 'namfisa_levy' && r.code === body.levy_code);
+    if (!row) return { error: 'unknown_levy_code' };
+    const policy = Object.fromEntries(rows.filter((r) => r.domain === 'namfisa_levy_policy').map((r) => [r.code, r.metadata.value]));
+    const rule = row.metadata as LevyRule;
+    try {
+      const out: Record<string, unknown> = { levy_code: row.code, source: row.metadata.source, vat: policy.VAT_EXEMPT ? 'exempt' : 'applies' };
+      out.payments = levySchedule(rule, {
+        firstHalfBase: body.first_half_base, yearBase: body.year_base, auditedBase: body.audited_base,
+        monthEndValues: body.month_end_values, firstPaid: body.first_paid, secondPaid: body.second_paid,
+      });
+      if (rule.kind === 'PERCENT_OF_BASE' && rule.broker_rate_percent && body.broker_premiums) out.broker = brokerLevy(rule, body.broker_premiums);
+      if (body.financial_year_start && (rule.kind === 'PERCENT_OF_BASE' || rule.kind === 'MONTHLY_AVERAGE')) {
+        const due = dueDates(body.financial_year_start, body.public_holidays ?? []);
+        out.due_dates = due;
+        if (body.licence_number && body.financial_year) {
+          out.references = { first: paymentReference(body.licence_number, body.financial_year, '1'), second: paymentReference(body.licence_number, body.financial_year, '2'), final: paymentReference(body.licence_number, body.financial_year, 'F') };
+        }
+        if (body.final_paid_date) {
+          const p = out.payments as { total_levy: string };
+          out.shortfall_interest = provisionalShortfallInterest(
+            p.total_levy,
+            fromCents(toCents(body.first_paid ?? (out.payments as { first_provisional: string }).first_provisional) + toCents(body.second_paid ?? (out.payments as { second_provisional: string }).second_provisional)),
+            String(policy.PROVISIONAL_SUFFICIENCY_PERCENT), String(policy.OVERDUE_INTEREST_PERCENT_PER_YEAR), due.second, body.final_paid_date,
+          );
+        }
+      }
+      if (rule.kind === 'FLAT_ANNUAL') out.due_month_day = rule.due_month_day;
+      return out;
+    } catch (e) {
+      return { error: (e as Error).message };
+    }
   }
 
   @Post('observations')

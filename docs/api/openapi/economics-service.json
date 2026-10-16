@@ -74,6 +74,172 @@
         }
       }
     },
+    "/levies": {
+      "get": {
+        "operationId": "economics-service_get_levies",
+        "tags": [
+          "economics-service"
+        ],
+        "summary": "GET /levies",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 200
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/levy-calculations": {
+      "post": {
+        "operationId": "economics-service_post_levy_calculations",
+        "tags": [
+          "economics-service"
+        ],
+        "summary": "POST /levy-calculations",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "levy_code": {
+                    "type": "string"
+                  },
+                  "financial_year_start": {
+                    "type": "string"
+                  },
+                  "financial_year": {
+                    "type": "string"
+                  },
+                  "licence_number": {
+                    "type": "string"
+                  },
+                  "first_half_base": {
+                    "type": "string"
+                  },
+                  "year_base": {
+                    "type": "string"
+                  },
+                  "audited_base": {
+                    "type": "string"
+                  },
+                  "month_end_values": {
+                    "type": "array",
+                    "items": {}
+                  },
+                  "first_paid": {
+                    "type": "string"
+                  },
+                  "second_paid": {
+                    "type": "string"
+                  },
+                  "broker_premiums": {
+                    "type": "string"
+                  },
+                  "public_holidays": {
+                    "type": "array",
+                    "items": {}
+                  },
+                  "final_paid_date": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
     "/observations": {
       "post": {
         "operationId": "economics-service_post_observations",

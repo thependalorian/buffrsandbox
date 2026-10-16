@@ -222,7 +222,7 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 | digital-id-service | simulates identity verification requests and checks, and runs the triangular verification sequence (consent, geography, register match, proof of life) | id_verification_requests, id_verification_checks | UPSTREAM_AUDIT, UPSTREAM_CONSENTS, UPSTREAM_NSA, UPSTREAM_NPRS, UPSTREAM_PROOF_OF_LIFE | register storage |
 | dispute-service | runs card and payment dispute cases | dispute_cases, dispute_evidence_items | - | money movement |
 | distributed-ledger-sandbox-service | provides a simulated distributed-ledger session for innovators | dlt_blocks, dlt_sandbox_sessions | - | real ledger entries |
-| economics-service | checks fees against configured standards and records drift | economics_fee_observations, economics_alerts, economics_conformance_runs, economics_capital_snapshots | - | setting fees |
+| economics-service | checks fees against configured standards and records drift, and calculates NAMFISA levies (advisory) from configuration | economics_fee_observations, economics_alerts, economics_conformance_runs, economics_capital_snapshots | - | setting fees |
 | egress-proxy-service | decides and logs whether a workspace may reach an outside host | egress_decision_log | - | allowing by default |
 | emoney-service | simulates e-money wallets and trust-account float | emoney_wallets, emoney_movements, emoney_trust_accounts, emoney_float_reconciliations | UPSTREAM_LEDGER, UPSTREAM_POLICY | card or rail processing |
 | esignature-service | creates and verifies simulated electronic signatures | electronic_signatures, electronic_signature_verifications | UPSTREAM_CERTIFICATES | certificate issuance |

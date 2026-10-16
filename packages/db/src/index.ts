@@ -126,4 +126,5 @@ export const MIGRATION_FILES = [
   "0132_namqr_token_vault_id.sql",
   "0133_namqr_token_vault_ref_rename.sql",
   "0134_namqr_verified_address_entries.sql",
+  "0135_namfisa_levies.sql",
 ] as const;
