@@ -646,6 +646,17 @@
                   "capital_required": {
                     "type": "number"
                   },
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "INITIAL",
+                      "ONGOING"
+                    ]
+                  },
+                  "monthly_liabilities": {
+                    "type": "array",
+                    "items": {}
+                  },
                   "currency_code": {
                     "type": "string"
                   },
@@ -654,8 +665,7 @@
                   }
                 },
                 "required": [
-                  "capital_held",
-                  "capital_required"
+                  "capital_held"
                 ]
               }
             }
@@ -824,6 +834,9 @@
                     "type": "string"
                   },
                   "daily_volume": {
+                    "type": "number"
+                  },
+                  "monthly_volume": {
                     "type": "number"
                   },
                   "balance": {

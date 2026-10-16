@@ -48,3 +48,23 @@ describe('NAMFISA levies', () => {
     expect((await stack.call(EC, 'POST', '/levy-calculations', { ...as(), body: { levy_code: 'STOCK_EXCHANGE' } })).json.payments.total_levy).toBe('850000');
   });
 });
+
+describe('Payment System Notice No. 2', () => {
+  it('checks wallet volumes against the configured limits and refuses an unknown tier', async () => {
+    const ok = (await stack.call(EC, 'POST', '/wallet-limit-checks', { ...as(), body: { tier_code: 'INDIVIDUAL_FULL_KYC', daily_volume: 20000, monthly_volume: 50000, balance: 50000 } })).json;
+    expect(ok.conformant).toBe(true);
+    const bad = (await stack.call(EC, 'POST', '/wallet-limit-checks', { ...as(), body: { tier_code: 'INDIVIDUAL_LITE_KYC', daily_volume: 12000, wallet_id: 'w1' } })).json;
+    expect(bad.conformant).toBe(false);
+    expect(bad.findings[0]).toMatchObject({ limit: 'DAILY_TRANSACTION', cap: 10000 });
+    expect(bad.alert_id).toBeTruthy();
+    expect((await stack.call(EC, 'POST', '/wallet-limit-checks', { ...as(), body: { tier_code: 'TIER_1' } })).json.error).toBe('unknown_tier_code');
+  });
+
+  it('takes the required capital from the notice for a category', async () => {
+    const r = (await stack.call(EC, 'POST', '/capital-snapshots', { ...as(), body: { psp_category: 'THIRD_PARTY_PAYMENT_PROVIDER', capital_held: 900000 } })).json;
+    expect(r.within_threshold).toBe(false);
+    expect(r.ratio).toBeCloseTo(0.9, 5);
+    expect((await stack.call(EC, 'POST', '/capital-snapshots', { ...as(), body: { psp_category: 'NOPE', capital_held: 1 } })).json.error).toBe('unknown_psp_category');
+  });
+});
+

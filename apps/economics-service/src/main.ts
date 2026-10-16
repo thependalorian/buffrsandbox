@@ -16,6 +16,7 @@ import {
  * Owns economics_*. Fee catalogue seeded from PSD-10 (Gazette No. 8816, 24 Dec 2025).
  * Never auto-licence. Alerts are HITL / Observation evidence only.
  */
+import { capitalRequired, checkWalletLimits, type CapitalRule, type WalletLimit } from './limits';
 import { brokerLevy, dueDates, fromCents, levySchedule, paymentReference, provisionalShortfallInterest, toCents, type LevyRule } from './levy';
 
 const SERVICE_NAME = 'economics-service';
@@ -489,7 +490,11 @@ class AppController {
     @Body()
     body: {
       capital_held: number;
-      capital_required: number;
+      capital_required?: number;
+      /** A category from psp_capital_requirement; with a stage it replaces capital_required. */
+      psp_category?: string;
+      stage?: 'INITIAL' | 'ONGOING';
+      monthly_liabilities?: number[];
       currency_code?: string;
       notes?: string;
     },
@@ -498,8 +503,20 @@ class AppController {
   ) {
     const org = await resolveOrg(auth, orgHdr);
     if ('error' in org) return org;
+    let requiredInput = body.capital_required;
+    if (body.psp_category) {
+      const r = await getPool().query(`SELECT metadata FROM type_definition WHERE domain = 'psp_capital_requirement' AND code = $1 AND active = true`, [body.psp_category]);
+      if (r.rows.length === 0) return { error: 'unknown_psp_category' };
+      try {
+        const req = capitalRequired(r.rows[0].metadata as CapitalRule, body.stage ?? 'INITIAL', body.monthly_liabilities);
+        if (req == null) return { error: 'no_ongoing_capital_requirement_for_this_category' };
+        requiredInput = req;
+      } catch (e) {
+        return { error: (e as Error).message };
+      }
+    }
     const held = Number(body.capital_held);
-    const required = Number(body.capital_required);
+    const required = Number(requiredInput);
     if (!Number.isFinite(held) || !Number.isFinite(required) || required <= 0) {
       return { error: 'capital_held_and_positive_required' };
     }
@@ -598,56 +615,29 @@ class AppController {
 
   @Post('wallet-limit-checks')
   async walletLimitCheck(
-    @Body()
-    body: {
-      tier_code?: string;
-      daily_volume?: number;
-      balance?: number;
-      wallet_id?: string;
-    },
+    @Body() body: { tier_code?: string; daily_volume?: number; monthly_volume?: number; balance?: number; wallet_id?: string },
     @Headers('authorization') auth?: string,
     @Headers('x-org-id') orgHdr?: string,
   ) {
     const org = await resolveOrg(auth, orgHdr);
     if ('error' in org) return org;
-    // Sandbox stub: TIER_1 daily envelope from NOTICE_2025 seed (N$5,000 Synthetic)
     const { rows } = await getPool().query(
-      `SELECT fee_max FROM economics_fee_standards
-       WHERE org_id = $1 AND service_code = 'WALLET_TIER1_DAILY' AND deleted_at IS NULL
-       LIMIT 1`,
-      [org.orgId],
+      `SELECT metadata FROM type_definition WHERE domain = 'emoney_wallet_limit' AND code = $1 AND active = true`,
+      [body.tier_code ?? ''],
     );
-    const cap = rows[0]?.fee_max != null ? Number(rows[0].fee_max) : 5000;
-    const vol = Number(body.daily_volume ?? body.balance ?? 0);
-    const conformant = !Number.isFinite(vol) || vol <= cap + 0.0001;
+    if (rows.length === 0) return { error: 'unknown_tier_code', tier_codes: ['INDIVIDUAL_LITE_KYC', 'INDIVIDUAL_FULL_KYC', 'BUSINESS_LITE_KYC', 'BUSINESS_FULL_KYC'] };
+    const limit = rows[0].metadata as WalletLimit & { source: string };
+    const findings = checkWalletLimits(limit, { daily: body.daily_volume, monthly: body.monthly_volume, balance: body.balance });
     let alert_id: string | null = null;
-    if (!conformant) {
+    if (findings.length) {
       alert_id = randomUUID();
       await getPool().query(
-        `INSERT INTO economics_alerts
-           (id, org_id, alert_kind_code, severity_code, subject_ref, message, metadata)
+        `INSERT INTO economics_alerts (id, org_id, alert_kind_code, severity_code, subject_ref, message, metadata)
          VALUES ($1,$2,'WALLET_LIMIT_DRIFT','P2',$3,$4,$5)`,
-        [
-          alert_id,
-          org.orgId,
-          body.wallet_id || body.tier_code || 'WALLET',
-          `Wallet volume ${vol} exceeds sandbox Notice 2025 stub cap ${cap}`,
-          JSON.stringify({
-            fidelity: 'Synthetic',
-            tier_code: body.tier_code || 'TIER_1',
-            cap,
-          }),
-        ],
+        [alert_id, org.orgId, body.wallet_id || body.tier_code, `Wallet exceeds ${findings.map((f) => `${f.limit} cap ${f.cap}`).join(', ')}`, JSON.stringify({ tier_code: body.tier_code, findings, source: limit.source })],
       );
     }
-    return {
-      conformant,
-      cap,
-      observed: vol,
-      alert_id,
-      fidelity: 'Synthetic',
-      note: 'Notice 2025 limits are sandbox stubs pending verbatim extract',
-    };
+    return { conformant: findings.length === 0, findings, alert_id, source: limit.source };
   }
 }
 
