@@ -122,4 +122,5 @@ export const MIGRATION_FILES = [
   "0128_crowdfunding_p2p_and_cran_process.sql",
   "0129_cran_accreditation_regulation_periods.sql",
   "0130_bon_fintech_framework_config.sql",
+  "0131_incident_clocks_and_statutory_periods.sql",
 ] as const;

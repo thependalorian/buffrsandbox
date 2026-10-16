@@ -19,4 +19,14 @@ describe("regulatory configuration", () => {
       for (const r of await rows(d)) expect(String(r.metadata.source)).toContain("FinTech Innovations Regulatory Framework");
     }
   });
+
+  it("carries incident reporting clocks and statutory periods with provisions", async () => {
+    const inc = Object.fromEntries((await rows("incident_type")).map((r) => [r.code, r.metadata]));
+    expect(inc.CYBER_ATTACK).toMatchObject({ report_within_hours: 24, impact_report_within_days: 30 });
+    expect(inc.DATA_BREACH).toMatchObject({ report_within_hours: 72 });
+    const per = Object.fromEntries((await rows("regulatory_period")).map((r) => [r.code, r.metadata]));
+    expect(per.PSMA_COMPLAINT_REPLY_BUSINESS_DAYS.value).toBe(15);
+    expect(per.PSD8_PENALTY_MAX_PER_CASE_NAD.value).toBe(1000000);
+    for (const m of Object.values(per)) expect(String(m.source).length).toBeGreaterThan(5);
+  });
 });

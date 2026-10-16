@@ -142,10 +142,21 @@ means fintechs still cannot prove technical behaviour under supervision at low c
   supervision — not a synthetic environment with mock APIs. First cohort (microlending,
   2023 per the guidance note's own text; the application and approval counts are unverified) was fully manual/guidance-note driven. **No digital
   sandbox infrastructure.**
-- **BoN**: the FinTech Innovations Regulatory Framework (2021, updated 2022) evaluates
-  business models against Fintech Identification Criteria and publishes an admitted-firms
-  list — free, but a registry / waiver process, not a live technical testing environment.
-  **No digital sandbox infrastructure.**
+- **BoN**: the FinTech Innovations Regulatory Framework (3 October 2022) evaluates
+  business models in four stages (identification, regulatory status, risk assessment,
+  admission decision) and admits an innovation to one of two programmes: Allow-and-See
+  (live with minimal conditions while the Bank observes) or the Regulatory Sandbox (6 to 18
+  months, limits and exemptions set by the Bank). The five outcomes are designation,
+  exemption, letter of no objection, deny access, and new or amended regulation; a failed
+  participant may reapply after 6 months; AML, CFT and CPF rules are never relaxed; there are
+  no participation fees; BoN and NAMFISA oversee jointly where both mandates apply; admitted
+  firms are published. These are held as configuration (migration 0130, domains
+  `fintech_programme`, `fintech_framework_stage`, `fintech_risk_consideration`,
+  `fintech_programme_outcome`, `fintech_framework_policy`), each row citing its section.
+  Incident clocks (PSD-12 24-hour cyber report and one-month impact report; NAMFISA 72-hour
+  breach report) and statutory periods (PSMA 2023, PSD-1, PSD-8, ETA) are configuration too
+  (migration 0131, `incident_type` and `regulatory_period`). It remains a registry and
+  waiver process, not a live technical testing environment. **No digital sandbox infrastructure.**
 - **CRAN** (Communications Act 8 of 2009 mandate; ICT sandbox **planned**, not live):
   publicly developing an ICT-sector regulatory sandbox (IoT, AI, flexible spectrum) under
   its 2026–2030 strategy and published market-development commentary (source check,
