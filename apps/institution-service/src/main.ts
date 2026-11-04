@@ -1,5 +1,6 @@
 import { corsOptions, createTenantMiddleware, enforceBootGuard, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
+import { createLogger } from '@buffrsandbox/telemetry';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Param, Module } from '@nestjs/common';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
@@ -56,6 +57,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('institution-service');
+
 async function bootstrap() {
   enforceBootGuard('institution-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -64,6 +67,6 @@ async function bootstrap() {
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
   await app.listen(Number(process.env.PORT) || 3002, '0.0.0.0');
-  console.log('institution-service listening on 3002');
+  logger.info('listening', { port: Number(process.env.PORT) || 3002 });
 }
 bootstrap();

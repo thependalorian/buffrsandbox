@@ -1,5 +1,6 @@
 import { corsOptions, enforceBootGuard, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
+import { createLogger } from '@buffrsandbox/telemetry';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Query, Headers, Module } from '@nestjs/common';
 import { randomUUID, createHash } from 'node:crypto';
@@ -183,6 +184,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('synthetic-data-service');
+
 async function bootstrap() {
   await seedIfEmpty();
   await seedCrowdfundingParties();
@@ -193,6 +196,6 @@ async function bootstrap() {
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
   await app.listen(Number(process.env.PORT) || 3008, '0.0.0.0');
-  console.log('synthetic-data-service listening on 3008');
+  logger.info('listening', { port: Number(process.env.PORT) || 3008 });
 }
 bootstrap();

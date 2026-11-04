@@ -1,11 +1,9 @@
-import { corsOptions, enforceBootGuard, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+import { startService } from '@buffrsandbox/service-kit';
+import { serviceFetch } from '@buffrsandbox/auth';
+
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { appendStatusLog, getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 
 /**
  * Electronic-signature creation/verification. Three-tier hierarchy per
@@ -21,20 +19,8 @@ const UPSTREAM_CERTIFICATES = process.env.UPSTREAM_CERTIFICATES || 'http://127.0
 const SIGNATURE_LEVELS = ['ORDINARY', 'ADVANCED', 'RECOGNISED'];
 const CERTIFICATE_REQUIRED_LEVELS = ['ADVANCED', 'RECOGNISED'];
 
-async function writeStatusLog(
-  orgId: string,
-  signatureId: string,
-  oldStatus: string | null,
-  newStatus: string,
-  reason: string,
-) {
-  await getPool().query(
-    `INSERT INTO electronic_signature_status_log
-       (status_log_id, org_id, signature_id, old_status, new_status, reason)
-     VALUES ($1, $2, $3, $4, $5, $6)`,
-    [randomUUID(), orgId, signatureId, oldStatus, newStatus, reason],
-  );
-}
+const writeStatusLog = (orgId: string, signatureId: string, oldStatus: string | null, newStatus: string, reason: string) =>
+  appendStatusLog('electronic_signature_status_log', 'signature_id', { orgId, entityId: signatureId, oldStatus, newStatus, reason });
 
 @Controller()
 class AppController {
@@ -237,15 +223,4 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-async function bootstrap() {
-  enforceBootGuard('esignature-service');
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  hardenService(app, 'esignature-service');
-  app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
-  app.useGlobalFilters(new DatabaseErrorFilter());
-  app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(Number(process.env.PORT) || 3043, '0.0.0.0');
-  console.log('esignature-service listening on 3043');
-}
-bootstrap();
+startService(AppModule, { name: 'esignature-service', port: 3043 }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

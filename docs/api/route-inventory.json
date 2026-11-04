@@ -1,6 +1,6 @@
 {
-  "total": 479,
-  "documented": 479,
+  "total": 532,
+  "documented": 532,
   "routes": [
     {
       "service": "ais-service",
@@ -714,6 +714,105 @@
       "documented": true
     },
     {
+      "service": "customs-service",
+      "method": "POST",
+      "path": "/declarations/:id/assessment",
+      "source": "apps/customs-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "customs-service",
+      "method": "POST",
+      "path": "/declarations/:id/status",
+      "source": "apps/customs-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "customs-service",
+      "method": "POST",
+      "path": "/declarations/:id/verification",
+      "source": "apps/customs-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "customs-service",
+      "method": "GET",
+      "path": "/declarations/:id",
+      "source": "apps/customs-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "customs-service",
+      "method": "GET",
+      "path": "/declarations",
+      "source": "apps/customs-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "customs-service",
+      "method": "POST",
+      "path": "/declarations",
+      "source": "apps/customs-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "customs-service",
+      "method": "POST",
+      "path": "/export-proceeds/:id/receipt",
+      "source": "apps/customs-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "customs-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/customs-service/src/main.ts",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "customs-service",
+      "method": "GET",
+      "path": "/time-release",
+      "source": "apps/customs-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "customs-service",
+      "method": "GET",
+      "path": "/traders",
+      "source": "apps/customs-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "customs-service",
+      "method": "POST",
+      "path": "/traders",
+      "source": "apps/customs-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
       "service": "digital-id-service",
       "method": "GET",
       "path": "/health",
@@ -889,6 +988,51 @@
       "method": "POST",
       "path": "/sessions",
       "source": "apps/distributed-ledger-sandbox-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "e-invoicing-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/e-invoicing-service/src/main.ts",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "e-invoicing-service",
+      "method": "GET",
+      "path": "/submissions/:id",
+      "source": "apps/e-invoicing-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "e-invoicing-service",
+      "method": "GET",
+      "path": "/submissions",
+      "source": "apps/e-invoicing-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "e-invoicing-service",
+      "method": "POST",
+      "path": "/submissions",
+      "source": "apps/e-invoicing-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "e-invoicing-service",
+      "method": "GET",
+      "path": "/vat-summary",
+      "source": "apps/e-invoicing-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
@@ -1249,6 +1393,114 @@
       "method": "POST",
       "path": "/str-reports",
       "source": "apps/financial-intelligence-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "framework-register-service",
+      "method": "GET",
+      "path": "/adoptions",
+      "source": "apps/framework-register-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "framework-register-service",
+      "method": "POST",
+      "path": "/adoptions",
+      "source": "apps/framework-register-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "framework-register-service",
+      "method": "POST",
+      "path": "/change-requests/:id/decision",
+      "source": "apps/framework-register-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "framework-register-service",
+      "method": "POST",
+      "path": "/change-requests/:id/review",
+      "source": "apps/framework-register-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "framework-register-service",
+      "method": "GET",
+      "path": "/change-requests",
+      "source": "apps/framework-register-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "framework-register-service",
+      "method": "POST",
+      "path": "/change-requests",
+      "source": "apps/framework-register-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "framework-register-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/framework-register-service/src/main.ts",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "framework-register-service",
+      "method": "GET",
+      "path": "/legal-basis",
+      "source": "apps/framework-register-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "framework-register-service",
+      "method": "POST",
+      "path": "/versions/:id/publish",
+      "source": "apps/framework-register-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "framework-register-service",
+      "method": "GET",
+      "path": "/versions/current",
+      "source": "apps/framework-register-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "framework-register-service",
+      "method": "GET",
+      "path": "/versions",
+      "source": "apps/framework-register-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "framework-register-service",
+      "method": "POST",
+      "path": "/versions",
+      "source": "apps/framework-register-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
@@ -1707,24 +1959,6 @@
       "service": "ledger-service",
       "method": "POST",
       "path": "/journals",
-      "source": "apps/ledger-service/src/main.ts",
-      "auth": "tenant middleware",
-      "owner_role": "API owner",
-      "documented": true
-    },
-    {
-      "service": "ledger-service",
-      "method": "POST",
-      "path": "/reconciliation/breaks",
-      "source": "apps/ledger-service/src/main.ts",
-      "auth": "tenant middleware",
-      "owner_role": "API owner",
-      "documented": true
-    },
-    {
-      "service": "ledger-service",
-      "method": "POST",
-      "path": "/reconciliation/runs",
       "source": "apps/ledger-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
@@ -3180,6 +3414,60 @@
       "documented": true
     },
     {
+      "service": "reconciliation-service",
+      "method": "POST",
+      "path": "/breaks/:id/status",
+      "source": "apps/reconciliation-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "reconciliation-service",
+      "method": "GET",
+      "path": "/breaks",
+      "source": "apps/reconciliation-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "reconciliation-service",
+      "method": "POST",
+      "path": "/breaks",
+      "source": "apps/reconciliation-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "reconciliation-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/reconciliation-service/src/main.ts",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "reconciliation-service",
+      "method": "GET",
+      "path": "/runs",
+      "source": "apps/reconciliation-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "reconciliation-service",
+      "method": "POST",
+      "path": "/runs",
+      "source": "apps/reconciliation-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
       "service": "reglens-service",
       "method": "GET",
       "path": "/corpus/instruments",
@@ -4138,6 +4426,195 @@
       "method": "POST",
       "path": "/pii-attestation/run",
       "source": "apps/synthetic-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "POST",
+      "path": "/amnesty-enrolments/:id/settle",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "POST",
+      "path": "/assessments/:id/amnesty",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "POST",
+      "path": "/assessments/:id/arrears",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "POST",
+      "path": "/assessments/:id/payments",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "GET",
+      "path": "/assessments",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "POST",
+      "path": "/clearance/:id/share",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "GET",
+      "path": "/clearance/:id",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "GET",
+      "path": "/kpis",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "POST",
+      "path": "/payments/:id/reversal",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "POST",
+      "path": "/payments/:id/status",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "POST",
+      "path": "/refunds/:id/decision",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "POST",
+      "path": "/returns/:id/assessment",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "POST",
+      "path": "/returns/:id/refund-claim",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "GET",
+      "path": "/returns",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "POST",
+      "path": "/returns",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "POST",
+      "path": "/taxpayers/:id/accounts",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "POST",
+      "path": "/taxpayers/:id/clearance",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "GET",
+      "path": "/taxpayers/:id",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "GET",
+      "path": "/taxpayers",
+      "source": "apps/tax-administration-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "tax-administration-service",
+      "method": "POST",
+      "path": "/taxpayers",
+      "source": "apps/tax-administration-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true

@@ -51,3 +51,6 @@ export function createTraceMiddleware(
     next();
   };
 }
+
+export { createLogger } from "./logger";
+export type { LogFields, Logger } from "./logger";

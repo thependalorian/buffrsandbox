@@ -4,6 +4,7 @@ import net from 'node:net';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { hostAllowed, parseTarget, workspaceFromProxyAuth } from '@buffrsandbox/auth';
+import { createLogger } from '@buffrsandbox/telemetry';
 
 /**
  * Egress allow-list proxy for workspace traffic. A workspace sends its HTTP and HTTPS through this
@@ -11,6 +12,7 @@ import { hostAllowed, parseTarget, workspaceFromProxyAuth } from '@buffrsandbox/
  * default, and every decision is written to egress_decision_log. This enforces for traffic which
  * honours the proxy. Blocking raw sockets needs a network-level control (see docs/security-setup.md).
  */
+const logger = createLogger('egress-proxy-service');
 const PORT = Number(process.env.PORT) || 3051;
 const POLICY_TTL_MS = 15_000;
 let cache: { at: number; patterns: string[] } = { at: 0, patterns: [] };
@@ -31,7 +33,7 @@ async function decide(auth: string | undefined, host: string, port: number): Pro
       `INSERT INTO egress_decision_log (id, org_id, workspace_id, target_host, target_port, decision) VALUES ($1, $2, $3, $4, $5, $6)`,
       [randomUUID(), PLATFORM_OPERATOR_ORG_ID, workspaceId, host.slice(0, 255), port, allowed ? 'ALLOWED' : 'DENIED'],
     )
-    .catch((e) => console.error('egress log write failed', e instanceof Error ? e.message : e));
+    .catch((e) => logger.error('egress log write failed', { error: e instanceof Error ? e.message : String(e) }));
   return allowed;
 }
 
@@ -84,4 +86,4 @@ server.on('connect', async (req, socket, head) => {
   socket.on('close', () => out.destroy());
 });
 
-server.listen(PORT, '0.0.0.0', () => console.log(`egress-proxy-service listening on ${PORT}`));
+server.listen(PORT, '0.0.0.0', () => logger.info('listening', { port: PORT }));

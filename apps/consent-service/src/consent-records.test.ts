@@ -86,12 +86,11 @@ describe('data-share consent through consent-service', () => {
     });
     await dead.start();
     try {
+      // The evidence step runs before any handler, so with the trail unreachable even creating the consent is refused (ETA s21, s24, s25).
       const made = await dead.call(CM, 'POST', '/consents', { ...asOrg(alice, aliceOrg), body: { subject_ref: `subj-${fx.runId}-b`, grantee_org_id: bobOrg, scope_code: 'TAX_CERTIFICATE', purpose: 'test' } });
-      expect(made.status).toBe(201);
-      const refused = await dead.call(CM, 'POST', `/consents/${made.json.id}/grant`, { ...asOrg(alice, aliceOrg) });
-      expect(refused.status).toBe(503);
-      expect(refused.json.error).toBe('audit_unavailable');
-      expect((await pool.query(`SELECT status FROM consent_records WHERE id = $1`, [made.json.id])).rows[0].status).toBe('REQUESTED');
+      expect(made.status).toBe(503);
+      expect(made.json.error).toBe('audit_unavailable');
+      expect((await pool.query(`SELECT 1 FROM consent_records WHERE subject_ref = $1`, [`subj-${fx.runId}-b`])).rowCount).toBe(0);
     } finally {
       dead.stop();
     }

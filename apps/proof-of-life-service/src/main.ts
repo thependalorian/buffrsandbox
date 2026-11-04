@@ -1,9 +1,8 @@
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+import { startService } from '@buffrsandbox/service-kit';
+
 import { BadGatewayException, BadRequestException, Body, Controller, ForbiddenException, Get, Headers, Module, NotFoundException, Param, Post, Query } from '@nestjs/common';
-import { corsOptions, createTenantMiddleware, DatabaseErrorFilter, enforceBootGuard, isServiceCall, serviceJson } from '@buffrsandbox/auth';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { isServiceCall, serviceJson } from '@buffrsandbox/auth';
+import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createHash, randomUUID } from 'node:crypto';
 import { computeLifeStatus, dueAt, paymentClearance, verificationTier, type Intervals, type LastPassed, type Method } from './rules';
 
@@ -143,15 +142,4 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-async function bootstrap() {
-  enforceBootGuard(SERVICE_NAME, ['SANDBOX_SERVICE_TOKEN']);
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  hardenService(app, 'proof-of-life-service');
-  app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
-  app.useGlobalFilters(new DatabaseErrorFilter());
-  app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(Number(process.env.PORT) || 3054, '0.0.0.0');
-  console.log('proof-of-life-service listening on 3054');
-}
-bootstrap();
+startService(AppModule, { name: 'proof-of-life-service', port: 3054, requiredEnv: ['SANDBOX_SERVICE_TOKEN'] }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

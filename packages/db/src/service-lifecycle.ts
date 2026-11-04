@@ -1,5 +1,6 @@
 import { requestIdMiddleware } from "@buffrsandbox/auth";
 import { getPool, closePool } from "./pool.js";
+import { evidenceInterceptor } from "./evidence.js";
 import { idempotencyInterceptor } from "./idempotency.js";
 import { metricsMiddleware } from "./metrics.js";
 
@@ -41,7 +42,7 @@ export function hardenService(app: App, service = process.env.SERVICE_NAME ?? "s
   app.use(requestIdMiddleware() as never);
   app.use(readinessMiddleware());
   app.use(metricsMiddleware(service) as never);
-  app.useGlobalInterceptors(idempotencyInterceptor(service) as never);
+  app.useGlobalInterceptors(evidenceInterceptor(service) as never, idempotencyInterceptor(service) as never);
   app.enableShutdownHooks();
   for (const sig of ["SIGTERM", "SIGINT"] as const) {
     process.once(sig, () => {

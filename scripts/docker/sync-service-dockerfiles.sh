@@ -23,6 +23,8 @@ COPY packages/events/package.json packages/events/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/institution-packs/package.json packages/institution-packs/
 COPY packages/open-banking-core/package.json packages/open-banking-core/
+COPY packages/money/package.json packages/money/
+COPY packages/service-kit/package.json packages/service-kit/
 COPY apps/${service_dir}/package.json apps/${service_dir}/
 
 RUN npm ci --workspace=${workspace} --include-workspace-root
@@ -85,6 +87,11 @@ SERVICES=(
   "atm-service:@buffrsandbox/atm-service:3044"
   "infrastructure-service:@buffrsandbox/infrastructure-service:3045"
   "financial-intelligence-service:@buffrsandbox/financial-intelligence-service:3049"
+  "tax-administration-service:@buffrsandbox/tax-administration-service:3055"
+  "customs-service:@buffrsandbox/customs-service:3056"
+  "e-invoicing-service:@buffrsandbox/e-invoicing-service:3057"
+  "framework-register-service:@buffrsandbox/framework-register-service:3058"
+  "reconciliation-service:@buffrsandbox/reconciliation-service:3059"
   "api-gateway:@buffrsandbox/api-gateway:3000"
 )
 

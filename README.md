@@ -1,7 +1,7 @@
 ---
 status: reference
 owner: Platform lead
-last_reviewed: 2026-10-14
+last_reviewed: 2026-11-04
 supersedes:
 superseded_by: 
 ---
@@ -126,3 +126,7 @@ Remediation tracking: `docs/gaps/gap-register.md`, `docs/requirement-check-map.m
 AIS env var: `BUFFR_AIS_URL` (never `BUFFR_SANDBOX_URL` from buffr-connect).
 
 `nampost_platform` is left untouched.
+
+## Legal basis
+
+Everything on the platform is an electronic message, record or movement, so the Electronic Transactions Act 4 of 2019 applies to every service. Each state-changing request is recorded (actor, organisation, route, time, content hash) before the service acts, and refused when the record cannot be written. `npm run guard:legal-basis` enforces it for every service. See `docs/ARCHITECTURE.md` section 11.

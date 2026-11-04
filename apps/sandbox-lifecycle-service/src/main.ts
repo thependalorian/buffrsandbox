@@ -1,5 +1,6 @@
 import { corsOptions, enforceBootGuard, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
+import { createLogger } from '@buffrsandbox/telemetry';
 import { NestFactory } from '@nestjs/core';
 import { Controller, ForbiddenException, Get, Post, Body, Param, Headers, Query, Module, Res } from '@nestjs/common';
 import { randomUUID, createHash } from 'node:crypto';
@@ -1566,6 +1567,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('sandbox-lifecycle-service');
+
 async function bootstrap() {
   enforceBootGuard('sandbox-lifecycle-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -1575,6 +1578,6 @@ async function bootstrap() {
   app.useGlobalFilters(new DatabaseErrorFilter());
   const port = Number(process.env.PORT) || 3006;
   await app.listen(port, '0.0.0.0');
-  console.log(`sandbox-lifecycle-service listening on ${port}`);
+  logger.info('listening', { port: port });
 }
 bootstrap();

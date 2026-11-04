@@ -10,6 +10,8 @@ COPY packages/events/package.json packages/events/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/institution-packs/package.json packages/institution-packs/
 COPY packages/open-banking-core/package.json packages/open-banking-core/
+COPY packages/money/package.json packages/money/
+COPY packages/service-kit/package.json packages/service-kit/
 COPY apps/risk-service/package.json apps/risk-service/
 
 RUN npm ci --workspace=@buffrsandbox/risk-service --include-workspace-root

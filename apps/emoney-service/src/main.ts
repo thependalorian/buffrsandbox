@@ -4,8 +4,9 @@ import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { createLogger, createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
+import { add, compare, fromMinor, isNegative, sub, toMinor } from '@buffrsandbox/money';
 
 /**
  * E-money + trust segregation — B4 / PSD-3 (sandbox). Owns emoney_*.
@@ -30,7 +31,7 @@ async function softLedgerJournal(orgId: string, input: {
   source_id: string;
   debit_code: string;
   credit_code: string;
-  amount: number;
+  amount: string;
 }) {
   try {
     const r = await serviceFetch(`${UPSTREAM_LEDGER}/journals`, {
@@ -164,8 +165,13 @@ class AppController {
     if (!body.kind_code || !kinds.includes(body.kind_code)) {
       return { error: 'invalid_kind_code', allowed: kinds };
     }
-    const amount = Number(body.amount);
-    if (!body.idempotency_key || !Number.isFinite(amount) || amount <= 0) {
+    let amount: string;
+    try {
+      amount = fromMinor(toMinor(body.amount));
+    } catch {
+      return { error: 'idempotency_key_and_positive_amount_required' };
+    }
+    if (!body.idempotency_key || compare(amount, '0.00') <= 0) {
       return { error: 'idempotency_key_and_positive_amount_required' };
     }
     if (
@@ -200,7 +206,7 @@ class AppController {
     if (wallet.status !== 'ACTIVE') return { error: 'wallet_not_active', status: wallet.status };
 
     const limits = TIER_LIMITS[String(wallet.tier_code)] || TIER_LIMITS.TIER_1;
-    if (amount > limits.per_txn) {
+    if (compare(amount, String(limits.per_txn)) > 0) {
       return { error: 'per_txn_limit_exceeded', limit: limits.per_txn };
     }
 
@@ -213,7 +219,7 @@ class AppController {
           policy_version: '2026.08.1',
           subject_ref: walletId,
           amount,
-          decision_code: amount > limits.per_txn ? 'DENY' : 'ALLOW',
+          decision_code: compare(amount, String(limits.per_txn)) > 0 ? 'DENY' : 'ALLOW',
           reason_codes: ['EMONEY_TIER_ENVELOPE'],
         }),
       });
@@ -223,18 +229,19 @@ class AppController {
 
     const creditKinds = ['ISSUE', 'AGENT_CASH_IN'];
     const debitKinds = ['REDEEM', 'AGENT_CASH_OUT'];
-    let bal = Number(wallet.balance);
-    let trustDelta = 0;
+    let bal = fromMinor(toMinor(wallet.balance));
+    // Signed change to the trust float: positive adds, negative removes, '0.00' leaves it.
+    let trustDelta = '0.00';
 
     if (creditKinds.includes(body.kind_code)) {
-      bal += amount;
+      bal = add(bal, amount);
       trustDelta = amount;
     } else if (debitKinds.includes(body.kind_code)) {
-      if (bal < amount) return { error: 'insufficient_wallet_balance' };
-      bal -= amount;
-      trustDelta = -amount;
+      if (compare(bal, amount) < 0) return { error: 'insufficient_wallet_balance' };
+      bal = sub(bal, amount);
+      trustDelta = sub('0.00', amount);
     } else if (body.kind_code === 'TRANSFER') {
-      if (bal < amount) return { error: 'insufficient_wallet_balance' };
+      if (compare(bal, amount) < 0) return { error: 'insufficient_wallet_balance' };
       const c = await pool.query(
         `SELECT id, status, balance, trust_account_id
          FROM emoney_wallets WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
@@ -245,8 +252,8 @@ class AppController {
       if (c.rows[0].trust_account_id !== wallet.trust_account_id) {
         return { error: 'transfer_requires_same_trust_account' };
       }
-      bal -= amount;
-      const counterpartBal = Number(c.rows[0].balance) + amount;
+      bal = sub(bal, amount);
+      const counterpartBal = add(c.rows[0].balance, amount);
       await pool.query(
         `UPDATE emoney_wallets SET balance = $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
         [counterpartBal, body.counterpart_wallet_id, org],
@@ -261,35 +268,35 @@ class AppController {
           cMoveId,
           org,
           body.counterpart_wallet_id,
-          amount.toFixed(2),
+          amount,
           body.currency_code || wallet.currency_code,
-          counterpartBal.toFixed(2),
+          counterpartBal,
           walletId,
           `${body.idempotency_key}:credit`,
           JSON.stringify({ direction: 'credit' }),
         ],
       );
-      trustDelta = 0;
+      trustDelta = '0.00';
     }
 
-    let trustBalanceAfter: number | null = null;
-    if (trustDelta !== 0) {
+    let trustBalanceAfter: string | null = null;
+    if (compare(trustDelta, '0.00') !== 0) {
       const trust = await pool.query(
         `SELECT balance FROM emoney_trust_accounts WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
         [wallet.trust_account_id, org],
       );
       if (trust.rows.length === 0) return { error: 'trust_account_not_found' };
-      trustBalanceAfter = Number(trust.rows[0].balance) + trustDelta;
-      if (trustBalanceAfter < -0.005) return { error: 'trust_float_would_go_negative' };
+      trustBalanceAfter = add(trust.rows[0].balance, trustDelta);
+      if (isNegative(trustBalanceAfter)) return { error: 'trust_float_would_go_negative' };
       await pool.query(
         `UPDATE emoney_trust_accounts SET balance = $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
-        [trustBalanceAfter.toFixed(2), wallet.trust_account_id, org],
+        [trustBalanceAfter, wallet.trust_account_id, org],
       );
     }
 
     await pool.query(
       `UPDATE emoney_wallets SET balance = $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
-      [bal.toFixed(2), walletId, org],
+      [bal, walletId, org],
     );
 
     const moveId = randomUUID();
@@ -325,10 +332,10 @@ class AppController {
         org,
         walletId,
         body.kind_code,
-        amount.toFixed(2),
+        amount,
         body.currency_code || wallet.currency_code,
-        bal.toFixed(2),
-        trustBalanceAfter != null ? trustBalanceAfter.toFixed(2) : null,
+        bal,
+        trustBalanceAfter,
         body.agent_ref || null,
         body.counterpart_wallet_id || null,
         ledgerJournalId,
@@ -378,10 +385,10 @@ class AppController {
        WHERE org_id = $1 AND trust_account_id = $2 AND deleted_at IS NULL AND status <> 'CLOSED'`,
       [org, trustId],
     );
-    const liab = Number(liabilities.rows[0].total);
-    const safeguarded = Number(trust.rows[0].balance);
-    const variance = Number((safeguarded - liab).toFixed(2));
-    const status = Math.abs(variance) < 0.005 ? 'MATCHED' : 'BREAK';
+    const liab = fromMinor(toMinor(liabilities.rows[0].total));
+    const safeguarded = fromMinor(toMinor(trust.rows[0].balance));
+    const variance = sub(safeguarded, liab);
+    const status = compare(variance, '0.00') === 0 ? 'MATCHED' : 'BREAK';
     const id = randomUUID();
     await pool.query(
       `INSERT INTO emoney_float_reconciliations
@@ -393,9 +400,9 @@ class AppController {
         org,
         trustId,
         status,
-        liab.toFixed(2),
-        safeguarded.toFixed(2),
-        variance.toFixed(2),
+        liab,
+        safeguarded,
+        variance,
         trust.rows[0].currency_code,
       ],
     );
@@ -430,6 +437,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('emoney-service');
+
 async function bootstrap() {
   enforceBootGuard('emoney-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -439,6 +448,6 @@ async function bootstrap() {
   app.use(createTraceMiddleware(SERVICE_NAME));
   app.enableCors(corsOptions());
   await app.listen(PORT, '0.0.0.0');
-  console.log(`${SERVICE_NAME} listening on ${PORT}`);
+  logger.info('listening', { port: PORT });
 }
 bootstrap();

@@ -8,8 +8,8 @@ const ROOT = join(process.cwd(), '../..');
 const pool = getPool();
 const stack = new Stack(
   ROOT,
-  [{ name: 'identity-service' }, { name: 'economics-service' }],
-  { MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64'), SANDBOX_SERVICE_TOKEN: `t-${randomBytes(8).toString('hex')}`, UPSTREAM_IDENTITY: 'http://127.0.0.1:{identity-service}' },
+  [{ name: 'identity-service' }, { name: 'audit-service' }, { name: 'economics-service' }],
+  { MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64'), SANDBOX_SERVICE_TOKEN: `t-${randomBytes(8).toString('hex')}`, UPSTREAM_IDENTITY: 'http://127.0.0.1:{identity-service}', UPSTREAM_AUDIT: 'http://127.0.0.1:{audit-service}' },
 );
 const fx = new Fixtures(pool, stack);
 const EC = 'economics-service';

@@ -118,9 +118,7 @@
                   "creditor_participant_code": {
                     "type": "string"
                   },
-                  "amount": {
-                    "type": "number"
-                  },
+                  "amount": {},
                   "currency_code": {
                     "type": "string"
                   },

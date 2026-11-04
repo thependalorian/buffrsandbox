@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BrandLogo } from "../components/BrandLogo";
+import { BrandLogo } from "@buffrsandbox/ui";
 import {
   JourneyFlow,
   ProcessPlatformSplit,
@@ -11,7 +11,8 @@ import { APP_URL } from "../lib/urls";
 export default function MarketingHome() {
   return (
     <>
-      <main className="hero-plane">
+      <main>
+      <div className="hero-plane">
         <div className="hero-content">
           <div className="hero-brand">
             <BrandLogo height={72} priority />
@@ -42,7 +43,7 @@ export default function MarketingHome() {
           width={1483}
           height={829}
         />
-      </main>
+      </div>
 
       <div className="home-below">
         <section className="home-section">
@@ -190,6 +191,7 @@ export default function MarketingHome() {
           </div>
         </section>
       </div>
+      </main>
     </>
   );
 }

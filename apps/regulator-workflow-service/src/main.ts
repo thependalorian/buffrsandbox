@@ -1,5 +1,6 @@
 import { corsOptions, enforceBootGuard, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
+import { createLogger } from '@buffrsandbox/telemetry';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module, ForbiddenException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
@@ -262,19 +263,14 @@ class AppController {
 
   @Get('fmi/authorisations')
   async listFmiAuthorisations(@Headers('x-org-id') orgId?: string) {
-    const pool = getPool();
-    try {
-      const { rows } = await pool.query(
-        `SELECT id, applicant_name, system_code, status, metadata, created_at
-         FROM fmi_authorisation_applications
-         WHERE org_id = $1 AND deleted_at IS NULL
-         ORDER BY created_at DESC`,
-        [orgId || PLATFORM_OPERATOR_ORG_ID],
-      );
-      return { applications: rows, note: 'PSD-6 sandbox artefacts; never auto-licence' };
-    } catch {
-      return { applications: [], note: 'fmi_schema_pending' };
-    }
+    const { rows } = await getPool().query(
+      `SELECT id, applicant_name, system_code, status, metadata, created_at
+       FROM fmi_authorisation_applications
+       WHERE org_id = $1 AND deleted_at IS NULL
+       ORDER BY created_at DESC`,
+      [orgId || PLATFORM_OPERATOR_ORG_ID],
+    );
+    return { applications: rows, note: 'PSD-6 sandbox artefacts; never auto-licence' };
   }
 
   @Post('fmi/authorisations')
@@ -346,35 +342,27 @@ class AppController {
   @Get('fmi/designations')
   async listFmiDesignations(@Headers('x-org-id') orgId?: string) {
     const pool = getPool();
-    try {
-      const { rows } = await pool.query(
-        `SELECT id, system_code, status, metadata, created_at
-         FROM fmi_designations
-         WHERE org_id = $1 AND deleted_at IS NULL
-         ORDER BY system_code`,
-        [orgId || PLATFORM_OPERATOR_ORG_ID],
-      );
-      return { designations: rows, note: 'PSD-13 sandbox config only' };
-    } catch {
-      return { designations: [], note: 'fmi_schema_pending' };
-    }
+    const { rows } = await pool.query(
+      `SELECT id, system_code, status, metadata, created_at
+       FROM fmi_designations
+       WHERE org_id = $1 AND deleted_at IS NULL
+       ORDER BY system_code`,
+      [orgId || PLATFORM_OPERATOR_ORG_ID],
+    );
+    return { designations: rows, note: 'PSD-13 sandbox config only' };
   }
 
   @Get('fmi/penalties')
   async listFmiPenalties(@Headers('x-org-id') orgId?: string) {
     const pool = getPool();
-    try {
-      const { rows } = await pool.query(
-        `SELECT id, subject_name, status, amount, currency_code, body, created_at
-         FROM fmi_penalty_notices
-         WHERE org_id = $1 AND deleted_at IS NULL
-         ORDER BY created_at DESC`,
-        [orgId || PLATFORM_OPERATOR_ORG_ID],
-      );
-      return { penalties: rows, note: 'PSD-8 administrative penalties (not STP)' };
-    } catch {
-      return { penalties: [], note: 'fmi_schema_pending' };
-    }
+    const { rows } = await pool.query(
+      `SELECT id, subject_name, status, amount, currency_code, body, created_at
+       FROM fmi_penalty_notices
+       WHERE org_id = $1 AND deleted_at IS NULL
+       ORDER BY created_at DESC`,
+      [orgId || PLATFORM_OPERATOR_ORG_ID],
+    );
+    return { penalties: rows, note: 'PSD-8 administrative penalties (not STP)' };
   }
 
   @Post('fmi/penalties')
@@ -453,18 +441,14 @@ class AppController {
 
   @Get('fmi/pfmi-assessments')
   async listPfmi(@Headers('x-org-id') orgId?: string) {
-    try {
-      const { rows } = await getPool().query(
-        `SELECT id, system_code, title, hitl_published, metadata, created_at
-         FROM fmi_pfmi_self_assessments
-         WHERE org_id = $1 AND deleted_at IS NULL
-         ORDER BY created_at DESC`,
-        [orgId || PLATFORM_OPERATOR_ORG_ID],
-      );
-      return { assessments: rows, note: 'HITL required; never auto-publish' };
-    } catch {
-      return { assessments: [], note: 'fmi_schema_pending' };
-    }
+    const { rows } = await getPool().query(
+      `SELECT id, system_code, title, hitl_published, metadata, created_at
+       FROM fmi_pfmi_self_assessments
+       WHERE org_id = $1 AND deleted_at IS NULL
+       ORDER BY created_at DESC`,
+      [orgId || PLATFORM_OPERATOR_ORG_ID],
+    );
+    return { assessments: rows, note: 'HITL required; never auto-publish' };
   }
 
   @Post('fmi/pfmi-assessments')
@@ -487,58 +471,54 @@ class AppController {
   async fmiComplianceSummary(@Headers('x-org-id') orgId?: string) {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const pool = getPool();
-    try {
-      const [auth, des, pen, eft, stp, pfmi] = await Promise.all([
-        pool.query(
-          `SELECT status, count(*)::int AS n FROM fmi_authorisation_applications
-           WHERE org_id = $1 AND deleted_at IS NULL GROUP BY status`,
-          [org],
-        ),
-        pool.query(
-          `SELECT status, count(*)::int AS n FROM fmi_designations
-           WHERE org_id = $1 AND deleted_at IS NULL GROUP BY status`,
-          [org],
-        ),
-        pool.query(
-          `SELECT count(*)::int AS n FROM fmi_penalty_notices
-           WHERE org_id = $1 AND deleted_at IS NULL`,
-          [org],
-        ),
-        pool.query(
-          `SELECT count(*)::int AS n FROM fmi_eft_conduct_attestations
-           WHERE org_id = $1 AND deleted_at IS NULL`,
-          [org],
-        ),
-        pool.query(
-          `SELECT count(*)::int AS n FROM fmi_stp_attestations
-           WHERE org_id = $1 AND deleted_at IS NULL`,
-          [org],
-        ),
-        pool.query(
-          `SELECT count(*)::int AS n FROM fmi_pfmi_self_assessments
-           WHERE org_id = $1 AND deleted_at IS NULL AND hitl_published = true`,
-          [org],
-        ),
-      ]);
-      return {
-        psd_map: {
-          'PSD-6': 'authorisation_applications',
-          'PSD-8': 'administrative_penalties',
-          'PSD-9': 'eft_conduct_attestations',
-          'PSD-11': 'interchange_type_definitions',
-          'PSD-13': 'designations',
-        },
-        authorisations_by_status: auth.rows,
-        designations_by_status: des.rows,
-        penalty_notices: pen.rows[0]?.n ?? 0,
-        eft_attestations: eft.rows[0]?.n ?? 0,
-        stp_attestations: stp.rows[0]?.n ?? 0,
-        pfmi_hitl_published: pfmi.rows[0]?.n ?? 0,
-        note: 'Sandbox artefacts only; never auto-licence or auto-designate',
-      };
-    } catch {
-      return { error: 'fmi_schema_pending' };
-    }
+    const [auth, des, pen, eft, stp, pfmi] = await Promise.all([
+      pool.query(
+        `SELECT status, count(*)::int AS n FROM fmi_authorisation_applications
+         WHERE org_id = $1 AND deleted_at IS NULL GROUP BY status`,
+        [org],
+      ),
+      pool.query(
+        `SELECT status, count(*)::int AS n FROM fmi_designations
+         WHERE org_id = $1 AND deleted_at IS NULL GROUP BY status`,
+        [org],
+      ),
+      pool.query(
+        `SELECT count(*)::int AS n FROM fmi_penalty_notices
+         WHERE org_id = $1 AND deleted_at IS NULL`,
+        [org],
+      ),
+      pool.query(
+        `SELECT count(*)::int AS n FROM fmi_eft_conduct_attestations
+         WHERE org_id = $1 AND deleted_at IS NULL`,
+        [org],
+      ),
+      pool.query(
+        `SELECT count(*)::int AS n FROM fmi_stp_attestations
+         WHERE org_id = $1 AND deleted_at IS NULL`,
+        [org],
+      ),
+      pool.query(
+        `SELECT count(*)::int AS n FROM fmi_pfmi_self_assessments
+         WHERE org_id = $1 AND deleted_at IS NULL AND hitl_published = true`,
+        [org],
+      ),
+    ]);
+    return {
+      psd_map: {
+        'PSD-6': 'authorisation_applications',
+        'PSD-8': 'administrative_penalties',
+        'PSD-9': 'eft_conduct_attestations',
+        'PSD-11': 'interchange_type_definitions',
+        'PSD-13': 'designations',
+      },
+      authorisations_by_status: auth.rows,
+      designations_by_status: des.rows,
+      penalty_notices: pen.rows[0]?.n ?? 0,
+      eft_attestations: eft.rows[0]?.n ?? 0,
+      stp_attestations: stp.rows[0]?.n ?? 0,
+      pfmi_hitl_published: pfmi.rows[0]?.n ?? 0,
+      note: 'Sandbox artefacts only; never auto-licence or auto-designate',
+    };
   }
 
   @Get('gfin/shares')
@@ -618,6 +598,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('regulator-workflow-service');
+
 async function bootstrap() {
   enforceBootGuard('regulator-workflow-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -626,6 +608,6 @@ async function bootstrap() {
   app.use(createTenantMiddleware());
   app.useGlobalFilters(new DatabaseErrorFilter());
   await app.listen(Number(process.env.PORT) || 3003, '0.0.0.0');
-  console.log('regulator-workflow-service listening on 3003');
+  logger.info('listening', { port: Number(process.env.PORT) || 3003 });
 }
 bootstrap();

@@ -562,9 +562,6 @@
           },
           "403": {
             "description": "Credential valid, action not permitted"
-          },
-          "404": {
-            "description": "Resource not found in the caller's organisation"
           }
         }
       }
@@ -627,9 +624,6 @@
           },
           "403": {
             "description": "Credential valid, action not permitted"
-          },
-          "404": {
-            "description": "Resource not found in the caller's organisation"
           }
         }
       }

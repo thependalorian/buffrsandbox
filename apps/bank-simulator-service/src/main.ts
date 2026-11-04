@@ -6,7 +6,7 @@ import type { Response } from 'express';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { createLogger, createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 const SERVICE_NAME = 'bank-simulator-service';
 
@@ -89,6 +89,50 @@ function matchPayeeName(
     return { code: 'CLOSE_MATCH' };
   }
   return { code: 'NO_MATCH' };
+}
+
+type AccountFault = { error_behavior?: string | null; error_http_status?: number | null; error_message?: string | null };
+
+/** Answers the fault scenario named on the request, if any. Returns true when it has answered. */
+async function answerRequestFault(res: Response, header: string | undefined, onFire?: (code: string) => Promise<void>): Promise<boolean> {
+  const fault = await resolveRequestFaultScenario(header);
+  if (!fault) return false;
+  await onFire?.(fault.code);
+  res.status(fault.http_status).json({ error: fault.code, message: fault.message, scope: 'per_request' });
+  return true;
+}
+
+/** Answers the error the account itself is configured to return, if any. Returns true when it has answered. */
+async function answerAccountFault(res: Response, account: AccountFault, onFire?: (code: string) => Promise<void>): Promise<boolean> {
+  if (!account.error_behavior) return false;
+  await onFire?.(account.error_behavior);
+  res.status(account.error_http_status || 500).json({ error: account.error_behavior, message: account.error_message });
+  return true;
+}
+
+/** One account of one institution in one organisation, with the error behaviour it is configured to show; undefined when there is none. */
+async function findAccount(org: string, institution: string, accountId: string) {
+  const { rows } = await getPool().query(
+    `SELECT id, account_number_masked, account_type, product_category, currency_code, balance, status,
+            metadata->>'error_behavior' AS error_behavior,
+            (metadata->>'error_http_status')::int AS error_http_status,
+            metadata->>'error_message' AS error_message
+     FROM bank_accounts
+     WHERE id = $1 AND org_id = $2 AND institution_code = $3 AND deleted_at IS NULL`,
+    [accountId, org, institution],
+  );
+  return rows[0] as (AccountFault & Record<string, unknown>) | undefined;
+}
+
+/** The account for a request, or undefined after the response has been written: a request-level fault, no such account, or the account's own configured error. */
+async function loadAccountOrAnswer(res: Response, org: string, institution: string, accountId: string, faultHeader?: string) {
+  if (await answerRequestFault(res, faultHeader)) return undefined;
+  const account = await findAccount(org, institution, accountId);
+  if (!account) {
+    res.status(404).json({ error: 'account_not_found' });
+    return undefined;
+  }
+  return (await answerAccountFault(res, account)) ? undefined : account;
 }
 
 @Controller()
@@ -302,31 +346,8 @@ export class AppController {
     @Headers('x-fault-scenario') faultScenarioHeader?: string,
     @Res() res?: Response,
   ) {
-    const pool = getPool();
-    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
-    const requestFault = await resolveRequestFaultScenario(faultScenarioHeader);
-    if (requestFault) {
-      res!.status(requestFault.http_status).json({ error: requestFault.code, message: requestFault.message, scope: 'per_request' });
-      return;
-    }
-    const { rows } = await pool.query(
-      `SELECT id, account_number_masked, account_type, product_category, currency_code, balance, status,
-              metadata->>'error_behavior' AS error_behavior,
-              (metadata->>'error_http_status')::int AS error_http_status,
-              metadata->>'error_message' AS error_message
-       FROM bank_accounts
-       WHERE id = $1 AND org_id = $2 AND institution_code = $3 AND deleted_at IS NULL`,
-      [accountId, org, institution],
-    );
-    if (rows.length === 0) {
-      res!.status(404).json({ error: 'account_not_found' });
-      return;
-    }
-    const account = rows[0];
-    if (account.error_behavior) {
-      res!.status(account.error_http_status || 500).json({ error: account.error_behavior, message: account.error_message });
-      return;
-    }
+    const account = await loadAccountOrAnswer(res!, orgId || PLATFORM_OPERATOR_ORG_ID, institution, accountId, faultScenarioHeader);
+    if (!account) return;
     res!.status(200).json({
       id: account.id,
       account_number_masked: account.account_number_masked,
@@ -348,12 +369,7 @@ export class AppController {
   ) {
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
-    const requestFault = await resolveRequestFaultScenario(faultScenarioHeader);
-    if (requestFault) {
-      await notifyFaultFired(org, institution, accountId, requestFault.code);
-      res!.status(requestFault.http_status).json({ error: requestFault.code, message: requestFault.message, scope: 'per_request' });
-      return;
-    }
+    if (await answerRequestFault(res!, faultScenarioHeader, (code) => notifyFaultFired(org, institution, accountId, code))) return;
 
     const account = await pool.query(
       `SELECT metadata->>'error_behavior' AS error_behavior,
@@ -368,14 +384,7 @@ export class AppController {
       return;
     }
     const fault = account.rows[0];
-    if (fault.error_behavior) {
-      await notifyFaultFired(org, institution, accountId, fault.error_behavior);
-      res!.status(fault.error_http_status || 500).json({
-        error: fault.error_behavior,
-        message: fault.error_message,
-      });
-      return;
-    }
+    if (await answerAccountFault(res!, fault, (code) => notifyFaultFired(org, institution, accountId, code))) return;
 
     // No JOIN merchants — merchant_name lives in transactions.metadata (set at POST)
     const { rows } = await pool.query(
@@ -400,34 +409,8 @@ export class AppController {
     @Headers('x-fault-scenario') faultScenarioHeader?: string,
     @Res() res?: Response,
   ) {
-    const pool = getPool();
-    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
-    const requestFault = await resolveRequestFaultScenario(faultScenarioHeader);
-    if (requestFault) {
-      res!.status(requestFault.http_status).json({ error: requestFault.code, message: requestFault.message, scope: 'per_request' });
-      return;
-    }
-    const { rows } = await pool.query(
-      `SELECT id, currency_code, balance, status,
-              metadata->>'error_behavior' AS error_behavior,
-              (metadata->>'error_http_status')::int AS error_http_status,
-              metadata->>'error_message' AS error_message
-       FROM bank_accounts
-       WHERE id = $1 AND org_id = $2 AND institution_code = $3 AND deleted_at IS NULL`,
-      [accountId, org, institution],
-    );
-    if (rows.length === 0) {
-      res!.status(404).json({ error: 'account_not_found' });
-      return;
-    }
-    const account = rows[0];
-    if (account.error_behavior) {
-      res!.status(account.error_http_status || 500).json({
-        error: account.error_behavior,
-        message: account.error_message,
-      });
-      return;
-    }
+    const account = await loadAccountOrAnswer(res!, orgId || PLATFORM_OPERATOR_ORG_ID, institution, accountId, faultScenarioHeader);
+    if (!account) return;
     const amount = Number(account.balance);
     res!.status(200).json({
       institution,
@@ -463,11 +446,7 @@ export class AppController {
       res!.status(400).json({ error: 'invalid_payee_check' });
       return;
     }
-    const requestFault = await resolveRequestFaultScenario(faultScenarioHeader);
-    if (requestFault) {
-      res!.status(requestFault.http_status).json({ error: requestFault.code, message: requestFault.message, scope: 'per_request' });
-      return;
-    }
+    if (await answerRequestFault(res!, faultScenarioHeader)) return;
 
     const { rows } = await pool.query(
       `SELECT ba.id, ba.account_number_masked, ba.status,
@@ -484,13 +463,7 @@ export class AppController {
       return;
     }
     const account = rows[0];
-    if (account.error_behavior) {
-      res!.status(account.error_http_status || 500).json({
-        error: account.error_behavior,
-        message: account.error_message,
-      });
-      return;
-    }
+    if (await answerAccountFault(res!, account)) return;
 
     const holder = String(account.customer_name || '');
     const result = matchPayeeName(payeeName, holder);
@@ -683,6 +656,8 @@ export class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('bank-simulator-service');
+
 async function bootstrap() {
   enforceBootGuard('bank-simulator-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -692,7 +667,7 @@ async function bootstrap() {
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME, { institutionFromPath: true }));
   await app.listen(Number(process.env.PORT) || 3005, '0.0.0.0');
-  console.log('bank-simulator-service listening on 3005');
+  logger.info('listening', { port: Number(process.env.PORT) || 3005 });
 }
 // Skip under the test runner — importing this module for unit tests must not
 // also start a live HTTP server.

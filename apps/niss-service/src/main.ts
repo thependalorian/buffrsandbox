@@ -1,11 +1,11 @@
-import { corsOptions, enforceBootGuard, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+import { startService } from '@buffrsandbox/service-kit';
+import { serviceFetch } from '@buffrsandbox/auth';
+
 import { Controller, Get, Post, Body, Param, Headers, Module, Query } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { add, compare as compareAmounts, fromMinor, mulPercent, sub, toMinor } from '@buffrsandbox/money';
+
 import type { PoolClient } from 'pg';
 import { compare, GRIDLOCK_DEMO, simulate, validateScenario, type Config, type Participant, type SimPayment } from './liquidity';
 
@@ -15,7 +15,6 @@ import { compare, GRIDLOCK_DEMO, simulate, validateScenario, type Config, type P
  */
 const SERVICE_NAME = 'niss-service';
 const UPSTREAM_SADC = process.env.UPSTREAM_SADC_RTGS || 'http://127.0.0.1:3028';
-
 
 async function logSettlementStatus(
   client: PoolClient,
@@ -36,7 +35,7 @@ async function logSettlementStatus(
 type Position = {
   debtor_participant_code: string;
   creditor_participant_code: string;
-  net_amount: number;
+  net_amount: string | number;
   currency_code?: string;
 };
 
@@ -44,9 +43,9 @@ async function ensureLiquidity(
   client: PoolClient,
   orgId: string,
   participantCode: string,
-  needed: number,
+  needed: string,
   currency: string,
-): Promise<{ ok: boolean; drawn?: number; reason?: string }> {
+): Promise<{ ok: boolean; drawn?: string; reason?: string }> {
   const acct = await client.query(
     `SELECT id, balance FROM niss_settlement_accounts
      WHERE org_id = $1 AND participant_code = $2 AND currency_code = $3 AND deleted_at IS NULL
@@ -56,48 +55,49 @@ async function ensureLiquidity(
   if (acct.rowCount === 0) {
     return { ok: false, reason: 'account_missing' };
   }
-  let balance = Number(acct.rows[0].balance);
-  if (balance >= needed) return { ok: true };
+  const balance = fromMinor(toMinor(acct.rows[0].balance));
+  if (compareAmounts(balance, needed) >= 0) return { ok: true };
 
   // Phase 3 facilities if present
   try {
-    const shortfall = needed - balance;
+    const shortfall = sub(needed, balance);
     const mrr = await client.query(
       `SELECT id, amount, eligible_intraday_pct FROM niss_mrr_positions
        WHERE org_id = $1 AND participant_code = $2 AND currency_code = $3 AND deleted_at IS NULL
        FOR UPDATE`,
       [orgId, participantCode, currency],
     );
-    let drawn = 0;
+    let drawn = '0.00';
     if (mrr.rowCount && mrr.rowCount > 0) {
       const row = mrr.rows[0];
-      const eligible = (Number(row.amount) * Number(row.eligible_intraday_pct || 25)) / 100;
-      const use = Math.min(shortfall - drawn, eligible);
-      if (use > 0) {
-        drawn += use;
+      const eligible = mulPercent(fromMinor(toMinor(row.amount)), String(Number(row.eligible_intraday_pct || 25)));
+      const open = sub(shortfall, drawn);
+      const use = compareAmounts(open, eligible) <= 0 ? open : eligible;
+      if (compareAmounts(use, '0.00') > 0) {
+        drawn = add(drawn, use);
         await client.query(
           `INSERT INTO niss_liquidity_draws
              (id, org_id, participant_code, facility_code, amount, currency_code, settlement_account_id)
            VALUES ($1, $2, $3, 'MRR_INTRADAY', $4, $5, $6)`,
-          [randomUUID(), orgId, participantCode, use.toFixed(2), currency, acct.rows[0].id],
+          [randomUUID(), orgId, participantCode, use, currency, acct.rows[0].id],
         );
       }
     }
-    if (balance + drawn < needed) {
-      const ilfNeed = needed - balance - drawn;
+    if (compareAmounts(add(balance, drawn), needed) < 0) {
+      const ilfNeed = sub(sub(needed, balance), drawn);
       await client.query(
         `INSERT INTO niss_liquidity_draws
            (id, org_id, participant_code, facility_code, amount, currency_code, settlement_account_id)
          VALUES ($1, $2, $3, 'INTRADAY_LIQUIDITY', $4, $5, $6)`,
-        [randomUUID(), orgId, participantCode, ilfNeed.toFixed(2), currency, acct.rows[0].id],
+        [randomUUID(), orgId, participantCode, ilfNeed, currency, acct.rows[0].id],
       );
-      drawn += ilfNeed;
+      drawn = add(drawn, ilfNeed);
     }
-    if (drawn > 0) {
+    if (compareAmounts(drawn, '0.00') > 0) {
       await client.query(
         `UPDATE niss_settlement_accounts
          SET balance = balance + $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
-        [drawn.toFixed(2), acct.rows[0].id, orgId],
+        [drawn, acct.rows[0].id, orgId],
       );
       return { ok: true, drawn };
     }
@@ -105,7 +105,7 @@ async function ensureLiquidity(
     // facilities table may not exist yet
   }
 
-  if (balance < needed) {
+  if (compareAmounts(balance, needed) < 0) {
     return { ok: false, reason: 'insufficient_liquidity' };
   }
   return { ok: true };
@@ -119,9 +119,14 @@ async function applyPositions(
   queueOnFail: boolean,
 ): Promise<{ status: string; detail?: string }> {
   for (const pos of positions) {
-    const amount = Number(pos.net_amount);
+    let amount: string;
+    try {
+      amount = fromMinor(toMinor(pos.net_amount));
+    } catch {
+      continue;
+    }
     const currency = pos.currency_code || 'NAD';
-    if (!Number.isFinite(amount) || amount <= 0) continue;
+    if (compareAmounts(amount, '0.00') <= 0) continue;
 
     const liq = await ensureLiquidity(
       client,
@@ -152,14 +157,14 @@ async function applyPositions(
        SET balance = balance - $1, updated_at = now()
        WHERE org_id = $2 AND participant_code = $3 AND currency_code = $4 AND deleted_at IS NULL
        RETURNING balance`,
-      [amount.toFixed(2), orgId, pos.debtor_participant_code, currency],
+      [amount, orgId, pos.debtor_participant_code, currency],
     );
     const credit = await client.query(
       `UPDATE niss_settlement_accounts
        SET balance = balance + $1, updated_at = now()
        WHERE org_id = $2 AND participant_code = $3 AND currency_code = $4 AND deleted_at IS NULL
        RETURNING balance`,
-      [amount.toFixed(2), orgId, pos.creditor_participant_code, currency],
+      [amount, orgId, pos.creditor_participant_code, currency],
     );
     if (debit.rowCount === 0 || credit.rowCount === 0) {
       return { status: 'REJECTED', detail: 'settlement_account_missing' };
@@ -173,9 +178,9 @@ async function applyPositions(
         orgId,
         settlementId,
         pos.debtor_participant_code,
-        amount.toFixed(2),
+        amount,
         currency,
-        Number(debit.rows[0].balance),
+        debit.rows[0].balance,
       ],
     );
     await client.query(
@@ -187,9 +192,9 @@ async function applyPositions(
         orgId,
         settlementId,
         pos.creditor_participant_code,
-        amount.toFixed(2),
+        amount,
         currency,
-        Number(credit.rows[0].balance),
+        credit.rows[0].balance,
       ],
     );
   }
@@ -315,13 +320,13 @@ class AppController {
     @Headers('x-org-id') orgId?: string,
   ) {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
-    const amount = Number(body.amount);
-    if (
-      !body.debtor_participant_code ||
-      !body.creditor_participant_code ||
-      !Number.isFinite(amount) ||
-      amount <= 0
-    ) {
+    let amount = '0.00';
+    try {
+      amount = fromMinor(toMinor(body.amount));
+    } catch {
+      return { error: 'invalid_rtgs_request' };
+    }
+    if (!body.debtor_participant_code || !body.creditor_participant_code || compareAmounts(amount, '0.00') <= 0) {
       return { error: 'invalid_rtgs_request' };
     }
 
@@ -423,14 +428,19 @@ class AppController {
     body: {
       participant_code: string;
       facility_code: string;
-      amount: number;
+      amount: string | number;
       currency_code?: string;
     },
     @Headers('x-org-id') orgId?: string,
   ) {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
-    const amount = Number(body.amount);
-    if (!body.participant_code || !body.facility_code || !Number.isFinite(amount) || amount <= 0) {
+    let amount = '0.00';
+    try {
+      amount = fromMinor(toMinor(body.amount));
+    } catch {
+      return { error: 'invalid_draw' };
+    }
+    if (!body.participant_code || !body.facility_code || compareAmounts(amount, '0.00') <= 0) {
       return { error: 'invalid_draw' };
     }
     try {
@@ -457,7 +467,7 @@ class AppController {
             org,
             body.participant_code,
             body.facility_code,
-            amount.toFixed(2),
+            amount,
             body.currency_code || 'NAD',
             acct.rows[0].id,
           ],
@@ -465,7 +475,7 @@ class AppController {
         await client.query(
           `UPDATE niss_settlement_accounts
            SET balance = balance + $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
-          [amount.toFixed(2), acct.rows[0].id, org],
+          [amount, acct.rows[0].id, org],
         );
         await client.query('COMMIT');
         return { id, status: 'DRAWN', amount };
@@ -535,15 +545,4 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-async function bootstrap() {
-  enforceBootGuard('niss-service');
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  hardenService(app, 'niss-service');
-  app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
-  app.useGlobalFilters(new DatabaseErrorFilter());
-  app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(Number(process.env.PORT) || 3027, '0.0.0.0');
-  console.log('niss-service listening on 3027');
-}
-bootstrap();
+startService(AppModule, { name: 'niss-service', port: 3027 }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

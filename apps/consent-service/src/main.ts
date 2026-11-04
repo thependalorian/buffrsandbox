@@ -5,7 +5,7 @@ import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/com
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { createLogger, createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { logAuditEvent, writeStatusLog } from './store';
 import { expireDueConsents, OpenBankingConsentController, OpenBankingCustomerController } from './open-banking';
 import { ScopeTextsController } from './scope-texts';
@@ -306,6 +306,8 @@ class AppController {
 @Module({ controllers: [AppController, OpenBankingConsentController, OpenBankingCustomerController, ScopeTextsController] })
 class AppModule {}
 
+const logger = createLogger('consent-service');
+
 async function bootstrap() {
   enforceBootGuard('consent-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -317,7 +319,7 @@ async function bootstrap() {
   await app.listen(Number(process.env.PORT) || 3048, '0.0.0.0');
   // Consents end on time even when nobody calls: sweep every ten minutes (CONSENT_EXPIRY_INTERVAL_MS=0 switches it off).
   const every = Number(process.env.CONSENT_EXPIRY_INTERVAL_MS ?? 600_000);
-  if (every > 0) setInterval(() => expireDueConsents().catch((e) => console.error('consent expiry sweep failed:', e instanceof Error ? e.message : e)), every).unref();
-  console.log('consent-service listening on 3048');
+  if (every > 0) setInterval(() => expireDueConsents().catch((e) => logger.error('consent expiry sweep failed', { error: e instanceof Error ? e.message : String(e) })), every).unref();
+  logger.info('listening', { port: Number(process.env.PORT) || 3048 });
 }
 bootstrap();

@@ -5,7 +5,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsx watch src/main.ts",
-    "start": "node dist/main.js"
+    "start": "node dist/main.js",
+    "pretest": "bash ../../scripts/provision-test-db.sh",
+    "test": "vitest run --testTimeout=120000 --hookTimeout=240000 --exclude '**/{dist,build,.next,out,coverage,node_modules}/**'"
   },
   "dependencies": {
     "@buffrsandbox/auth": "0.1.0",
@@ -20,6 +22,7 @@
   "devDependencies": {
     "@types/node": "22.10.2",
     "tsx": "4.23.12",
-    "typescript": "5.7.2"
+    "typescript": "5.7.2",
+    "vitest": "4.1.12"
   }
 }

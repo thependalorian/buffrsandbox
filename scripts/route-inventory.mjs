@@ -37,7 +37,7 @@ function authOf(source, handler, service, method, path, serviceInfo) {
   if (/\bisServiceCall\(/.test(handler)) return "service token (handler)";
   // A route the service's middleware leaves open (createTenantMiddleware({ openRoutes })) has no session check: it must be documented as public.
   if (serviceInfo.open.some((o) => o.method === method && (o.prefix !== null ? path.startsWith(o.prefix) : o.exact === path))) return "none";
-  if (/createTenantMiddleware\(/.test(source) || serviceInfo.tenant) return "tenant middleware";
+  if (/createTenantMiddleware\(|startService\(/.test(source) || serviceInfo.tenant) return "tenant middleware";
   if (/\b(requireCaller|callerOf)\(/.test(handler)) return "session (handler)";
   return "none";
 }
@@ -49,7 +49,8 @@ function routesOf(service) {
   const files = readdirSync(srcDir).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
   const all = files.map((f) => readFileSync(join(srcDir, f), "utf8")).join("\n");
   const serviceInfo = {
-    tenant: /createTenantMiddleware\(/.test(all),
+    // startService (packages/service-kit) installs createTenantMiddleware for every service that starts through it.
+    tenant: /createTenantMiddleware\(|startService\(/.test(all),
     open: [...all.matchAll(/['"](GET|POST|PUT|PATCH|DELETE) (\/[^'"]*)['"]/g)].filter(() => /openRoutes/.test(all)).map((m) => ({
       method: m[1], prefix: m[2].endsWith("*") ? m[2].slice(0, -1) : null, exact: m[2].endsWith("*") ? null : m[2],
     })),

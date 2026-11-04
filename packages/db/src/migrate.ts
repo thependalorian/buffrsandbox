@@ -7,6 +7,8 @@ import { loadRepoEnvFile } from "./env-file.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const migrationsDir = path.join(__dirname, "../../../db/migrations");
 
+// A command line tool: its output is its purpose, so it writes to the standard streams directly.
+const out = (line: string) => process.stdout.write(`${line}\n`);
 const checkOnly = process.argv.includes("--check");
 
 async function main() {
@@ -16,8 +18,8 @@ async function main() {
     .sort();
 
   if (checkOnly) {
-    console.log(`Found ${files.length} migrations:`);
-    for (const f of files) console.log(`  ${f}`);
+    out(`Found ${files.length} migrations:`);
+    for (const f of files) out(`  ${f}`);
     process.exit(0);
   }
 
@@ -42,11 +44,11 @@ async function main() {
       [file],
     );
     if (applied.rowCount && applied.rowCount > 0) {
-      console.log(`skip ${file}`);
+      out(`skip ${file}`);
       continue;
     }
     const sql = fs.readFileSync(path.join(migrationsDir, file), "utf8");
-    console.log(`apply ${file}`);
+    out(`apply ${file}`);
     await client.query("BEGIN");
     try {
       await client.query(sql);
@@ -61,10 +63,10 @@ async function main() {
   }
 
   await client.end();
-  console.log("migrations complete");
+  out("migrations complete");
 }
 
 main().catch((err) => {
-  console.error(err);
+  process.stderr.write(`${err instanceof Error ? err.stack ?? err.message : String(err)}\n`);
   process.exit(1);
 });

@@ -1,7 +1,7 @@
-import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
+import { startService } from '@buffrsandbox/service-kit';
+import { serviceAuthHeaders, serviceFetch } from '@buffrsandbox/auth';
 import { recordAuditEvent } from '@buffrsandbox/audit';
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+
 import {
   Controller,
   Get,
@@ -14,10 +14,10 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTenantMiddleware } from '@buffrsandbox/auth';
+import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { add, compare, fromMinor, toMinor } from '@buffrsandbox/money';
+
 import { hasScope, introspectToken, SCOPE_PAYMENT_STATUS, SCOPE_PIS } from '@buffrsandbox/open-banking-core';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
  * PIS / PISP — Namibia OB §9.2.5 Make Payment, List Beneficiaries, Get Payment Status.
@@ -284,8 +284,14 @@ class AppController {
     if (!hasScope(token.scope, SCOPE_PIS)) {
       return { error: 'insufficient_scope', required_scope: SCOPE_PIS };
     }
-    const amount = Number(body.amount);
-    if (!body.account_id || !body.creditor_name || !Number.isFinite(amount) || amount <= 0) {
+    let amountText = '0.00';
+    try {
+      amountText = fromMinor(toMinor(body.amount));
+    } catch {
+      return { error: 'invalid_quote_request' };
+    }
+    const amount = Number(amountText);
+    if (!body.account_id || !body.creditor_name || compare(amountText, '0.00') <= 0) {
       return { error: 'invalid_quote_request' };
     }
     const paymentTypeRaw = body.payment_type || 'EnCR';
@@ -333,8 +339,8 @@ class AppController {
         body.account_id,
         paymentType,
         channel,
-        amount.toFixed(2),
-        fee.toFixed(2),
+        amountText,
+        fromMinor(toMinor(fee)),
         body.currency_code || 'NAD',
         DEFAULT_POLICY_VERSION,
         expiresAt.toISOString(),
@@ -399,7 +405,7 @@ class AppController {
       channel_code: channel,
       channel_session_id,
       expires_at: expiresAt.toISOString(),
-      total_debit: Number((amount + fee).toFixed(2)),
+      total_debit: add(amountText, fromMinor(toMinor(fee))),
       economics_fee_check: econ,
       note: 'Confirm within TTL via POST /pis/payments with quote_id',
     };
@@ -572,7 +578,7 @@ class AppController {
       try {
         const cr = await serviceFetch(`${UPSTREAM_CARD}/authorizations`, {
           method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-org-id': orgId },
+          headers: { 'content-type': 'application/json', 'x-org-id': orgId, 'idempotency-key': `pis-card-${paymentId}` },
           body: JSON.stringify({
             amount,
             currency_code: quote.currency_code || 'NAD',
@@ -710,7 +716,7 @@ class AppController {
         try {
           const cr = await serviceFetch(`${UPSTREAM_NAMCLEAR}/instructions`, {
             method: 'POST',
-            headers: { 'content-type': 'application/json', 'x-org-id': orgId },
+            headers: { 'content-type': 'application/json', 'x-org-id': orgId, 'idempotency-key': `pis-ach-${paymentId}` },
             body: JSON.stringify({
               debtor_participant_code: token.institution_code,
               creditor_participant_code: 'BW',
@@ -747,6 +753,7 @@ class AppController {
             headers: {
               'content-type': 'application/json',
               'x-org-id': orgId,
+              'idempotency-key': `pis-instant-${paymentId}`,
               authorization: auth || '',
             },
             body: JSON.stringify({
@@ -878,15 +885,4 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-async function bootstrap() {
-  enforceBootGuard('pis-service', ['SANDBOX_SERVICE_TOKEN']);
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  hardenService(app, 'pis-service');
-  app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
-  app.useGlobalFilters(new DatabaseErrorFilter());
-  app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(Number(process.env.PORT) || 3023, '0.0.0.0');
-  console.log('pis-service listening on 3023');
-}
-bootstrap();
+startService(AppModule, { name: 'pis-service', port: 3023, requiredEnv: ['SANDBOX_SERVICE_TOKEN'] }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

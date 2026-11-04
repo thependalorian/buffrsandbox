@@ -1,11 +1,10 @@
-import { corsOptions, enforceBootGuard, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+import { startService } from '@buffrsandbox/service-kit';
+import { serviceFetch } from '@buffrsandbox/auth';
+
 import { Controller, Get, Post, Body, Param, Headers, Module, Query } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { add, compare, fromMinor, isNegative, sub, toMinor } from '@buffrsandbox/money';
 
 /**
  * Namclear — ACH clearing (EnDo / EnCr). Owns namclear_* tables.
@@ -13,7 +12,6 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  */
 const SERVICE_NAME = 'namclear-service';
 const UPSTREAM_NISS = process.env.UPSTREAM_NISS || 'http://127.0.0.1:3027';
-
 
 async function logInstructionStatus(
   orgId: string,
@@ -70,7 +68,7 @@ class AppController {
     body: {
       debtor_participant_code: string;
       creditor_participant_code: string;
-      amount: number;
+      amount: string | number;
       currency_code?: string;
       stream_code?: string;
       payment_order_id?: string;
@@ -80,7 +78,13 @@ class AppController {
     @Headers('x-org-id') orgId?: string,
   ) {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
-    const amount = Number(body.amount);
+    let amount = '0.00';
+    let amountValid = true;
+    try {
+      amount = fromMinor(toMinor(body.amount));
+    } catch {
+      amountValid = false;
+    }
     const stream = body.stream_code || 'EnCr';
     if (!['EnDo', 'EnCr'].includes(stream)) {
       return { error: 'unsupported_stream', supported: ['EnDo', 'EnCr'] };
@@ -88,8 +92,8 @@ class AppController {
     if (
       !body.debtor_participant_code ||
       !body.creditor_participant_code ||
-      !Number.isFinite(amount) ||
-      amount <= 0
+      !amountValid ||
+      compare(amount, '0.00') <= 0
     ) {
       return { error: 'invalid_instruction' };
     }
@@ -185,9 +189,9 @@ class AppController {
       }
 
       // Bilateral net: aggregate net between each ordered pair
-      const nets = new Map<string, { debtor: string; creditor: string; amount: number; currency: string }>();
+      const nets = new Map<string, { debtor: string; creditor: string; amount: string; currency: string }>();
       for (const row of instructions.rows) {
-        const amt = Number(row.amount);
+        const amt = fromMinor(toMinor(row.amount));
         const a = row.debtor_participant_code;
         const b = row.creditor_participant_code;
         const currency = row.currency_code || 'NAD';
@@ -195,9 +199,10 @@ class AppController {
         const keyReverse = `${b}>${a}:${currency}`;
         if (nets.has(keyReverse)) {
           const existing = nets.get(keyReverse)!;
-          existing.amount -= amt;
+          existing.amount = sub(existing.amount, amt);
         } else if (nets.has(keyForward)) {
-          nets.get(keyForward)!.amount += amt;
+          const forward = nets.get(keyForward)!;
+          forward.amount = add(forward.amount, amt);
         } else {
           nets.set(keyForward, { debtor: a, creditor: b, amount: amt, currency });
         }
@@ -205,12 +210,12 @@ class AppController {
 
       const positions: Array<Record<string, unknown>> = [];
       for (const net of nets.values()) {
-        if (Math.abs(net.amount) < 0.005) continue;
+        if (compare(net.amount, '0.00') === 0) continue;
         let debtor = net.debtor;
         let creditor = net.creditor;
         let amount = net.amount;
-        if (amount < 0) {
-          amount = -amount;
+        if (isNegative(amount)) {
+          amount = sub('0.00', amount);
           debtor = net.creditor;
           creditor = net.debtor;
         }
@@ -219,13 +224,13 @@ class AppController {
           `INSERT INTO namclear_net_positions
              (id, org_id, batch_id, debtor_participant_code, creditor_participant_code, net_amount, currency_code)
            VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-          [posId, org, batchId, debtor, creditor, amount.toFixed(2), net.currency],
+          [posId, org, batchId, debtor, creditor, amount, net.currency],
         );
         positions.push({
           id: posId,
           debtor_participant_code: debtor,
           creditor_participant_code: creditor,
-          net_amount: Number(amount.toFixed(2)),
+          net_amount: amount,
           currency_code: net.currency,
         });
       }
@@ -427,15 +432,4 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-async function bootstrap() {
-  enforceBootGuard('namclear-service');
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  hardenService(app, 'namclear-service');
-  app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
-  app.useGlobalFilters(new DatabaseErrorFilter());
-  app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(Number(process.env.PORT) || 3026, '0.0.0.0');
-  console.log('namclear-service listening on 3026');
-}
-bootstrap();
+startService(AppModule, { name: 'namclear-service', port: 3026 }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

@@ -1,11 +1,11 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Module } from '@nestjs/common';
-import { corsOptions, createTenantMiddleware, DatabaseErrorFilter, enforceBootGuard } from '@buffrsandbox/auth';
+import { corsOptions, createTenantMiddleware, DatabaseErrorFilter, enforceBootGuard, serviceFetch } from '@buffrsandbox/auth';
 import { getPool, hardenService } from '@buffrsandbox/db';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { createLogger, createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { randomUUID } from 'node:crypto';
-import { ALL_SANDBOX_SCOPES, ORG, SERVICE_NAME } from './config';
+import { ALL_SANDBOX_SCOPES, ORG, SERVICE_NAME, UPSTREAM } from './config';
 import { hashSecret } from './crypto';
 import { ClientsController } from './clients-api';
 import { ProtocolController } from './protocol';
@@ -24,7 +24,7 @@ const OPEN_ROUTES = [
 ];
 
 /** The published demo client: ACTIVE, secret published in the docs, loopback redirects only. */
-async function seedDemoClient() {
+async function seedDemoClient(): Promise<string> {
   const pool = getPool();
   const id = randomUUID();
   const inserted = await pool.query(
@@ -41,14 +41,39 @@ async function seedDemoClient() {
       [randomUUID(), ORG, inserted.rows[0].id],
     );
   }
+  return inserted.rows[0].id as string;
+}
+
+/**
+ * An unknown provider is NOT_REGISTERED, so the published demo client needs a fixture that a platform service call may mark AUTHORISED.
+ * Retries for up to 20 seconds because the status service may still be starting; a failure is logged and does not stop the service.
+ */
+async function ensureDemoFixture(clientUuid: string): Promise<void> {
+  for (let attempt = 1; attempt <= 20; attempt += 1) {
+    try {
+      const r = await serviceFetch(`${UPSTREAM.regulatoryStatus}/fixtures`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-org-id': ORG },
+        body: JSON.stringify({ tpp_ref: clientUuid, status: 'AUTHORISED', simulation_hint: 'Published demo client, authorised by the platform operator', metadata: { demo: true } }),
+      });
+      if (r.ok) return;
+    } catch {
+      // the status service is not up yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  logger.error('demo client fixture was not created: regulatory-status-service was unreachable for 20 seconds');
 }
 
 @Module({ controllers: [ProtocolController, ClientsController] })
 class AppModule {}
 
+const logger = createLogger('oidc-service');
+
 async function bootstrap() {
   enforceBootGuard(SERVICE_NAME, ['SANDBOX_SERVICE_TOKEN']);
-  await seedDemoClient();
+  const demoClientUuid = await seedDemoClient();
+  await ensureDemoFixture(demoClientUuid);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
   hardenService(app, 'oidc-service');
   app.enableCors(corsOptions());
@@ -56,6 +81,6 @@ async function bootstrap() {
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(Number(process.env.PORT) || 3004, '0.0.0.0');
-  console.log('oidc-service listening on 3004 (authorization server)');
+  logger.info('listening', { port: Number(process.env.PORT) || 3004 });
 }
 bootstrap();

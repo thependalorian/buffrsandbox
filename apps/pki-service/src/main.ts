@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { addBusinessDays, classify, type ClassifyInput } from './process';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { createLogger, createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
  * CRAN Root CA / CSP-accreditation workflow simulation under the Electronic
@@ -68,6 +68,15 @@ class AppController {
       business_days_due_by: Number.isFinite(cfg.DECISION_TARGET_BUSINESS_DAYS) ? addBusinessDays(from, cfg.DECISION_TARGET_BUSINESS_DAYS).toISOString() : null,
       applies: row.status === 'PENDING',
     };
+  }
+
+  /** One numeric value of the cran_accreditation_policy domain (NaN when the row is missing). */
+  private async policyValue(code: string): Promise<number> {
+    const { rows } = await getPool().query(
+      `SELECT metadata->>'value' AS v FROM type_definition WHERE domain = 'cran_accreditation_policy' AND code = $1 AND active = true`,
+      [code],
+    );
+    return Number(rows[0]?.v);
   }
 
   @Get('health')
@@ -206,7 +215,12 @@ class AppController {
       return { error: 'invalid_transition', current_status: current.rows[0].status, expected: 'PENDING' };
     }
     const certificateNumber = `CRAN-${id.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
-    const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    // Certificate validity is configuration (Accreditation Regulations, regulation 6: four years), not a constant.
+    const validityYears = await this.policyValue('CERTIFICATE_VALIDITY_YEARS');
+    if (!Number.isFinite(validityYears) || validityYears <= 0) return { error: 'certificate_validity_not_configured' };
+    const expiry = new Date();
+    expiry.setUTCFullYear(expiry.getUTCFullYear() + validityYears);
+    const expiresAt = expiry.toISOString();
     await logAuditEvent(org, id, {
       old_status: 'PENDING',
       new_status: 'ACCREDITED',
@@ -258,11 +272,14 @@ class AppController {
     @Param('id') id: string,
     @Body() body: { reason: string; notice_reference: string },
     @Headers('x-org-id') orgId?: string,
+    @Headers() headers: Record<string, string | undefined> = {},
   ) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    // Revocation is a CRAN decision like every other accreditation decision (ETA 2019 s.46): a named user in a CRAN supervisor organisation.
+    await requireCran(org, headers);
     if (!body?.reason || !body?.notice_reference) {
       return { error: 'reason_and_notice_reference_required', note: 'ETA 2019 s.46(1)-(2) notice and opportunity to respond' };
     }
-    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const current = await getPool().query(
       `SELECT status FROM csp_accreditations WHERE id = $1 AND deleted_at IS NULL`,
       [id],
@@ -372,6 +389,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('pki-service');
+
 async function bootstrap() {
   enforceBootGuard('pki-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -382,6 +401,6 @@ async function bootstrap() {
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(Number(process.env.PORT) || 3041, '0.0.0.0');
-  console.log('pki-service listening on 3041');
+  logger.info('listening', { port: Number(process.env.PORT) || 3041 });
 }
 bootstrap();

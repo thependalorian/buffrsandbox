@@ -14,6 +14,8 @@ export type AuditEvent = {
   resourceType: string;
   resourceId: string;
   payload?: Record<string, unknown>;
+  /** The authenticated user the message is attributed to (ETA s32); omitted for a system action. */
+  actorUserId?: string;
   /** Defaults to UPSTREAM_AUDIT, then the local audit-service port. */
   upstream?: string;
 };
@@ -26,7 +28,7 @@ export async function recordAuditEvent(e: AuditEvent): Promise<void> {
     const r = await serviceFetch(`${upstream}/events`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-org-id": e.orgId },
-      body: JSON.stringify({ event_type: e.eventType, resource_type: e.resourceType, resource_id: e.resourceId, payload: e.payload ?? {} }),
+      body: JSON.stringify({ event_type: e.eventType, resource_type: e.resourceType, resource_id: e.resourceId, payload: e.payload ?? {}, ...(e.actorUserId ? { actor_user_id: e.actorUserId } : {}) }),
     });
     ok = r.ok;
     status = r.status;

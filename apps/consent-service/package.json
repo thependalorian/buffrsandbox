@@ -26,6 +26,6 @@
     "@types/pdfkit": "0.13.9",
     "tsx": "4.23.12",
     "typescript": "5.7.2",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   }
 }

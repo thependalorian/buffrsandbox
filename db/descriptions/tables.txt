@@ -177,3 +177,23 @@ consent_receipt_events :: Signed receipts issued to a customer for a consent the
 namqr_verified_address_entries :: Public keys against which signed NAMQR codes are checked: a merchant alias key registered by an acquirer, or a payment service provider key with no alias.
 namqr_verified_address_entry_status_log :: Immutable record of each status change of a verified address entry key, with the reason.
 idempotency_records :: Remembered responses for any request that carried an Idempotency-Key, so a retry returns the first result and never repeats the action.
+taxpayers :: A synthetic taxpayer registered in the tax administration simulation, with its simulated reference, type, e-filer flag and optional identity verification; no real person or business is held.
+tax_accounts :: One tax type a synthetic taxpayer is registered for, such as value added tax or pay as you earn, with the status of that registration.
+tax_returns :: A return for one period on one tax account, with the declared base, tax, deductions and net amount, the filing channel and any electronic signature evidence.
+tax_assessments :: The assessment raised on a filed return, split into capital, penalty and interest with the amount paid so far and the due date.
+tax_payments :: A payment or a reversal against an assessment, kept as separate rows so a reversal references the original, with the rail used, the payment order and an idempotency key.
+tax_refunds :: A refund claimed on a return, moving through verification to payment, with the transaction that paid it out.
+tax_amnesty_enrolments :: Enrolment of an assessment in an amnesty programme window, recording the capital due and the penalty and interest written off once the capital is settled.
+tax_clearance_certificates :: A simulated tax clearance certificate issued to a taxpayer, with its number, validity and content hash, shareable through consent.
+customs_traders :: A synthetic trader with a simulated trader identification number who lodges customs declarations, and whether it is an approved exporter.
+customs_declarations :: A customs declaration identified by a Unique Consignment Reference, with regime, border post, declared value and status.
+customs_duties :: A duty or levy calculated on a declaration, with its type, rate and amount.
+customs_release_events :: Immutable record of each step a declaration passed through, used to compute the time taken to release goods.
+trade_verification_events :: Immutable result of reconciling a declaration against bank payment data, recording expected and observed amounts, the variance and the result code.
+export_proceeds :: The export proceeds expected for an export declaration, the amount received so far, the due date and the repatriation status.
+einvoice_submissions :: An electronic invoice submitted by a supplier for validation and real-time reporting to the revenue authority, with amounts, content hash and status.
+einvoice_validation_events :: Immutable result of one validation rule applied to an electronic invoice submission.
+framework_versions :: The custodian version register of the national sandbox framework, one row per dated version with a summary, document reference, hash and status.
+framework_adoptions :: The custodian register of which supervisor adopted which sections of which framework version, with any amendments and the date.
+framework_change_requests :: A written change proposed to the framework, with the proposing supervisor, the result of the brand-agnostic check and its status in change control.
+framework_change_review_events :: Immutable review of a framework change by a supervisor, naming the person, the instrument, the reason and the time of fresh authentication.

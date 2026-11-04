@@ -98,6 +98,10 @@ const domainRules = [
   [/^risk_|^policy_/, "Beyond the 69: risk and policy"], [/^nps_roadmap|^usf_/, "Beyond the 69: payment-system programme"],
   [/^regulatory_status/, "22 Open banking clients (TPP regulatory status)"],
   [/^idempotency_records/, "Beyond the 69: request idempotency"],
+  [/^taxpayer|^tax_/, "Beyond the 69: tax administration simulation"],
+  [/^customs_|^trade_verification|^export_proceed/, "Beyond the 69: customs and trade verification simulation"],
+  [/^einvoice_/, "Beyond the 69: e-invoicing simulation"],
+  [/^framework_/, "Beyond the 69: framework register"],
   [/^type_definition|^schema_migrations/, "69 Configuration domains"],
 ];
 export const domainOf = (t) => (domainRules.find(([re]) => re.test(t)) || [0, "UNASSIGNED"])[1];
@@ -114,7 +118,7 @@ export function classOf(t) {
   if (isLog(t) || /^audit_|_audit_logs$|_use_log$|egress_decision_log/.test(t)) return "audit";
   if (/^(users|sessions|api_keys|api_key_dataset|oauth_|user_mfa|managed_key|id_verification|pii_|synthetic_customers|digital_certificates|electronic_signatures|break_glass)/.test(t)) return "restricted";
   if (/^(marketplace_listings|rail_products|type_definition|marketplace_fee_schedule)$/.test(t)) return "public";
-  if (/^(sandbox_|application|testing_agreements|evidence_pack|exit_pack|regulator_|committee_|fmi_|buffr_reglens|reglens_|fi_|risk_|dispute_|consent_|open_banking_consent|org_export|organization|vendor_scorecards|evaluation_|corporate_|csp_|gfin_)/.test(t)) return "confidential";
+  if (/^(sandbox_|application|testing_agreements|evidence_pack|exit_pack|regulator_|committee_|fmi_|buffr_reglens|reglens_|fi_|risk_|dispute_|consent_|open_banking_consent|org_export|organization|vendor_scorecards|evaluation_|corporate_|csp_|gfin_|taxpayer|tax_|customs_|trade_verification|export_proceed|einvoice_)/.test(t)) return "confidential";
   return "internal";
 }
 

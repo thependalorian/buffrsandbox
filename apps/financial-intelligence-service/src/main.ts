@@ -5,7 +5,8 @@ import { Controller, Get, Post, Body, Param, Headers, Query, Module, Req, Res } 
 import type { Request, Response } from 'express';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { sum } from '@buffrsandbox/money';
+import { createLogger, createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { createTenantMiddleware, restrictedAccess } from '@buffrsandbox/auth';
 import { matchBasis, normaliseName } from './matching';
 import { addWorkingDays, cashReportRequired, eftReportRequired, linkedCashGroups, retainUntil, type CashTx } from './obligations';
@@ -238,7 +239,13 @@ class AppController {
         return;
       }
     }
-    const total = transactions.reduce((s, t) => s + t.amount, 0);
+    let total = '0.00';
+    try {
+      total = sum(transactions.map((t) => t.amount));
+    } catch {
+      res.status(400).json({ error: 'transaction_amount_invalid' });
+      return;
+    }
     const arose = body.suspicion_arose_at ? new Date(body.suspicion_arose_at) : new Date();
     if (Number.isNaN(arose.getTime()) || arose.getTime() > Date.now() + 60_000) {
       res.status(400).json({ error: 'suspicion_arose_at_invalid' });
@@ -259,7 +266,7 @@ class AppController {
           JSON.stringify(grounds),
           body.narrative || null,
           JSON.stringify(transactions),
-          transactions.length > 0 ? total.toFixed(2) : null,
+          transactions.length > 0 ? total : null,
           body.currency_code || 'NAD',
           arose.toISOString(),
           dueBy,
@@ -458,6 +465,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('financial-intelligence-service');
+
 async function bootstrap() {
   enforceBootGuard('financial-intelligence-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -467,7 +476,7 @@ async function bootstrap() {
   app.use(createTraceMiddleware(SERVICE_NAME));
   app.enableCors(corsOptions());
   await app.listen(PORT, '0.0.0.0');
-  console.log(`${SERVICE_NAME} listening on ${PORT}`);
+  logger.info('listening', { port: PORT });
 }
 
 bootstrap();

@@ -1,11 +1,8 @@
-import { corsOptions, enforceBootGuard, DatabaseErrorFilter } from '@buffrsandbox/auth';
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+import { startService } from '@buffrsandbox/service-kit';
+
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 
 /**
  * SADC-RTGS regional settlement + PSDIR-10 TCIB roadmap.
@@ -21,7 +18,6 @@ function sandboxNow(): Date {
   }
   return new Date();
 }
-
 
 @Controller()
 class AppController {
@@ -146,15 +142,4 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-async function bootstrap() {
-  enforceBootGuard('sadc-rtgs-service');
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  hardenService(app, 'sadc-rtgs-service');
-  app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
-  app.useGlobalFilters(new DatabaseErrorFilter());
-  app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(Number(process.env.PORT) || 3028, '0.0.0.0');
-  console.log('sadc-rtgs-service listening on 3028');
-}
-bootstrap();
+startService(AppModule, { name: 'sadc-rtgs-service', port: 3028 }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

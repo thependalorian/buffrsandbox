@@ -79,6 +79,11 @@ services:
       UPSTREAM_ESIGNATURES: http://esignature-service:3043
       UPSTREAM_ATM: http://atm-service:3044
       UPSTREAM_INFRASTRUCTURE: http://infrastructure-service:3045
+      UPSTREAM_TAX: http://tax-administration-service:3055
+      UPSTREAM_CUSTOMS: http://customs-service:3056
+      UPSTREAM_E_INVOICING: http://e-invoicing-service:3057
+      UPSTREAM_FRAMEWORK_REGISTER: http://framework-register-service:3058
+      UPSTREAM_RECONCILIATION: http://reconciliation-service:3059
       UPSTREAM_FINANCIAL_INTELLIGENCE: http://financial-intelligence-service:3049
       UPSTREAM_DIGITAL_ID: http://digital-id-service:3047
       UPSTREAM_CONSENTS: http://consent-service:3048
@@ -114,6 +119,11 @@ services:
       - esignature-service
       - atm-service
       - infrastructure-service
+      - tax-administration-service
+      - customs-service
+      - e-invoicing-service
+      - framework-register-service
+      - reconciliation-service
       - digital-id-service
       - consent-service
 
@@ -842,6 +852,92 @@ services:
     ports: ["3045:3045"]
     environment:
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  tax-administration-service:
+    build:
+      context: .
+      dockerfile: apps/tax-administration-service/Dockerfile
+    ports: ["3055:3055"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_IDENTITY: http://identity-service:3001
+      UPSTREAM_AUDIT: http://audit-service:3012
+      UPSTREAM_LEDGER: http://ledger-service:3030
+      UPSTREAM_CONSENTS: http://consent-service:3048
+      UPSTREAM_DIGITAL_ID: http://digital-id-service:3047
+      UPSTREAM_ESIGNATURES: http://esignature-service:3043
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  customs-service:
+    build:
+      context: .
+      dockerfile: apps/customs-service/Dockerfile
+    ports: ["3056:3056"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_IDENTITY: http://identity-service:3001
+      UPSTREAM_AUDIT: http://audit-service:3012
+      UPSTREAM_BANK: http://bank-simulator-service:3005
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  e-invoicing-service:
+    build:
+      context: .
+      dockerfile: apps/e-invoicing-service/Dockerfile
+    ports: ["3057:3057"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_IDENTITY: http://identity-service:3001
+      UPSTREAM_AUDIT: http://audit-service:3012
+      UPSTREAM_TAX: http://tax-administration-service:3055
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  framework-register-service:
+    build:
+      context: .
+      dockerfile: apps/framework-register-service/Dockerfile
+    ports: ["3058:3058"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_IDENTITY: http://identity-service:3001
+      UPSTREAM_AUDIT: http://audit-service:3012
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  reconciliation-service:
+    build:
+      context: .
+      dockerfile: apps/reconciliation-service/Dockerfile
+    ports: ["3059:3059"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_IDENTITY: http://identity-service:3001
+      UPSTREAM_AUDIT: http://audit-service:3012
     depends_on:
       postgres:
         condition: service_healthy

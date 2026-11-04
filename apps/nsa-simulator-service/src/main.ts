@@ -1,9 +1,8 @@
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+import { startService } from '@buffrsandbox/service-kit';
+
 import { BadRequestException, Body, Controller, Get, Headers, Module, NotFoundException, Param, Post, Query, ServiceUnavailableException } from '@nestjs/common';
-import { corsOptions, createTenantMiddleware, DatabaseErrorFilter, enforceBootGuard, serviceJson } from '@buffrsandbox/auth';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { serviceJson } from '@buffrsandbox/auth';
+import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 import { createHash } from 'node:crypto';
 
 /**
@@ -144,15 +143,4 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-async function bootstrap() {
-  enforceBootGuard(SERVICE_NAME, ['SANDBOX_SERVICE_TOKEN']);
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  hardenService(app, 'nsa-simulator-service');
-  app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
-  app.useGlobalFilters(new DatabaseErrorFilter());
-  app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(Number(process.env.PORT) || 3053, '0.0.0.0');
-  console.log('nsa-simulator-service listening on 3053');
-}
-bootstrap();
+startService(AppModule, { name: 'nsa-simulator-service', port: 3053, requiredEnv: ['SANDBOX_SERVICE_TOKEN'] }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

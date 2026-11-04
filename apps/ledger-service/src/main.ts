@@ -4,8 +4,9 @@ import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { createLogger, createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
+import { add, compare, fromMinor, toMinor } from '@buffrsandbox/money';
 
 /**
  * Product double-entry ledger + recon — B2. Owns ledger_* / reconciliation_*.
@@ -48,7 +49,7 @@ class AppController {
         ledger_account_id?: string;
         account_code?: string;
         direction: 'DEBIT' | 'CREDIT';
-        amount: number;
+        amount: string | number;
         narrative?: string;
       }>;
     },
@@ -70,18 +71,23 @@ class AppController {
       return { id: existing.rows[0].id, status: existing.rows[0].status, idempotent: true };
     }
 
-    let debit = 0;
-    let credit = 0;
+    let debit = '0.00';
+    let credit = '0.00';
     const resolved: Array<{
       accountId: string;
       direction: string;
-      amount: number;
+      amount: string;
       narrative?: string;
     }> = [];
 
     for (const p of body.postings) {
-      const amount = Number(p.amount);
-      if (!Number.isFinite(amount) || amount <= 0) return { error: 'invalid_posting_amount' };
+      let amount: string;
+      try {
+        amount = fromMinor(toMinor(p.amount));
+      } catch {
+        return { error: 'invalid_posting_amount' };
+      }
+      if (compare(amount, '0.00') <= 0) return { error: 'invalid_posting_amount' };
       if (!['DEBIT', 'CREDIT'].includes(p.direction)) return { error: 'invalid_direction' };
       let accountId = p.ledger_account_id;
       if (!accountId && p.account_code) {
@@ -93,12 +99,15 @@ class AppController {
         accountId = a.rows[0].id;
       }
       if (!accountId) return { error: 'ledger_account_id_or_account_code_required' };
-      if (p.direction === 'DEBIT') debit += amount;
-      else credit += amount;
+      // A supplied account id must belong to the caller's organisation, or one tenant could post into another's ledger.
+      const owned = await pool.query(`SELECT 1 FROM ledger_accounts WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [accountId, org]);
+      if (owned.rowCount === 0) return { error: 'account_not_found', ledger_account_id: accountId };
+      if (p.direction === 'DEBIT') debit = add(debit, amount);
+      else credit = add(credit, amount);
       resolved.push({ accountId, direction: p.direction, amount, narrative: p.narrative });
     }
 
-    if (Math.abs(debit - credit) > 0.005) {
+    if (compare(debit, credit) !== 0) {
       return { error: 'unbalanced_journal', debit, credit };
     }
 
@@ -125,12 +134,15 @@ class AppController {
     );
 
     for (const p of resolved) {
-      const bal = await pool.query(
-        `SELECT balance_available FROM ledger_accounts WHERE id = $1 AND org_id = $2`,
-        [p.accountId, org],
+      // The balance moves in one statement so two journals on the same account cannot read the same starting balance.
+      const moved = await pool.query(
+        `UPDATE ledger_accounts
+         SET balance_available = balance_available + CASE WHEN $1 = 'DEBIT' THEN $2::numeric ELSE -$2::numeric END, updated_at = now()
+         WHERE id = $3 AND org_id = $4
+         RETURNING balance_available`,
+        [p.direction, p.amount, p.accountId, org],
       );
-      const before = Number(bal.rows[0]?.balance_available || 0);
-      const after = p.direction === 'DEBIT' ? before + p.amount : before - p.amount;
+      if (moved.rowCount === 0) return { error: 'account_not_found', ledger_account_id: p.accountId };
       await pool.query(
         `INSERT INTO ledger_postings
            (id, org_id, journal_id, ledger_account_id, direction, amount, currency_code,
@@ -144,13 +156,9 @@ class AppController {
           p.direction,
           p.amount,
           currency,
-          after,
+          moved.rows[0].balance_available,
           p.narrative || null,
         ],
-      );
-      await pool.query(
-        `UPDATE ledger_accounts SET balance_available = $1, updated_at = now() WHERE id = $2 AND org_id = $3`,
-        [after, p.accountId, org],
       );
     }
 
@@ -174,77 +182,12 @@ class AppController {
     return { journal: j.rows[0], postings: postings.rows };
   }
 
-  @Post('reconciliation/runs')
-  async createReconRun(
-    @Body()
-    body: { counterparty_code: string; period_start: string; period_end: string },
-    @Headers('x-org-id') orgId?: string,
-  ) {
-    if (!body.counterparty_code || !body.period_start || !body.period_end) {
-      return { error: 'counterparty_and_period_required' };
-    }
-    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
-    const id = randomUUID();
-    await getPool().query(
-      `INSERT INTO reconciliation_runs
-         (id, org_id, counterparty_code, status, period_start, period_end)
-       VALUES ($1,$2,$3,'OPEN',$4,$5)`,
-      [id, org, body.counterparty_code, body.period_start, body.period_end],
-    );
-    await getPool().query(
-      `INSERT INTO reconciliation_run_status_log
-         (status_log_id, org_id, run_id, old_status, new_status, reason)
-       VALUES ($1,$2,$3,NULL,'OPEN','opened')`,
-      [randomUUID(), org, id],
-    );
-    return { id, status: 'OPEN' };
-  }
-
-  @Post('reconciliation/breaks')
-  async createBreak(
-    @Body()
-    body: {
-      run_id: string;
-      break_type_code: string;
-      internal_ref?: string;
-      external_ref?: string;
-      amount?: number;
-      currency_code?: string;
-    },
-    @Headers('x-org-id') orgId?: string,
-  ) {
-    if (!body.run_id || !body.break_type_code) {
-      return { error: 'run_id_and_break_type_code_required' };
-    }
-    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
-    const id = randomUUID();
-    await getPool().query(
-      `INSERT INTO reconciliation_breaks
-         (id, org_id, run_id, break_type_code, status, internal_ref, external_ref, amount, currency_code)
-       VALUES ($1,$2,$3,$4,'OPEN',$5,$6,$7,$8)`,
-      [
-        id,
-        org,
-        body.run_id,
-        body.break_type_code,
-        body.internal_ref || null,
-        body.external_ref || null,
-        body.amount ?? null,
-        body.currency_code || 'NAD',
-      ],
-    );
-    await getPool().query(
-      `INSERT INTO reconciliation_break_status_log
-         (status_log_id, org_id, break_id, old_status, new_status, reason)
-       VALUES ($1,$2,$3,NULL,'OPEN','opened')`,
-      [randomUUID(), org, id],
-    );
-    return { id, status: 'OPEN' };
-  }
 }
 
 @Module({ controllers: [AppController] })
 class AppModule {}
+
+const logger = createLogger('ledger-service');
 
 async function bootstrap() {
   enforceBootGuard('ledger-service');
@@ -255,6 +198,6 @@ async function bootstrap() {
   app.use(createTraceMiddleware(SERVICE_NAME));
   app.enableCors(corsOptions());
   await app.listen(PORT, '0.0.0.0');
-  console.log(`${SERVICE_NAME} listening on ${PORT}`);
+  logger.info('listening', { port: PORT });
 }
 bootstrap();

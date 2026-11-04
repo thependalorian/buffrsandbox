@@ -1,0 +1,16 @@
+{
+  "name": "@buffrsandbox/national-simulation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "End-to-end scenario: services started together by the test Stack walk a consent, a payment, a tax case, a customs case and a custodian change through one national simulation (G-018).",
+  "scripts": {
+    "pretest": "bash ../../scripts/provision-test-db.sh",
+    "test": "vitest run --testTimeout=120000 --hookTimeout=240000 --exclude '**/{dist,build,.next,out,coverage,node_modules}/**'"
+  },
+  "dependencies": {
+    "@buffrsandbox/db": "0.1.0"
+  },
+  "devDependencies": {
+    "vitest": "4.1.12"
+  }
+}

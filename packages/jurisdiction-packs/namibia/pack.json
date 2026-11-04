@@ -145,6 +145,42 @@
           "Regulatory impact assessments: target 2"
         ]
       }
+    },
+    {
+      "code": "NAMRA",
+      "name": "Namibia Revenue Agency",
+      "default_dual": false,
+      "participant_authority": true,
+      "db_seed_migration": "0142_namra_participant_and_tax_config.sql",
+      "join_when": [
+        "tax_collection_rails",
+        "tax_payment_via_instant_or_eft",
+        "e_invoicing",
+        "customs_declaration_data",
+        "trade_verification_bank_data",
+        "tax_clearance_credential_sharing"
+      ],
+      "mandate_source": "Namibia Revenue Agency Act 12 of 2017 (administers the Customs and Excise, Income Tax, Export Levy, Petroleum Taxation, Stamp Duties, Transfer Duties and Value Added Tax laws)",
+      "mandate_focus": [
+        "domestic_taxes",
+        "customs_and_excise",
+        "trade_facilitation",
+        "revenue_collection"
+      ],
+      "mous": [
+        {
+          "peer": "BON",
+          "signed": "2023-10-16",
+          "topics": [
+            "trade_verification_system",
+            "bank_payment_data",
+            "customs_data",
+            "export_proceeds_repatriation"
+          ]
+        }
+      ],
+      "sandbox_status": "not_a_sandbox_supervisor",
+      "notes": "Participating authority (DEC-21), not a default supervisor of any application. Joins when a product touches tax collection, e-invoicing, customs data or trade verification. Sources: NamRA Annual Report 2023/4 and Strategic Plan 2021-2026 (docs/reference/sources). Nothing connects to NamRA, ITAS or ASYCUDA."
     }
   ],
   "rails": [

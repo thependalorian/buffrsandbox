@@ -1,5 +1,6 @@
 import { corsOptions, enforceBootGuard, isServiceCall, serviceAuthHeaders, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
+import { createLogger } from '@buffrsandbox/telemetry';
 import { NestFactory } from '@nestjs/core';
 import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, HttpException, HttpStatus, Module, NotFoundException, Post, Body, Param, Headers, Query, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import { randomUUID, randomBytes, scryptSync, createHash } from 'node:crypto';
@@ -769,6 +770,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('identity-service');
+
 async function bootstrap() {
   enforceBootGuard('identity-service', ['MFA_ENCRYPTION_KEY']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -776,6 +779,6 @@ async function bootstrap() {
   app.enableCors(corsOptions());
   const port = Number(process.env.PORT) || 3001;
   await app.listen(port, '0.0.0.0');
-  console.log(`identity-service listening on ${port}`);
+  logger.info('listening', { port: port });
 }
 bootstrap();

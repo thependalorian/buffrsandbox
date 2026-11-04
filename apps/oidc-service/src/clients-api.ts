@@ -1,7 +1,7 @@
 import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Headers, HttpCode, NotFoundException, Param, Post, Put } from '@nestjs/common';
 import { recordAuditEvent } from '@buffrsandbox/audit';
 import { requirePlatformAdmin, serviceFetch } from '@buffrsandbox/auth';
-import { getPool } from '@buffrsandbox/db';
+import { getPool, inTransaction } from '@buffrsandbox/db';
 import { importJWK, type JWK } from 'jose';
 import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
@@ -44,21 +44,6 @@ async function validKey(jwk: JWK): Promise<JWK> {
   try { await importJWK(jwk, alg); } catch { throw oauthError(400, 'invalid_client_metadata', 'the key is not a valid public JWK'); }
   if (!jwk.kid) throw oauthError(400, 'invalid_client_metadata', 'each key needs a kid');
   return { ...jwk, alg, use: 'sig' };
-}
-
-async function inTransaction<T>(work: (db: PoolClient) => Promise<T>): Promise<T> {
-  const db = await getPool().connect();
-  try {
-    await db.query('BEGIN');
-    const out = await work(db);
-    await db.query('COMMIT');
-    return out;
-  } catch (e) {
-    await db.query('ROLLBACK');
-    throw e;
-  } finally {
-    db.release();
-  }
 }
 
 async function storeKey(db: PoolClient, client: Pick<Client, 'id' | 'org_id'>, jwk: JWK, userId: string | null) {

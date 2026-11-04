@@ -1,11 +1,10 @@
-import { corsOptions, enforceBootGuard, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+import { startService } from '@buffrsandbox/service-kit';
+import { serviceFetch } from '@buffrsandbox/auth';
+
 import { Controller, Get, Param, Headers, Query, Module } from '@nestjs/common';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTenantMiddleware } from '@buffrsandbox/auth';
+import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+
 import { hasScope, introspectToken, SCOPE_AIS } from '@buffrsandbox/open-banking-core';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
  * AIS (Account Information Services) — Namibia OB §9.2.5 List Accounts /
@@ -108,15 +107,4 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-async function bootstrap() {
-  enforceBootGuard('ais-service');
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  hardenService(app, 'ais-service');
-  app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
-  app.useGlobalFilters(new DatabaseErrorFilter());
-  app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(Number(process.env.PORT) || 3022, '0.0.0.0');
-  console.log('ais-service listening on 3022');
-}
-bootstrap();
+startService(AppModule, { name: 'ais-service', port: 3022 }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

@@ -1,6 +1,6 @@
 import { recordAuditEvent } from '@buffrsandbox/audit';
 import { serviceJson } from '@buffrsandbox/auth';
-import { getPool } from '@buffrsandbox/db';
+import { getPool, inTransaction } from '@buffrsandbox/db';
 import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import type { Client } from './clients';
@@ -19,21 +19,6 @@ const consentHeaders = { 'content-type': 'application/json', 'x-org-id': ORG };
 export async function consentOf(id: string): Promise<ConsentView | null> {
   const r = await serviceJson<ConsentView>(`${UPSTREAM.consent}/internal/ob-consents/${id}`, { headers: consentHeaders });
   return r.ok && r.data ? r.data : null;
-}
-
-async function inTransaction<T>(work: (c: PoolClient) => Promise<T>): Promise<T> {
-  const c = await getPool().connect();
-  try {
-    await c.query('BEGIN');
-    const out = await work(c);
-    await c.query('COMMIT');
-    return out;
-  } catch (e) {
-    await c.query('ROLLBACK');
-    throw e;
-  } finally {
-    c.release();
-  }
 }
 
 const logRefresh = (c: PoolClient, org: string, tokenId: string, from: string | null, to: string, reason: string) =>

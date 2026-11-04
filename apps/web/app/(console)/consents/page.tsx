@@ -1,5 +1,6 @@
 "use client";
 
+import { ConsentScopeBadge } from "../../../components/domain";
 import { useCallback, useEffect, useState } from "react";
 import { useApi } from "../../../lib/api";
 import { copy } from "../../../lib/copy";
@@ -153,11 +154,11 @@ export default function ConsentsPage() {
         </Field>
         <Field id="scope" label="Scope">
           <select id="scope" value={scopeCode} onChange={(e) => setScopeCode(e.target.value)}>
-            <option value="ID_VERIFICATION_RESULT">ID_VERIFICATION_RESULT</option>
-            <option value="IDENTITY_DOCUMENT">IDENTITY_DOCUMENT</option>
-            <option value="KYC_PROFILE">KYC_PROFILE</option>
-            <option value="TAX_CERTIFICATE">TAX_CERTIFICATE</option>
-            <option value="LAND_RECORD">LAND_RECORD</option>
+            <option value="ID_VERIFICATION_RESULT">{copy.scopes.ID_VERIFICATION_RESULT}</option>
+            <option value="IDENTITY_DOCUMENT">{copy.scopes.IDENTITY_DOCUMENT}</option>
+            <option value="KYC_PROFILE">{copy.scopes.KYC_PROFILE}</option>
+            <option value="TAX_CERTIFICATE">{copy.scopes.TAX_CERTIFICATE}</option>
+            <option value="LAND_RECORD">{copy.scopes.LAND_RECORD}</option>
           </select>
         </Field>
         <Field id="purpose" label="Purpose">
@@ -170,7 +171,7 @@ export default function ConsentsPage() {
         rows={items.map((c) => [
           c.subject_ref || "—",
           c.grantee_org_id || "—",
-          c.scope_code || "—",
+          <ConsentScopeBadge key="sc" scope={c.scope_code} />,
           c.purpose || "—",
           <StatusBadge key="s" status={c.status || "UNKNOWN"} />,
           c.id && c.status === "REQUESTED" ? (

@@ -3,8 +3,8 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService, allowedNext } from '@buffrsandbox/db';
+import { createLogger, createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 
 /**
@@ -12,16 +12,6 @@ import { createTenantMiddleware } from '@buffrsandbox/auth';
  */
 const SERVICE_NAME = 'dispute-service';
 const PORT = Number(process.env.PORT) || 3032;
-
-const TRANSITIONS: Record<string, string[]> = {
-  INTAKE: ['EVIDENCE', 'REJECTED'],
-  EVIDENCE: ['REVIEW', 'REJECTED'],
-  REVIEW: ['DECISION', 'REJECTED'],
-  DECISION: ['ADJUSTED', 'CLOSED', 'REJECTED'],
-  ADJUSTED: ['CLOSED'],
-  CLOSED: [],
-  REJECTED: [],
-};
 
 
 @Controller()
@@ -150,7 +140,7 @@ class AppController {
     );
     if (current.rowCount === 0) return { error: 'case_not_found' };
     const from = String(current.rows[0].status);
-    const allowed = TRANSITIONS[from] || [];
+    const allowed = await allowedNext(pool, 'dispute_status', String(from));
     if (!body.status || !allowed.includes(body.status)) {
       return { error: 'invalid_transition', from, allowed };
     }
@@ -174,6 +164,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('dispute-service');
+
 async function bootstrap() {
   enforceBootGuard('dispute-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -183,6 +175,6 @@ async function bootstrap() {
   app.use(createTraceMiddleware(SERVICE_NAME));
   app.enableCors(corsOptions());
   await app.listen(PORT, '0.0.0.0');
-  console.log(`${SERVICE_NAME} listening on ${PORT}`);
+  logger.info('listening', { port: PORT });
 }
 bootstrap();

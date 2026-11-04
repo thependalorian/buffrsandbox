@@ -1,7 +1,7 @@
 ---
 status: canonical
 owner: Platform lead
-last_reviewed: 2026-10-14
+last_reviewed: 2026-11-04
 supersedes:
 superseded_by: 
 ---
@@ -41,6 +41,8 @@ CRAN ISBP 2023–2026 never mentions a sandbox)
 
 ## Engineering rules
 
+- **Everything is electronic X (standing, mandatory).** Every service handles electronic data, information, transactions, messages, communications, movements, transfers and requests, so the Electronic Transactions Act 4 of 2019 grounds all of it. Rules derive from the Act and the instrument beneath it, with the citation in config. A service is registered in `electronic_transaction_basis`, and every write is evidenced by `evidenceInterceptor` (installed by `hardenService`). `npm run guard:legal-basis` fails any gap. No exemptions. Details: `docs/ARCHITECTURE.md` section 11.
+- NamRA is a participating authority (DEC-21): `tax-administration-service`, `customs-service`, `e-invoicing-service`. Ministry custody of the framework (DEC-22): `framework-register-service`. Money arithmetic uses `@buffrsandbox/money`, never floats.
 - Wiebe schema first (`docs/DATABASE.md`); hand-rolled SQL in `packages/db`.
 - True microservices under `apps/*-service` — no modular monolith.
 - **Unbundle / decouple (standing):** Distinct risk, lifecycle, or table ownership →
@@ -101,7 +103,7 @@ Standing rules from `docs/security-setup.md` (see `Security_Setup.pdf`):
 - Wire IOC hook: `git config core.hooksPath .githooks`.
 - 7-day cool-down before adopting newly published packages.
 - Run `npm run guard:security` (included in `ci:static`) before merge/deploy.
-- Next.js: `15.5.27` (RSC patch floor met). NestJS: `11.2.7` on all services (Express 5; gateway wildcard is `:prefix/*splat`). Nest 12 is ESM-only; services build as CommonJS, so 12 needs a module migration first.
+- Next.js: `15.5.29` (critical advisory fixed; adopted inside the 7-day cool-down by owner decision DEC-23). NestJS: `11.2.7` on all services (Express 5; gateway wildcard is `:prefix/*splat`). Nest 12 is ESM-only; services build as CommonJS, so 12 needs a module migration first.
 - Dev/test database: Neon project `buffrsandbox` (`small-heart-10162630`, eu-central-1, PG 17). Synthetic data only (Security Standard EN-6). Connection string lives in the gitignored `.env.local` as `DATABASE_URL` (use `sslmode=verify-full`); never commit it. Docker Postgres stays the default when `DATABASE_URL` is unset.
 
 ## Phase 1 standing rules (2026-10-14)

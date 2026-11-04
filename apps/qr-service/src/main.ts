@@ -5,7 +5,7 @@ import { BadRequestException, Controller, Get, Post, Body, Param, Query, Headers
 import { createHash, createPublicKey, generateKeyPairSync, randomUUID, sign as cryptoSign, verify as cryptoVerify } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { createLogger, createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
  * NAMQR sandbox — payloads, trust-checks (B7), orchestration writer for namqr_transactions.
@@ -608,6 +608,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('qr-service');
+
 async function bootstrap() {
   enforceBootGuard('qr-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -617,6 +619,6 @@ async function bootstrap() {
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(PORT, '0.0.0.0');
-  console.log(`${SERVICE_NAME} listening on ${PORT}`);
+  logger.info('listening', { port: PORT });
 }
 bootstrap();

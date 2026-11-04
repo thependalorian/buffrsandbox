@@ -4,7 +4,8 @@ import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Headers, Module, Param } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { add, compare, fromMinor, mulPercent, toMinor } from '@buffrsandbox/money';
+import { createLogger, createTraceMiddleware } from '@buffrsandbox/telemetry';
 import {
   createTenantMiddleware,
   isTenantError,
@@ -89,14 +90,14 @@ function evaluateFee(
     const feeMin = standard.fee_min != null ? Number(standard.fee_min) : 0;
     const feeMax = standard.fee_max != null ? Number(standard.fee_max) : null;
     if (amountContext != null && pct != null) {
-      const expected = Math.min(
-        feeMax ?? Number.POSITIVE_INFINITY,
-        Math.max(feeMin, (amountContext * pct) / 100),
-      );
-      if (observedFee > expected + 0.05) {
+      let expected = mulPercent(fromMinor(toMinor(amountContext)), String(pct));
+      const floor = fromMinor(toMinor(feeMin));
+      if (compare(expected, floor) < 0) expected = floor;
+      if (feeMax != null && compare(expected, fromMinor(toMinor(feeMax))) > 0) expected = fromMinor(toMinor(feeMax));
+      if (compare(fromMinor(toMinor(observedFee)), add(expected, '0.05')) > 0) {
         return {
           conformant: false,
-          detail: `fee_above_pct_envelope_expected_${expected.toFixed(2)}_observed_${observedFee}`,
+          detail: `fee_above_pct_envelope_expected_${expected}_observed_${observedFee}`,
         };
       }
     } else if (feeMax != null && observedFee > feeMax + 0.0001) {
@@ -644,6 +645,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('economics-service');
+
 async function bootstrap() {
   enforceBootGuard('economics-service');
   const app = await NestFactory.create(AppModule, {
@@ -655,6 +658,6 @@ async function bootstrap() {
   app.use(createTraceMiddleware(SERVICE_NAME));
   app.enableCors(corsOptions());
   await app.listen(PORT, '0.0.0.0');
-  console.log(`${SERVICE_NAME} listening on ${PORT}`);
+  logger.info('listening', { port: PORT });
 }
 bootstrap();

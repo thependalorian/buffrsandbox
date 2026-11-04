@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BrandLogo } from "./BrandLogo";
+import { BrandLogo } from "@buffrsandbox/ui";
 import { useApi } from "../lib/api";
 import { copy, type PersonaId } from "../lib/copy";
 
@@ -19,6 +19,23 @@ type NavGroup = {
 };
 
 const NAV_GROUPS: NavGroup[] = [
+  {
+    id: "revenue",
+    label: "Revenue and trade",
+    links: [
+      { href: "/tax", label: copy.nav.tax, personas: ["OPERATOR", "REGULATOR", "INNOVATOR"] },
+      { href: "/customs", label: copy.nav.customs, personas: ["OPERATOR", "REGULATOR", "INNOVATOR"] },
+      { href: "/e-invoicing", label: copy.nav.eInvoicing, personas: ["OPERATOR", "REGULATOR", "INNOVATOR"] },
+    ],
+  },
+  {
+    id: "custody",
+    label: "Custody and law",
+    links: [
+      { href: "/framework-register", label: copy.nav.frameworkRegister, personas: ["OPERATOR", "REGULATOR", "HOST", "INNOVATOR"] },
+      { href: "/legal-basis", label: copy.nav.legalBasis, personas: ["OPERATOR", "REGULATOR", "HOST", "INNOVATOR", "VENDOR"] },
+    ],
+  },
   {
     id: "operate",
     label: "Operate",
@@ -289,7 +306,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           Auth is demo headers until identity-service IdP ships.
         </p>
       </aside>
-      <div className="app-main">
+      <main className="app-main">
         {sessionExpired ? (
           <div className="error-banner" role="alert" style={{ marginBottom: "1rem" }}>
             Your demo session isn't authorized for the last request.{" "}
@@ -318,7 +335,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ) : null}
           {children}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

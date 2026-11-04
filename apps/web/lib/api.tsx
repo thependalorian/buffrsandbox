@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -73,10 +74,14 @@ export function ApiProvider({ children }: { children: ReactNode }) {
     "http://localhost:3000";
 
   const defaults = PERSONA_DEFAULTS[persona];
+  // One Idempotency-Key per distinct POST, kept until the request succeeds so a retry replays the first answer and never repeats the action.
+  const pendingKeys = useRef(new Map<string, string>());
 
   const fetchApi = useCallback(
     async (path: string, init?: RequestInit): Promise<ApiResult> => {
       const url = `${apiBase}${path.startsWith("/") ? path : `/${path}`}`;
+      const sig = (init?.method || "GET").toUpperCase() === "POST" ? `${path}|${String(init?.body ?? "")}` : null;
+      if (sig && !pendingKeys.current.has(sig)) pendingKeys.current.set(sig, crypto.randomUUID());
       try {
         const res = await fetch(url, {
           ...init,
@@ -85,6 +90,7 @@ export function ApiProvider({ children }: { children: ReactNode }) {
             "x-org-id": defaults.orgId,
             "x-user-id": defaults.userId,
             "x-member-role": defaults.role,
+            ...(sig ? { "idempotency-key": pendingKeys.current.get(sig) as string } : {}),
             ...(init?.headers || {}),
           },
           cache: "no-store",
@@ -97,6 +103,7 @@ export function ApiProvider({ children }: { children: ReactNode }) {
           data = text;
         }
         if (res.status === 401) setSessionExpired(true);
+        if (sig && res.ok) pendingKeys.current.delete(sig);
         return {
           ok: res.ok,
           status: res.status,

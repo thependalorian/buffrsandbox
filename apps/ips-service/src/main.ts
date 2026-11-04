@@ -1,11 +1,9 @@
-import { corsOptions, enforceBootGuard, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+import { startService } from '@buffrsandbox/service-kit';
+import { serviceFetch } from '@buffrsandbox/auth';
+
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { appendStatusLog, getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 
 /**
  * IPS — domestic Instant Payment System (24/7 irrevocable push).
@@ -16,21 +14,8 @@ const SERVICE_NAME = 'ips-service';
 const UPSTREAM_NISS = process.env.UPSTREAM_NISS || 'http://127.0.0.1:3027';
 const UPSTREAM_COP = process.env.UPSTREAM_COP || 'http://127.0.0.1:3025';
 
-
-async function logStatus(
-  orgId: string,
-  paymentId: string,
-  oldStatus: string | null,
-  newStatus: string,
-  reason: string,
-) {
-  await getPool().query(
-    `INSERT INTO ips_payment_instruction_status_log
-       (status_log_id, org_id, payment_id, old_status, new_status, reason)
-     VALUES ($1, $2, $3, $4, $5, $6)`,
-    [randomUUID(), orgId, paymentId, oldStatus, newStatus, reason],
-  );
-}
+const logStatus = (orgId: string, paymentId: string, oldStatus: string | null, newStatus: string, reason: string) =>
+  appendStatusLog('ips_payment_instruction_status_log', 'payment_id', { orgId, entityId: paymentId, oldStatus, newStatus, reason });
 
 @Controller()
 class AppController {
@@ -143,7 +128,7 @@ class AppController {
     try {
       const r = await serviceFetch(`${UPSTREAM_NISS}/settlements/rtgs`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-org-id': org },
+        headers: { 'content-type': 'application/json', 'x-org-id': org, 'idempotency-key': `ips-rtgs-${id}` },
         body: JSON.stringify({
           debtor_participant_code: body.debtor_participant_code,
           creditor_participant_code: body.creditor_participant_code,
@@ -238,15 +223,4 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-async function bootstrap() {
-  enforceBootGuard('ips-service');
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  hardenService(app, 'ips-service');
-  app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
-  app.useGlobalFilters(new DatabaseErrorFilter());
-  app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(Number(process.env.PORT) || 3029, '0.0.0.0');
-  console.log('ips-service listening on 3029');
-}
-bootstrap();
+startService(AppModule, { name: 'ips-service', port: 3029 }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

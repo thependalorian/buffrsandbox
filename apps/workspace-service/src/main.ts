@@ -1,10 +1,11 @@
 import { corsOptions, enforceBootGuard, isServiceCall, serviceFetch } from '@buffrsandbox/auth';
 import 'reflect-metadata';
+import { createLogger } from '@buffrsandbox/telemetry';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module, UnauthorizedException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import Docker from 'dockerode';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService, allowedNext } from '@buffrsandbox/db';
 import { createTenantMiddleware, requirePlatformAdmin, metricFromRow, quotaState, wouldExceed, windowStart } from '@buffrsandbox/auth';
 
 // Real per-workspace VDI compute (workstream 4): each workspace gets its own
@@ -113,16 +114,6 @@ async function resumeCodeServerContainer(containerId: string): Promise<void> {
   const client = getDocker();
   await client.getContainer(containerId).start();
 }
-
-const VALID_TRANSITIONS: Record<string, string[]> = {
-  PROVISIONING: ['READY'],
-  READY: ['SUSPENDED', 'ABANDONED', 'DESTROYED'],
-  SUSPENDED: ['READY', 'DESTROYED'],
-  // ABANDONED (idle-timeout auto-expiry, W151) is a terminal, distinct-from-manual
-  // status — a case officer resumes it explicitly, same shape as SUSPENDED.
-  ABANDONED: ['READY', 'DESTROYED'],
-  DESTROYED: [],
-};
 
 const UPSTREAM_NOTIFICATIONS = process.env.UPSTREAM_NOTIFICATIONS || 'http://127.0.0.1:3013';
 const UPSTREAM_DIGITAL_ID = process.env.UPSTREAM_DIGITAL_ID || 'http://127.0.0.1:3047';
@@ -485,7 +476,7 @@ class AppController {
       return { error: 'workspace_not_found' };
     }
     const { org_id: orgId, status: fromStatus } = current.rows[0];
-    const allowed = VALID_TRANSITIONS[fromStatus] || [];
+    const allowed = await allowedNext(pool, 'workspace_status', String(fromStatus));
     if (!allowed.includes(body.status)) {
       return { error: 'invalid_transition', from: fromStatus, to: body.status, allowed };
     }
@@ -545,6 +536,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('workspace-service');
+
 async function bootstrap() {
   enforceBootGuard('workspace-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -555,6 +548,6 @@ async function bootstrap() {
   app.use((req: { path?: string; headers: Record<string, string | string[] | undefined>; method?: string }, res: { status: (c: number) => { json: (b: unknown) => void } }, next: (e?: unknown) => void) =>
     (req.path ?? '').startsWith('/internal/') ? next() : tenant(req, res, next));
   await app.listen(Number(process.env.PORT) || 3010, '0.0.0.0');
-  console.log('workspace-service listening on 3010');
+  logger.info('listening', { port: Number(process.env.PORT) || 3010 });
 }
 bootstrap();

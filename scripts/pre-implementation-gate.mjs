@@ -46,7 +46,7 @@ const blocking = reg.filter((l) => /\| BLOCKED_OWNER \|/.test(l) && /Blocks: mig
 record("no BLOCKED_OWNER gap blocks migration", blocking.length === 0, blocking.join(", "), strict);
 
 if (scope === "release") {
-  for (const id of ["G-001", "G-024", "G-025", "G-032"]) record(`${id} is CLOSED_VERIFIED`, status(id) === "CLOSED_VERIFIED", `${id} is ${status(id)}`, strict);
+  for (const id of ["G-001", "G-024", "G-025", "G-032"]) record(`${id} is closed (a closed gap has no row)`, status(id) === undefined || status(id) === "CLOSED_VERIFIED", `${id} is ${status(id)}`, strict);
   const owner = reg.filter((l) => /\| BLOCKED_OWNER \|/.test(l)).map((l) => l.split("|")[1].trim());
   record("no gap is BLOCKED_OWNER", owner.length === 0, owner.join(", "), strict);
   record("DEC-16 (published finding visibility) is Decided", /DEC-16[^\n]*\| Decided/.test(decisions), "DEC-16 is not Decided", strict);

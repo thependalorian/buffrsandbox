@@ -63,7 +63,17 @@ export class Stack {
    * @param env extra environment for every service. A value may contain `{service-name}`, replaced by that
    *        service's port when the stack starts, so services find each other without fixed ports.
    */
-  constructor(private root: string, private specs: ServiceSpec[], private env: Record<string, string>) {}
+  private specs: ServiceSpec[];
+  private env: Record<string, string>;
+  constructor(private root: string, specs: ServiceSpec[], env: Record<string, string>) {
+    // Every service writes evidence before it acts (ETA s21, s24, s25; packages/db/src/evidence.ts), so every stack carries the audit store
+    // and a service token unless a test sets its own (a test of an unreachable trail sets UPSTREAM_AUDIT to a dead address).
+    this.specs = specs.some((s) => s.name === 'audit-service') ? specs : [...specs, { name: 'audit-service' }];
+    // Defaults go into the caller's own object, so a test that sets another variable after constructing the stack still reaches the services.
+    env.UPSTREAM_AUDIT ??= 'http://127.0.0.1:{audit-service}';
+    env.SANDBOX_SERVICE_TOKEN ??= `t-${randomBytes(12).toString('hex')}`;
+    this.env = env;
+  }
 
   port(name: string): number {
     const p = this.ports.get(name);
@@ -81,6 +91,7 @@ export class Stack {
     const env: Record<string, string | undefined> = { ...process.env, ...this.resolvedEnv(), PORT: String(this.port(spec.name)) };
     delete env.SANDBOX_ALLOW_HEADER_TRUST;
     delete env.NODE_ENV;
+    delete env.VITEST; // a service started as a real process must not take its test-mode branch (bank-simulator-service skips bootstrap under VITEST)
     if (spec.headerTrust) env.SANDBOX_ALLOW_HEADER_TRUST = 'true';
     const child = spawn('npx', ['tsx', 'src/main.ts'], { cwd: join(this.root, 'apps', spec.name), env: env as NodeJS.ProcessEnv, stdio: 'ignore' });
     this.children.set(spec.name, child);

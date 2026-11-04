@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { createLogger, createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 
 /**
@@ -42,6 +42,16 @@ function classifyJurisdiction(input: {
   if (input.force_cross_border) return 'CROSS_BORDER';
   const country = (input.merchant_country || 'NA').toUpperCase();
   return country === 'NA' ? 'DOMESTIC' : 'CROSS_BORDER';
+}
+
+/** The policy engine cannot be reached and the service fails closed: the authorisation is declined, logged and answered. */
+async function declineWhenPolicyUnavailable(org: string, id: string, presentment: string, jurisdiction: string) {
+  await getPool().query(
+    `UPDATE card_authorizations SET status = 'DECLINED', decline_reason_code = 'POLICY_UNAVAILABLE', updated_at = now() WHERE id = $1 AND org_id = $2`,
+    [id, org],
+  );
+  await logStatus(org, id, 'CLASSIFIED', 'DECLINED', 'POLICY_FAIL_CLOSED');
+  return { id, status: 'DECLINED', presentment_code: presentment, jurisdiction_code: jurisdiction, decline_reason_code: 'POLICY_UNAVAILABLE', note: 'POLICY_FAIL_CLOSED=true' };
 }
 
 @Controller()
@@ -197,22 +207,7 @@ class AppController {
       });
       if (!pr.ok) {
         if (POLICY_FAIL_CLOSED) {
-          await pool.query(
-            `UPDATE card_authorizations
-             SET status = 'DECLINED', decline_reason_code = 'POLICY_UNAVAILABLE',
-                 updated_at = now()
-             WHERE id = $1 AND org_id = $2`,
-            [id, org],
-          );
-          await logStatus(org, id, 'CLASSIFIED', 'DECLINED', 'POLICY_FAIL_CLOSED');
-          return {
-            id,
-            status: 'DECLINED',
-            presentment_code: presentment,
-            jurisdiction_code: jurisdiction,
-            decline_reason_code: 'POLICY_UNAVAILABLE',
-            note: 'POLICY_FAIL_CLOSED=true',
-          };
+          return declineWhenPolicyUnavailable(org, id, presentment, jurisdiction);
         }
       } else {
         const pdata = (await pr.json()) as { id?: string; decision_code?: string };
@@ -239,22 +234,7 @@ class AppController {
       }
     } catch {
       if (POLICY_FAIL_CLOSED) {
-        await pool.query(
-          `UPDATE card_authorizations
-           SET status = 'DECLINED', decline_reason_code = 'POLICY_UNAVAILABLE',
-               updated_at = now()
-           WHERE id = $1 AND org_id = $2`,
-          [id, org],
-        );
-        await logStatus(org, id, 'CLASSIFIED', 'DECLINED', 'POLICY_FAIL_CLOSED');
-        return {
-          id,
-          status: 'DECLINED',
-          presentment_code: presentment,
-          jurisdiction_code: jurisdiction,
-          decline_reason_code: 'POLICY_UNAVAILABLE',
-          note: 'POLICY_FAIL_CLOSED=true',
-        };
+        return declineWhenPolicyUnavailable(org, id, presentment, jurisdiction);
       }
     }
 
@@ -388,6 +368,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('card-service');
+
 async function bootstrap() {
   enforceBootGuard('card-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -397,6 +379,6 @@ async function bootstrap() {
   app.use(createTraceMiddleware(SERVICE_NAME));
   app.enableCors(corsOptions());
   await app.listen(PORT, '0.0.0.0');
-  console.log(`${SERVICE_NAME} listening on ${PORT}`);
+  logger.info('listening', { port: PORT });
 }
 bootstrap();

@@ -1,12 +1,11 @@
-import { corsOptions, enforceBootGuard, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+import { startService } from '@buffrsandbox/service-kit';
+import { serviceFetch } from '@buffrsandbox/auth';
+
 import { Controller, Get, Post, Body, Headers, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTenantMiddleware } from '@buffrsandbox/auth';
+import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+
 import { hasScope, introspectToken, SCOPE_COF } from '@buffrsandbox/open-banking-core';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 /**
  * CoF (Confirmation of Funds) — Namibia OB §9.2.5 market use case on AIS balances.
@@ -84,15 +83,4 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-async function bootstrap() {
-  enforceBootGuard('cof-service');
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  hardenService(app, 'cof-service');
-  app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
-  app.useGlobalFilters(new DatabaseErrorFilter());
-  app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(Number(process.env.PORT) || 3024, '0.0.0.0');
-  console.log('cof-service listening on 3024');
-}
-bootstrap();
+startService(AppModule, { name: 'cof-service', port: 3024 }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

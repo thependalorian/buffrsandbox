@@ -3,18 +3,12 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
+import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService, allowedNext } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { createLogger, createTraceMiddleware } from '@buffrsandbox/telemetry';
 
 const SERVICE_NAME = 'ml-sandbox-service';
 const PORT = Number(process.env.PORT) || 3017;
-
-const VALID_TRANSITIONS: Record<string, string[]> = {
-  PROVISIONING: ['READY'],
-  READY: ['STOPPED'],
-  STOPPED: [],
-};
 
 // Fixed labeled calibration set (credit-risk-basic notebook) — a small, deterministic
 // stand-in "test set" so a session run can report real supervised-evaluation metrics
@@ -304,7 +298,7 @@ class AppController {
       return { error: 'session_not_found' };
     }
     const { org_id: orgId, status: fromStatus } = current.rows[0];
-    const allowed = VALID_TRANSITIONS[fromStatus] || [];
+    const allowed = await allowedNext(pool, 'ml_session_status', String(fromStatus));
     if (!allowed.includes(body.status)) {
       return { error: 'invalid_transition', from: fromStatus, to: body.status, allowed };
     }
@@ -370,6 +364,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('ml-sandbox-service');
+
 async function bootstrap() {
   enforceBootGuard('ml-sandbox-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -379,6 +375,6 @@ async function bootstrap() {
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(SERVICE_NAME));
   await app.listen(PORT, '0.0.0.0');
-  console.log(`${SERVICE_NAME} listening on ${PORT}`);
+  logger.info('listening', { port: PORT });
 }
 bootstrap();

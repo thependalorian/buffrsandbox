@@ -1,11 +1,9 @@
-import { corsOptions, enforceBootGuard, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
+import { startService } from '@buffrsandbox/service-kit';
+import { serviceFetch } from '@buffrsandbox/auth';
+
+import { Controller, Get, Post, Body, Param, Headers, Query, Module, ForbiddenException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
 
 /**
  * Sandbox-only simulated TPP/fintech regulatory-status check. NOT a live
@@ -18,7 +16,29 @@ import { createTraceMiddleware } from '@buffrsandbox/telemetry';
  */
 const SERVICE_NAME = 'regulatory-status-service';
 const UPSTREAM_REGULATORS = process.env.UPSTREAM_REGULATORS || 'http://127.0.0.1:3003';
-const VALID_STATUSES = ['AUTHORISED', 'UNAUTHORISED', 'PENDING', 'REVOKED', 'NOT_REGISTERED'];
+/** Valid statuses come from the tpp_regulatory_status domain (Wiebe: fixed lists are configuration). */
+async function validStatuses(): Promise<string[]> {
+  const { rows } = await getPool().query(`SELECT code FROM type_definition WHERE domain = 'tpp_regulatory_status' AND active = true ORDER BY sort_order`);
+  return rows.map((r) => r.code as string);
+}
+
+/** One value of the regulatory_status_policy domain. */
+async function policyValue<T>(code: string, fallback: T): Promise<T> {
+  const { rows } = await getPool().query(`SELECT metadata->'value' AS v FROM type_definition WHERE domain = 'regulatory_status_policy' AND code = $1 AND active = true`, [code]);
+  return rows[0]?.v === undefined || rows[0]?.v === null ? fallback : (rows[0].v as T);
+}
+
+/**
+ * Setting or keeping AUTHORISED is a supervisor's act: a named user in an organisation of a configured type, or a platform
+ * service call (the demo client seed). A provider can never authorise itself.
+ */
+async function mayAuthorise(org: string, headers: Record<string, string | undefined>): Promise<boolean> {
+  if (headers['x-auth-trust-mode'] === 'service') return true;
+  if (!headers['x-user-id']) return false;
+  const allowed = await policyValue<string[]>('ORG_TYPES_THAT_MAY_AUTHORISE', ['REGULATOR', 'PLATFORM_OPERATOR']);
+  const { rows } = await getPool().query(`SELECT org_type FROM organizations WHERE org_id = $1 AND deleted_at IS NULL`, [org]);
+  return rows.length > 0 && allowed.includes(rows[0].org_type);
+}
 const DEFAULT_SIMULATION_HINT =
   'This is a sandbox simulation. Real status must be checked via BoN/NAMFISA/CRAN production registers post-exit.';
 
@@ -63,8 +83,9 @@ class AppController {
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     const pool = getPool();
 
-    if (simulateHeader && !VALID_STATUSES.includes(simulateHeader)) {
-      return { error: 'invalid_simulated_status', valid: VALID_STATUSES };
+    const statuses = await validStatuses();
+    if (simulateHeader && !statuses.includes(simulateHeader)) {
+      return { error: 'invalid_simulated_status', valid: statuses };
     }
 
     const { rows } = await pool.query(
@@ -75,7 +96,12 @@ class AppController {
     );
     const fixture: FixtureRow | null = rows[0] || null;
 
-    let status = simulateHeader || fixture?.status || 'AUTHORISED';
+    // An unknown provider gets the configured default (NOT_REGISTERED), so the gate is closed unless a supervisor opened it.
+    // The simulate header may only downgrade a status so a firm can test refusals; it can never grant AUTHORISED.
+    const unknownDefault = await policyValue<string>('DEFAULT_FOR_UNKNOWN_PROVIDER', 'NOT_REGISTERED');
+    const baseStatus = fixture?.status || unknownDefault;
+    const overrideIgnored = simulateHeader === 'AUTHORISED' && baseStatus !== 'AUTHORISED';
+    const status = simulateHeader && !overrideIgnored ? simulateHeader : baseStatus;
     let regulators = fixture?.regulators || [];
     const permissions = fixture?.permissions || [];
     const validUntil = fixture?.valid_until || null;
@@ -96,6 +122,7 @@ class AppController {
       permissions,
       valid_until: validUntil,
       simulation_hint: simulationHint,
+      ...(overrideIgnored ? { override_ignored: 'AUTHORISED can only be set by a supervisor on the fixture' } : {}),
     };
 
     await pool.query(
@@ -143,13 +170,18 @@ class AppController {
     },
     @Headers('x-org-id') orgId?: string,
     @Headers('x-user-id') userId?: string,
+    @Headers() headers: Record<string, string | undefined> = {},
   ) {
     if (!body?.tpp_ref) return { error: 'tpp_ref_required' };
-    const status = body.status || 'AUTHORISED';
-    if (!VALID_STATUSES.includes(status)) {
-      return { error: 'invalid_status', valid: VALID_STATUSES };
+    const status = body.status || 'NOT_REGISTERED';
+    const statuses = await validStatuses();
+    if (!statuses.includes(status)) {
+      return { error: 'invalid_status', valid: statuses };
     }
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    if (status === 'AUTHORISED' && !(await mayAuthorise(org, headers))) {
+      throw new ForbiddenException('authorising_a_provider_requires_a_supervisor');
+    }
     const pool = getPool();
 
     const existing = await pool.query(
@@ -232,15 +264,4 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-async function bootstrap() {
-  enforceBootGuard('regulatory-status-service');
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  hardenService(app, 'regulatory-status-service');
-  app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
-  app.useGlobalFilters(new DatabaseErrorFilter());
-  app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(Number(process.env.PORT) || 3040, '0.0.0.0');
-  console.log('regulatory-status-service listening on 3040');
-}
-bootstrap();
+startService(AppModule, { name: 'regulatory-status-service', port: 3040 }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

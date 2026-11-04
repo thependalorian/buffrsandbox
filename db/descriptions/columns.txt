@@ -696,3 +696,15 @@ idempotency_records.request_hash :: SHA-256 of the query, path parameters and bo
 idempotency_records.response_status :: HTTP status returned the first time
 idempotency_records.response_body :: Body returned the first time, replayed on a retry
 idempotency_records.expires_at :: After this time the key can be used again
+taxpayers.synthetic_party_id :: Synthetic party this taxpayer is based on; owned by synthetic-data-service, so not a database foreign key
+taxpayers.id_verification_id :: Identity verification that supports the registration; owned by digital-id-service, so not a database foreign key
+tax_returns.esignature_id :: Electronic signature that signed the return; owned by esignature-service, so not a database foreign key
+tax_payments.payment_order_id :: Payment order that carried the payment; owned by pis-service, so not a database foreign key
+tax_refunds.payout_transaction_id :: Bank transaction that paid the refund; owned by bank-simulator-service, so not a database foreign key
+customs_traders.taxpayer_id :: Taxpayer record of the trader; owned by tax-administration-service, so not a database foreign key
+trade_verification_events.bank_transaction_id :: Bank transaction matched to the declaration; owned by bank-simulator-service, so not a database foreign key
+trade_verification_events.risk_case_id :: Risk case raised for a flagged result; owned by risk-service, so not a database foreign key
+einvoice_submissions.supplier_taxpayer_id :: Taxpayer who issued the invoice; owned by tax-administration-service, so not a database foreign key
+tax_payments.payment_kind_code :: Whether the row is a payment or a reversal; a reversal references the original in reverses_payment_id
+tax_payments.status :: Current status of the payment: initiated, accepted by the bank but not settled, settled or failed
+framework_change_requests.touches_regulator_codes :: Codes of the supervisors the change touches; each must review it before the custodian can approve

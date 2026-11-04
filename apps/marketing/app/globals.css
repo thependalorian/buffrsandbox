@@ -263,7 +263,7 @@ a {
   margin: 0 0 var(--buffr-space-4);
 }
 
-.site-footer h3 {
+.site-footer h2 {
   margin: 0 0 0.5rem;
   font-size: var(--buffr-text-sm);
   font-weight: 600;

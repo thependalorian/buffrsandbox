@@ -1,5 +1,6 @@
 import { hardenEdgeService, corsOptions, createTenantMiddleware, enforceBootGuard, roleViolation, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
+import { createLogger } from '@buffrsandbox/telemetry';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Param, Headers, Module, ForbiddenException } from '@nestjs/common';
 
@@ -259,6 +260,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('observation-deck-service');
+
 async function bootstrap() {
   enforceBootGuard('observation-deck-service');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -268,6 +271,6 @@ async function bootstrap() {
   app.useGlobalFilters(new DatabaseErrorFilter());
   const port = Number(process.env.PORT) || 3007;
   await app.listen(port, '0.0.0.0');
-  console.log(`observation-deck-service listening on ${port}`);
+  logger.info('listening', { port: port });
 }
 bootstrap();

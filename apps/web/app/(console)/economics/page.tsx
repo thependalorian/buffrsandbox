@@ -173,7 +173,7 @@ export default function EconomicsPage() {
               <th>Rule</th>
               <th>Band / max</th>
               <th>Source</th>
-              <th></th>
+              <th><span className="sr-only">Action</span></th>
             </tr>
           </thead>
           <tbody>

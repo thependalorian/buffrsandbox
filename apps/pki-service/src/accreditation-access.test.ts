@@ -68,6 +68,28 @@ describe('accreditation decisions', () => {
     expect(ok.json.status).toBe('ACCREDITED');
     expect((await pool.query(`SELECT count(*)::int AS n FROM csp_accreditation_status_log WHERE accreditation_id = $1`, [id])).rows[0].n).toBe(2);
   });
+
+  it('the certificate runs for the configured validity, not a fixed 365 days', async () => {
+    const years = Number((await pool.query(`SELECT metadata->>'value' AS v FROM type_definition WHERE domain = 'cran_accreditation_policy' AND code = 'CERTIFICATE_VALIDITY_YEARS'`)).rows[0].v);
+    const { rows } = await pool.query(`SELECT issued_at, expires_at FROM csp_accreditations WHERE id = $1`, [id]);
+    const spanDays = (new Date(rows[0].expires_at).getTime() - new Date(rows[0].issued_at).getTime()) / 86_400_000;
+    expect(spanDays).toBeGreaterThan(years * 365);
+    expect(spanDays).toBeLessThan(years * 366 + 2);
+  });
+
+  it('revocation is refused for an applicant and for a regulator that is not CRAN', async () => {
+    const body = { reason: 'breach of conditions', notice_reference: 'NOTICE-1' };
+    expect((await stack.call(PKI, 'POST', `/accreditations/${id}/revoke`, { ...as(applicant, applicantOrg), body })).status).toBe(403);
+    expect((await stack.call(PKI, 'POST', `/accreditations/${id}/revoke`, { ...as(other, otherOrg), body })).status).toBe(403);
+    expect((await pool.query(`SELECT status FROM csp_accreditations WHERE id = $1`, [id])).rows[0].status).toBe('ACCREDITED');
+  });
+
+  it('the CRAN officer revokes with a reason and a notice reference, and the log records it', async () => {
+    const ok = await stack.call(PKI, 'POST', `/accreditations/${id}/revoke`, { ...as(officer, cranOrg), body: { reason: 'breach of conditions', notice_reference: 'NOTICE-1' } });
+    expect(ok.status).toBe(201);
+    expect(ok.json.status).toBe('REVOKED');
+    expect((await pool.query(`SELECT count(*)::int AS n FROM csp_accreditation_status_log WHERE accreditation_id = $1 AND new_status = 'REVOKED'`, [id])).rows[0].n).toBe(1);
+  });
 });
 
 describe('the CRAN accreditation process', () => {

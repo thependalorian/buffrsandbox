@@ -1,5 +1,6 @@
 import { corsOptions, createTenantMiddleware, enforceBootGuard, isServiceCall, roleViolation } from '@buffrsandbox/auth';
 import 'reflect-metadata';
+import { createLogger } from '@buffrsandbox/telemetry';
 import { NestFactory } from '@nestjs/core';
 import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, Post, Body, Param, Headers, Module, NotFoundException, Query } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
@@ -449,6 +450,8 @@ class CorpusController {
 @Module({ controllers: [AppController, CorpusController] })
 class AppModule {}
 
+const logger = createLogger('reglens-service');
+
 async function bootstrap() {
   enforceBootGuard('reglens-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -459,6 +462,6 @@ async function bootstrap() {
   app.use((req: any, res: any, next: any) => (isServiceCall(req.headers) ? next() : tenant(req, res, next)));
   const port = Number(process.env.PORT) || 3021;
   await app.listen(port, '0.0.0.0');
-  console.log(`reglens-service listening on ${port}`);
+  logger.info('listening', { port: port });
 }
 bootstrap();

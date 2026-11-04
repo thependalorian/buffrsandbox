@@ -3,8 +3,7 @@ export { getPool, closePool, poolOptions } from "./pool.js";
 export * from "./service-lifecycle.js";
 export { Metrics, metricsMiddleware } from "./metrics.js";
 
-export const PLATFORM_OPERATOR_ORG_ID =
-  "a0000000-0000-4000-8000-000000000001";
+export { PLATFORM_OPERATOR_ORG_ID } from "./constants.js";
 
 export const MIGRATION_FILES = [
   "0001_type_definition.sql",
@@ -135,4 +134,33 @@ export const MIGRATION_FILES = [
   "0139_regulator_decision_types.sql",
   "0140_idempotency_records.sql",
   "0141_idempotency_required_routes.sql",
+  "0142_namra_participant_and_tax_config.sql",
+  "0143_tax_administration.sql",
+  "0144_customs_and_trade_verification.sql",
+  "0145_e_invoicing.sql",
+  "0146_framework_register.sql",
+  "0147_status_transition_config.sql",
+  "0148_regulatory_status_policy.sql",
+  "0149_table_and_column_descriptions_namra.sql",
+  "0150_regulatory_status_authorising_org_types.sql",
+  "0151_framework_change_touches.sql",
+  "0152_tax_assessment_amnesty_from_part_paid.sql",
+  "0153_einvoice_legal_anchors.sql",
+  "0154_electronic_transaction_legal_basis.sql",
+  "0155_electronic_transaction_basis_corrections.sql",
+  "0156_electronic_signature_in_force.sql",
+  "0157_all_services_under_the_act.sql",
+  "0158_table_and_column_descriptions_revenue_and_custody.sql",
+  "0159_framework_version_3_draft.sql",
+  "0160_reglens_corpus_acts_and_determinations.sql",
+  "0161_legal_basis_corpus_links.sql",
+  "0162_reglens_corpus_psd7_psd9_read_in_full.sql",
+  "0163_idempotency_required_console_routes.sql",
+  "0164_name_by_capability.sql",
+  "0165_reconciliation_service_legal_basis.sql",
+  "0166_reconciliation_break_transitions.sql",
+  "0167_reglens_payment_system_notice_2.sql",
 ] as const;
+export { allowedNext, transitionAllowed } from "./status-transitions.js";
+export { inTransaction } from "./transaction.js";
+export { appendStatusLog, type StatusLogEntry } from "./status-log.js";

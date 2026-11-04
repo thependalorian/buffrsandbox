@@ -1,10 +1,9 @@
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+import { startService } from '@buffrsandbox/service-kit';
+
 import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, Headers, Module, NotFoundException, Param, Post } from '@nestjs/common';
 import { recordAuditEvent } from '@buffrsandbox/audit';
-import { corsOptions, createTenantMiddleware, DatabaseErrorFilter, enforceBootGuard, headerTrustAllowed, isServiceCall } from '@buffrsandbox/auth';
-import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { headerTrustAllowed, isServiceCall } from '@buffrsandbox/auth';
+import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID, inTransaction } from '@buffrsandbox/db';
 import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { decideDeathEvent, hashNationalId, matchOutcome, reviewStateOf, stateAfterMatch, type DeathEvent, type DeathReview, type MatchResult } from './rules';
@@ -20,21 +19,6 @@ const SERVICE_NAME = 'nprs-simulator-service';
 const PEPPER = process.env.NPRS_ID_PEPPER || 'sandbox-synthetic-pepper';
 type H = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-
-async function inTransaction<T>(work: (db: PoolClient) => Promise<T>): Promise<T> {
-  const db = await getPool().connect();
-  try {
-    await db.query('BEGIN');
-    const out = await work(db);
-    await db.query('COMMIT');
-    return out;
-  } catch (e) {
-    await db.query('ROLLBACK');
-    throw e;
-  } finally {
-    db.release();
-  }
-}
 
 async function staleAfterDays(): Promise<number> {
   const { rows } = await getPool().query(`SELECT metadata->>'value' AS v FROM type_definition WHERE domain = 'nprs_policy' AND code = 'STALE_AFTER_DAYS' AND active = true`);
@@ -224,15 +208,4 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-async function bootstrap() {
-  enforceBootGuard(SERVICE_NAME, ['SANDBOX_SERVICE_TOKEN']);
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  hardenService(app, 'nprs-simulator-service');
-  app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
-  app.useGlobalFilters(new DatabaseErrorFilter());
-  app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(Number(process.env.PORT) || 3052, '0.0.0.0');
-  console.log('nprs-simulator-service listening on 3052');
-}
-bootstrap();
+startService(AppModule, { name: 'nprs-simulator-service', port: 3052, requiredEnv: ['SANDBOX_SERVICE_TOKEN'] }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

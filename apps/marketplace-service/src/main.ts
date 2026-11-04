@@ -1,23 +1,15 @@
-import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch, safeFetchText, UnsafeUrlError, DatabaseErrorFilter } from '@buffrsandbox/auth';
+import { startService } from '@buffrsandbox/service-kit';
+import { serviceAuthHeaders, serviceFetch, safeFetchText, UnsafeUrlError } from '@buffrsandbox/auth';
 import { recordAuditEvent } from '@buffrsandbox/audit';
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+
 import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTenantMiddleware, requirePlatformAdmin } from '@buffrsandbox/auth';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
-
+import { getPool, PLATFORM_OPERATOR_ORG_ID, allowedNext } from '@buffrsandbox/db';
+import { requirePlatformAdmin } from '@buffrsandbox/auth';
 
 async function logAuditEvent(orgId: string, eventType: string, resourceId: string, payload: Record<string, unknown>) {
   await recordAuditEvent({ orgId, eventType, resourceType: 'marketplace', resourceId, payload });
 }
-
-const LISTING_TRANSITIONS: Record<string, string[]> = {
-  DRAFT: ['PUBLISHED'],
-  PUBLISHED: ['ARCHIVED'],
-  ARCHIVED: [],
-};
 
 type OpenApiSpecShape = { paths?: Record<string, unknown>; openapi?: string; swagger?: string };
 
@@ -132,7 +124,7 @@ class AppController {
       return { error: 'listing_not_found' };
     }
     const { org_id: orgId, status: fromStatus } = current.rows[0];
-    const allowed = LISTING_TRANSITIONS[fromStatus] || [];
+    const allowed = await allowedNext(pool, 'listing_status', String(fromStatus));
     if (!allowed.includes(body.status)) {
       return { error: 'invalid_transition', from: fromStatus, to: body.status, allowed };
     }
@@ -661,15 +653,4 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-async function bootstrap() {
-  enforceBootGuard('marketplace-service', ['SANDBOX_SERVICE_TOKEN']);
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  hardenService(app, 'marketplace-service');
-  app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
-  app.useGlobalFilters(new DatabaseErrorFilter());
-  app.use(createTraceMiddleware('marketplace-service'));
-  await app.listen(Number(process.env.PORT) || 3009, '0.0.0.0');
-  console.log('marketplace-service listening on 3009');
-}
-bootstrap();
+startService(AppModule, { name: 'marketplace-service', port: 3009, requiredEnv: ['SANDBOX_SERVICE_TOKEN'] }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

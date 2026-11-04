@@ -1,3 +1,4 @@
+import { createLogger } from '@buffrsandbox/telemetry';
 import { corsOptions, enforceBootGuard, headerTrustAllowed, hardenEdgeService, RateLimiter, rateLimitMiddleware, policiesFromEnv } from '@buffrsandbox/auth';
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
@@ -90,6 +91,11 @@ const PREFIX_MAP: Record<string, { env: string; fallback: string }> = {
     env: "UPSTREAM_INFRASTRUCTURE",
     fallback: "http://127.0.0.1:3045",
   },
+  tax: { env: "UPSTREAM_TAX", fallback: "http://127.0.0.1:3055" },
+  customs: { env: "UPSTREAM_CUSTOMS", fallback: "http://127.0.0.1:3056" },
+  "e-invoicing": { env: "UPSTREAM_E_INVOICING", fallback: "http://127.0.0.1:3057" },
+  "framework-register": { env: "UPSTREAM_FRAMEWORK_REGISTER", fallback: "http://127.0.0.1:3058" },
+  reconciliation: { env: "UPSTREAM_RECONCILIATION", fallback: "http://127.0.0.1:3059" },
   "digital-id": {
     env: "UPSTREAM_DIGITAL_ID",
     fallback: "http://127.0.0.1:3047",
@@ -258,6 +264,8 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
+const logger = createLogger('api-gateway');
+
 async function bootstrap() {
   enforceBootGuard('gateway');
   const app = await NestFactory.create(AppModule, {
@@ -270,6 +278,6 @@ async function bootstrap() {
   app.enableCors(corsOptions());
   app.use(rateLimitMiddleware(new RateLimiter(policiesFromEnv(process.env.GATEWAY_RATE_POLICIES))));
   await app.listen(Number(process.env.PORT ?? 3000), "0.0.0.0");
-  console.log(`gateway listening on ${process.env.PORT ?? 3000}`);
+  logger.info('listening', { port: Number(process.env.PORT ?? 3000) });
 }
 bootstrap();

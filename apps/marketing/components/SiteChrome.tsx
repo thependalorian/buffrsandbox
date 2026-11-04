@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BrandLogo } from "./BrandLogo";
+import { BrandLogo } from "@buffrsandbox/ui";
 import { APP_URL } from "../lib/urls";
 
 const HOW_IT_WORKS_LINKS = [
@@ -82,7 +82,7 @@ export function SiteFooter() {
           </p>
         </div>
         <div>
-          <h3>Product</h3>
+          <h2>Product</h2>
           <p>
             <Link href="/sandbox">The Sandbox</Link>
           </p>
@@ -108,7 +108,7 @@ export function SiteFooter() {
           </p>
         </div>
         <div>
-          <h3>Audiences</h3>
+          <h2>Audiences</h2>
           {AUDIENCE_LINKS.map((item) => (
             <p key={item.href}>
               <Link href={item.href}>{item.label}</Link>
@@ -116,7 +116,7 @@ export function SiteFooter() {
           ))}
         </div>
         <div>
-          <h3>Resources</h3>
+          <h2>Resources</h2>
           {RESOURCE_LINKS.map((item) => (
             <p key={item.href}>
               <Link href={item.href}>{item.label}</Link>
@@ -127,7 +127,7 @@ export function SiteFooter() {
           <p>docs.sandbox.buffr.ai</p>
         </div>
         <div>
-          <h3>Legal</h3>
+          <h2>Legal</h2>
           <p>
             <Link href="/privacy">Privacy policy</Link>
           </p>

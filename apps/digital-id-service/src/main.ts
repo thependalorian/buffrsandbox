@@ -1,12 +1,11 @@
-import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
+import { startService } from '@buffrsandbox/service-kit';
+import { serviceAuthHeaders, serviceFetch } from '@buffrsandbox/auth';
 import { recordAuditEvent } from '@buffrsandbox/audit';
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+
 import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
 import { randomUUID, createHash } from 'node:crypto';
-import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { createTenantMiddleware } from '@buffrsandbox/auth';
-import { createTraceMiddleware } from '@buffrsandbox/telemetry';
+import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+
 import { TvmController } from './tvm';
 
 /**
@@ -197,15 +196,4 @@ class AppController {
 @Module({ controllers: [AppController, TvmController] })
 class AppModule {}
 
-async function bootstrap() {
-  enforceBootGuard('digital-id-service', ['SANDBOX_SERVICE_TOKEN']);
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
-  hardenService(app, 'digital-id-service');
-  app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
-  app.useGlobalFilters(new DatabaseErrorFilter());
-  app.use(createTraceMiddleware(SERVICE_NAME));
-  await app.listen(Number(process.env.PORT) || 3047, '0.0.0.0');
-  console.log('digital-id-service listening on 3047');
-}
-bootstrap();
+startService(AppModule, { name: 'digital-id-service', port: 3047, requiredEnv: ['SANDBOX_SERVICE_TOKEN'] }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });
