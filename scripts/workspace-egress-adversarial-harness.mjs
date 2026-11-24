@@ -33,15 +33,24 @@
  * confirmed CRAN hand-over):
  *   CRAN_HANDOVER_CONFIRMED=1 CRAN_HANDOVER_EVIDENCE=<path> \\
  *   WORKSPACE_EGRESS_ADVERSARIAL=1 node scripts/workspace-egress-adversarial-harness.mjs --run
+ *
+ * The probes themselves live in `scripts/workspace-egress-probes.mjs`, which runs inside
+ * the Kata pod and refuses to report anything without `WORKSPACE_EGRESS_ADVERSARIAL=1`.
+ * This host-side file validates that both halves are present and prints the exec line.
+ *
+ * The in-container half is host-agnostic: it needs Node and nothing else, so it can run
+ * in the workspace image without extra packages installed at run time.
  */
 
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, parse } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = parse(fileURLToPath(import.meta.url)).dir;
 const PROJECT_ROOT = join(HERE, "..");
 const K8S_DIR = join(PROJECT_ROOT, "k8s");
+
+const IN_CONTAINER_SCRIPT = join(PROJECT_ROOT, "scripts", "workspace-egress-probes.mjs");
 
 const PROBES = [
   {
@@ -250,6 +259,7 @@ function isMap(value) {
 
 function podForWorkspace() {
   const files = findFiles(K8S_DIR, [".yaml"]);
+  const kataPods = [];
   for (const file of files) {
     let parsed;
     try {
@@ -263,11 +273,17 @@ function podForWorkspace() {
         scalar(doc, "kind") === "Pod" &&
         scalar(doc, "spec", "runtimeClassName") === "kata"
       ) {
-        return { file, doc };
+        kataPods.push({ file, doc });
       }
     }
   }
-  return null;
+  // The egress probes belong to the code workspace, not the notebook tier; prefer the
+  // pod labelled `sandbox: workspace` and fall back to any Kata pod.
+  return (
+    kataPods.find(({ doc }) => scalar(doc, "metadata", "labels", "sandbox") === "workspace") ||
+    kataPods[0] ||
+    null
+  );
 }
 
 function main() {
@@ -299,10 +315,21 @@ function main() {
   );
   console.log(
     "This harness is prepare-only. It does not run the in-container probes from the host."
-  );
-  console.log(
-    "To run the live probes, exec into the untrusted workspace pod (Kata, CNI, namespace NetworkPolicy applied) and run the in-container script, or use the documented exec entrypoint once the pilot has that shape."
-  );
+  );    console.log(
+      "To run the live probes, exec into the untrusted workspace pod (Kata, CNI and the namespace NetworkPolicy applied) and run the in-container script:"
+    );
+    const namespace = scalar(pod.doc, "metadata", "namespace") || "workspace-demo";
+    const podName = scalar(pod.doc, "metadata", "name") || "<workspace-pod>";
+    console.log(
+      `  kubectl cp scripts/workspace-egress-probes.mjs ${namespace}/${podName}:/tmp/workspace-egress-probes.mjs`
+    );
+    console.log(
+      `  kubectl exec -n ${namespace} ${podName} -- env WORKSPACE_EGRESS_ADVERSARIAL=1 node /tmp/workspace-egress-probes.mjs`
+    );
+    console.log(
+      "The script is not baked into the workspace image; copy it in at run time as above (the pod's /tmp is the writable emptyDir)."
+    );
+    console.log(`In-container probe script: ${IN_CONTAINER_SCRIPT} (present, not run from here).`);
   console.log("");
 
   if (runFlag) {
@@ -323,15 +350,20 @@ function main() {
     }
 
     console.log(
-      "Live run guards are set, but this host-side harness still does not execute the in-container probes. If you are on the pod host and have exec access to the Kata pod, run the in-container probe script (once written) instead of this host-side file."
+      "Live run guards are set, but this host-side harness still does not execute the in-container probes. It only confirms that they exist. Run the probes inside the pod with scripts/workspace-egress-probes.mjs; that script reports the JSON result and its own exit code."
     );
     process.exit(1);
   }
 
   console.log(
-    "Readiness pre-checks (repo-only): the guard in scripts/guard-k8s-isolation.mjs validates the Kata pod invariants, and the namespace NetworkPolicy artifact exists in k8s/."
+    "Readiness pre-checks (repo-only): the guard in scripts/guard-k8s-isolation.mjs validates the Kata pod invariants, the namespace NetworkPolicy artifact exists in k8s/, and the in-container probe script exists."
   );
-  console.log("Expected: guard exit 0, NetworkPolicy file present, harness exit 0 in prepare mode.");
+  console.log("Expected: guard exit 0, NetworkPolicy file present, in-container probe script present, harness exit 0 in prepare mode.");
+  if (!existsSync(IN_CONTAINER_SCRIPT)) {
+    console.log(`BROKEN: ${IN_CONTAINER_SCRIPT} is missing, so a live run has nothing to execute.`);
+    process.exit(1);
+  }
+  console.log(`In-container probe script: present (${IN_CONTAINER_SCRIPT}).`);
   console.log("");
   console.log("Probable next states, none of which are true yet:");
   console.log("  - no live cluster with Kata and a CNI");

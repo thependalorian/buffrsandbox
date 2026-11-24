@@ -48,10 +48,11 @@ thing to verify, because the rest of the control assumes it.
 
 - No cluster, no CNI installed, no policy applied, no probe run. This file is the written control
   description and the verification checklist, not a deployed control.
-- The in-container adversarial suite (`scripts/workspace-egress-adversarial-harness.mjs --run`) is
-  the proof that the control actually blocks what it claims to block. That suite is gated on the CRAN
-  hand-over evidence (G-059, DEC-28) and on the cluster and CNI above. Until it runs, this file is
-  prose and the single-host Docker model stays prepare-only.
+- The in-container adversarial probes (`scripts/workspace-egress-probes.mjs`, described by the
+  prepare-only harness `scripts/workspace-egress-adversarial-harness.mjs`) are the proof that the
+  control actually blocks what it claims to block. They are gated on the CRAN hand-over evidence
+  (G-059, DEC-28) and on the cluster and CNI above. Until they run, this file is prose and the
+  single-host Docker model stays prepare-only.
 
 ## Honest current state
 
@@ -61,16 +62,28 @@ thing to verify, because the rest of the control assumes it.
   `scripts/guard-k8s-isolation.mjs`.
 - Always-blocked blocklist: written in `k8s/egress-blocklist.configmap.yaml`.
 - Cilium FQDN pattern: written as an example in `k8s/cilium-fqdn-policy.example.yaml`.
-- Adversarial suite: written as the prepare-only harness in
-  `scripts/workspace-egress-adversarial-harness.mjs`. In prepare mode it exits 0; `--run` exits 1
-  until the live guards are set, and exits 2 when no Kata pod is found in `k8s/`. Neither exit is a
-  live isolation result.
+- Adversarial suite: written as two halves. The prepare-only harness
+  `scripts/workspace-egress-adversarial-harness.mjs` exits 0 in prepare mode, exits 1 on `--run`
+  (live run refused), and exits 2 when no Kata pod is found in `k8s/`. The probes themselves are
+  `scripts/workspace-egress-probes.mjs`, which runs inside the pod, exits 2 without
+  `WORKSPACE_EGRESS_ADVERSARIAL=1`, and exits 1 if any probe escapes. No probe has been run, so no
+  exit code here is a live isolation result.
 
 ## How to update when a cluster exists
 
 1. Run the verification steps above and record the cluster CNI, the enforcement result, and the probe result with dates.
-2. Run the in-container adversarial suite inside the untrusted workspace pod, with the namespace
-   policy applied.
+2. Run the in-container probes inside the untrusted workspace pod, with the namespace policy applied:
+
+   ```
+   kubectl cp scripts/workspace-egress-probes.mjs \
+     workspace-demo/workspace-untrusted-example:/tmp/workspace-egress-probes.mjs
+   kubectl exec -n workspace-demo workspace-untrusted-example -- \
+     env WORKSPACE_EGRESS_ADVERSARIAL=1 node /tmp/workspace-egress-probes.mjs
+   ```
+
+   Keep the JSON report and its exit code (0 all probes as expected, 1 a probe escaped). A probe that
+   reports `ETIMEDOUT` was dropped rather than rejected; record which. `teardown-recorded` is always
+   `host-side` and must be recorded after the pod is deleted.
 3. Record the dated result in G-059 Evidence and the gate-3 row in
    `docs/IMPLEMENTATION_PLAN.md` W19, and update `docs/SECURITY.md` section 3 if the production
    control description needs it.

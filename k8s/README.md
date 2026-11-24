@@ -75,9 +75,9 @@ first when egress is denied, so the DNS allow must be present from the start.
 
 Gate 1 (control plane) and gate 4 (notebooks) are drafted in the repo but not built: see
 `docs/COMPUTE_PLANE_TARGET.md` and the notebook draft artifacts. Gate 3 is drafted here but gated
-on the CRAN hand-over evidence (G-059, DEC-28) and the in-container adversarial suite
-(`scripts/workspace-egress-adversarial-harness.mjs --run`).
+on the CRAN hand-over evidence (G-059, DEC-28) and the in-container adversarial probes
+(`scripts/workspace-egress-probes.mjs`).
 
 ## Honest current state (2026-11-24)
 
-- the guard passes on the Kata pod with no findings, the harness exits 1 with `"reason":"no cluster"`, the adversarial harness exits 0 in prepare mode and exits 1 on `--run` (live run refused), the notebook generator exits 2 without `DATABASE_URL`, and nothing in this directory is applied. No live isolation has been measured. Gate-1/gate-3/gate-4 artifacts written: `k8s/coder-template-workspace.tf`, `k8s/egress-blocklist.configmap.yaml`, `k8s/cilium-fqdn-policy.example.yaml`, `k8s/jupyterhub-values.yaml`, `k8s/notebook-pod-untrusted.yaml`, plus the canonical docs `docs/COMPUTE_PLANE_TARGET.md`, `docs/CNI_VERIFICATION.md`, and `docs/NOTEBOOK_TIER.md`.
+- The guard passes on the Kata pod with no findings. The boot-time harness exits 1 with `"reason":"no cluster"`. The adversarial harness exits 0 in prepare mode and exits 1 on `--run` (live run refused) and runs nothing itself: the probes are `scripts/workspace-egress-probes.mjs`, which runs inside the pod and exits 2 without `WORKSPACE_EGRESS_ADVERSARIAL=1`. The notebook generator exits 2 without `DATABASE_URL`. Nothing in this directory is applied and no live isolation has been measured. Gate-1/gate-3/gate-4 artifacts written: `k8s/coder-template-workspace.tf`, `k8s/egress-blocklist.configmap.yaml`, `k8s/cilium-fqdn-policy.example.yaml`, `k8s/jupyterhub-values.yaml`, `k8s/notebook-pod-untrusted.yaml`, plus the canonical docs `docs/COMPUTE_PLANE_TARGET.md`, `docs/CNI_VERIFICATION.md`, and `docs/NOTEBOOK_TIER.md`.

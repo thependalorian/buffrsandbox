@@ -104,9 +104,8 @@ passes.
 
 **Validation**
 - [x] The adversarial harness stub writes: `scripts/workspace-egress-adversarial-harness.mjs` encodes the acceptance list. `node --check scripts/workspace-egress-adversarial-harness.mjs` passes; in prepare mode it exits 0; `--run` exits 1 (live run refused) until the live guards and an in-container probe script exist.
-- [ ] Run the in-container adversarial suite inside an untrusted workspace:
-      `scripts/workspace-egress-adversarial-harness.mjs --run`. Acceptance: raw socket blocked, DNS blocked to unapproved targets, cross-workspace probe blocked, loopback bind confirmed, no Docker socket reach, teardown recorded. Artifact:
-      `scripts/workspace-egress-adversarial-harness.mjs`.
+- [x] Write the in-container probe runner the harness points at: `scripts/workspace-egress-probes.mjs` runs inside the Kata workspace pod and covers every harness probe id (raw socket, unapproved DNS, cross-workspace, loopback bind, Docker socket, teardown as host-side). It refuses to run without `WORKSPACE_EGRESS_ADVERSARIAL=1` (exit 2), exits 1 when any probe fails, and prints a JSON report. `node --check` passes; the guard path exits 2 and a local smoke run with every target pointed at a dead port exercises all probes without any live-isolation claim.
+- [ ] Run the probes inside an untrusted workspace on the cluster: copy `scripts/workspace-egress-probes.mjs` into the pod and run it with `WORKSPACE_EGRESS_ADVERSARIAL=1`. Acceptance: raw socket blocked, DNS blocked to unapproved targets, cross-workspace probe blocked, loopback bind confirmed, no Docker socket reach, teardown recorded host-side. Artifacts: `scripts/workspace-egress-probes.mjs` (in-container), `scripts/workspace-egress-adversarial-harness.mjs` (prepare-only host half).
 - [ ] Record the dated result in G-059 Evidence and the gate-3 row in `docs/IMPLEMENTATION_PLAN.md` W19, and update `docs/SECURITY.md` section 3 if the production control description needs it.
 
 ## Gate 4 — JupyterHub + KubeSpawner notebooks
@@ -157,7 +156,10 @@ below needs a cluster, the CRAN hand-over, or a database.
 - Python harness: `python3 -m py_compile k8s/boot-time.measure.py` and `python3 k8s/boot-time.measure.py`;
   the latter exits 1 with `\"reason\":\"no cluster\"` when no cluster is present (expected).
 - Adversarial harness stub: `node --check scripts/workspace-egress-adversarial-harness.mjs` and
-  `node scripts/workspace-egress-adversarial-harness.mjs --run`.
+  `node scripts/workspace-egress-adversarial-harness.mjs --run` (exits 1, live run refused).
+- In-container probes: `node --check scripts/workspace-egress-probes.mjs`;
+  `node scripts/workspace-egress-probes.mjs` without the gate flag exits 2 with a `guard` entry in the
+  report. The probes are only meaningful inside the pod.
 - Notebook generator stub: `node --check scripts/generate-jupyterhub-values.mjs` and
   `node scripts/generate-jupyterhub-values.mjs` (exits 2 without `DATABASE_URL`).
 - Canonical-doc hygiene: `node scripts/doc-canon-check.mjs` once the docs around this to-do are updated.
@@ -176,6 +178,7 @@ below needs a cluster, the CRAN hand-over, or a database.
 - `k8s/notebook-pod-untrusted.yaml`
 - `scripts/guard-k8s-isolation.mjs`
 - `scripts/workspace-egress-adversarial-harness.mjs`
+- `scripts/workspace-egress-probes.mjs`
 - `scripts/generate-jupyterhub-values.mjs`
 - `k8s/README.md`
 - `docs/COMPUTE_PLANE_TARGET.md`
@@ -190,7 +193,7 @@ below needs a cluster, the CRAN hand-over, or a database.
 - `.githooks/pre-push`### Validation notes
 
 - The reusable guard validates the Kata pod in the repo: `node scripts/guard-k8s-isolation.mjs` exits 0 with no findings on `k8s/workspace-untrusted-pod.yaml`; `node --check scripts/guard-k8s-isolation.mjs` passes. Gate 2's pod is intentionally blocked from live measurement, so the guard's current 0-finding state is the honest pre-cluster state, not a claim that the pod is live-validated.
-- The adversarial harness is the prepare-only artifact: it encodes the acceptance list, exits 0 in prepare mode, and exits 1 on `--run` (live run refused). It does not report a passed live isolation test from the host.
+- The adversarial harness is the prepare-only artifact: it encodes the acceptance list, exits 0 in prepare mode, and exits 1 on `--run` (live run refused). It does not report a passed live isolation test from the host. The probes it describes live in `scripts/workspace-egress-probes.mjs`, which runs inside the pod and refuses without `WORKSPACE_EGRESS_ADVERSARIAL=1`; no probe result exists yet because there is no cluster.
 - The notebook generator is the stub: it cannot read `notebook_profile` without a database and exits 2 with `"reason":"no database"`. The draft notebook pod satisfies the guard invariants in shape, but no notebook pod has been run.
 - The hook is wired through `git config core.hooksPath .githooks`; the `pre-push` hook runs the guard only when `k8s/*.yaml` is staged, and exits 0 when the staged Kata pod passes the guard.
 - No Kubernetes control plane, no Kata runtime confirmation, no boot-time number, no adversarial suite run, no Jupyter pod, and no notebook_profile provisioned in this session.
