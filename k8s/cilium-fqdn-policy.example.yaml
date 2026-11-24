@@ -1,0 +1,39 @@
+# Example Cilium egress FQDN policy for an untrusted workspace namespace.
+#
+# This is the example shape for partner-test host allow-listing when Cilium is
+# the CNI (DEC-35, W19 gate 3). It is not applied. It shows the pattern; the
+# real hostnames, namespace, and labels come from the cluster and the pilot.
+#
+# Prerequisite: Cilium with the FQDN proxy enabled. If the CNI is not Cilium
+# (or not Calico with an equivalent), this file is the wrong control and the
+# networkpolicy-untrusted.yaml is the right one.
+#
+# Purpose: allow an untrusted workspace pod to reach only a named partner-test
+# host over HTTPS, with everything else still default-deny by the namespace
+# NetworkPolicy in k8s/networkpolicy-untrusted.yaml.
+#
+# Do not copy this as a blanket allow. Each allow-listed FQDN is a decision,
+# recorded with a reason and a review date, and removed when the pilot ends.
+
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: workspace-egress-fqdn-allowlist-example
+  namespace: workspace-demo
+spec:
+  endpointSelector:
+    matchLabels:
+      workload: untrusted
+  egress:
+    - toFQDNs:
+        - matchName: "partner-test.example.internal"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+          # In a real deployment this would carry whatever L7 rules the pilot
+          # needs. The example keeps it to the destination and port so the
+          # control is still readable as "only this host".
+      # A named reason and a review date belong here in the real object.
+      # exampleReason: partner-test pilot host for the NBFI onboarding scenario
+      # reviewDate: 2026-11-24

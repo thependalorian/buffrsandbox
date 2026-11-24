@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: notebook-untrusted-example
+  namespace: workspace-demo
+  labels:
+    sandbox: notebook
+    workload: untrusted
+spec:
+  runtimeClassName: kata
+  serviceAccountName: workspace-untrusted
+  automountServiceAccountToken: false
+  hostNetwork: false
+  hostPID: false
+  hostIPC: false
+  enableServiceLinks: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    fsGroup: 2000
+    seccompProfile:
+      type: RuntimeDefault
+  restartPolicy: Never
+  containers:
+    - name: notebook
+      image: jupyter/base-notebook:2024-11-09
+      imagePullPolicy: Always
+      securityContext:
+        privileged: false
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: home
+          mountPath: /home/jovyan
+        - name: bundle-cache
+          mountPath: /home/jovyan/.cache/bundles
+      ports:
+        - containerPort: 8888
+          protocol: TCP
+          name: http
+      readinessProbe:
+        httpGet:
+          path: /api
+          port: 8888
+        initialDelaySeconds: 5
+      livenessProbe:
+        httpGet:
+          path: /api
+          port: 8888
+      resources:
+        requests:
+          cpu: "0.5"
+          memory: "512Mi"
+          ephemeral-storage: "1Gi"
+        limits:
+          cpu: "2"
+          memory: "2Gi"
+          ephemeral-storage: "10Gi"
+      env:
+        # empty: no platform credentials injected into the untrusted notebook pod
+      envFrom:
+        - configMapRef:
+            name: notebook-base-config
+  volumes:
+    - name: tmp
+      emptyDir:
+        sizeLimit: 1Gi
+    - name: home
+      emptyDir:
+        sizeLimit: 5Gi
+    - name: bundle-cache
+      emptyDir:
+        sizeLimit: 2Gi

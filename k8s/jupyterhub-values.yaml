@@ -1,0 +1,75 @@
+# Draft Helm values for JupyterHub + KubeSpawner (DEC-35, W19 gate 4).
+#
+# This is the draft shape for the notebook tier. It is not applied. It exists so
+# the review can compare the JupyterHub/KubeSpawner config layer against the
+# notebook_profile model without waiting for a cluster.
+#
+# The real values come from the generator in scripts/generate-jupyterhub-values.mjs,
+# which reads notebook_profile rows as profileList entries. This file is the static
+# draft shape that the generator must reproduce, with org_id and ETA evidence rows
+# on every notebook pod.
+#
+# CPU-first. GPU profiles are only added as profileList entries on explicit pilot
+# request (G-062, DEC-35). The fixed credit-risk-basic stand-in stays labelled as a
+# stand-in until a real Jupyter pod is provisioned and healthy.
+
+hub:
+  # The JupyterHub control plane stays on the trusted side of the boundary.
+  # Notebook pods are the untrusted compute; they are what run under Kata.
+  ...
+
+singleuser:
+  # Draft shape only. The real values come from the generator.
+  # notebook pods are untrusted compute and must satisfy the guard invariants:
+  #   runtimeClassName: kata
+  #   serviceAccountName: workspace-untrusted
+  #   automountServiceAccountToken: false
+  #   hostNetwork/PID/IPC false
+  #   enableServiceLinks false
+  #   runAsNonRoot, seccompRuntimeDefault
+  #   readOnlyRootFilesystem true with writable /tmp and /home/jovyan
+  #   capabilities.drop: ["ALL"]
+  #   imagePullPolicy: Always
+  #   empty env with platform credentials
+  #
+  # Synthetic bundles are read over HTTP from ml-sandbox-service with org_id and
+  # ETA evidence rows. No mounts carry platform data into the pod.
+  profileList: []
+  # The generator fills profileList from notebook_profile rows.
+  # Example shape of one entry (not active, not real data):
+  #   - display_name: "CPU basic"
+  #     default: true
+  #     slug: cpu-basic
+  #     kubespawner_override:
+  #       image: jupyter/base-notebook:<dated tag or sha>
+  #       extra_annotations:
+  #         workspace-sandbox: "true"
+  #       extra_labels:
+  #         workload: untrusted
+  #       serviceAccount: workspace-untrusted
+  #       automount_service_account_token: false
+  #       runtime_class: kata
+  #       ... mount /tmp and /home/jovyan as emptyDir, readOnlyRootFilesystem true,
+  #         capabilities.drop ALL, imagePullPolicy Always, probes on /api:8888 ...
+  #
+  # GPU profiles (only when approved as a pilot):
+  #   - display_name: "GPU pilot"
+  #     slug: gpu-pilot
+  #     kubespawner_override:
+  #       ... GPU node selector and resource limits, only after the pilot is approved ...
+
+loadBalancer: {}
+proxy: {}
+# Keep the real deployment minimal and deterministic. Do not add extras here
+# without a reason recorded in the generator or the to-do.
+
+# Egress control for notebook pods is the same namespace NetworkPolicy as
+# workspace pods (k8s/networkpolicy-untrusted.yaml). The notebook tier does not
+# relax it. If a notebook needs an allowed external host, that goes through the
+# same Cilium FQDN example pattern in k8s/cilium-fqdn-policy.example.yaml, with a
+# named reason and review date.
+
+# Current state: draft only. No JupyterHub component exists in the repo, no
+# notebook_profile row is wired to a pod, and no notebook pod has been run. The
+# fixed credit-risk-basic stand-in stays labelled as a stand-in (G-062) until a
+# real Jupyter pod is provisioned and healthy.

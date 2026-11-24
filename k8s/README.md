@@ -1,8 +1,10 @@
 # Production compute-plane artifacts (DEC-35, W19)
 
-These are the gate-2 pieces and the missing gate-3 control for the production compute
-plane. They live in the repo so the cluster hand-off is reproducible; they are not
-applied by CI and they do not provision anything.
+These are the gate-1, gate-2 and gate-3 pieces for the production compute plane. They live in
+the repo so the cluster hand-off is reproducible; they are not applied by CI and they do not
+provision anything. Gate 4 notebook draft artifacts live in `k8s/jupyterhub-values.yaml`,
+`k8s/notebook-pod-untrusted.yaml`, `scripts/generate-jupyterhub-values.mjs` and
+`docs/NOTEBOOK_TIER.md`.
 
 ## Files
 
@@ -46,9 +48,12 @@ applied by CI and they do not provision anything.
    node numbers).
 3. An untrusted pod with the default service account can reach the API. Fixed: dedicated
    `ServiceAccount` and `automountServiceAccountToken: false`.
-4. Gate 3 was missing. Added `networkpolicy-untrusted.yaml`.
+4. Gate 3 was missing. Added `networkpolicy-untrusted.yaml`, the blocklist ConfigMap, and the
+   Cilium FQDN example.
 5. The harness measured `.status.startTime`, which is admission time, not boot. Fixed: it now
    measures `running.startedAt` and `Ready`, with cold vs warm and N iterations.
+6. Gate 1 and gate 4 were missing as repo artifacts. Added the Coder Terraform draft, the compute
+   plane target doc, the notebook draft values and pod, and the generator stub.
 
 ## How to run (once a Kubernetes cluster with Kata and a CNI exists)
 
@@ -67,3 +72,12 @@ Delete the demo pod after the measurement:
 
 Cilium or Calico is a hard prerequisite. Flannel does not enforce NetworkPolicy. DNS breaks
 first when egress is denied, so the DNS allow must be present from the start.
+
+Gate 1 (control plane) and gate 4 (notebooks) are drafted in the repo but not built: see
+`docs/COMPUTE_PLANE_TARGET.md` and the notebook draft artifacts. Gate 3 is drafted here but gated
+on the CRAN hand-over evidence (G-059, DEC-28) and the in-container adversarial suite
+(`scripts/workspace-egress-adversarial-harness.mjs --run`).
+
+## Honest current state (2026-11-24)
+
+- the guard passes on the Kata pod with no findings, the harness exits 1 with `"reason":"no cluster"`, the adversarial harness exits 0 in prepare mode and exits 1 on `--run` (live run refused), the notebook generator exits 2 without `DATABASE_URL`, and nothing in this directory is applied. No live isolation has been measured. Gate-1/gate-3/gate-4 artifacts written: `k8s/coder-template-workspace.tf`, `k8s/egress-blocklist.configmap.yaml`, `k8s/cilium-fqdn-policy.example.yaml`, `k8s/jupyterhub-values.yaml`, `k8s/notebook-pod-untrusted.yaml`, plus the canonical docs `docs/COMPUTE_PLANE_TARGET.md`, `docs/CNI_VERIFICATION.md`, and `docs/NOTEBOOK_TIER.md`.

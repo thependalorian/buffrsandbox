@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: workspace-egress-blocklist
+  namespace: workspace-demo
+  labels:
+    workload: untrusted
+    buffr-sandbox: "true"
+data:
+  # Always-blocked destinations for untrusted workspace egress.
+  # These are encoded as network-layer config (blocklist, iptable, Cilium
+  # elbow policy, or equivalent), not as application logic. A pod must not be
+  # able to reach these by policy, not by hope.
+  #
+  # Format: one CIDR or address per line. Comments only.
+  blocklist.txt: |
+    # Cloud instance metadata (AWS-style and common equivalents)
+    169.254.169.254/32
+
+    # Link-local (IPv4 and IPv6)
+    169.254.0.0/16
+    fe80::/10
+
+    # Private / RFC1918 (the pod must not reach the cluster's own private mesh
+    # unless a policy explicitly allows a specific destination)
+    10.0.0.0/8
+    172.16.0.0/12
+    192.168.0.0/16
+
+    # IPv6 unique-local
+    fc00::/7
+
+    # Kubernetes API service CIDR placeholder.
+    # Replace with the cluster's actual service CIDR once known; do not leave
+    # this as a guess in production. The value here is illustrative only.
+    10.96.0.0/12
