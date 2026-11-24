@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: workspace-untrusted-example
+  namespace: workspace-demo
+  labels:
+    sandbox: workspace
+    workload: untrusted
+spec:
+  runtimeClassName: kata
+  serviceAccountName: workspace-untrusted
+  automountServiceAccountToken: false
+  hostNetwork: false
+  hostPID: false
+  hostIPC: false
+  enableServiceLinks: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    fsGroup: 2000
+    seccompProfile:
+      type: RuntimeDefault
+  restartPolicy: Never
+  containers:
+    - name: code-server
+      image: codercom/code-server:4.136.2
+      imagePullPolicy: Always
+      securityContext:
+        privileged: false
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: home
+          mountPath: /home/coder
+      ports:
+        - containerPort: 8080
+          protocol: TCP
+          name: http
+      readinessProbe:
+        httpGet:
+          path: /healthz
+          port: 8080
+        initialDelaySeconds: 5
+      livenessProbe:
+        httpGet:
+          path: /healthz
+          port: 8080
+      resources:
+        requests:
+          cpu: "0.5"
+          memory: "512Mi"
+          ephemeral-storage: "1Gi"
+        limits:
+          cpu: "2"
+          memory: "2Gi"
+          ephemeral-storage: "10Gi"
+  volumes:
+    - name: tmp
+      emptyDir:
+        sizeLimit: 1Gi
+    - name: home
+      emptyDir:
+        sizeLimit: 5Gi
