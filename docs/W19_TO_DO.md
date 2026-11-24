@@ -132,6 +132,12 @@ passes.
       `docs/NOTEBOOK_TIER.md` each reflect the as-built state with dates.
 - [ ] No unrequested feature, refactor, new dependency, or polish was added beyond what this to-do lists.
 
+## What is committed (2026-11-24)
+
+All repo-only artifacts above are committed on `remediation/phase-2` (`170d60e`, on top of the guard
+fix `633a39c`). Nothing in `k8s/` is applied, and no gate is closed: every remaining unchecked item
+below needs a cluster, the CRAN hand-over, or a database.
+
 ## What is blocked right now (state at session close)
 
 - Gate 2 live measurement is blocked: there is no running Kubernetes cluster with Kata on this machine.
