@@ -24,10 +24,12 @@ JupyterLab notebook instead of `code-server`.
 
 - **Provider:** JupyterHub + KubeSpawner. The control plane is the trusted service; the
   notebook pods are the untrusted compute.
-- **Config layer:** `notebook_profile` rows become `profileList` entries. The generator in
-  `scripts/generate-jupyterhub-values.mjs` derives the JupyterHub values from those rows.
-  The draft values file is `k8s/jupyterhub-values.yaml`; the draft pod is
-  `k8s/notebook-pod-untrusted.yaml`.
+- **Config layer:** the `notebook_profile` column on `ml_sandbox_sessions` (there is no separate
+  profile table) and the `ml_feature_manifest` `type_definition` domain drive the tier. The generator
+  in `scripts/generate-jupyterhub-values.mjs` reads both and renders KubeSpawner `profileList` entries
+  plus one Kata pod spec per profile into `k8s/generated/` (gitignored, because the output depends on
+  a database CI does not have). The reviewed static shape is `k8s/jupyterhub-values.yaml`; the
+  reviewed pod draft is `k8s/notebook-pod-untrusted.yaml`.
 - **Data access:** each notebook pod reads synthetic bundles over HTTP from
   `ml-sandbox-service`, carrying `org_id`, and writes an ETA evidence row. No mounts carry
   platform data into the pod. The pod's writable storage is `emptyDir` only (`/tmp` and
@@ -54,7 +56,8 @@ JupyterLab notebook instead of `code-server`.
 ## What is not in scope yet
 
 - No JupyterHub component exists in the repo.
-- No `notebook_profile` row is wired to a pod.
+- No `notebook_profile` row is wired to a running pod: the generator renders a pod spec per profile,
+  but JupyterHub has never created one.
 - No notebook pod has been run.
 - The fixed `credit-risk-basic` stand-in stays labelled as a stand-in until a real Jupyter
   pod is provisioned and healthy (G-062). Never relabel it.
@@ -63,8 +66,14 @@ JupyterLab notebook instead of `code-server`.
 
 - Read the draft artifacts: `k8s/notebook-pod-untrusted.yaml`,
   `k8s/jupyterhub-values.yaml`, `scripts/generate-jupyterhub-values.mjs`.
-- Run the generator stub without a database: `node scripts/generate-jupyterhub-values.mjs`  exits 2 with `reason: no database`.
-- Read the guard and the notebook pod draft; confirm the notebook pod draft matches the guard invariants. The guard already validates any Kata pod in `k8s/`; a rendered notebook pod from the generator would be the real check once the generator and a cluster exist.
+- Run the generator without a database: `node scripts/generate-jupyterhub-values.mjs` exits 2 and
+  writes nothing.
+- Run it with `DATABASE_URL` set: it exits 0 and writes `k8s/generated/jupyterhub-values.yaml` plus one
+  pod per profile (2026-11-24 against the dev database: one profile, `credit-risk-basic`).
+- Run `node scripts/guard-k8s-isolation.mjs` afterwards. It validates every Kata pod under `k8s/`,
+  including the rendered ones, so a guard pass is real evidence that the generated spec satisfies the
+  isolation invariants (2026-11-24: 3 untrusted pods, no findings). The reviewed draft pod carries the
+  same shape.
 - Run `node scripts/doc-canon-check.mjs` once the docs around this tier are updated.
 
 ## Validation (only after a cluster, the generator, and a notebook pod exist)
@@ -80,8 +89,9 @@ JupyterLab notebook instead of `code-server`.
 - Tier description: written (this file).
 - Draft pod and values: written (`k8s/notebook-pod-untrusted.yaml`,
   `k8s/jupyterhub-values.yaml`).
-- Generator: written as a stub (`scripts/generate-jupyterhub-values.mjs`). It exits 2
-  without `DATABASE_URL`.
+- Generator: reads the database and renders values plus pod specs (`scripts/generate-jupyterhub-values.mjs`).
+  Without `DATABASE_URL` it exits 2 and writes nothing. Rendered output is gitignored and is
+  configuration only.
 - Cluster: none.
 - Notebook pod: none.
 - Stand-in: still a stand-in (G-062).
@@ -92,5 +102,7 @@ JupyterLab notebook instead of `code-server`.
 2. Confirm Kata on workspace pods (gate 2, with the live boot-time measurement).
 3. Apply the namespace default-deny policy and run the in-container adversarial suite
    (gate 3, gated on CRAN hand-over evidence G-059, DEC-28).
-4. Wire the generator to read `notebook_profile` and `ml_feature_manifest`, render a
-   notebook pod, and run it under Kata. Record the dated result. Only then close gate 4.
+4. Run a generated notebook pod under Kata, confirm it pulls a synthetic bundle from
+   `ml-sandbox-service` with `org_id` and writes an ETA evidence row, and record the dated result.
+   Only then close gate 4. The generator and guard half of this step is done (2026-11-24); the
+   cluster half is not, and gate 4 may not start before gate 3 passes.

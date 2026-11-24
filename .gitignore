@@ -7,3 +7,6 @@ dist
 .DS_Store
 coverage
 .turbo
+
+# W19 notebook config rendered from the database (no database in CI, output is derived)
+k8s/generated/

@@ -111,13 +111,13 @@ passes.
 ## Gate 4 — JupyterHub + KubeSpawner notebooks
 
 **Artifacts to write (repo code, not yet built)**
-- [x] Draft the JupyterHub deployment and the KubeSpawner config that reads `notebook_profile` rows as `profileList` entries. Artifacts: `k8s/jupyterhub-values.yaml`, `scripts/generate-jupyterhub-values.mjs`.
+- [x] Draft the JupyterHub deployment and the KubeSpawner config that reads `notebook_profile` rows as `profileList` entries. Artifacts: `k8s/jupyterhub-values.yaml` (reviewed static shape), `scripts/generate-jupyterhub-values.mjs` (renders the real values and pod specs from the database into `k8s/generated/`).
 - [x] Keep the model adapter abstract (`ModelClient`) so GPU notebooks are not coupled to one accelerator vendor's SDK.
 - [x] Each notebook pod under Kata; read synthetic bundles over HTTP from `ml-sandbox-service` with `org_id` and ETA evidence rows; no mounts. Artifact: `k8s/notebook-pod-untrusted.yaml`, `docs/NOTEBOOK_TIER.md`.
 - [ ] GPU profiles only as `profileList` additions on explicit pilot request; CPU-first.
 
 **Validation**
-- [x] The notebook generator stub writes: `scripts/generate-jupyterhub-values.mjs` exits 2 without `DATABASE_URL` and `node --check scripts/generate-jupyterhub-values.mjs` passes.
+- [x] The generator reads the config layer and renders it: `scripts/generate-jupyterhub-values.mjs` reads profile values from `ml_sandbox_sessions.notebook_profile` and the `ml_feature_manifest` `type_definition` domain, then writes `k8s/generated/jupyterhub-values.yaml` (KubeSpawner `profileList`, CPU-first resources) and one Kata pod spec per profile. `node --check` passes; without `DATABASE_URL` it still exits 2 and writes nothing; against the dev database (2026-11-24) it exited 0 with 1 profile (`credit-risk-basic`: 3 sessions, 10 features, 4 flagged leakage) and `node scripts/guard-k8s-isolation.mjs` then reported `3 untrusted pod(s)` and no findings, so the rendered notebook pod satisfies every isolation invariant. Output is gitignored (`k8s/generated/`) because it is derived from a database CI does not have.
 - [ ] A notebook pod can start under Kata and pull a synthetic bundle from `ml-sandbox-service` with `org_id` and ETA evidence.
 - [ ] `ml-sandbox-service` scorecards and `compute-spec.test.ts` still pass.
 - [ ] The fixed `credit-risk-basic` stand-in stays labelled as a stand-in until a real Jupyter pod is provisioned and healthy (G-062). Never relabel it.
@@ -160,8 +160,10 @@ below needs a cluster, the CRAN hand-over, or a database.
 - In-container probes: `node --check scripts/workspace-egress-probes.mjs`;
   `node scripts/workspace-egress-probes.mjs` without the gate flag exits 2 with a `guard` entry in the
   report. The probes are only meaningful inside the pod.
-- Notebook generator stub: `node --check scripts/generate-jupyterhub-values.mjs` and
-  `node scripts/generate-jupyterhub-values.mjs` (exits 2 without `DATABASE_URL`).
+- Notebook generator: `node --check scripts/generate-jupyterhub-values.mjs`;
+  `node scripts/generate-jupyterhub-values.mjs` exits 2 without `DATABASE_URL` (nothing written), and
+  exits 0 with `DATABASE_URL` set, writing `k8s/generated/`. Rerun the guard afterwards:
+  `node scripts/guard-k8s-isolation.mjs` should still report no findings.
 - Canonical-doc hygiene: `node scripts/doc-canon-check.mjs` once the docs around this to-do are updated.
 
 ### Files changed in this session
@@ -194,6 +196,9 @@ below needs a cluster, the CRAN hand-over, or a database.
 
 - The reusable guard validates the Kata pod in the repo: `node scripts/guard-k8s-isolation.mjs` exits 0 with no findings on `k8s/workspace-untrusted-pod.yaml`; `node --check scripts/guard-k8s-isolation.mjs` passes. Gate 2's pod is intentionally blocked from live measurement, so the guard's current 0-finding state is the honest pre-cluster state, not a claim that the pod is live-validated.
 - The adversarial harness is the prepare-only artifact: it encodes the acceptance list, exits 0 in prepare mode, and exits 1 on `--run` (live run refused). It does not report a passed live isolation test from the host. The probes it describes live in `scripts/workspace-egress-probes.mjs`, which runs inside the pod and refuses without `WORKSPACE_EGRESS_ADVERSARIAL=1`; no probe result exists yet because there is no cluster.
-- The notebook generator is the stub: it cannot read `notebook_profile` without a database and exits 2 with `"reason":"no database"`. The draft notebook pod satisfies the guard invariants in shape, but no notebook pod has been run.
+- The notebook generator is no longer a stub: it reads `notebook_profile` and `ml_feature_manifest`
+  and renders a guard-clean Kata pod per profile into `k8s/generated/` (gitignored). It still cannot
+  produce a running notebook: gate 4 needs gate 3, a cluster and a JupyterHub release, and the
+  `credit-risk-basic` stand-in stays labelled (G-062).
 - The hook is wired through `git config core.hooksPath .githooks`; the `pre-push` hook runs the guard only when `k8s/*.yaml` is staged, and exits 0 when the staged Kata pod passes the guard.
 - No Kubernetes control plane, no Kata runtime confirmation, no boot-time number, no adversarial suite run, no Jupyter pod, and no notebook_profile provisioned in this session.

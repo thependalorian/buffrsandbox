@@ -94,7 +94,9 @@ Do not apply this yet. Do not make it apply in CI. Keep it as the documented sha
 - No Coder or JupyterHub is deployed.
 - No production secrets path is provisioned.
 - No Jupyter pod has run.
-- No notebook_profile / ml_feature_manifest has been provisioned for the generator.
+- The generator now reads `notebook_profile` and `ml_feature_manifest` from the dev database and
+  renders values plus Kata pod specs, but no JupyterHub release exists and no notebook pod has been
+  created from them.
 
 ## Current environment constraints
 

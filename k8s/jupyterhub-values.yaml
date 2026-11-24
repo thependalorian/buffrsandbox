@@ -5,9 +5,11 @@
 # notebook_profile model without waiting for a cluster.
 #
 # The real values come from the generator in scripts/generate-jupyterhub-values.mjs,
-# which reads notebook_profile rows as profileList entries. This file is the static
-# draft shape that the generator must reproduce, with org_id and ETA evidence rows
-# on every notebook pod.
+# which reads the notebook_profile column on ml_sandbox_sessions plus the
+# ml_feature_manifest type_definition domain and writes
+# k8s/generated/jupyterhub-values.yaml and one Kata pod per profile. That output is
+# gitignored because it needs a database. This file is the static reviewed shape the
+# generator reproduces, with org_id and ETA evidence rows on every notebook pod.
 #
 # CPU-first. GPU profiles are only added as profileList entries on explicit pilot
 # request (G-062, DEC-35). The fixed credit-risk-basic stand-in stays labelled as a
@@ -69,7 +71,7 @@ proxy: {}
 # same Cilium FQDN example pattern in k8s/cilium-fqdn-policy.example.yaml, with a
 # named reason and review date.
 
-# Current state: draft only. No JupyterHub component exists in the repo, no
-# notebook_profile row is wired to a pod, and no notebook pod has been run. The
-# fixed credit-risk-basic stand-in stays labelled as a stand-in (G-062) until a
-# real Jupyter pod is provisioned and healthy.
+# Current state: reviewed draft plus a working generator. No JupyterHub release is
+# deployed and no notebook pod has been created. The fixed credit-risk-basic stand-in
+# stays labelled as a stand-in (G-062) until a real Jupyter pod is provisioned and
+# healthy.

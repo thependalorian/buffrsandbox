@@ -16,8 +16,10 @@ Honest ceilings in this session
 - Gate 3 adversarial suite stays in-container-only. `scripts/workspace-egress-adversarial-harness.mjs
   --run` exits 1 (refused) until the live guards are set, and must not report a passed isolation test
   from the host.
-- Gate 4 JupyterHub generator stays a stub until it can read `notebook_profile`/`ml_feature_manifest`
-  from a real DB. Without `DATABASE_URL` it must exit 2 with `"reason":"no database"`.
+- Gate 4 JupyterHub generator reads `notebook_profile` and `ml_feature_manifest` and renders values
+  plus one Kata pod per profile into `k8s/generated/` (gitignored). Without `DATABASE_URL` it exits 2 and
+  writes nothing. Rendered config is not a running notebook: gate 4 still needs gate 3, a cluster and a
+  JupyterHub release.
 - Neither the guard nor the harness may claim live isolation passed.
 
 In scope this session
