@@ -177,8 +177,8 @@ class AppController {
     const id = randomUUID();
     const user = first(headers['x-user-id']);
     await getPool().query(
-      `INSERT INTO health_encounters (id, org_id, patient_id, facility_code, practitioner_code, encounter_type_code, started_at, ended_at) VALUES ($1, $2, $3, $4, $5, $6, $7::timestamptz, $8::timestamptz)`,
-      [id, REGISTRY_ORG, p.id, facility, practitioner, type, started.toISOString(), body?.ended_at || null],
+      `INSERT INTO health_encounters (id, org_id, patient_id, facility_code, practitioner_code, encounter_type_code, started_at, ended_at, created_by_user_id) VALUES ($1, $2, $3, $4, $5, $6, $7::timestamptz, $8::timestamptz, $9)`,
+      [id, REGISTRY_ORG, p.id, facility, practitioner, type, started.toISOString(), body?.ended_at || null, (user && UUID.test(user)) ? user : null],
     );
     return sim({ id, patient_ref: p.patient_ref, facility_code: facility, practitioner_code: practitioner, encounter_type_code: type, started_at: started.toISOString(), sandbox_format_note: FORMAT_NOTE });
   }
@@ -193,9 +193,10 @@ class AppController {
     if (!code) throw fail(400, 'code_required');
     const status = (body?.status_code || 'ACTIVE').trim().toUpperCase();
     const id = randomUUID();
+    const user = first(headers['x-user-id']);
     await getPool().query(
-      `INSERT INTO health_conditions (id, org_id, patient_id, code, status_code, onset_date) VALUES ($1, $2, $3, $4, $5, $6::date)`,
-      [id, REGISTRY_ORG, p.id, code, status, body?.onset_date || null],
+      `INSERT INTO health_conditions (id, org_id, patient_id, code, status_code, onset_date, created_by_user_id) VALUES ($1, $2, $3, $4, $5, $6::date, $7)`,
+      [id, REGISTRY_ORG, p.id, code, status, body?.onset_date || null, (user && UUID.test(user)) ? user : null],
     );
     return sim({ id, patient_ref: p.patient_ref, code, status_code: status, onset_date: body?.onset_date || null, sandbox_format_note: FORMAT_NOTE });
   }
@@ -213,9 +214,10 @@ class AppController {
     if (!value) throw fail(400, 'value_text_required');
     const observed = body?.observed_at ? new Date(body.observed_at) : new Date();
     const id = randomUUID();
+    const user = first(headers['x-user-id']);
     await getPool().query(
-      `INSERT INTO health_observations (id, org_id, patient_id, encounter_id, category_code, code, value_text, unit, observed_at) VALUES ($1, $2, $3, $4::uuid, $5, $6, $7, $8, $9::timestamptz)`,
-      [id, REGISTRY_ORG, p.id, body?.encounter_id || null, category, code, value, body?.unit || null, observed.toISOString()],
+      `INSERT INTO health_observations (id, org_id, patient_id, encounter_id, category_code, code, value_text, unit, observed_at, created_by_user_id) VALUES ($1, $2, $3, $4::uuid, $5, $6, $7, $8, $9::timestamptz, $10)`,
+      [id, REGISTRY_ORG, p.id, body?.encounter_id || null, category, code, value, body?.unit || null, observed.toISOString(), (user && UUID.test(user)) ? user : null],
     );
     return sim({ id, patient_ref: p.patient_ref, category_code: category, code, value_text: value, unit: body?.unit || null, observed_at: observed.toISOString(), sandbox_format_note: FORMAT_NOTE });
   }
@@ -231,9 +233,10 @@ class AppController {
     const status = (body?.status_code || 'ACTIVE').trim().toUpperCase();
     const prescribed = body?.prescribed_on ? body.prescribed_on : new Date().toISOString().slice(0, 10);
     const id = randomUUID();
+    const user = first(headers['x-user-id']);
     await getPool().query(
-      `INSERT INTO health_medications (id, org_id, patient_id, code, status_code, prescribed_on) VALUES ($1, $2, $3, $4, $5, $6::date)`,
-      [id, REGISTRY_ORG, p.id, code, status, prescribed],
+      `INSERT INTO health_medications (id, org_id, patient_id, code, status_code, prescribed_on, created_by_user_id) VALUES ($1, $2, $3, $4, $5, $6::date, $7)`,
+      [id, REGISTRY_ORG, p.id, code, status, prescribed, (user && UUID.test(user)) ? user : null],
     );
     return sim({ id, patient_ref: p.patient_ref, code, status_code: status, prescribed_on: prescribed, sandbox_format_note: FORMAT_NOTE });
   }
@@ -322,9 +325,10 @@ class AppController {
     if (!reaction) throw fail(400, 'reaction_required');
     const severity = (body?.severity_code || 'MILD').trim().toUpperCase();
     const id = randomUUID();
+    const user = first(headers['x-user-id']);
     await getPool().query(
-      `INSERT INTO health_allergies (id, org_id, patient_id, substance_code, reaction, severity_code) VALUES ($1, $2, $3, $4, $5, $6)`,
-      [id, REGISTRY_ORG, p.id, substance, reaction, severity],
+      `INSERT INTO health_allergies (id, org_id, patient_id, substance_code, reaction, severity_code, created_by_user_id) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [id, REGISTRY_ORG, p.id, substance, reaction, severity, (user && UUID.test(user)) ? user : null],
     );
     return sim({ id, patient_ref: p.patient_ref, substance_code: substance, reaction, severity_code: severity, sandbox_format_note: FORMAT_NOTE });
   }
@@ -361,8 +365,8 @@ class AppController {
     const id = randomUUID();
     const user = first(headers['x-user-id']);
     await getPool().query(
-      `INSERT INTO health_diagnostic_orders (id, org_id, patient_id, encounter_id, practitioner_code, test_code, status_code, reason) VALUES ($1, $2, $3, $4::uuid, $5, $6, 'ORDERED', $7)`,
-      [id, REGISTRY_ORG, p.id, body?.encounter_id || null, practitioner, testCode, body?.reason || null],
+      `INSERT INTO health_diagnostic_orders (id, org_id, patient_id, encounter_id, practitioner_code, test_code, status_code, reason, created_by_user_id) VALUES ($1, $2, $3, $4::uuid, $5, $6, 'ORDERED', $7, $8)`,
+      [id, REGISTRY_ORG, p.id, body?.encounter_id || null, practitioner, testCode, body?.reason || null, (user && UUID.test(user)) ? user : null],
     );
     await getPool().query(
       `INSERT INTO health_diagnostic_order_status_log (status_log_id, org_id, health_diagnostic_order_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1, $2, $3, NULL, 'ORDERED', $4, $5)`,
@@ -488,8 +492,8 @@ class AppController {
     const id = randomUUID();
     const user = first(headers['x-user-id']);
     await getPool().query(
-      `INSERT INTO health_diagnostic_results (id, org_id, order_id, specimen_id, result_code, value_text, unit, status_code) VALUES ($1, $2, $3, $4::uuid, $5, $6, $7, $8)`,
-      [id, REGISTRY_ORG, orderId, body?.specimen_id || null, code, value, body?.unit || null, status],
+      `INSERT INTO health_diagnostic_results (id, org_id, order_id, specimen_id, result_code, value_text, unit, status_code, created_by_user_id) VALUES ($1, $2, $3, $4::uuid, $5, $6, $7, $8, $9)`,
+      [id, REGISTRY_ORG, orderId, body?.specimen_id || null, code, value, body?.unit || null, status, (user && UUID.test(user)) ? user : null],
     );
     await getPool().query(
       `INSERT INTO health_diagnostic_result_status_log (status_log_id, org_id, health_diagnostic_result_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1, $2, $3, NULL, $4, 'result recorded', $5)`,
@@ -717,9 +721,9 @@ class AppController {
     const org = first(headers['x-org-id']) || REGISTRY_ORG;
     const user = first(headers['x-user-id']);
     await getPool().query(
-      `INSERT INTO health_break_glass_events (id, org_id, patient_id, requester_org_id, requester_user_id, reason_code, justification, data_categories)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::text[])`,
-      [id, REGISTRY_ORG, p.id, org, (user && UUID.test(user)) ? user : null, reason, justification, categories],
+      `INSERT INTO health_break_glass_events (id, org_id, patient_id, requester_org_id, requester_user_id, reason_code, justification, data_categories, created_by_user_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::text[], $9)`,
+      [id, REGISTRY_ORG, p.id, org, (user && UUID.test(user)) ? user : null, reason, justification, categories, (user && UUID.test(user)) ? user : null],
     );
     return sim({ id, patient_ref: p.patient_ref, reason_code: reason, outcome_code: 'GRANTED', emergency: true, sandbox_format_note: FORMAT_NOTE });
   }
@@ -734,11 +738,11 @@ class AppController {
     const p = await patientByRef(ref);
     if (!p) throw fail(404, 'patient_not_found');
     const id = randomUUID();
+    const user = first(headers['x-user-id']);
     const payload = { resourceType: rt, id: p.patient_ref, name: [{ given: [p.given_name], family: p.family_name }], birthDate: p.birth_date, gender: p.sex_code === 'F' ? 'female' : 'male' };
     await getPool().query(
-      `INSERT INTO health_fhir_resources (id, org_id, resource_type, resource_id, patient_id, version, status, payload)
-       VALUES ($1, $2, $3, $4, $5, 1, 'ACTIVE', $6::jsonb)`,
-      [id, REGISTRY_ORG, rt, p.patient_ref, p.id, JSON.stringify(payload)],
+      `INSERT INTO health_fhir_resources (id, org_id, resource_type, resource_id, patient_id, version, status, payload, created_by_user_id) VALUES ($1, $2, $3, $4, $5, 1, 'ACTIVE', $6::jsonb, $7)`,
+      [id, REGISTRY_ORG, rt, p.patient_ref, p.id, JSON.stringify(payload), (user && UUID.test(user)) ? user : null],
     );
     return sim({ id, resource_type: rt, resource_id: p.patient_ref, payload, sandbox_format_note: FORMAT_NOTE });
   }
@@ -774,9 +778,10 @@ class AppController {
     }
     const id = randomUUID();
     const user = first(headers['x-user-id']);
-    await getPool().query(
-      `INSERT INTO health_fhir_resources (id, org_id, resource_type, resource_id, patient_id, version, status, payload) VALUES ($1, $2, $3, $4, $5, 1, 'ACTIVE', $6::jsonb)`,
-      [id, REGISTRY_ORG, rt, rid, patientId, JSON.stringify(payload)],
+        await getPool().query(
+
+      `INSERT INTO health_fhir_resources (id, org_id, resource_type, resource_id, patient_id, version, status, payload, created_by_user_id) VALUES ($1, $2, $3, $4, $5, 1, 'ACTIVE', $6::jsonb, $7)`,
+      [id, REGISTRY_ORG, rt, rid, patientId, JSON.stringify(payload), (user && UUID.test(user)) ? user : null],
     );
     return sim({ id, resource_type: rt, resource_id: rid, version: 1, status: 'ACTIVE', sandbox_format_note: FORMAT_NOTE });
   }
@@ -937,9 +942,9 @@ class AppController {
     const id = randomUUID();
     const user = first(headers['x-user-id']);
     await getPool().query(
-      `INSERT INTO health_data_deletion_requests (id, org_id, patient_id, status, requested_by_user_id)
-       VALUES ($1, $2, $3, 'REQUESTED', $4)`,
-      [id, REGISTRY_ORG, p.id, (user && UUID.test(user)) ? user : null],
+      `INSERT INTO health_data_deletion_requests (id, org_id, patient_id, status, requested_by_user_id, created_by_user_id)
+       VALUES ($1, $2, $3, 'REQUESTED', $4, $5)`,
+      [id, REGISTRY_ORG, p.id, (user && UUID.test(user)) ? user : null, (user && UUID.test(user)) ? user : null],
     );
     await getPool().query(
       `INSERT INTO health_data_deletion_request_status_log (status_log_id, org_id, health_data_deletion_request_id, old_status, new_status, reason, changed_by_user_id)
@@ -965,8 +970,8 @@ class AppController {
     const id = randomUUID();
     const user = first(headers['x-user-id']);
     await getPool().query(
-      `INSERT INTO health_referrals (id, org_id, patient_id, from_practitioner, to_practitioner, reason, status_code) VALUES ($1, $2, $3, $4, $5, $6, 'CREATED')`,
-      [id, REGISTRY_ORG, p.id, from, to, reason],
+      `INSERT INTO health_referrals (id, org_id, patient_id, from_practitioner, to_practitioner, reason, status_code, created_by_user_id) VALUES ($1, $2, $3, $4, $5, $6, 'CREATED', $7)`,
+      [id, REGISTRY_ORG, p.id, from, to, reason, (user && UUID.test(user)) ? user : null],
     );
     await getPool().query(
       `INSERT INTO health_referral_status_log (status_log_id, org_id, health_referral_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1, $2, $3, NULL, 'CREATED', $4, $5)`,
@@ -1039,8 +1044,8 @@ class AppController {
     const id = randomUUID();
     const user = first(headers['x-user-id']);
     await getPool().query(
-      `INSERT INTO health_appointments (id, org_id, patient_id, practitioner_code, facility_code, scheduled_at, status_code, notes) VALUES ($1, $2, $3, $4, $5, $6::timestamptz, 'BOOKED', $7)`,
-      [id, REGISTRY_ORG, p.id, practitioner, facility, scheduled.toISOString(), body?.notes || null],
+      `INSERT INTO health_appointments (id, org_id, patient_id, practitioner_code, facility_code, scheduled_at, status_code, notes, created_by_user_id) VALUES ($1, $2, $3, $4, $5, $6::timestamptz, 'BOOKED', $7, $8)`,
+      [id, REGISTRY_ORG, p.id, practitioner, facility, scheduled.toISOString(), body?.notes || null, (user && UUID.test(user)) ? user : null],
     );
     await getPool().query(
       `INSERT INTO health_appointment_status_log (status_log_id, org_id, health_appointment_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1, $2, $3, NULL, 'BOOKED', 'booked', $4)`,
@@ -1193,8 +1198,8 @@ class AppController {
     const id = randomUUID();
     const user = first(headers['x-user-id']);
     await getPool().query(
-      `INSERT INTO health_claims (id, org_id, patient_id, member_id, claim_number, status_code, total_amount) VALUES ($1, $2, $3, $4::uuid, $5, 'SUBMITTED', $6)`,
-      [id, REGISTRY_ORG, p.id, memberId, number, body?.total_amount || 0],
+      `INSERT INTO health_claims (id, org_id, patient_id, member_id, claim_number, status_code, total_amount, created_by_user_id) VALUES ($1, $2, $3, $4::uuid, $5, 'SUBMITTED', $6, $7)`,
+      [id, REGISTRY_ORG, p.id, memberId, number, body?.total_amount || 0, (user && UUID.test(user)) ? user : null],
     );
     const items = Array.isArray(body?.items) ? body.items : [];
     for (const it of items) {
@@ -1305,8 +1310,8 @@ class AppController {
     const id = randomUUID();
     const user = first(headers['x-user-id']);
     await getPool().query(
-      `INSERT INTO health_patient_delegations (id, org_id, patient_id, delegate_ref, scope, status_code) VALUES ($1, $2, $3, $4, $5, 'ACTIVE')`,
-      [id, REGISTRY_ORG, p.id, delegateRef, scope],
+      `INSERT INTO health_patient_delegations (id, org_id, patient_id, delegate_ref, scope, status_code, created_by_user_id) VALUES ($1, $2, $3, $4, $5, 'ACTIVE', $6)`,
+      [id, REGISTRY_ORG, p.id, delegateRef, scope, (user && UUID.test(user)) ? user : null],
     );
     await getPool().query(
       `INSERT INTO health_patient_delegation_status_log (status_log_id, org_id, health_patient_delegation_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1, $2, $3, NULL, 'ACTIVE', 'granted', $4)`,
@@ -1346,9 +1351,10 @@ class AppController {
     if (!targetId || !UUID.test(targetId)) throw fail(400, 'target_id_required');
     if (!change) throw fail(400, 'requested_change_required');
     const id = randomUUID();
+    const user = first(headers['x-user-id']);
     await getPool().query(
-      `INSERT INTO health_correction_requests (id, org_id, patient_id, target_table, target_id, requested_change, status_code) VALUES ($1, $2, $3, $4, $5, $6, 'REQUESTED')`,
-      [id, REGISTRY_ORG, p.id, table, targetId, change],
+      `INSERT INTO health_correction_requests (id, org_id, patient_id, target_table, target_id, requested_change, status_code, created_by_user_id) VALUES ($1, $2, $3, $4, $5, $6, 'REQUESTED', $7)`,
+      [id, REGISTRY_ORG, p.id, table, targetId, change, (user && UUID.test(user)) ? user : null],
     );
     return sim({ id, patient_ref: p.patient_ref, status_code: 'REQUESTED', sandbox_format_note: FORMAT_NOTE });
   }
@@ -1611,7 +1617,7 @@ class AppController {
     const p = await patientByRef(ref); if (!p) throw fail(404, 'patient_not_found');
     const title = (body?.title || '').trim(); if (!title) throw fail(400, 'title_required');
     const id = randomUUID(); const user = first(headers['x-user-id']);
-    await getPool().query(`INSERT INTO health_care_plans (id, org_id, patient_id, encounter_id, title, description, status_code) VALUES ($1,$2,$3,$4::uuid,$5,$6,'ACTIVE')`, [id, REGISTRY_ORG, p.id, body?.encounter_id || null, title, body?.description || null]);
+    await getPool().query(`INSERT INTO health_care_plans (id, org_id, patient_id, encounter_id, title, description, status_code, created_by_user_id) VALUES ($1,$2,$3,$4::uuid,$5,$6,'ACTIVE',$7)`, [id, REGISTRY_ORG, p.id, body?.encounter_id || null, title, body?.description || null, (user && UUID.test(user)) ? user : null]);
     await getPool().query(`INSERT INTO health_care_plan_status_log (status_log_id, org_id, health_care_plan_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'ACTIVE','created',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
     return sim({ id, patient_ref: p.patient_ref, title, status_code: 'ACTIVE', sandbox_format_note: FORMAT_NOTE });
   }
@@ -1642,7 +1648,7 @@ class AppController {
     const p = await patientByRef(ref); if (!p) throw fail(404, 'patient_not_found');
     const desc = (body?.description || '').trim(); if (!desc) throw fail(400, 'description_required');
     const id = randomUUID(); const user = first(headers['x-user-id']);
-    await getPool().query(`INSERT INTO health_goals (id, org_id, patient_id, care_plan_id, description, status_code, target_date) VALUES ($1,$2,$3,$4::uuid,$5,'PROPOSED',$6::date)`, [id, REGISTRY_ORG, p.id, body?.care_plan_id || null, desc, body?.target_date || null]);
+    await getPool().query(`INSERT INTO health_goals (id, org_id, patient_id, care_plan_id, description, status_code, target_date, created_by_user_id) VALUES ($1,$2,$3,$4::uuid,$5,'PROPOSED',$6::date,$7)`, [id, REGISTRY_ORG, p.id, body?.care_plan_id || null, desc, body?.target_date || null, (user && UUID.test(user)) ? user : null]);
     await getPool().query(`INSERT INTO health_goal_status_log (status_log_id, org_id, health_goal_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'PROPOSED','created',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
     return sim({ id, patient_ref: p.patient_ref, status_code: 'PROPOSED', sandbox_format_note: FORMAT_NOTE });
   }
@@ -1665,7 +1671,7 @@ class AppController {
     const p = await patientByRef(ref); if (!p) throw fail(404, 'patient_not_found');
     const code = (body?.code || '').trim(); if (!code) throw fail(400, 'code_required');
     const id = randomUUID(); const user = first(headers['x-user-id']);
-    await getPool().query(`INSERT INTO health_procedures (id, org_id, patient_id, encounter_id, code, description, status_code, performed_on) VALUES ($1,$2,$3,$4::uuid,$5,$6,'PLANNED',$7::date)`, [id, REGISTRY_ORG, p.id, body?.encounter_id || null, code, body?.description || null, body?.performed_on || null]);
+    await getPool().query(`INSERT INTO health_procedures (id, org_id, patient_id, encounter_id, code, description, status_code, performed_on, created_by_user_id) VALUES ($1,$2,$3,$4::uuid,$5,$6,'PLANNED',$7::date,$8)`, [id, REGISTRY_ORG, p.id, body?.encounter_id || null, code, body?.description || null, body?.performed_on || null, (user && UUID.test(user)) ? user : null]);
     await getPool().query(`INSERT INTO health_procedure_status_log (status_log_id, org_id, health_procedure_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'PLANNED','created',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
     return sim({ id, patient_ref: p.patient_ref, code, status_code: 'PLANNED', sandbox_format_note: FORMAT_NOTE });
   }
@@ -1689,7 +1695,7 @@ class AppController {
     const type = (body?.document_type || '').trim(); const title = (body?.title || '').trim();
     if (!type) throw fail(400, 'document_type_required'); if (!title) throw fail(400, 'title_required');
     const id = randomUUID(); const user = first(headers['x-user-id']);
-    await getPool().query(`INSERT INTO health_documents (id, org_id, patient_id, encounter_id, document_type, title, content, status_code) VALUES ($1,$2,$3,$4::uuid,$5,$6,$7,'DRAFT')`, [id, REGISTRY_ORG, p.id, body?.encounter_id || null, type, title, body?.content || null]);
+    await getPool().query(`INSERT INTO health_documents (id, org_id, patient_id, encounter_id, document_type, title, content, status_code, created_by_user_id) VALUES ($1,$2,$3,$4::uuid,$5,$6,$7,'DRAFT',$8)`, [id, REGISTRY_ORG, p.id, body?.encounter_id || null, type, title, body?.content || null, (user && UUID.test(user)) ? user : null]);
     await getPool().query(`INSERT INTO health_document_status_log (status_log_id, org_id, health_document_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'DRAFT','created',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
     return sim({ id, patient_ref: p.patient_ref, document_type: type, title, status_code: 'DRAFT', sandbox_format_note: FORMAT_NOTE });
   }
@@ -1713,7 +1719,8 @@ class AppController {
     const table = (body?.target_table || '').trim(); const targetId = (body?.target_id || '').trim(); const change = (body?.requested_change || '').trim();
     if (!table) throw fail(400, 'target_table_required'); if (!targetId || !UUID.test(targetId)) throw fail(400, 'target_id_required'); if (!change) throw fail(400, 'requested_change_required');
     const id = randomUUID();
-    await getPool().query(`INSERT INTO health_amendments (id, org_id, patient_id, target_table, target_id, requested_change, status_code) VALUES ($1,$2,$3,$4,$5,$6,'REQUESTED')`, [id, REGISTRY_ORG, p.id, table, targetId, change]);
+    const user = first(headers['x-user-id']);
+    await getPool().query(`INSERT INTO health_amendments (id, org_id, patient_id, target_table, target_id, requested_change, status_code, created_by_user_id) VALUES ($1,$2,$3,$4,$5,$6,'REQUESTED',$7)`, [id, REGISTRY_ORG, p.id, table, targetId, change, (user && UUID.test(user)) ? user : null]);
     return sim({ id, patient_ref: p.patient_ref, status_code: 'REQUESTED', sandbox_format_note: FORMAT_NOTE });
   }
 
@@ -1837,7 +1844,7 @@ class AppController {
     const practitioner = (body?.practitioner_code || '').trim(); if (!practitioner) throw fail(400, 'practitioner_code_required');
     const scheduled = body?.scheduled_at ? new Date(body.scheduled_at) : new Date();
     const id = randomUUID(); const user = first(headers['x-user-id']);
-    await getPool().query(`INSERT INTO health_telehealth_sessions (id, org_id, patient_id, practitioner_code, scheduled_at, status_code, notes) VALUES ($1,$2,$3,$4,$5::timestamptz,'SCHEDULED',$6)`, [id, REGISTRY_ORG, p.id, practitioner, scheduled.toISOString(), body?.notes || null]);
+    await getPool().query(`INSERT INTO health_telehealth_sessions (id, org_id, patient_id, practitioner_code, scheduled_at, status_code, notes, created_by_user_id) VALUES ($1,$2,$3,$4,$5::timestamptz,'SCHEDULED',$6,$7)`, [id, REGISTRY_ORG, p.id, practitioner, scheduled.toISOString(), body?.notes || null, (user && UUID.test(user)) ? user : null]);
     await getPool().query(`INSERT INTO health_telehealth_status_log (status_log_id, org_id, health_telehealth_session_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'SCHEDULED','scheduled',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
     return sim({ id, patient_ref: p.patient_ref, status_code: 'SCHEDULED', scheduled_at: scheduled.toISOString(), sandbox_format_note: FORMAT_NOTE });
   }
@@ -1895,7 +1902,8 @@ class AppController {
     const p = await patientByRef(ref); if (!p) throw fail(404, 'patient_not_found');
     const title = (body?.title || '').trim(); if (!title) throw fail(400, 'title_required');
     const id = randomUUID();
-    await getPool().query(`INSERT INTO health_care_tasks (id, org_id, patient_id, title, description, status_code, assigned_to, due_date) VALUES ($1,$2,$3,$4,$5,'OPEN',$6,$7::date)`, [id, REGISTRY_ORG, p.id, title, body?.description || null, body?.assigned_to || null, body?.due_date || null]);
+    const user = first(headers['x-user-id']);
+    await getPool().query(`INSERT INTO health_care_tasks (id, org_id, patient_id, title, description, status_code, assigned_to, due_date, created_by_user_id) VALUES ($1,$2,$3,$4,$5,'OPEN',$6,$7::date,$8)`, [id, REGISTRY_ORG, p.id, title, body?.description || null, body?.assigned_to || null, body?.due_date || null, (user && UUID.test(user)) ? user : null]);
     return sim({ id, patient_ref: p.patient_ref, title, status_code: 'OPEN', sandbox_format_note: FORMAT_NOTE });
   }
 
@@ -1906,8 +1914,9 @@ class AppController {
     allow(headers); await injectFault(fault);
     const p = await patientByRef(ref); if (!p) throw fail(404, 'patient_not_found');
     const code = (body?.request_code || '').trim(); if (!code) throw fail(400, 'request_code_required');
-    const id = randomUUID(); const user = first(headers['x-user-id']);
-    await getPool().query(`INSERT INTO health_authorisations (id, org_id, patient_id, member_id, request_code, status_code) VALUES ($1,$2,$3,$4::uuid,$5,'REQUESTED')`, [id, REGISTRY_ORG, p.id, body?.member_id || null, code]);
+        const id = randomUUID();
+    const user = first(headers['x-user-id']);
+        await getPool().query(`INSERT INTO health_authorisations (id, org_id, patient_id, member_id, request_code, status_code, created_by_user_id) VALUES ($1,$2,$3,$4::uuid,$5,'REQUESTED',$6)`, [id, REGISTRY_ORG, p.id, body?.member_id || null, code, (user && UUID.test(user)) ? user : null]);
     await getPool().query(`INSERT INTO health_authorisation_status_log (status_log_id, org_id, health_authorisation_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'REQUESTED','requested',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
     return sim({ id, patient_ref: p.patient_ref, request_code: code, status_code: 'REQUESTED', sandbox_format_note: FORMAT_NOTE });
   }

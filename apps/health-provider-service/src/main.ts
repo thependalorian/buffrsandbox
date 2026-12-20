@@ -276,7 +276,7 @@ class AppController {
     const facility = body?.facility_ref ? await facilityByRef(body.facility_ref) : undefined;
     if (body?.facility_ref && !facility) throw fail(404, 'facility_not_found');
     const id = randomUUID(); const user = first(headers['x-user-id']);
-    await getPool().query(`INSERT INTO health_provider_affiliations (id, org_id, provider_id, practitioner_id, facility_id, status_code) VALUES ($1,$2,$3,$4,$5,'ACTIVE')`, [id, REGISTRY_ORG, provider.id, practitioner.id, facility ? facility.id : null]);
+    await getPool().query(`INSERT INTO health_provider_affiliations (id, org_id, provider_id, practitioner_id, facility_id, status_code, created_by_user_id) VALUES ($1,$2,$3,$4,$5,'ACTIVE',$6)`, [id, REGISTRY_ORG, provider.id, practitioner.id, facility ? facility.id : null, (user && UUID.test(user)) ? user : null]);
     await getPool().query(`INSERT INTO health_provider_affiliation_status_log (status_log_id, org_id, health_provider_affiliation_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'ACTIVE','affiliated',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
     return sim({ id, provider_ref: provider.provider_ref, practitioner_ref: practitioner.practitioner_ref, facility_ref: facility ? facility.facility_ref : null, status_code: 'ACTIVE', sandbox_format_note: FORMAT_NOTE });
   }
@@ -299,7 +299,8 @@ class AppController {
     const p = await practitionerByRef(ref); if (!p) throw fail(404, 'practitioner_not_found');
     const code = (body?.credential_code || '').trim(); if (!code) throw fail(400, 'credential_code_required');
     const id = randomUUID();
-    await getPool().query(`INSERT INTO health_practitioner_credentials (id, org_id, practitioner_id, credential_code, expires_at, status_code) VALUES ($1,$2,$3,$4,$5::timestamptz,'VALID')`, [id, REGISTRY_ORG, p.id, code, body?.expires_at || null]);
+    const user = first(headers['x-user-id']);
+    await getPool().query(`INSERT INTO health_practitioner_credentials (id, org_id, practitioner_id, credential_code, expires_at, status_code, created_by_user_id) VALUES ($1,$2,$3,$4,$5::timestamptz,'VALID',$6)`, [id, REGISTRY_ORG, p.id, code, body?.expires_at || null, (user && UUID.test(user)) ? user : null]);
     return sim({ id, practitioner_ref: p.practitioner_ref, credential_code: code, status_code: 'VALID', sandbox_format_note: FORMAT_NOTE });
   }
 

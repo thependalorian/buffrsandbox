@@ -1,0 +1,50 @@
+-- Provenance hardening: add created_by_user_id to clinical write tables (G-091).
+-- Actor columns for audit/provenance on every clinical record created through health-data-service.
+
+ALTER TABLE health_encounters ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_observations ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_conditions ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_medications ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_allergies ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_diagnostic_orders ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_specimens ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_diagnostic_results ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_diagnostic_reports ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_critical_results ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_imaging_studies ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_medication_dispenses ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_medication_interactions ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_care_plans ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_goals ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_procedures ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_documents ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_amendments ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_referrals ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_appointments ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_telehealth_sessions ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_care_tasks ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_claims ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_authorisations ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_patient_delegations ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_correction_requests ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_data_deletion_requests ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_break_glass_events ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_consent_records ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_adapter_messages ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_fhir_resources ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_provider_affiliations ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_practitioner_credentials ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_patient_matches ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_patient_merges ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_research_approvals ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+ALTER TABLE health_analytics_aggregates ADD COLUMN IF NOT EXISTS created_by_user_id UUID REFERENCES users (id);
+
+CREATE INDEX IF NOT EXISTS idx_health_encounters_created_by ON health_encounters (org_id, created_by_user_id) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_health_observations_created_by ON health_observations (org_id, created_by_user_id) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_health_conditions_created_by ON health_conditions (org_id, created_by_user_id) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_health_medications_created_by ON health_medications (org_id, created_by_user_id) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_health_allergies_created_by ON health_allergies (org_id, created_by_user_id) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_health_diagnostic_orders_created_by ON health_diagnostic_orders (org_id, created_by_user_id) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_health_claims_created_by ON health_claims (org_id, created_by_user_id) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_health_break_glass_created_by ON health_break_glass_events (org_id, created_by_user_id);
+CREATE INDEX IF NOT EXISTS idx_health_fhir_resources_created_by ON health_fhir_resources (org_id, created_by_user_id) WHERE deleted_at IS NULL;
