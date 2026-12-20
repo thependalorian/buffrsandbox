@@ -102,6 +102,10 @@ const PREFIX_MAP: Record<string, { env: string; fallback: string }> = {
   bipa: { env: "UPSTREAM_BIPA", fallback: "http://127.0.0.1:3060" },
   health: { env: "UPSTREAM_HEALTH", fallback: "http://127.0.0.1:3062" },
   "health-providers": { env: "UPSTREAM_HEALTH_PROVIDERS", fallback: "http://127.0.0.1:3066" },
+  "postal-network": { env: "UPSTREAM_POSTAL_NETWORK", fallback: "http://127.0.0.1:3067" },
+  "commerce": { env: "UPSTREAM_COMMERCE", fallback: "http://127.0.0.1:3068" },
+  "logistics": { env: "UPSTREAM_LOGISTICS", fallback: "http://127.0.0.1:3069" },
+  "licensing": { env: "UPSTREAM_LICENSING", fallback: "http://127.0.0.1:3070" },
   governance: { env: "UPSTREAM_GOVERNANCE", fallback: "http://127.0.0.1:3061" },
   "digital-id": {
     env: "UPSTREAM_DIGITAL_ID",

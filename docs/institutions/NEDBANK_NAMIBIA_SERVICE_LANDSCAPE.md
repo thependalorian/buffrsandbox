@@ -33,7 +33,7 @@ Namibia-evidenced Silver / Gold / Platinum naming instead.
 
 ### Visual landscape
 
-![Nedbank Namibia BIAN service landscape](./figures/nedbank-namibia-service-landscape.svg)
+<!-- figure not available: Nedbank Namibia BIAN service landscape -->
 
 ---
 

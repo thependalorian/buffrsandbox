@@ -1,6 +1,6 @@
 {
-  "total": 826,
-  "documented": 826,
+  "total": 899,
+  "documented": 899,
   "routes": [
     {
       "service": "ais-service",
@@ -530,6 +530,105 @@
       "path": "/health",
       "source": "apps/cof-service/src/main.ts",
       "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "commerce-service",
+      "method": "POST",
+      "path": "/fulfilment-requests/:id/transition",
+      "source": "apps/commerce-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "commerce-service",
+      "method": "GET",
+      "path": "/fulfilment-requests",
+      "source": "apps/commerce-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "commerce-service",
+      "method": "POST",
+      "path": "/fulfilment-requests",
+      "source": "apps/commerce-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "commerce-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/commerce-service/src/main.ts",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "commerce-service",
+      "method": "GET",
+      "path": "/merchants",
+      "source": "apps/commerce-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "commerce-service",
+      "method": "POST",
+      "path": "/merchants",
+      "source": "apps/commerce-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "commerce-service",
+      "method": "POST",
+      "path": "/orders/:id/items",
+      "source": "apps/commerce-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "commerce-service",
+      "method": "POST",
+      "path": "/orders/:id/transition",
+      "source": "apps/commerce-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "commerce-service",
+      "method": "GET",
+      "path": "/orders/:id",
+      "source": "apps/commerce-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "commerce-service",
+      "method": "GET",
+      "path": "/orders",
+      "source": "apps/commerce-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "commerce-service",
+      "method": "POST",
+      "path": "/orders",
+      "source": "apps/commerce-service/src/main.ts",
+      "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
     },
@@ -1654,6 +1753,42 @@
       "method": "POST",
       "path": "/signatures",
       "source": "apps/esignature-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "POST",
+      "path": "/claim-fraud-assessments/:id/transition",
+      "source": "apps/financial-intelligence-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "GET",
+      "path": "/claim-fraud-assessments/:id",
+      "source": "apps/financial-intelligence-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "GET",
+      "path": "/claim-fraud-assessments",
+      "source": "apps/financial-intelligence-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "financial-intelligence-service",
+      "method": "POST",
+      "path": "/claim-fraud-assessments",
+      "source": "apps/financial-intelligence-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
@@ -2857,6 +2992,33 @@
     },
     {
       "service": "health-data-service",
+      "method": "POST",
+      "path": "/group-assurance-schemes/:id/members",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "GET",
+      "path": "/group-assurance-schemes",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/group-assurance-schemes",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
       "method": "GET",
       "path": "/health",
       "source": "apps/health-data-service/src/main.ts",
@@ -2868,6 +3030,195 @@
       "service": "health-data-service",
       "method": "POST",
       "path": "/imaging-studies/:id/report",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/impairment-assessments/:id/adl-scores",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/impairment-assessments/:id/finalise",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "GET",
+      "path": "/impairment-assessments",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/impairment-assessments",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/insurance-claims/:id/approve",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/insurance-claims/:id/documents",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/insurance-claims/:id/items",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/insurance-claims/:id/pay",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/insurance-claims/:id/reject",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "GET",
+      "path": "/insurance-claims",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/insurance-claims",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "GET",
+      "path": "/insurance-policies",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/insurance-policies",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "GET",
+      "path": "/insurance-products",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/insurance-products",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "GET",
+      "path": "/insurance-providers",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/insurance-providers",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "GET",
+      "path": "/investment-accounts",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/investment-accounts",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "GET",
+      "path": "/investment-products",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/investment-products",
       "source": "apps/health-data-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
@@ -3381,6 +3732,42 @@
       "service": "health-data-service",
       "method": "POST",
       "path": "/research/approvals",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "GET",
+      "path": "/retirement-funds",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/retirement-funds",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "GET",
+      "path": "/severe-illness-conditions",
+      "source": "apps/health-data-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "health-data-service",
+      "method": "POST",
+      "path": "/severe-illness-conditions",
       "source": "apps/health-data-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
@@ -4219,6 +4606,213 @@
       "method": "POST",
       "path": "/journals",
       "source": "apps/ledger-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "licensing-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/licensing-service/src/main.ts",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "licensing-service",
+      "method": "POST",
+      "path": "/licences/:id/transition",
+      "source": "apps/licensing-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "licensing-service",
+      "method": "GET",
+      "path": "/licences",
+      "source": "apps/licensing-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "licensing-service",
+      "method": "POST",
+      "path": "/licences",
+      "source": "apps/licensing-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "POST",
+      "path": "/deliveries/:id/transition",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "GET",
+      "path": "/deliveries",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "POST",
+      "path": "/deliveries",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "GET",
+      "path": "/inventory",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "POST",
+      "path": "/inventory",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "POST",
+      "path": "/manifests",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "POST",
+      "path": "/parcels",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "POST",
+      "path": "/returns/:id/transition",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "POST",
+      "path": "/returns",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "POST",
+      "path": "/shipments/:id/transition",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "GET",
+      "path": "/shipments",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "POST",
+      "path": "/shipments",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "POST",
+      "path": "/trade-declarations/:id/transition",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "POST",
+      "path": "/trade-declarations",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "GET",
+      "path": "/vehicles",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "POST",
+      "path": "/vehicles",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "GET",
+      "path": "/warehouses",
+      "source": "apps/logistics-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "logistics-service",
+      "method": "POST",
+      "path": "/warehouses",
+      "source": "apps/logistics-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true
@@ -5578,6 +6172,69 @@
       "method": "POST",
       "path": "/p2p/loan-checks",
       "source": "apps/policy-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "postal-network-service",
+      "method": "GET",
+      "path": "/health",
+      "source": "apps/postal-network-service/src/main.ts",
+      "auth": "open (health probe)",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "postal-network-service",
+      "method": "GET",
+      "path": "/postal-hubs",
+      "source": "apps/postal-network-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "postal-network-service",
+      "method": "POST",
+      "path": "/postal-hubs",
+      "source": "apps/postal-network-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "postal-network-service",
+      "method": "GET",
+      "path": "/postal-operators",
+      "source": "apps/postal-network-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "postal-network-service",
+      "method": "POST",
+      "path": "/postal-operators",
+      "source": "apps/postal-network-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "postal-network-service",
+      "method": "GET",
+      "path": "/postal-service-points",
+      "source": "apps/postal-network-service/src/main.ts",
+      "auth": "tenant middleware",
+      "owner_role": "API owner",
+      "documented": true
+    },
+    {
+      "service": "postal-network-service",
+      "method": "POST",
+      "path": "/postal-service-points",
+      "source": "apps/postal-network-service/src/main.ts",
       "auth": "tenant middleware",
       "owner_role": "API owner",
       "documented": true

@@ -312,3 +312,55 @@ health_correction_request_status_log :: Append-only status transitions for a syn
 health_imaging_study_status_log :: Append-only status transitions for a synthetic imaging study.
 health_medication_interaction_status_log :: Append-only status transitions for a synthetic medication interaction.
 health_practitioner_credential_status_log :: Append-only status transitions for a synthetic practitioner credential.
+group_assurance_members :: Members of a synthetic group assurance scheme, with cover amount and status.
+group_assurance_member_status_log :: Immutable log of status changes on a group assurance member.
+group_assurance_schemes :: Synthetic group assurance schemes (group life, income protection, credit assurance, funeral, retirement) offered to an employer group.
+group_assurance_scheme_status_log :: Immutable log of status changes on a group assurance scheme.
+insurance_claim_documents :: Documents attached to a synthetic insurance claim, with type and uploader.
+insurance_claim_items :: Line items of a synthetic insurance claim, with amount and currency.
+insurance_claim_status_log :: Immutable log of status changes on a synthetic insurance claim.
+insurance_claims :: Synthetic insurance claims across non-health lines (death, disability, severe illness, impairment, retrenchment, funeral, motor, property, glass, injury, maternity).
+insurance_impairment_adl_scores :: Per-item ADL scores recorded during a synthetic impairment assessment.
+insurance_impairment_assessment_status_log :: Immutable log of status changes on a synthetic impairment assessment.
+insurance_impairment_assessments :: Synthetic impairment assessments (occupational disability, functional impairment, fracture, severe illness, accidental) with ADL scoring.
+insurance_policies :: Synthetic insurance policies across non-health lines, with product, benefit option, premium and currency.
+insurance_policy_status_log :: Immutable log of status changes on a synthetic insurance policy.
+insurance_product_status_log :: Immutable log of status changes on a synthetic insurance product.
+insurance_products :: Synthetic insurance product catalogue entries, with provider, line, type, benefit option and premium range.
+insurance_provider_status_log :: Immutable log of status changes on a synthetic insurance provider.
+insurance_providers :: Synthetic insurance providers (insurer, broker, scheme administrator) distinct from health providers.
+investment_account_status_log :: Immutable log of status changes on a synthetic investment account.
+investment_accounts :: Synthetic investment or retirement accounts held by a member, with product, fund, risk profile and balance.
+investment_product_status_log :: Immutable log of status changes on a synthetic investment product.
+investment_products :: Synthetic investment products (unit trusts, retirement plans, education plans, alternative investments) with risk profile.
+retirement_fund_status_log :: Immutable log of status changes on a synthetic retirement fund.
+retirement_funds :: Synthetic retirement funds (defined contribution, defined benefit, hybrid, preservation, protektor).
+severe_illness_condition_status_log :: Immutable log of status changes on a synthetic severe illness condition.
+severe_illness_conditions :: Synthetic severe illness conditions (cancer, cardiovascular, neurological, organ failure, transplant, paralysis, degenerative) with severity tier.
+postal_operators :: Synthetic postal operators (designated operator, private courier, collection agent) with licence reference.
+postal_operator_status_log :: Immutable log of status changes on a synthetic postal operator.
+postal_service_points :: Synthetic postal service points (post office, agency, collection point, parcel locker) with region and operator.
+postal_service_point_status_log :: Immutable log of status changes on a synthetic postal service point.
+postal_hubs :: Synthetic postal hubs (sorting centre, regional hub, bonded depot) with region and operator.
+postal_hub_status_log :: Immutable log of status changes on a synthetic postal hub.
+claim_fraud_assessments :: Synthetic claim fraud risk assessment for an insurance claim (G-108). Invented data only.
+claim_fraud_assessment_status_log :: Immutable log of status changes on a synthetic claim fraud assessment.
+fulfilment_requests :: Synthetic fulfilment requests for merchant orders (G-113). Invented data only.
+merchant_orders :: Synthetic merchant orders with totals in NUMERIC(15,2) (G-113). Invented data only.
+order_items :: Synthetic line items for a merchant order (G-113). Invented data only.
+deliveries :: Synthetic delivery attempts and proof of delivery, including cold chain attributes (G-117). Invented data only.
+inventory_items :: Synthetic inventory items and stock levels per warehouse (G-114). Invented data only.
+licences :: Synthetic CRAN-style postal and courier licences (G-120). Invented data only.
+manifests :: Synthetic transport manifests linking vehicles and shipments (G-116). Invented data only.
+parcels :: Synthetic parcels linked to shipments (G-115). Invented data only.
+returns :: Synthetic returns and refund requests linked to shipments and orders (G-119). Invented data only.
+shipments :: Synthetic shipment quotes and tracking records (G-115). Invented data only.
+trade_declarations :: Synthetic trade and customs declarations linked to shipments (G-118). Invented data only.
+vehicles :: Synthetic fleet vehicles (G-116). Invented data only.
+warehouses :: Synthetic warehouses (G-114). Invented data only.
+diagnostic_amendments :: Synthetic diagnostic report/result amendments (G-092). Invented data only.
+diagnostic_critical_results :: Synthetic critical result notifications (G-092). Invented data only.
+diagnostic_orders :: Synthetic diagnostic orders (G-092). Invented data only.
+diagnostic_reports :: Synthetic diagnostic reports (G-092). Invented data only.
+diagnostic_results :: Synthetic diagnostic results (G-092). Invented data only.
+diagnostic_specimens :: Synthetic diagnostic specimens (G-092). Invented data only.

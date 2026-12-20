@@ -243,6 +243,16 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    id: "commerce-logistics",
+    label: "Commerce and logistics",
+    links: [
+      { href: "/postal", label: copy.nav.postalNetwork, personas: ["OPERATOR", "HOST", "REGULATOR", "INNOVATOR"] },
+      { href: "/commerce", label: copy.nav.commerce, personas: ["OPERATOR", "HOST", "REGULATOR", "INNOVATOR"] },
+      { href: "/logistics", label: copy.nav.logistics, personas: ["OPERATOR", "HOST", "REGULATOR", "INNOVATOR"] },
+      { href: "/licensing", label: copy.nav.licensing, personas: ["OPERATOR", "HOST", "REGULATOR", "INNOVATOR"] },
+    ],
+  },
+  {
     id: "custody",
     label: "Custody and law",
     links: [

@@ -1,7 +1,7 @@
 ---
 status: canonical
 owner: Product owner
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-20
 supersedes: docs/prd.md (renamed), docs/innovation-sandbox-extensions.md, docs/ai-ml-sandbox-reference.md, docs/OPERATIONS.md, docs/GOVERNANCE.md, docs/DECISIONS.md, docs/governance/, docs/runbooks/, docs/owners.md, docs/reference/evidence-pack-template.md, docs/reference/synthetic-data-dictionary.md
 superseded_by:
 ---
@@ -322,6 +322,7 @@ Three simulators let an innovator rehearse customer and business checks against 
 | `bipa-simulator-service` | A business against a synthetic company registry: MATCH, NAME_MISMATCH, NOT_FOUND or NOT_IN_GOOD_STANDING, with members and politically exposed flags | `/bipa` | `bipa_*` |
 | `health-data-service` | Synthetic patient health records and health information access: patient summary, observations, conditions, medications, allergies, encounters, access checks with granted or denied outcome | `/health` | `health_*` |
 | `health-provider-service` | Synthetic health provider, facility and practitioner directory | `/health-providers` | `health_providers`, `health_facilities`, `health_practitioners` |
+| `postal-network-service` | Synthetic postal operator, service point and hub directory | `/postal-network` | `postal_operators`, `postal_service_points`, `postal_hubs` |
 
 The company registry holds 60 invented entities (private and public companies, close corporations, sole proprietors trading under a name) in three statuses (in business, in liquidation, deregistered) with annual-return status, name look-alikes and entities whose names partly collide, so a KYB integration meets the awkward cases. Each check is logged under the caller's organisation, and `x-fault-scenario` makes a call fail or slow. The registration-number format and the register field list are a sandbox draft, unconfirmed against BIPA guidance. There is no live BIPA lookup: a real data-sharing route comes only after the cut-over rule and an agreement with BIPA. Later, and not built: the innovator profile of a registered company asks this service for a synthetic registry check over `UPSTREAM_BIPA` (`docs/IMPLEMENTATION_PLAN.md` W16).
 
@@ -667,7 +668,7 @@ Loop: **source → finding → Buffr requirement → implementation → test →
 
 ### Research do-not-copy (benchmark only)
 
-[`sandbox-research/canon/GLOBAL_SANDBOX_RESEARCH.md`](../../sandbox-research/canon/GLOBAL_SANDBOX_RESEARCH.md) (30 April 2026, AI-assisted draft) is a **benchmark and requirements-discovery** source, not Namibian legal rules. Use it to decide what to build and test. Do not copy into product, marketing or policy: ASIC-style self-certification with live customers and exemptions; automatic digital→licence tiers; live BIPA, credit-bureau, government or named-vendor connections without agreements; Sandbox hackathons; NayaOne/AWS Cape Town stack replacement; “synthetic ⇒ compliant”; “air-gapped” without a passing test; 100-customer / N$50,000 / N$5m insurance / 7–14-day approval figures; unverified FCA/MAS/ASIC rates and fees; GFIN membership claims; research budget arithmetic presented as approved funds (listed sources add to N$9.5m, not N$9.2m). Named banks and agencies in that research are engagement leads, not connected partners. Buffr’s five-institution simulator is the PRD authority, not the research’s bank list.
+`sandbox-research/canon/GLOBAL_SANDBOX_RESEARCH.md` (30 April 2026, AI-assisted draft) is a **benchmark and requirements-discovery** source, not Namibian legal rules. Use it to decide what to build and test. Do not copy into product, marketing or policy: ASIC-style self-certification with live customers and exemptions; automatic digital→licence tiers; live BIPA, credit-bureau, government or named-vendor connections without agreements; Sandbox hackathons; NayaOne/AWS Cape Town stack replacement; “synthetic ⇒ compliant”; “air-gapped” without a passing test; 100-customer / N$50,000 / N$5m insurance / 7–14-day approval figures; unverified FCA/MAS/ASIC rates and fees; GFIN membership claims; research budget arithmetic presented as approved funds (listed sources add to N$9.5m, not N$9.2m). Named banks and agencies in that research are engagement leads, not connected partners. Buffr’s five-institution simulator is the PRD authority, not the research’s bank list.
 
 ### Operational data classification (synthetic-only production)
 
@@ -2071,3 +2072,762 @@ To achieve this, the framework will further define what can be tested, how data 
 By launching the ICT regulatory sandbox, CRAN will unlock the untapped potential of Namibia’s digital sector. With a well-planned sandbox, innovators will develop solutions to real challenges, by improving healthcare and education access or boosting farming productivity. It is an ambitious move, but essential for Namibia to flourish in the digital era. Now is the time to experiment and grow.
 
 _Abraham Eita is a Market Development Analyst at CRAN_
+
+## Merged sources (2026-12-20)
+
+The following superseded files were merged into this document. Their content lives here; the originals remain as `status: superseded` for traceability until deletion is approved.
+
+- `NAMIBIA_INTEROPERABLE_DIGITAL_ECONOMY.md`
+- `COMMUNICATION_AND_PITCH_GUIDE.md`
+
+
+---
+
+## Merged from `NAMIBIA_INTEROPERABLE_DIGITAL_ECONOMY.md` (2026-12-20)
+
+# Namibia's interoperable digital economy
+
+A systems-level proposition for the Minister of ICT. Prepared by Buffr Analytics and Technologies, Buffr Sandbox.
+
+## 1. Kenya: what is worth learning
+
+Kenya recognises that digital transformation needs several complementary layers, rather than simply putting government services online.
+
+1. Digital public infrastructure. Reusable shared capabilities instead of every ministry building its own disconnected infrastructure.
+2. National AI infrastructure and data governance. National AI Strategy 2025-2030, with pillars for AI digital infrastructure, data asset governance, and AI research and innovation. Roadmap commitments include national datasets, a government LLM, a trusted data-sharing platform and an East Africa Data Hub. These are roadmap commitments, not proof that every component is operational.
+3. National health information exchange. Kenya's Digital Health Act 2023 establishes shared health information architecture: registries, an enterprise service bus, interoperability, data governance, shared records and logistics information services. The Digital Health Agency publishes HIE APIs for authentication, claims, consent, registries and terminology.
+4. Data protection and AI governance. The Kenyan ODPC published an AI Guidance Note in November 2026. It addresses personal data, AI procurement, vendors, model training, cross-border inference, automated decisions and agentic AI.
+5. A multi-sector ICT regulatory sandbox. Kenya's Communications Authority operates an ICT regulatory sandbox covering telecommunications, cybersecurity, broadcasting, e-commerce, postal and courier services. Its Capital Markets Authority has a separate sandbox for capital-market innovation.
+6. Open finance and interoperable payments. In September 2026, Kenya's Treasury and Central Bank published a draft National Payment System Bill and policy. Proposed provisions include interoperability, open finance, outsourcing and agent arrangements. The bill is a proposal, not enacted law.
+
+The particularly relevant Kenyan lesson: on 6 February 2026, Kenya's Ministry responsible for ICT and the digital economy described fragmentation across government datasets and systems as a challenge to interoperability and effective service delivery. Its proposed National Data Governance Policy emphasised standardisation, single sources of truth, data sovereignty, ethical governance and secure sharing. One stated objective: citizens and businesses should not repeatedly provide the same information to different government institutions when it could be appropriately shared.
+
+## 2. The ecosystem visual: what I would show the Minister
+
+Four things the picture must show:
+
+1. People, government and businesses are the participants.
+2. Different industries have their own systems and responsibilities.
+3. Shared digital infrastructure enables them to interact.
+4. Trust, data governance, cybersecurity and regulation apply across everything.
+
+Principle: the country should not need one giant database or one giant application. It needs institutions that can exchange information under common rules.
+
+The Ministry of Health remains the appropriate health-sector custodian. A bank remains accountable for its banking data. NamRA remains accountable for tax and customs processes. Individual merchants retain their own customer and product systems. The shared layers enable cooperation without eliminating institutional responsibilities.
+
+## 3. The missing layer in many digital transformation strategies: trusted data exchange
+
+A trusted data-exchange framework has these parts:
+
+Participating data owners: ministries, banks, insurers, hospitals, telecoms, employers, merchants, logistics providers.
+
+Data-sharing and exchange gateway, eight steps:
+
+1. Data discovery and catalogue.
+2. Identity and recipient verification.
+3. Purpose and lawful-basis checks.
+4. Consent and delegation.
+5. Data minimisation and masking.
+6. API and event exchange.
+7. Provenance and verification.
+8. Audit and accountability.
+
+Approved recipient systems: government application, fintech, hospital, insurer, merchant, enterprise AI service.
+
+What should actually be shared? Not all data needs to move as a complete record. Verification rather than copying: a service may only need to know that a company is registered, rather than obtaining its entire registration file. An insurer might need eligibility information rather than a patient's complete clinical history.
+
+Infrastructure Buffr should be able to demonstrate:
+
+- Data catalogues and searchable metadata.
+- API and event registries.
+- Data contracts and exchange agreements.
+- Identity federation and organisational credentials.
+- Consent and policy-enforcement services.
+- Purpose-bound access tokens.
+- Data lineage and provenance.
+- Data classification and masking.
+- Privacy-preserving analytics and secure data clean rooms.
+- Data-quality and reconciliation services.
+- Cross-border data-transfer assessment.
+- Vendor and subprocessor registers.
+- Data deletion, return and portability.
+
+## 4. Enterprise LLMs, AI vendors and controlled data sharing
+
+Organisations will send information to enterprise LLMs, AI-as-a-service providers, external analytics platforms, RAG systems, AI agents, software vendors with embedded AI capabilities, and automated decision-support services.
+
+The critical question: who is allowed to send which information to which AI provider, for what purpose, under which conditions, and with what evidence?
+
+Kenya's November 2026 ODPC Guidance Note addresses AI vendors as potential processors, controllers or joint controllers, depending on their actual roles. It recommends contractual controls covering processing instructions and purpose limitations, security obligations, subprocessor authorisation, breach notifications, whether data can be used for model training, audit and inspection rights, return or deletion of data, data portability and orderly exit, and assistance with data-subject rights and impact assessments. It also calls for due diligence on provider identity, processing location, subprocessors, model training data, security assurance and exit arrangements. It addresses offshore AI inference as a potential cross-border data transfer, even when data is sent temporarily to an overseas model endpoint.
+
+Proposed addition: a national AI and Data Access Gateway. Not a national LLM. Not a single government AI model. A controlled gateway through which organisations can access approved AI models and external data-processing providers according to their permissions.
+
+Enterprise AI data access architecture:
+
+1. Organisation, application or AI agent: user request, approved task and source-data context.
+2. AI and Data Policy Gateway: policy enforcement point; identity and agent verification; data classification; purpose and lawful basis; redaction and tokenisation; vendor and model approval; geography and residency; retention and training controls; audit and disclosure evidence.
+3. Local models: approved private infrastructure.
+4. Enterprise cloud models: approved external vendors.
+5. Specialised AI: approved industry providers.
+6. Private analytics: clean rooms and protected computation.
+7. Controlled results and actions: validated outputs, provenance, human review, auditable tool execution.
+
+In practice: before a request leaves a bank to an overseas enterprise LLM, identify the organisation, user and application; identify the data being sent; check the purpose and applicable legal basis; determine whether external processing is permitted; check the vendor, model, location and subprocessors; remove or pseudonymise unnecessary identifying information; check contractual rules on retention, model training and onward disclosure; send the permitted payload; inspect the response for policy violations and unsupported conclusions; record the model version, provider, purpose, disclosure and outcome.
+
+Data-use envelopes: every external data-sharing request should have a policy envelope with attributes for data owner, data classification, recipient, purpose, legal basis, data scope, processing location, retention, training, subprocessors, output handling, exit and evidence.
+
+The AI gateway must also be aware of MCP tools and agent-to-agent integrations. An agent calling an external vendor's tool is another controlled information disclosure, not simply an ordinary software function call. Principle: no model, agent or vendor receives unrestricted access merely because a user has connected it.
+
+## 5. Agentic payments: preparing Namibia for the next transaction model
+
+Agentic commerce: a customer tells an AI agent what they want. The agent researches options, compares products, obtains delivery quotes, checks the total price and prepares a transaction for authorisation. Eventually, appropriately authorised agents may perform recurring and conditional purchases without requiring the customer to manually repeat every step.
+
+International developments:
+
+- Agentic Commerce Protocol (ACP), developed by Stripe and OpenAI. Common interface for commerce between customers, AI agents and merchants. The merchant remains the merchant of record and retains control over its products and fulfilment.
+- Machine Payments Protocol (MPP), Stripe and Tempo. Open protocol for machine-to-machine payments, with Visa announcing card-based support in March 2026. Includes automated purchases of API calls and computing resources.
+- Mastercard Agent Pay and Agent Connect. Agent identity, consumer intent, authority, consent and transaction security. Agent Connect covers product discovery, cart preparation and authorised transaction completion.
+
+These initiatives are related but not interchangeable: ACP addresses commerce interactions, MPP addresses machine payment exchanges, and payment-network products add payment identity, credentials and authorisation capabilities.
+
+Namibian opportunity: a customer asks an agent to find a reliable supplier, deliver to an office in Rundu, and keep the total below N$2,000. The agent discovers eligible merchants, compares products, checks stock, requests delivery quotes, compares delivery and collection options, calculates the complete cost, presents the final offer, requests payment authorisation, initiates the transaction through an appropriate authorised payment provider, and tracks fulfilment and delivery. This brings together Open Banking, PIS, merchant, ledger, NamPost logistics and AI capabilities.
+
+Delegated payment-authorisation framework controls:
+
+- Agent identity: verify which agent is making the request.
+- Human mandate: establish whose authority the agent represents.
+- Spending limit: for example N$2,000 per transaction.
+- Aggregate limit: for example N$5,000 per month.
+- Merchant restriction: approved merchant or merchant category.
+- Purpose: grocery purchases, travel or a specific recurring service.
+- Expiry: permission ends at a defined time.
+- Payment credentials: tokenised or delegated credentials, not raw credentials exposed to the model.
+- Confirmation: step-up or explicit approval where required.
+- Revocation: user can terminate the agent's authority.
+- Audit: record intent, quote, authorisation, payment and result.
+- Disputes: provide a path to challenge unauthorised transactions.
+
+Authorising an agent to search and prepare an order is not the same as authorising it to execute a payment. The payment must still use appropriate regulated financial infrastructure. Agentic-commerce protocols do not themselves authorise payment services or replace Bank of Namibia requirements.
+
+For Buffr Sandbox, introduce a complete simulated Agentic Commerce and Payments environment with agent identity registry, delegated authority and mandate service, merchant discovery and checkout, payment-intent service, consent and policy checks, tokenised payment credentials, spending policies, agent-to-agent messaging, MCP tool permissions, payment execution through existing PIS simulators, ledger and reconciliation, revocation, disputes and audit.
+
+## 6. Regulatory sludge: understanding how regulation can slow innovation
+
+Regulatory sludge is the cumulative friction created by rules, approvals, reporting requirements and administrative processes that overlap, conflict, duplicate work or are difficult to navigate. It can occur even where every individual rule has a legitimate purpose.
+
+Examples: a business has to submit similar company documents to several institutions; two regulators request the same information in different formats; a licence application involves manual steps that are not clearly documented; a circular changes a requirement but older guidance remains online; the same risk is assessed separately by multiple supervisory processes; reporting deadlines overlap; a new technology crosses several regulatory mandates with no mapped combined obligations; a business cannot determine whether a requirement is mandatory, advisory, proposed or expired.
+
+For Namibia, relevant because fintech, telecommunications, postal services, open banking, digital health and AI can cross different institutional mandates.
+
+RegLens should become a Regulatory Intelligence and Policy Interoperability Engine, not simply a chatbot that answers questions about laws.
+
+RegLens regulatory intelligence architecture:
+
+- Regulatory source ingestion: acts, regulations, guidelines, circulars, standards, policies, licence conditions, consultations.
+- Regulatory knowledge graph: source and version management; institution and jurisdiction mapping; obligations and affected entities; dates, exceptions and dependencies; technical standards and referenced requirements.
+- Sludge and policy analysis: duplicate requirements; conflicting provisions or guidance; unclear or missing procedures; repeated reporting requirements; unnecessary administrative steps; cross-regulator dependencies.
+- Human-reviewed findings and recommendations: evidence, source citations, impact assessment, proposed simplification, responsible authority, review history.
+
+Example: a Namibian company offering a mobile payment service combined with telecommunications services may need to understand requirements relating to banking and payment services, electronic transactions, telecommunications, consumer protection, data protection, cybersecurity, cross-border processing and financial crime controls. RegLens could construct an obligation map showing which institution governs each requirement, the original source, applicable entity, submission process and evidence needed. It could identify potential duplication between reporting obligations, but the appropriate regulators retain authority to interpret and amend their own requirements.
+
+Proposed additions to RegLens:
+
+| Capability | Purpose |
+|---|---|
+| Regulatory source registry | Version-controlled authoritative sources |
+| Obligation extraction | Identify explicit and implied obligations for human verification |
+| Cross-regulator mapping | Identify overlapping mandates |
+| Regulatory dependency graph | Show how one obligation depends on another |
+| Change-impact analysis | Identify services and entities affected when rules change |
+| Submission mapping | Connect requirements to evidence and reporting processes |
+| Regulatory timeline | Track effective dates, consultations and deadlines |
+| Sludge detection | Flag duplication, contradictory guidance and process friction |
+| Regulatory sandbox monitoring | Map test conditions to applicable requirements |
+| Regulatory question management | Keep unresolved questions and authoritative responses |
+| Human-review workflow | Ensure findings are reviewed before publication |
+
+A facility to simulate regulatory reform: a ministry or regulator could test the impact of a proposed policy change against synthetic institutions, businesses and financial or operational workflows before implementation.
+
+## 7. Namibia: connecting the existing national initiatives
+
+Selected national initiatives and institutional responsibilities (not an exhaustive government inventory):
+
+| National initiative | Institution / coordination | Opportunity for ecosystem alignment |
+|---|---|---|
+| National Digital Strategy 2025-2030 | MICT | Shared infrastructure and government interoperability |
+| National PKI and DigiNam | CRAN / relevant framework institutions | Electronic authentication, signatures and credentials |
+| Government digital services | OPM and participating ministries | Reusable identity, verification and exchange |
+| Data Protection Bill | MICT and legislative stakeholders | Data-sharing, AI and vendor governance |
+| Digital Health Policy 2026-2036 | MoHSS, MICT co-chair role | NAMIF and NAM-X interoperability |
+| Open Banking | Bank of Namibia | Financial data exchange and payment interoperability |
+| National data-centre ambition | Government / MICT coordination | Data hosting, sovereign infrastructure and compute |
+| Postal and courier ecosystem | NamPost, CRAN and relevant government shareholder channels | Digital commerce and logistics interoperability |
+| National cybersecurity priorities | MICT, CRAN and relevant security institutions | Shared security standards, resilience and incident coordination |
+| Tax and customs digitisation | NamRA | Business verification, reporting and trade-data exchange |
+
+The Ministry's National Digital Strategy has five pillars: digital infrastructure, digital skills, digital government, industry and innovation, and policy and regulation. Its 2025-2030 strategic plan also discusses a National Data Centre, national AI capacity and the need to implement the SADC Postal Strategy. Proposed infrastructure and policy recommendations should not be confused with completed national facilities.
+
+Key architectural question: do these separate initiatives eventually interoperate? For example: can government services verify business information through authoritative registries; can financial institutions access permitted information through common open-finance standards; can healthcare institutions exchange clinical information using nationally defined standards; can AI providers process approved information without uncontrolled disclosures; can postal and logistics providers exchange standardised shipment events; can authorised systems reuse trusted credentials and electronic signatures; can regulators observe compliance and operational evidence without every organisation submitting the same material multiple times?
+
+Proposed approach: a federated national interoperability model with clear data custodians, shared standards, trusted exchange and enforceable policy. Not one universal national database.
+
+Practical responsibility model:
+
+| Role | Proposed responsibility |
+|---|---|
+| MICT | National ICT strategy, coordination, digital infrastructure and policy leadership |
+| OPM | Government-wide digital government coordination and service integration |
+| CRAN | Communications, telecommunications, postal and relevant ICT regulatory responsibilities |
+| Bank of Namibia | Payments, financial-sector standards and financial-system oversight |
+| MoHSS | Health-sector governance, digital health and clinical information exchange |
+| NamRA | Tax, customs and trade-related information |
+| NamPost | Postal, courier, retail access and logistics operations |
+| Academic and research institutions | Skills, research, standards development and testing |
+| Local technology companies | Platforms, integration, cybersecurity, software and innovation |
+| Data custodians and participating institutions | Data quality, lawful access, security and accountability |
+
+A shared architecture must not transfer statutory powers from one institution to another. MICT can convene and coordinate the technology discussion without becoming the custodian of every dataset or the regulator of every sector.
+
+## 8. What Buffr Sandbox could become within this ecosystem
+
+Existing Buffr capability and broader ecosystem role:
+
+| Existing Buffr capability | Broader ecosystem role |
+|---|---|
+| Identity and digital public infrastructure simulators | Trusted identity and organisational verification |
+| Open Banking / AIS / PIS / CoF / CoP | Financial interoperability and payment testing |
+| Payment-system simulations | Payment execution, clearing, settlement and reconciliation |
+| Consent and audit services | Controlled data access and accountability |
+| Health-data vertical | Sector-specific information exchange |
+| Insurance and wealth simulations | Financial protection and claims ecosystems |
+| NamPost institution pack | Postal banking and financial services |
+| Postal and logistics architecture | Commerce and physical fulfilment simulations |
+| BIPA and NPRS simulations | Enterprise and individual registry interactions |
+| API marketplace and developer environments | Innovation and integration ecosystem |
+| RegLens and Observation Deck | Policy intelligence and supervisory evidence |
+| ML/AI sandbox | Governed model experimentation |
+
+Proposed additional platform-level capabilities:
+
+| New platform capability | What it enables |
+|---|---|
+| National data exchange simulator | Cross-institutional data-sharing scenarios |
+| Enterprise AI gateway simulator | Secure access to local and offshore enterprise models |
+| AI vendor governance | Model and vendor discovery, due diligence and controls |
+| MCP and agent governance | Agent identity, tool permissions and delegated authority |
+| Agentic commerce and payment simulator | AI-initiated shopping and controlled payments |
+| Regulatory knowledge graph | Cross-institution obligations and policy relationships |
+| Data clean-room simulator | Protected multi-party analytics |
+| Verifiable credentials | Trusted organisational and professional attestations |
+| Interoperability conformance centre | Validate schemas, APIs, event messages and security |
+| Digital trust and assurance | Simulated certificates, signing, verification and audit |
+
+These are not necessarily ten new microservices. The current ownership map must be inspected and existing bounded contexts extended wherever a capability already belongs.
+
+How to connect this to existing services:
+
+- AI gateway: integrate with the existing ml-sandbox-service and local-model architecture.
+- Agentic payments: extend the existing consent, PIS, ledger and audit patterns.
+- Vendor governance: reuse the marketplace and governance domains.
+- Data exchange: extend identity, consent, APIs, registries and audit.
+- Regulatory intelligence: extend reglens-service and the Observation Deck.
+- Interoperability conformance: extend the existing OpenAPI, simulator and national-scenario test infrastructure.
+
+No duplicate consent service, no competing payment writer, and no separate audit trail.
+
+Four integrated simulations to demonstrate:
+
+| Demonstration | What the Minister sees |
+|---|---|
+| Trusted data exchange | Two independent institutions exchanging an approved piece of information |
+| Enterprise AI governance | A vendor request being classified, authorised, masked and audited |
+| Agentic commerce | An AI agent discovering a merchant, obtaining a delivery quote and requesting payment authority |
+| Regulatory intelligence | RegLens mapping overlapping obligations and generating a human-reviewed policy finding |
+
+Health and logistics can then appear as additional sector demonstrations, rather than dominating the entire story.
+
+## 9. The cross-sector opportunities: where everything connects
+
+A. Start a business once; participate in the economy: BIPA/company registration verification, tax registration, business banking, electronic signatures, procurement onboarding, payment acceptance, logistics and insurance. The opportunity is reusable verification, fewer repeated submissions and better access to markets.
+
+B. Agriculture and market access: farmer identity and cooperative membership, land/production information, agricultural inputs, crop records, market discovery, logistics, payments, insurance. An AI agent could help a farmer compare suppliers, arrange transport and receive payment information, with each system it is authorised to use.
+
+C. A connected health journey: patient identity, clinic visit, diagnostic order, laboratory results, authorised specialist retrieval, treatment, medical aid claim, medicine delivery. This connects health records, payments, insurance, logistics and consent without needing one organisation to own the whole journey.
+
+D. A nationally connected commerce economy: merchant, digital storefront, payment, independent carrier selection, NamPost network, customer, returns and reconciliation. AI agents can eventually discover products, arrange delivery and execute properly authorised payments.
+
+E. Enterprise AI ecosystem: an organisation, approved data source, AI policy gateway, local or external model, reviewed output, permitted business action. Local businesses could use advanced AI without giving AI vendors unrestricted access to their information.
+
+F. Regional trade: company identity, electronic documentation, customs declarations, transport and logistics, payments, cross-border information exchange. Especially relevant to Namibia's position as a regional trade and logistics corridor.
+
+These examples illustrate why a shared digital infrastructure approach is powerful: individual sectors develop different services, but reuse common identity, data exchange, trust, payment, security and governance capabilities.
+
+## 10. What I would actually change in Buffr Sandbox
+
+Introduce a new platform-level architectural concept: the Interoperability, Data and AI Governance Layer. It should sit horizontally across every existing vertical.
+
+Major components:
+
+| Component | Full capability |
+|---|---|
+| Data exchange | Data catalogue, APIs, events, registries, exchange agreements |
+| Data governance | Classification, purpose, lawful basis, lineage, quality and retention |
+| Vendor governance | Supplier identities, due diligence, agreements and subprocessors |
+| AI gateway | Model routing, prompt protection, RAG access policies, output controls |
+| Agent governance | Agent identities, delegation, tool permissions and action audit |
+| Agentic payments | User mandates, spend limits, payment intents, tokenisation and reconciliation |
+| Regulatory intelligence | RegLens knowledge graph, sludge analysis and change impact |
+| Conformance centre | API, identity, consent, security and interoperability testing |
+
+These must be treated as product capabilities with complete lifecycles, not decorative dashboard pages.
+
+## 11. How this aligns with the Minister's strategic priorities
+
+Map the discussion against MICT's five national digital strategy pillars:
+
+| MICT pillar | What the ecosystem contributes |
+|---|---|
+| Digital Infrastructure | Interoperable APIs, cloud, data infrastructure, AI computing |
+| Digital Skills | Developer environments, AI education, technical training |
+| Digital Government | Trusted data exchange, digital identity, reusable services |
+| Industry and Innovation | Local software, enterprise AI, agentic commerce, logistics technology |
+| Policy and Regulation | Data governance, regulatory intelligence, cybersecurity and responsible AI |
+
+The MICT strategy already highlights the National Data Centre ambition, strengthened cybersecurity and the recommendation for a National AI Institute. Use this alignment to show how the proposition complements existing policy rather than creating a parallel government initiative.
+
+Inclusion dimension: digital infrastructure should work through smartphones and web applications, USSD and low-data channels, assisted access points, rural and regional service infrastructure, accessible interfaces and local-language experiences, and offline-first operational workflows where appropriate. An interoperable economy that only works for well-connected residents of Windhoek is not an inclusive national digital economy.
+
+## 12. How I would engage the Minister
+
+Avoid asking the Minister to adopt Buffr as a national platform. Propose a discussion about the architecture of Namibia's interoperable digital economy, and the contribution local technology companies can make.
+
+Three proposed discussion areas:
+
+1. Trusted data exchange and responsible AI: explore whether Namibia needs a shared approach to data-sharing agreements, enterprise AI procurement, vendor governance, cross-border data transfers, AI model access and interoperability.
+2. National interoperability and innovation testing: explore how local technology companies can develop against common standards and test integrations before connecting to government or regulated institutional systems.
+3. Digital economy infrastructure: explore the intersection of financial infrastructure, commerce, postal services, SMEs, identity, digital government and regional trade.
+
+Three specific things to request:
+
+1. An introduction to the MICT officials responsible for digital government, data governance, AI and digital infrastructure.
+2. A technical briefing session involving relevant government and private-sector stakeholders.
+3. Guidance on how a locally developed platform could contribute to national standards discussions, technical working groups and innovation initiatives.
+
+Central message to the Minister:
+
+"Honourable Minister, I think Namibia has an opportunity to move beyond simply digitising individual services and start developing a more connected digital economy. Kenya has been exploring shared data infrastructure, AI governance, digital public services and interoperability. I believe Namibia can develop its own model, built around our national priorities and institutional environment. My interest is in how government, businesses, financial institutions and technology companies can securely exchange information and build interoperable services. We're developing Buffr Sandbox as an environment where these systems can be simulated, tested and validated using synthetic data. I'd be interested in exploring how we can contribute to the technical conversation around trusted data exchange, responsible enterprise AI, interoperability and local innovation."
+
+## 13. The strongest presentation structure
+
+Six-slide ministerial briefing, with the ecosystem map as the centrepiece.
+
+- Slide 1: Namibia's next digital transformation opportunity. From disconnected digital services to an interoperable digital economy.
+- Slide 2: International lessons. Kenya's AI strategy, data governance, digital health exchange, communications sandbox and open-finance developments.
+- Slide 3: Namibia's interoperable digital ecosystem. The ecosystem diagram: people, institutions, sectors, shared rails, governance and infrastructure.
+- Slide 4: Trusted data and enterprise AI. Data-sharing gateways, LLM vendor governance, AI agents, security and responsible innovation.
+- Slide 5: What becomes possible. Business onboarding, digital commerce, health, payments, agriculture, regional trade and government services.
+- Slide 6: Collaboration opportunity. MICT coordination, technical engagement, demonstration and a proposed national interoperability discussion.
+
+## 14. My final strategic recommendation
+
+Three things to emphasise:
+
+1. Namibia should think in terms of shared rails, not disconnected applications. Identity, digital trust, payments, data exchange, cybersecurity and AI governance are reusable foundations. Health, finance, agriculture, logistics, education and government services can all build on them.
+2. Data sovereignty should mean controlled access, not simply storing everything locally. Namibia needs to understand where information resides, who controls it, which vendors process it, which models receive it, who can access it and how its use can be audited. Data residency matters, but it is only one aspect of data governance.
+3. Local innovators should be part of the infrastructure conversation. Government does not need to develop every application internally. It needs clear standards, trusted institutional arrangements and mechanisms for local providers to develop, test and deliver interoperable services.
+
+Kenya's experience gives useful reference points, particularly its AI strategy, its National Data Governance Policy development and its ODPC AI guidance. Namibia can adapt those lessons to its own regulatory and institutional structure.
+
+Five questions to leave the Minister with:
+
+1. Does Namibia have an agreed cross-government interoperability architecture that private technology developers can design against?
+2. How will the country govern information shared with enterprise AI providers and other international technology vendors?
+3. Is there an opportunity to establish a common technical testing and conformance environment for locally developed digital services?
+4. How can Namibia reduce duplicated administrative and regulatory requirements without compromising institutional mandates?
+5. What practical role can local technology companies play in the implementation of the National Digital Strategy?
+
+Preferred title for the presentation:
+
+Ministerial discussion paper: Namibia's Interoperable Digital Economy. Building shared digital infrastructure for trusted data exchange, responsible AI, innovation and inclusive economic participation. A proposed ecosystem architecture and collaboration opportunity for government, industry, innovators and regulators.
+
+One final point: keep Buffr's branding relatively restrained in the presentation. Make the national ecosystem the main subject, and position Buffr Sandbox as a practical example of infrastructure that can help test the architecture. That makes the conversation about Namibia's digital future, while giving a credible way to demonstrate how to contribute.
+
+## Audit of claims against the codebase (2026-12-20)
+
+This section records which claims in this paper are implemented in Buffr Sandbox today. Statuses: IMPLEMENTED = service or route exists and is wired; PARTIAL = some building blocks exist; NOT IMPLEMENTED = no service or route found.
+
+### Existing Buffr capability table (section 8)
+
+| Claimed capability | Status | Evidence |
+|---|---|---|
+| Identity and digital public infrastructure simulators | IMPLEMENTED | apps: digital-id-service, identity-service, nprs-simulator-service, proof-of-life-service, pki-service, certificate-service |
+| Open Banking / AIS / PIS / CoF / CoP | IMPLEMENTED | apps: ais-service, cof-service, cop-service, pis-service |
+| Payment-system simulations | IMPLEMENTED | apps: ips-service, namclear-service, sadc-rtgs-service, atm-service, card-service, emoney-service, ledger-service, reconciliation-service |
+| Consent and audit services | IMPLEMENTED | apps: consent-service, audit-service |
+| Health-data vertical | IMPLEMENTED | apps: health-data-service, health-provider-service; insurance/impairment/investment/group-assurance/severe-illness routes and tests pass |
+| Insurance and wealth simulations | IMPLEMENTED | owned by health-data-service (G-103 to G-110) |
+| NamPost institution pack | PARTIAL | institution-service exists but does not reference NamPost; postal-network-service covers operators, service points and hubs only |
+| Postal and logistics architecture | PARTIAL | postal-network-service (G-112 first slice) plus customs-service; shipment, fleet, last-mile, returns and customs decisions are OPEN gaps G-113 to G-120 |
+| BIPA and NPRS simulations | IMPLEMENTED | apps: bipa-simulator-service, nprs-simulator-service |
+| API marketplace and developer environments | PARTIAL | marketplace-service exists; web developer portal exists |
+| RegLens and Observation Deck | IMPLEMENTED | apps: reglens-service, observation-deck-service |
+| ML/AI sandbox | IMPLEMENTED | apps: ml-sandbox-service |
+
+### Proposed new platform capabilities (sections 8 and 10)
+
+| Claimed capability | Status |
+|---|---|
+| National data exchange simulator | NOT IMPLEMENTED |
+| Enterprise AI gateway simulator | NOT IMPLEMENTED (ml-sandbox-service is a model sandbox, not a policy gateway) |
+| AI vendor governance | NOT IMPLEMENTED |
+| MCP and agent governance | NOT IMPLEMENTED |
+| Agentic commerce and payment simulator | NOT IMPLEMENTED |
+| Regulatory knowledge graph | PARTIAL (reglens-service exists; no knowledge graph confirmed) |
+| Data clean-room simulator | NOT IMPLEMENTED |
+| Verifiable credentials | PARTIAL (certificate-service, pki-service exist) |
+| Interoperability conformance centre | NOT IMPLEMENTED (OpenAPI conformance guards exist in CI, not as a service) |
+| Digital trust and assurance | PARTIAL (pki-service, certificate-service, esignature-service) |
+| Interoperability, Data and AI Governance Layer (horizontal) | NOT IMPLEMENTED |
+
+### Agentic payments (section 5)
+
+NOT IMPLEMENTED. No agent identity registry, delegated authority or mandate service, payment-intent service for agents, spending policy engine or revocation flow exists. Existing PIS, consent, ledger and audit services could be reused as building blocks.
+
+### RegLens expansion (section 6)
+
+PARTIAL. reglens-service exists. The proposed capabilities (regulatory source registry, obligation extraction, cross-regulator mapping, regulatory dependency graph, change-impact analysis, submission mapping, regulatory timeline, sludge detection, regulatory sandbox monitoring, regulatory question management, human-review workflow) are not confirmed implemented.
+
+### Trusted data exchange (section 3)
+
+PARTIAL. Consent, audit, identity and registry services exist. Data catalogue, event registry, data contracts, purpose-bound access tokens, data lineage and provenance, classification and masking, clean rooms, data-quality and reconciliation, cross-border data-transfer assessment, vendor and subprocessor registers, and data deletion, return and portability are not confirmed as dedicated services.
+
+### Enterprise AI gateway (section 4)
+
+NOT IMPLEMENTED. No gateway performs data classification, purpose and lawful-basis checks, redaction and tokenisation, vendor and model approval, geography and residency checks, retention and training controls, or audit and disclosure evidence for outbound AI requests.
+
+### Cross-sector opportunities (section 9)
+
+Scenarios, not implemented end-to-end. Building blocks exist for B, C and D (payments, health, NamPost postal). Agriculture, land, education and energy are not represented as services. No end-to-end flow orchestrates these scenarios today.
+
+### Policy and national-initiative claims (sections 1, 7, 11)
+
+Claims about Kenyan and Namibian government initiatives, strategies, bills and agencies are policy statements. They were not verified against primary sources in this audit. The responsibility model and the six-slide presentation structure are proposals, not implemented artefacts.
+
+### Conclusion
+
+The paper's claim that Buffr Sandbox already provides a broad set of interoperability building blocks is broadly accurate for identity, open banking, payments, health, insurance, postal (first slice), BIPA, NPRS, RegLens and ML. The claim that Buffr Sandbox could become a national interoperability, data and AI governance layer is aspirational: most of the proposed horizontal capabilities are not implemented. Gaps G-113 to G-120 (NamPost vertical) and the proposed new capabilities should be registered as gaps before any implementation work begins.
+
+
+
+---
+
+## Merged from `COMMUNICATION_AND_PITCH_GUIDE.md` (2026-12-20)
+
+# Communication, storytelling and pitching (Buffr Sandbox)
+
+Working guide for Buffr Sandbox talks: supervisors (Bank of Namibia, NAMFISA, CRAN, Ministry), innovators, partners, and investors. Built from Harvard Business School / HBR practice, consulting standards (Minto / McKinsey SCR–SCQA), classical rhetoric, Sequoia / Y Combinator / Guy Kawasaki pitch norms, and Sandbox product constraints in `docs/PRD.md`.
+
+Prefer **one framework per artefact**. Do not stack every model into one deck. Companion: Checkpoint’s sibling guide at `buffr-ai/buffrcheckpoint/pitchx/COMMUNICATION_AND_PITCH_GUIDE.md` (same method, different product).
+
+---
+
+## 1. What good business communication is doing
+
+Every serious pitch does three jobs at once:
+
+| Job | Classical name | What the listener needs |
+|---|---|---|
+| Trust you | **Ethos** | Why you are the right operator for this layer |
+| Feel the stakes | **Pathos** | Why fragmented sandboxes and paper process hurt now |
+| Believe the plan | **Logos** | Why the architecture, controls and proof hold |
+
+Aristotle’s triad still maps onto rooms that matter for Sandbox: supervisors and counsel often decide on ethos (honesty, jurisdiction, no overclaim), then check logos (evidence, MFA, synthetic boundary). Investors decide on ethos and pathos, then justify with logos. A talk that is only architecture feels cold; a talk that is only vision without DEC-32 honesty fails diligence.
+
+**Audience first (Duarte).** The presenter is not the hero. The audience is. You are the mentor. Design every line around what *they* must believe, feel and do next.
+
+---
+
+## 2. Communication styles (pick by room)
+
+Style is how much structure, emotion and evidence you load for *this* listener.
+
+| Style | When to use | Risk if overused |
+|---|---|---|
+| **Executive / pyramid** | VCs, boards, time-poor sponsors | Sounds abrupt if you skip national stakes |
+| **Story / sparkline** | Demo days, public stages, founder nights | Feels theatrical if proof is thin |
+| **Consultative / SCQA–SCR** | Supervisors, procurement, partner workshops | Slow if you bury the ask or the boundary |
+| **Socratic / dialogue** | Diligence calls, institution fidelity reviews | Weak if you never state a position |
+| **Technical / proof** | Security review, RegLens, console journeys | Loses non-specialists |
+
+**Rule:** open in the room’s preferred style, then switch. Supervisor packet = SCQA + pyramid honesty. Investor meeting = Sequoia open (what changed / what you do / fast facts), then dialogue.
+
+### Quick style checklist before you speak
+
+1. Who decides, and what do they fear (licence confusion, data residency, fake “live bank”)?
+2. How much time until they tune out? (Often 60–90 seconds.)
+3. What must they be able to repeat about Sandbox tomorrow?
+4. What must they *not* walk away believing? (Write the banned phrases.)
+
+### Banned beliefs for Buffr Sandbox (never imply)
+
+Aligned with `docs/PRD.md` hard constraints and `docs/SECURITY.md` claim discipline:
+
+- Exit from the sandbox is **not** a licence or authorisation.
+- The platform does **not** make regulator decisions; humans do.
+- RegLens does **not** publish without a named human approver.
+- Today is **synthetic only**; partner-test and authorised live are inactive until separate approval packages (DEC-32).
+- Do not say “certified”, “compliant”, “audited” or “Bank of Namibia endorsed” without a dated instrument citation.
+- Do not imply CRAN hand-over, live ASPSP feeds, or Namibian production hosting until those are true and evidenced.
+
+---
+
+## 3. Frameworks Harvard and consultants teach
+
+### 3.1 Minto Pyramid Principle (McKinsey; Barbara Minto)
+
+**Answer first.** Then supporting arguments. Then evidence.
+
+```
+Governing thought (the answer)
+├── Argument 1  (MECE with 2 and 3)
+│   └── Data / example
+├── Argument 2
+│   └── Data / example
+└── Argument 3
+    └── Data / example
+```
+
+**MECE:** mutually exclusive, collectively exhaustive.  
+**Vertical rule:** each level summarises the level below.  
+**Horizontal rule:** ideas at one level are the same kind of thing, ordered by time, structure or importance.
+
+Use for: emails to investors, one-pagers, Q&A, the first 30 seconds of a supervisor call.
+
+**Sandbox example (pyramid):**  
+*Buffr Sandbox is the shared technical layer for Namibia’s digital innovation tests: synthetic banks and rails, open-banking APIs, governed workspaces, and an Observation Deck — without pretending exit is a licence.*  
+Support: (1) one shared stack instead of duplicate per-supervisor builds, (2) human decisions and MFA on supervisory actions, (3) connection modes stay simulation until approved (DEC-32).
+
+### 3.2 SCQA (Situation – Complication – Question – Answer)
+
+Minto’s narrative opener. BCG-style decks often compress Q+A into a “resolution”.
+
+| Step | Job | Sandbox example |
+|---|---|---|
+| **Situation** | Shared, agreed context | Namibia has sandbox *processes* (BoN framework, NAMFISA cohorts, CRAN intent) |
+| **Complication** | What broke or changed | There is no shared national *technical* layer; each programme rebuilds mocks, data and evidence |
+| **Question** | The decision question | How do innovators and supervisors test safely on one stack without implying live banks or auto-licensing? |
+| **Answer** | Your recommendation | Buffr Sandbox: synthetic data, simulated rails and DPI, Observation Deck, RegLens with human review, exit as evidence only |
+
+### 3.3 SCR (Situation – Complication – Resolution)
+
+Same lineage as SCQA; the question stays unspoken. Best for slides and short spoken recommendations. Write the Resolution first, then work backward (McKinsey practice).
+
+### 3.4 Duarte Presentation Sparkline (HBR)
+
+Great talks oscillate between **what is** and **what could be**:
+
+```
+What is  →  What could be  →  What is  →  What could be  →  …  →  New bliss + call to action
+```
+
+Use for: stage talks and vision closes. Every “could be” needs a proof beat nearby (journey, console, register).
+
+### 3.5 Three-act / Freytag under the business talk
+
+1. **Act 1:** world as it is (process without shared tech).  
+2. **Act 2:** stakes rise (fragmentation, evidence gaps, false “live” risk). Product and proof.  
+3. **Act 3:** ask and future (reference implementation; partner/live only with packages).
+
+### 3.6 Robert McKee via HBR (*Storytelling That Moves People*)
+
+Persuasion deepens when the story shows **expectation vs uncooperative reality**, not a rosy slide of results. For Sandbox: the conflict is “we need credible tests” vs “we must not fake live banks or licences.” Antagonists: fragmentation, overclaim, missing evidence.
+
+---
+
+## 4. Storytelling that works for Sandbox
+
+### Principles
+
+1. **Specific over generic.** “A supervisor opens Observation Deck and exports the case queue” beats “better RegTech.”
+2. **One protagonist.** Usually the innovator compliance lead or the supervisor officer — not the platform.
+3. **One conflict.** Shared synthetic layer vs duplicated mocks and licence confusion. Do not fight five dragons.
+4. **Proof inside the story.** Console journeys 12/12; width sweep 43/43; MFA per decision; DEC-32 inactive modes.
+5. **End on action.** Packet authorisation, fidelity reviewers, capital for hosting, partner intros — not “thank you” alone.
+
+### Story shapes
+
+| Shape | Beat pattern | Best for |
+|---|---|---|
+| **Origin** | I saw X → it kept happening → we built Y | Founder credibility |
+| **Customer journey** | They tried A → it failed → they use Y | Innovator clarity |
+| **Before / after** | Status quo → intervention → new state | Demo days |
+| **Why now** | Law + cohort pressure + vacuum | Sequoia “Why now” |
+
+### What not to do
+
+- Do not invent supervisors, pilots or live bank partnerships.
+- Do not use jargon the room cannot repeat (“hybrid vector-KG RegLens” without a plain line first).
+- Do not put the ask after the energy dies.
+- Do not let the deck narrate the same words you speak.
+
+---
+
+## 5. Pitching investors and VCs
+
+### 5.1 Sequoia meeting open (first five minutes)
+
+1. **What changed?** Discontinuous shift (national sandbox processes without shared tech; open banking and DPI expectations).  
+2. **What you do:** One sentence — shared national digital sandbox for Namibia (synthetic rails, open banking, Observation Deck).  
+3. **Fast facts:** Stage, traction evidence (what is built), raise size, use of funds. Then pause for their concerns.
+
+### 5.2 Sequoia thinking order (deck)
+
+Purpose → Problem → Solution → Why now → Market → Competition / alternatives → Product → Business model → Team → Financials → Vision.
+
+### 5.3 Y Combinator bar (Seibel / demo day)
+
+- **30-second pitch:** what you do → market size → traction (or speed of build if pre-revenue).  
+- **Two-minute pitch:** add insight, model, team proof, specific ask.  
+- Quality bar: clear, exciting, informative, memorable. Prefer simple language (“mom test”).
+
+### 5.4 Guy Kawasaki 10 / 20 / 30
+
+- **10** slides (or fewer)  
+- **20** minutes (leave dialogue)  
+- **30**-point font minimum  
+
+Purpose of a pitch is not closure; it is to reach the next diligence stage.
+
+### 5.5 Implicit VC scorecard (Sandbox-flavoured)
+
+| Question | Weak answer | Strong answer |
+|---|---|---|
+| What do you do? | Feature laundry list | One sentence + who the buyers/sponsors are |
+| Why you? | Generic hustle | Namibia domain, regulatory literacy, built stack |
+| Why now? | “Digital transformation” | Named frameworks/cohorts + shared-layer vacuum |
+| Market? | Huge African TAM slide | Bottom-up: supervisors + innovator cohorts × fees/value |
+| Risk? | “No competition” | NAMFISA/BoN process sandboxes as complements; honest synthetic boundary |
+| Capital buys? | “Runway” | Hosting, isolation (G-059), corpus, go-to-market milestones |
+
+**Sandbox investor honesty:** you are selling **infrastructure for regulated innovation tests**, not a consumer app with hockey-stick downloads. Lead with wedge (Namibia reference implementation) and expand carefully.
+
+---
+
+## 6. Mapping frameworks to Sandbox rooms
+
+| Room | Open with | Body | Close |
+|---|---|---|---|
+| **Supervisor / Ministry** | SCQA; answer = shared technical layer + human decisions | Pyramid: evidence, MFA, synthetic-only, Observation Deck | Ask: signatures, fidelity reviewers, packet authorisation |
+| **Innovator** | Customer journey / before–after | Demo + constraints (caps, exit ≠ licence) | Ask: apply, workspace, evidence pack |
+| **Partner / institution** | SCR; fidelity and DEC-32 modes | What stays simulation vs what needs a package | Ask: named reviewer, test credentials later |
+| **Investor / VC** | Sequoia 3-beat open | Problem → product → traction → model → team → ask | Milestone-based use of funds; banned claims |
+
+### Talk discipline for 5 minutes
+
+1. First 20 seconds: purpose line only.  
+2. Next 60 seconds: SCQA into the product.  
+3. Middle: one proof story (journey or Observation Deck), not five.  
+4. Last 60 seconds: ask + why now + what is *not* claimed.  
+5. If long, cut market and architecture detail first; keep boundary honesty.
+
+### Q&A as pyramid answers
+
+Lead with the conclusion, then one reason, then one proof.  
+Example: *“Partner and live bank modes are off by design. Simulation is the default; activating another mode needs its own approval package and never happens silently. That is DEC-32, enforced in code and in the readiness register.”*
+
+---
+
+## 7. Delivery habits that hold under pressure
+
+1. **One idea per slide.**  
+2. **Speak the headline; do not read the body.**  
+3. **Numbers need units and comparison.**  
+4. **Name the alternative honestly.** Per-supervisor process sandboxes, foreign mock stacks, “just use a bank UAT.”  
+5. **State what is built vs designed.** Builds trust faster than polish (migrations applied, journeys green, gaps still open — say which).  
+6. **Pause after the ask.**  
+7. **Pre-write the three hardest questions.** Licence confusion; synthetic = “not real enough”; when do live connections happen.
+
+---
+
+## 8. One-page worksheets
+
+### A. SCQA card
+
+- Situation:  
+- Complication:  
+- Question:  
+- Answer:  
+
+### B. Pyramid card
+
+- Governing thought:  
+- Support 1 / 2 / 3 (MECE):  
+- Proof under each:  
+
+### C. Sparkline card
+
+- What is:  
+- What could be:  
+- Middle obstacles + breakthroughs (max three pairs):  
+- New bliss:  
+- Ask:  
+
+### D. Ethos / Pathos / Logos audit
+
+- Ethos lines:  
+- Pathos lines:  
+- Logos lines:  
+- Missing pillar:  
+
+### E. Banned-belief check
+
+- Could a listener think exit = licence?  
+- Could they think banks are live?  
+- Could they think a supervisor endorsed us?  
+- If yes to any: rewrite before the room.
+
+---
+
+## 9. Sources (start here)
+
+**Structure and consulting**
+
+- Barbara Minto, *The Minto Pyramid Principle* — answer-first structure, MECE, SCQA.  
+- McKinsey SCR practice (Situation–Complication–Resolution) for decks and short recommendations.  
+- Management Consulted / case-interview treatments of SCQA and pyramid (practical templates).
+
+**Storytelling and presentation shape**
+
+- Nancy Duarte, “Structure Your Presentation Like a Story” (HBR) and Presentation Sparkline.  
+- HBR / Harvard Business Impact — storytelling that moves people (McKee interview); speeches, stories and ceremonies.  
+- HBS Working Knowledge — project / elevator pitch discipline (attention in ~30 seconds, enthusiasm, no do-overs).
+
+**Investor pitching**
+
+- Sequoia Capital, “How to Present to Investors” and business-plan / pitch storyline materials.  
+- Y Combinator — how to pitch; Michael Seibel 30-second / 2-minute structure; demo-day clarity bar.  
+- Guy Kawasaki — 10/20/30 rule; one-line company definition; pitch as process to diligence, not instant close.
+
+**Rhetoric**
+
+- Aristotle — ethos, pathos, logos.
+
+**Product canon (Sandbox)**
+
+- `docs/PRD.md` — what it is, hard constraints, DEC-32.  
+- `docs/SECURITY.md` — claim and control language.  
+- `docs/GAPS.md` / `docs/IMPLEMENTATION_PLAN.md` — what is open vs evidenced.
+
+---
+
+## 10. How to use this with Buffr Sandbox this week
+
+1. Write one purpose sentence a stranger can repeat.  
+2. Run your next supervisor or investor email through SCQA on paper.  
+3. Build a three-bullet pyramid under that answer (MECE).  
+4. Put one vivid innovator or supervisor moment (pathos) next to one hard proof (logos).  
+5. End with one clear ask; pause.  
+6. Run the banned-belief check before you send or speak.
+
+Rehearse once with a timer. Cut architecture depth before you cut honesty about synthetic-only and exit ≠ licence.
+

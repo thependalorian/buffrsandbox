@@ -14,8 +14,8 @@ Buffr Sandbox is one shared digital sandbox for Namibia's financial and communic
 None of the three supervisors operates digital sandbox infrastructure today; each has process only. Products cross mandates (mobile money, non-bank finance over SIM cards, postal banking), so the owner argues one platform with multi-supervisor review is better than three separate builds. The project says to build now and not wait for any supervisor's digital programme.
 
 ## What exists today (facts, each checked in the repository)
-- A working platform of 58 services (`audit:architecture`), a web console (43 routes) and a public marketing site live at sandbox.buffr.ai.
-- Tests: whole suite 738 passing tests, 0 failing (2026-11-11); 12 browser journeys and a 43-route sweep at three widths pass against real services; static gates pass; a backup and restore drill on Docker Postgres passed.
+- A working platform of 62 services (`audit:architecture`), a web console (865 documented routes) and a public marketing site live at sandbox.buffr.ai.
+- Tests: whole suite 738 passing tests, 0 failing (2026-11-11); 12 browser journeys and an 865-route sweep at three widths pass against real services; static gates pass; a backup and restore drill on Docker Postgres passed.
 - A national sandbox framework document written by the owner for discussion with the Bank of Namibia, NAMFISA, CRAN and the Ministry of Information and Communication Technology. It is a proposal. No supervisor or ministry has adopted it or agreed to anything.
 - A production target decided by the owner: Docker (single host) for a synthetic-only service.
 
@@ -35,6 +35,9 @@ UK FCA Digital Sandbox (built on NayaOne), Singapore MAS API Exchange (APIX), UA
 
 ## Founder
 George Nekwaya (owner and builder; holds a B.Eng and an MBA in Data Analytics, Innovation and Strategy). Team size and any co-founder or funding to date are not stated in the documents.
+
+## Progress since 2026-11-11 (2026-12-20)
+Health vertical delivered (insurance, impairment, investment, group assurance, severe illness, claim fraud detection). Postal network service delivered (operators, service points, hubs). Open gaps G-113 to G-120 remain for the NamPost vertical. 865 routes documented, 0 without auth.
 
 ## Open questions nobody has answered yet
 Market size, number of Namibian firms who would test, what a bank or vendor would pay, whether a supervisor will sponsor a pilot, grant availability, cost to run, and who the first paying customer is.

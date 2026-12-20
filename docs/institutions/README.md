@@ -45,11 +45,11 @@ These landscapes are the **target map** (BIAN-aligned, NamPost-style) plus an ex
 
 | Institution | Code | Landscape | BIAN BA pack (nine-file) | Visual (SVG) |
 |---|---|---|---|---|
-| FNB Namibia | `FNB` | [FNB_NAMIBIA_SERVICE_LANDSCAPE.md](./FNB_NAMIBIA_SERVICE_LANDSCAPE.md) | [fnb-namibia/bian/](./fnb-namibia/bian/) | [figures/fnb-namibia-service-landscape.svg](./figures/fnb-namibia-service-landscape.svg) |
-| Standard Bank Namibia | `SB` | [STANDARD_BANK_NAMIBIA_SERVICE_LANDSCAPE.md](./STANDARD_BANK_NAMIBIA_SERVICE_LANDSCAPE.md) | [standard-bank-namibia/bian/](./standard-bank-namibia/bian/) | [figures/standard-bank-namibia-service-landscape.svg](./figures/standard-bank-namibia-service-landscape.svg) |
-| Bank Windhoek | `BW` | [BANK_WINDHOEK_SERVICE_LANDSCAPE.md](./BANK_WINDHOEK_SERVICE_LANDSCAPE.md) | [bank-windhoek/bian/](./bank-windhoek/bian/) + [source_consumed/](./bank-windhoek/source_consumed/) (sandbox canon; upstream mirrored) | [figures/bank-windhoek-service-landscape.svg](./figures/bank-windhoek-service-landscape.svg) |
-| Nedbank Namibia | `NED` | [NEDBANK_NAMIBIA_SERVICE_LANDSCAPE.md](./NEDBANK_NAMIBIA_SERVICE_LANDSCAPE.md) | [nedbank-namibia/bian/](./nedbank-namibia/bian/) | [figures/nedbank-namibia-service-landscape.svg](./figures/nedbank-namibia-service-landscape.svg) |
-| NamPost (postal bank) | `NAMPOST` | [NAMPOST_SERVICE_LANDSCAPE.md](./NAMPOST_SERVICE_LANDSCAPE.md) | [nampost/bian/](./nampost/bian/) | [figures/nampost-service-landscape.svg](./figures/nampost-service-landscape.svg) |
+| FNB Namibia | `FNB` | [FNB_NAMIBIA_SERVICE_LANDSCAPE.md](./FNB_NAMIBIA_SERVICE_LANDSCAPE.md) | [fnb-namibia/bian/](./fnb-namibia/bian/) | figure not available |
+| Standard Bank Namibia | `SB` | [STANDARD_BANK_NAMIBIA_SERVICE_LANDSCAPE.md](./STANDARD_BANK_NAMIBIA_SERVICE_LANDSCAPE.md) | [standard-bank-namibia/bian/](./standard-bank-namibia/bian/) | figure not available |
+| Bank Windhoek | `BW` | [BANK_WINDHOEK_SERVICE_LANDSCAPE.md](./BANK_WINDHOEK_SERVICE_LANDSCAPE.md) | [bank-windhoek/bian/](./bank-windhoek/bian/) + [source_consumed/](./bank-windhoek/source_consumed/) (sandbox canon; upstream mirrored) | figure not available |
+| Nedbank Namibia | `NED` | [NEDBANK_NAMIBIA_SERVICE_LANDSCAPE.md](./NEDBANK_NAMIBIA_SERVICE_LANDSCAPE.md) | [nedbank-namibia/bian/](./nedbank-namibia/bian/) | figure not available |
+| NamPost (postal bank) | `NAMPOST` | [NAMPOST_SERVICE_LANDSCAPE.md](./NAMPOST_SERVICE_LANDSCAPE.md) | [nampost/bian/](./nampost/bian/) | figure not available |
 | Standards crosswalk | — | [STANDARDS_CROSSWALK.md](./STANDARDS_CROSSWALK.md) | — | — |
 
 Each BA pack uses the Bank Windhoek filenames and must be **self-contained** (fee tables / channel how-tos embedded from crawls — not stub pointers). Completeness floors and spot-check: `python3 scripts/check_bian_pack_completeness.py` (skill `buffr-sandbox-bian-institutions`). BW is canon (DEC-25, word counts pinned in `scripts/data/bian-bw-word-counts.json`); rebuild others with `curate_self_contained_bian_packs.py` + `fixup_bian_pack_floors.py`. Figures: `gen_institution_landscape_svgs.py`.

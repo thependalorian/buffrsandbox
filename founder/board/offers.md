@@ -2,7 +2,7 @@
 Score: 3 | Vote: PASS
 ## What is strong
 - The pain is stated and specific: none of the three supervisors operates digital sandbox infrastructure today; each has process only (brief, "The problem").
-- The product is built, not promised: 58 services, a 43-route console, 738 passing tests, a live site. Likelihood of delivery is high on the build side.
+- The product is built, not promised: 62 services, an 865-route console, 738 passing tests, a live site. Likelihood of delivery is high on the build side.
 - The stack of solutions is wide and cheap to extend: synthetic data, open-banking stack, simulated rails, workspaces, Observation Deck, evidence packs. Each answers a step an innovator hits before real data.
 - Hard rules (no licence from exit evidence, human approver on RegLens) are a trust asset with supervisors.
 

@@ -2366,6 +2366,294 @@ class AppController {
     );
     return sim({ patient_ref: p.patient_ref, merges: rows, sandbox_format_note: FORMAT_NOTE });
   }
+
+  // --- Insurance providers (G-103) ---
+  @Get('insurance-providers')
+  async listInsuranceProviders(@Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const { rows } = await getPool().query(`SELECT id, provider_ref, name, provider_type_code, status, created_at FROM insurance_providers WHERE org_id=$1 AND deleted_at IS NULL ORDER BY name LIMIT 500`, [REGISTRY_ORG]);
+    return sim({ providers: rows, sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('insurance-providers')
+  async createInsuranceProvider(@Body() body: { provider_ref?: string; name?: string; provider_type_code?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const ref = (body?.provider_ref || '').trim(); const name = (body?.name || '').trim(); const type = (body?.provider_type_code || 'INSURER').trim().toUpperCase();
+    if (!ref) throw fail(400, 'provider_ref_required'); if (!name) throw fail(400, 'name_required');
+    const id = randomUUID(); const user = first(headers['x-user-id']);
+    await getPool().query(`INSERT INTO insurance_providers (id, org_id, provider_ref, name, provider_type_code, status) VALUES ($1,$2,$3,$4,$5,'ACTIVE')`, [id, REGISTRY_ORG, ref, name, type]);
+    await getPool().query(`INSERT INTO insurance_provider_status_log (status_log_id, org_id, insurance_provider_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'ACTIVE','created',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
+    return sim({ id, provider_ref: ref, name, provider_type_code: type, status: 'ACTIVE', sandbox_format_note: FORMAT_NOTE });
+  }
+
+  // --- Insurance products (G-103) ---
+  @Get('insurance-products')
+  async listInsuranceProducts(@Headers() headers: H, @Headers('x-fault-scenario') fault?: string, @Query('product_type_code') productType?: string) {
+    allow(headers); await injectFault(fault);
+    const { rows } = await getPool().query(`SELECT id, product_ref, insurance_provider_id, product_line_code, product_type_code, name, benefit_option_code, premium_from, premium_to, currency_code, waiting_period_days, survival_period_days, status FROM insurance_products WHERE org_id=$1 AND deleted_at IS NULL AND ($2::text IS NULL OR product_type_code=$2) ORDER BY name LIMIT 500`, [REGISTRY_ORG, productType || null]);
+    return sim({ products: rows, sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('insurance-products')
+  async createInsuranceProduct(@Body() body: { product_ref?: string; insurance_provider_id?: string; product_line_code?: string; product_type_code?: string; name?: string; benefit_option_code?: string; premium_from?: number; premium_to?: number; currency_code?: string; waiting_period_days?: number; survival_period_days?: number }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const ref = (body?.product_ref || '').trim(); const name = (body?.name || '').trim();
+    if (!ref) throw fail(400, 'product_ref_required'); if (!name) throw fail(400, 'name_required');
+    const line = (body?.product_line_code || 'OMP').trim().toUpperCase(); const type = (body?.product_type_code || 'LIFE_COVER').trim().toUpperCase(); const currency = (body?.currency_code || 'NAD').trim().toUpperCase();
+    const id = randomUUID(); const user = first(headers['x-user-id']);
+    await getPool().query(`INSERT INTO insurance_products (id, org_id, product_ref, insurance_provider_id, product_line_code, product_type_code, name, benefit_option_code, premium_from, premium_to, currency_code, waiting_period_days, survival_period_days, status, created_by_user_id) VALUES ($1,$2,$3,$4::uuid,$5,$6,$7,$8,$9,$10,$11,$12,$13,'ACTIVE',$14)`, [id, REGISTRY_ORG, ref, body?.insurance_provider_id || null, line, type, name, body?.benefit_option_code || null, body?.premium_from ?? null, body?.premium_to ?? null, currency, body?.waiting_period_days ?? null, body?.survival_period_days ?? null, (user && UUID.test(user)) ? user : null]);
+    await getPool().query(`INSERT INTO insurance_product_status_log (status_log_id, org_id, insurance_product_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'ACTIVE','created',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
+    return sim({ id, product_ref: ref, name, product_line_code: line, product_type_code: type, status: 'ACTIVE', sandbox_format_note: FORMAT_NOTE });
+  }
+
+  // --- Insurance policies (G-106) ---
+  @Get('insurance-policies')
+  async listInsurancePolicies(@Headers() headers: H, @Headers('x-fault-scenario') fault?: string, @Query('insured_member_ref') member?: string) {
+    allow(headers); await injectFault(fault);
+    const { rows } = await getPool().query(`SELECT id, policy_ref, insured_member_ref, product_line_code, product_type_code, benefit_option_code, start_date, end_date, premium_amount, currency_code, status FROM insurance_policies WHERE org_id=$1 AND deleted_at IS NULL AND ($2::text IS NULL OR insured_member_ref=$2) ORDER BY created_at DESC LIMIT 500`, [REGISTRY_ORG, member || null]);
+    return sim({ policies: rows, sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('insurance-policies')
+  async createInsurancePolicy(@Body() body: { policy_ref?: string; insured_member_ref?: string; product_line_code?: string; product_type_code?: string; benefit_option_code?: string; start_date?: string; end_date?: string; premium_amount?: number; currency_code?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const ref = (body?.policy_ref || '').trim(); const member = (body?.insured_member_ref || '').trim();
+    if (!ref) throw fail(400, 'policy_ref_required'); if (!member) throw fail(400, 'insured_member_ref_required');
+    const line = (body?.product_line_code || 'OMP').trim().toUpperCase(); const type = (body?.product_type_code || 'LIFE_COVER').trim().toUpperCase(); const currency = (body?.currency_code || 'NAD').trim().toUpperCase();
+    const id = randomUUID(); const user = first(headers['x-user-id']);
+    await getPool().query(`INSERT INTO insurance_policies (id, org_id, policy_ref, insured_member_ref, product_line_code, product_type_code, benefit_option_code, start_date, end_date, premium_amount, currency_code, status, created_by_user_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8::date,$9::date,$10,$11,'ACTIVE',$12)`, [id, REGISTRY_ORG, ref, member, line, type, body?.benefit_option_code || null, body?.start_date || new Date().toISOString().slice(0,10), body?.end_date || null, body?.premium_amount ?? 0, currency, (user && UUID.test(user)) ? user : null]);
+    await getPool().query(`INSERT INTO insurance_policy_status_log (status_log_id, org_id, insurance_policy_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'ACTIVE','created',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
+    return sim({ id, policy_ref: ref, insured_member_ref: member, status: 'ACTIVE', sandbox_format_note: FORMAT_NOTE });
+  }
+
+  // --- Insurance claims (G-106) ---
+  @Get('insurance-claims')
+  async listInsuranceClaims(@Headers() headers: H, @Headers('x-fault-scenario') fault?: string, @Query('claim_status_code') status?: string, @Query('insurance_policy_id') policyId?: string) {
+    allow(headers); await injectFault(fault);
+    const { rows } = await getPool().query(`SELECT id, claim_ref, insurance_policy_id, claim_type_code, claim_status_code, incident_date, reported_date, claimed_amount, approved_amount, currency_code, rejection_reason_code, notes, created_at FROM insurance_claims WHERE org_id=$1 AND deleted_at IS NULL AND ($2::text IS NULL OR claim_status_code=$2) AND ($3::uuid IS NULL OR insurance_policy_id=$3::uuid) ORDER BY created_at DESC LIMIT 500`, [REGISTRY_ORG, status || null, (policyId && UUID.test(policyId)) ? policyId : null]);
+    return sim({ claims: rows, sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('insurance-claims')
+  async createInsuranceClaim(@Body() body: { claim_ref?: string; insurance_policy_id?: string; claim_type_code?: string; incident_date?: string; claimed_amount?: number; currency_code?: string; impairment_assessment_id?: string; notes?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const ref = (body?.claim_ref || '').trim();
+    if (!ref) throw fail(400, 'claim_ref_required');
+    const policyId = (body?.insurance_policy_id || '').trim();
+    if (!policyId || !UUID.test(policyId)) throw fail(400, 'insurance_policy_id_required');
+    const type = (body?.claim_type_code || 'DEATH').trim().toUpperCase(); const currency = (body?.currency_code || 'NAD').trim().toUpperCase();
+    const id = randomUUID(); const user = first(headers['x-user-id']);
+    await getPool().query(`INSERT INTO insurance_claims (id, org_id, claim_ref, insurance_policy_id, claim_type_code, claim_status_code, incident_date, reported_date, claimed_amount, currency_code, impairment_assessment_id, notes, created_by_user_id) VALUES ($1,$2,$3,$4,$5,'SUBMITTED',$6::date,CURRENT_DATE,$7,$8,$9::uuid,$10,$11)`, [id, REGISTRY_ORG, ref, policyId, type, body?.incident_date || null, body?.claimed_amount ?? 0, currency, (body?.impairment_assessment_id && UUID.test(body.impairment_assessment_id)) ? body.impairment_assessment_id : null, body?.notes || null, (user && UUID.test(user)) ? user : null]);
+    await getPool().query(`INSERT INTO insurance_claim_status_log (status_log_id, org_id, insurance_claim_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'SUBMITTED','claim submitted',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
+    return sim({ id, claim_ref: ref, claim_type_code: type, claim_status_code: 'SUBMITTED', sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('insurance-claims/:id/approve')
+  async approveInsuranceClaim(@Param('id') id: string, @Body() body: { approved_amount?: number; reason?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    if (!UUID.test(id)) throw fail(400, 'invalid_claim_id');
+    const { rows } = await getPool().query(`SELECT id, claim_status_code, currency_code FROM insurance_claims WHERE id=$1 AND org_id=$2 AND deleted_at IS NULL`, [id, REGISTRY_ORG]);
+    if (!rows[0]) throw fail(404, 'claim_not_found');
+    if (rows[0].claim_status_code !== 'SUBMITTED' && rows[0].claim_status_code !== 'UNDER_REVIEW') throw fail(409, 'invalid_transition');
+    const user = first(headers['x-user-id']); const amt = body?.approved_amount ?? null;
+    await getPool().query(`UPDATE insurance_claims SET claim_status_code='APPROVED', approved_amount=$1, updated_at=now() WHERE id=$2 AND org_id=$3`, [amt, id, REGISTRY_ORG]);
+    await getPool().query(`INSERT INTO insurance_claim_status_log (status_log_id, org_id, insurance_claim_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,$4,'APPROVED',$5,$6)`, [randomUUID(), REGISTRY_ORG, id, rows[0].claim_status_code, body?.reason || 'approved', (user && UUID.test(user)) ? user : null]);
+    return sim({ id, claim_status_code: 'APPROVED', approved_amount: amt, sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('insurance-claims/:id/reject')
+  async rejectInsuranceClaim(@Param('id') id: string, @Body() body: { rejection_reason_code?: string; reason?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    if (!UUID.test(id)) throw fail(400, 'invalid_claim_id');
+    const reasonCode = (body?.rejection_reason_code || '').trim();
+    if (!reasonCode) throw fail(400, 'rejection_reason_code_required');
+    const { rows } = await getPool().query(`SELECT id, claim_status_code FROM insurance_claims WHERE id=$1 AND org_id=$2 AND deleted_at IS NULL`, [id, REGISTRY_ORG]);
+    if (!rows[0]) throw fail(404, 'claim_not_found');
+    const user = first(headers['x-user-id']);
+    await getPool().query(`UPDATE insurance_claims SET claim_status_code='REJECTED', rejection_reason_code=$1, updated_at=now() WHERE id=$2 AND org_id=$3`, [reasonCode, id, REGISTRY_ORG]);
+    await getPool().query(`INSERT INTO insurance_claim_status_log (status_log_id, org_id, insurance_claim_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,$4,'REJECTED',$5,$6)`, [randomUUID(), REGISTRY_ORG, id, rows[0].claim_status_code, body?.reason || reasonCode, (user && UUID.test(user)) ? user : null]);
+    return sim({ id, claim_status_code: 'REJECTED', rejection_reason_code: reasonCode, sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('insurance-claims/:id/pay')
+  async payInsuranceClaim(@Param('id') id: string, @Body() body: { reason?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    if (!UUID.test(id)) throw fail(400, 'invalid_claim_id');
+    const { rows } = await getPool().query(`SELECT id, claim_status_code FROM insurance_claims WHERE id=$1 AND org_id=$2 AND deleted_at IS NULL`, [id, REGISTRY_ORG]);
+    if (!rows[0]) throw fail(404, 'claim_not_found');
+    if (rows[0].claim_status_code !== 'APPROVED') throw fail(409, 'invalid_transition');
+    const user = first(headers['x-user-id']);
+    await getPool().query(`UPDATE insurance_claims SET claim_status_code='PAID', updated_at=now() WHERE id=$1 AND org_id=$2`, [id, REGISTRY_ORG]);
+    await getPool().query(`INSERT INTO insurance_claim_status_log (status_log_id, org_id, insurance_claim_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,$4,'PAID',$5,$6)`, [randomUUID(), REGISTRY_ORG, id, rows[0].claim_status_code, body?.reason || 'paid', (user && UUID.test(user)) ? user : null]);
+    return sim({ id, claim_status_code: 'PAID', sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('insurance-claims/:id/items')
+  async addInsuranceClaimItem(@Param('id') id: string, @Body() body: { item_code?: string; description?: string; amount?: number; currency_code?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    if (!UUID.test(id)) throw fail(400, 'invalid_claim_id');
+    const { rows } = await getPool().query(`SELECT id FROM insurance_claims WHERE id=$1 AND org_id=$2 AND deleted_at IS NULL`, [id, REGISTRY_ORG]);
+    if (!rows[0]) throw fail(404, 'claim_not_found');
+    const code = (body?.item_code || '').trim(); if (!code) throw fail(400, 'item_code_required');
+    const currency = (body?.currency_code || 'NAD').trim().toUpperCase();
+    const iid = randomUUID();
+    await getPool().query(`INSERT INTO insurance_claim_items (id, org_id, insurance_claim_id, item_code, description, amount, currency_code) VALUES ($1,$2,$3,$4,$5,$6,$7)`, [iid, REGISTRY_ORG, id, code, body?.description || null, body?.amount ?? 0, currency]);
+    return sim({ id: iid, insurance_claim_id: id, item_code: code, amount: body?.amount ?? 0, currency_code: currency, sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('insurance-claims/:id/documents')
+  async addInsuranceClaimDocument(@Param('id') id: string, @Body() body: { document_type_code?: string; file_ref?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    if (!UUID.test(id)) throw fail(400, 'invalid_claim_id');
+    const { rows } = await getPool().query(`SELECT id FROM insurance_claims WHERE id=$1 AND org_id=$2 AND deleted_at IS NULL`, [id, REGISTRY_ORG]);
+    if (!rows[0]) throw fail(404, 'claim_not_found');
+    const type = (body?.document_type_code || '').trim(); const fileRef = (body?.file_ref || '').trim();
+    if (!type) throw fail(400, 'document_type_code_required'); if (!fileRef) throw fail(400, 'file_ref_required');
+    const user = first(headers['x-user-id']); const did = randomUUID();
+    await getPool().query(`INSERT INTO insurance_claim_documents (id, org_id, insurance_claim_id, document_type_code, file_ref, uploaded_by_user_id) VALUES ($1,$2,$3,$4,$5,$6)`, [did, REGISTRY_ORG, id, type, fileRef, (user && UUID.test(user)) ? user : null]);
+    return sim({ id: did, insurance_claim_id: id, document_type_code: type, file_ref: fileRef, sandbox_format_note: FORMAT_NOTE });
+  }
+
+  // --- Impairment assessments (G-104) ---
+  @Get('impairment-assessments')
+  async listImpairmentAssessments(@Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const { rows } = await getPool().query(`SELECT id, assessment_ref, insured_member_ref, impairment_type_code, adl_scale_code, assessment_date, total_adl_score, impairment_level_code, outcome_summary, status FROM insurance_impairment_assessments WHERE org_id=$1 AND deleted_at IS NULL ORDER BY assessment_date DESC LIMIT 500`, [REGISTRY_ORG]);
+    return sim({ assessments: rows, sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('impairment-assessments')
+  async createImpairmentAssessment(@Body() body: { assessment_ref?: string; insured_member_ref?: string; impairment_type_code?: string; adl_scale_code?: string; assessment_date?: string; assessor_practitioner_id?: string; outcome_summary?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const ref = (body?.assessment_ref || '').trim(); const member = (body?.insured_member_ref || '').trim();
+    if (!ref) throw fail(400, 'assessment_ref_required'); if (!member) throw fail(400, 'insured_member_ref_required');
+    const type = (body?.impairment_type_code || 'FUNCTIONAL_IMPAIRMENT').trim().toUpperCase(); const scale = (body?.adl_scale_code || 'FUNCTIONAL_IMPAIRMENT').trim().toUpperCase();
+    const id = randomUUID(); const user = first(headers['x-user-id']);
+    await getPool().query(`INSERT INTO insurance_impairment_assessments (id, org_id, assessment_ref, insured_member_ref, impairment_type_code, adl_scale_code, assessment_date, assessor_practitioner_id, total_adl_score, impairment_level_code, outcome_summary, status, created_by_user_id) VALUES ($1,$2,$3,$4,$5,$6,$7::date,$8::uuid,0,NULL,$9,'DRAFT',$10)`, [id, REGISTRY_ORG, ref, member, type, scale, body?.assessment_date || new Date().toISOString().slice(0,10), (body?.assessor_practitioner_id && UUID.test(body.assessor_practitioner_id)) ? body.assessor_practitioner_id : null, body?.outcome_summary || null, (user && UUID.test(user)) ? user : null]);
+    await getPool().query(`INSERT INTO insurance_impairment_assessment_status_log (status_log_id, org_id, insurance_impairment_assessment_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'DRAFT','created',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
+    return sim({ id, assessment_ref: ref, insured_member_ref: member, impairment_type_code: type, adl_scale_code: scale, status: 'DRAFT', sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('impairment-assessments/:id/adl-scores')
+  async addImpairmentAdlScore(@Param('id') id: string, @Body() body: { adl_item_code?: string; score?: number; notes?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    if (!UUID.test(id)) throw fail(400, 'invalid_assessment_id');
+    const { rows } = await getPool().query(`SELECT id FROM insurance_impairment_assessments WHERE id=$1 AND org_id=$2 AND deleted_at IS NULL`, [id, REGISTRY_ORG]);
+    if (!rows[0]) throw fail(404, 'assessment_not_found');
+    const item = (body?.adl_item_code || '').trim(); if (!item) throw fail(400, 'adl_item_code_required');
+    const user = first(headers['x-user-id']); const sid = randomUUID();
+    await getPool().query(`INSERT INTO insurance_impairment_adl_scores (id, org_id, insurance_impairment_assessment_id, adl_item_code, score, notes, created_by_user_id) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (org_id, insurance_impairment_assessment_id, adl_item_code) WHERE deleted_at IS NULL DO UPDATE SET score=EXCLUDED.score, notes=EXCLUDED.notes`, [sid, REGISTRY_ORG, id, item, body?.score ?? 0, body?.notes || null, (user && UUID.test(user)) ? user : null]);
+    await getPool().query(`UPDATE insurance_impairment_assessments SET total_adl_score = (SELECT COALESCE(SUM(score),0)::int FROM insurance_impairment_adl_scores WHERE insurance_impairment_assessment_id=$1 AND org_id=$2 AND deleted_at IS NULL), updated_at=now() WHERE id=$1 AND org_id=$2`, [id, REGISTRY_ORG]);
+    return sim({ id: sid, insurance_impairment_assessment_id: id, adl_item_code: item, score: body?.score ?? 0, sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('impairment-assessments/:id/finalise')
+  async finaliseImpairmentAssessment(@Param('id') id: string, @Body() body: { impairment_level_code?: string; outcome_summary?: string; reason?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    if (!UUID.test(id)) throw fail(400, 'invalid_assessment_id');
+    const { rows } = await getPool().query(`SELECT id, status FROM insurance_impairment_assessments WHERE id=$1 AND org_id=$2 AND deleted_at IS NULL`, [id, REGISTRY_ORG]);
+    if (!rows[0]) throw fail(404, 'assessment_not_found');
+    const user = first(headers['x-user-id']); const level = (body?.impairment_level_code || '').trim().toUpperCase() || null;
+    await getPool().query(`UPDATE insurance_impairment_assessments SET status='FINALISED', impairment_level_code=COALESCE($1, impairment_level_code), outcome_summary=COALESCE($2, outcome_summary), updated_at=now() WHERE id=$3 AND org_id=$4`, [level, body?.outcome_summary || null, id, REGISTRY_ORG]);
+    await getPool().query(`INSERT INTO insurance_impairment_assessment_status_log (status_log_id, org_id, insurance_impairment_assessment_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,$4,'FINALISED',$5,$6)`, [randomUUID(), REGISTRY_ORG, id, rows[0].status, body?.reason || 'finalised', (user && UUID.test(user)) ? user : null]);
+    return sim({ id, status: 'FINALISED', impairment_level_code: level, sandbox_format_note: FORMAT_NOTE });
+  }
+
+  // --- Investment products (G-105) ---
+  @Get('investment-products')
+  async listInvestmentProducts(@Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const { rows } = await getPool().query(`SELECT id, product_ref, name, product_type_code, risk_profile_code, currency_code, min_investment, status FROM investment_products WHERE org_id=$1 AND deleted_at IS NULL ORDER BY name LIMIT 500`, [REGISTRY_ORG]);
+    return sim({ products: rows, sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('investment-products')
+  async createInvestmentProduct(@Body() body: { product_ref?: string; name?: string; product_type_code?: string; risk_profile_code?: string; currency_code?: string; min_investment?: number }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const ref = (body?.product_ref || '').trim(); const name = (body?.name || '').trim();
+    if (!ref) throw fail(400, 'product_ref_required'); if (!name) throw fail(400, 'name_required');
+    const type = (body?.product_type_code || 'UNIT_TRUST').trim().toUpperCase(); const currency = (body?.currency_code || 'NAD').trim().toUpperCase();
+    const id = randomUUID(); const user = first(headers['x-user-id']);
+    await getPool().query(`INSERT INTO investment_products (id, org_id, product_ref, name, product_type_code, risk_profile_code, currency_code, min_investment, status, created_by_user_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'ACTIVE',$9)`, [id, REGISTRY_ORG, ref, name, type, body?.risk_profile_code || null, currency, body?.min_investment ?? null, (user && UUID.test(user)) ? user : null]);
+    await getPool().query(`INSERT INTO investment_product_status_log (status_log_id, org_id, investment_product_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'ACTIVE','created',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
+    return sim({ id, product_ref: ref, name, product_type_code: type, status: 'ACTIVE', sandbox_format_note: FORMAT_NOTE });
+  }
+
+  // --- Retirement funds (G-105) ---
+  @Get('retirement-funds')
+  async listRetirementFunds(@Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const { rows } = await getPool().query(`SELECT id, fund_ref, name, fund_type_code, currency_code, status FROM retirement_funds WHERE org_id=$1 AND deleted_at IS NULL ORDER BY name LIMIT 500`, [REGISTRY_ORG]);
+    return sim({ funds: rows, sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('retirement-funds')
+  async createRetirementFund(@Body() body: { fund_ref?: string; name?: string; fund_type_code?: string; currency_code?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const ref = (body?.fund_ref || '').trim(); const name = (body?.name || '').trim();
+    if (!ref) throw fail(400, 'fund_ref_required'); if (!name) throw fail(400, 'name_required');
+    const type = (body?.fund_type_code || 'DEFINED_CONTRIBUTION').trim().toUpperCase(); const currency = (body?.currency_code || 'NAD').trim().toUpperCase();
+    const id = randomUUID(); const user = first(headers['x-user-id']);
+    await getPool().query(`INSERT INTO retirement_funds (id, org_id, fund_ref, name, fund_type_code, currency_code, status, created_by_user_id) VALUES ($1,$2,$3,$4,$5,$6,'ACTIVE',$7)`, [id, REGISTRY_ORG, ref, name, type, currency, (user && UUID.test(user)) ? user : null]);
+    await getPool().query(`INSERT INTO retirement_fund_status_log (status_log_id, org_id, retirement_fund_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'ACTIVE','created',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
+    return sim({ id, fund_ref: ref, name, fund_type_code: type, status: 'ACTIVE', sandbox_format_note: FORMAT_NOTE });
+  }
+
+  // --- Investment accounts (G-105) ---
+  @Get('investment-accounts')
+  async listInvestmentAccounts(@Headers() headers: H, @Headers('x-fault-scenario') fault?: string, @Query('member_ref') member?: string) {
+    allow(headers); await injectFault(fault);
+    const { rows } = await getPool().query(`SELECT id, account_ref, member_ref, investment_product_id, retirement_fund_id, risk_profile_code, balance_amount, currency_code, status FROM investment_accounts WHERE org_id=$1 AND deleted_at IS NULL AND ($2::text IS NULL OR member_ref=$2) ORDER BY created_at DESC LIMIT 500`, [REGISTRY_ORG, member || null]);
+    return sim({ accounts: rows, sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('investment-accounts')
+  async createInvestmentAccount(@Body() body: { account_ref?: string; member_ref?: string; investment_product_id?: string; retirement_fund_id?: string; risk_profile_code?: string; currency_code?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const ref = (body?.account_ref || '').trim(); const member = (body?.member_ref || '').trim();
+    if (!ref) throw fail(400, 'account_ref_required'); if (!member) throw fail(400, 'member_ref_required');
+    const currency = (body?.currency_code || 'NAD').trim().toUpperCase();
+    const id = randomUUID(); const user = first(headers['x-user-id']);
+    await getPool().query(`INSERT INTO investment_accounts (id, org_id, account_ref, member_ref, investment_product_id, retirement_fund_id, risk_profile_code, balance_amount, currency_code, status, created_by_user_id) VALUES ($1,$2,$3,$4,$5::uuid,$6::uuid,$7,0,$8,'ACTIVE',$9)`, [id, REGISTRY_ORG, ref, member, (body?.investment_product_id && UUID.test(body.investment_product_id)) ? body.investment_product_id : null, (body?.retirement_fund_id && UUID.test(body.retirement_fund_id)) ? body.retirement_fund_id : null, body?.risk_profile_code || null, currency, (user && UUID.test(user)) ? user : null]);
+    await getPool().query(`INSERT INTO investment_account_status_log (status_log_id, org_id, investment_account_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'ACTIVE','created',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
+    return sim({ id, account_ref: ref, member_ref: member, status: 'ACTIVE', sandbox_format_note: FORMAT_NOTE });
+  }
+
+  // --- Group assurance (G-109) ---
+  @Get('group-assurance-schemes')
+  async listGroupAssuranceSchemes(@Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const { rows } = await getPool().query(`SELECT id, scheme_ref, name, group_type_code, employer_ref, retirement_fund_id, currency_code, status FROM group_assurance_schemes WHERE org_id=$1 AND deleted_at IS NULL ORDER BY name LIMIT 500`, [REGISTRY_ORG]);
+    return sim({ schemes: rows, sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('group-assurance-schemes')
+  async createGroupAssuranceScheme(@Body() body: { scheme_ref?: string; name?: string; group_type_code?: string; employer_ref?: string; retirement_fund_id?: string; currency_code?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const ref = (body?.scheme_ref || '').trim(); const name = (body?.name || '').trim();
+    if (!ref) throw fail(400, 'scheme_ref_required'); if (!name) throw fail(400, 'name_required');
+    const type = (body?.group_type_code || 'GROUP_LIFE').trim().toUpperCase(); const currency = (body?.currency_code || 'NAD').trim().toUpperCase();
+    const id = randomUUID(); const user = first(headers['x-user-id']);
+    await getPool().query(`INSERT INTO group_assurance_schemes (id, org_id, scheme_ref, name, group_type_code, employer_ref, retirement_fund_id, currency_code, status, created_by_user_id) VALUES ($1,$2,$3,$4,$5,$6,$7::uuid,$8,'ACTIVE',$9)`, [id, REGISTRY_ORG, ref, name, type, body?.employer_ref || null, (body?.retirement_fund_id && UUID.test(body.retirement_fund_id)) ? body.retirement_fund_id : null, currency, (user && UUID.test(user)) ? user : null]);
+    await getPool().query(`INSERT INTO group_assurance_scheme_status_log (status_log_id, org_id, group_assurance_scheme_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'ACTIVE','created',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
+    return sim({ id, scheme_ref: ref, name, group_type_code: type, status: 'ACTIVE', sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('group-assurance-schemes/:id/members')
+  async addGroupAssuranceMember(@Param('id') id: string, @Body() body: { member_ref?: string; cover_amount?: number; currency_code?: string }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    if (!UUID.test(id)) throw fail(400, 'invalid_scheme_id');
+    const { rows } = await getPool().query(`SELECT id FROM group_assurance_schemes WHERE id=$1 AND org_id=$2 AND deleted_at IS NULL`, [id, REGISTRY_ORG]);
+    if (!rows[0]) throw fail(404, 'scheme_not_found');
+    const member = (body?.member_ref || '').trim(); if (!member) throw fail(400, 'member_ref_required');
+    const currency = (body?.currency_code || 'NAD').trim().toUpperCase(); const mid = randomUUID();
+    await getPool().query(`INSERT INTO group_assurance_members (id, org_id, group_assurance_scheme_id, member_ref, cover_amount, currency_code, status, created_by_user_id) VALUES ($1,$2,$3,$4,$5,$6,'ACTIVE',$7)`, [mid, REGISTRY_ORG, id, member, body?.cover_amount ?? 0, currency, null]);
+    await getPool().query(`INSERT INTO group_assurance_member_status_log (status_log_id, org_id, group_assurance_member_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'ACTIVE','enrolled',$4)`, [randomUUID(), REGISTRY_ORG, mid, null]);
+    return sim({ id: mid, group_assurance_scheme_id: id, member_ref: member, cover_amount: body?.cover_amount ?? 0, currency_code: currency, status: 'ACTIVE', sandbox_format_note: FORMAT_NOTE });
+  }
+
+  // --- Severe illness conditions (G-103/G-106) ---
+  @Get('severe-illness-conditions')
+  async listSevereIllnessConditions(@Headers() headers: H, @Headers('x-fault-scenario') fault?: string, @Query('category_code') category?: string) {
+    allow(headers); await injectFault(fault);
+    const { rows } = await getPool().query(`SELECT id, condition_code, name, category_code, severity_tier, survival_period_days, status FROM severe_illness_conditions WHERE org_id=$1 AND deleted_at IS NULL AND ($2::text IS NULL OR category_code=$2) ORDER BY name LIMIT 500`, [REGISTRY_ORG, category || null]);
+    return sim({ conditions: rows, sandbox_format_note: FORMAT_NOTE });
+  }
+  @Post('severe-illness-conditions')
+  async createSevereIllnessCondition(@Body() body: { condition_code?: string; name?: string; category_code?: string; severity_tier?: string; survival_period_days?: number }, @Headers() headers: H, @Headers('x-fault-scenario') fault?: string) {
+    allow(headers); await injectFault(fault);
+    const code = (body?.condition_code || '').trim(); const name = (body?.name || '').trim();
+    if (!code) throw fail(400, 'condition_code_required'); if (!name) throw fail(400, 'name_required');
+    const category = (body?.category_code || 'CANCER').trim().toUpperCase(); const tier = (body?.severity_tier || 'SEVERE').trim().toUpperCase();
+    const id = randomUUID(); const user = first(headers['x-user-id']);
+    await getPool().query(`INSERT INTO severe_illness_conditions (id, org_id, condition_code, name, category_code, severity_tier, survival_period_days, status, created_by_user_id) VALUES ($1,$2,$3,$4,$5,$6,$7,'ACTIVE',$8)`, [id, REGISTRY_ORG, code, name, category, tier, body?.survival_period_days ?? null, (user && UUID.test(user)) ? user : null]);
+    await getPool().query(`INSERT INTO severe_illness_condition_status_log (status_log_id, org_id, severe_illness_condition_id, old_status, new_status, reason, changed_by_user_id) VALUES ($1,$2,$3,NULL,'ACTIVE','created',$4)`, [randomUUID(), REGISTRY_ORG, id, (user && UUID.test(user)) ? user : null]);
+    return sim({ id, condition_code: code, name, category_code: category, severity_tier: tier, status: 'ACTIVE', sandbox_format_note: FORMAT_NOTE });
+  }
+
 }
 
 @Module({ controllers: [AppController] })

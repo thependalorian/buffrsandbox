@@ -30,7 +30,7 @@ superseded_by:
 
 ### Visual landscape
 
-![Bank Windhoek BIAN service landscape](./figures/bank-windhoek-service-landscape.svg)
+<!-- figure not available: Bank Windhoek BIAN service landscape -->
 
 ---
 

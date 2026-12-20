@@ -460,6 +460,132 @@ class AppController {
       note: SIMULATION_NOTE,
     });
   }
+  // --- Claim fraud detection (G-108) ---
+  @Get('claim-fraud-assessments')
+  async listClaimFraud(@Headers('x-org-id') orgId?: string) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const { rows } = await getPool().query(
+      `SELECT id, claim_ref, insurance_claim_id, claim_type_code, claimed_amount, currency_code, risk_score, risk_level_code, indicators, status, assessed_at, created_at
+       FROM claim_fraud_assessments WHERE org_id = $1 AND deleted_at IS NULL ORDER BY assessed_at DESC LIMIT 200`,
+      [org],
+    );
+    return { assessments: rows, note: SIMULATION_NOTE };
+  }
+
+  @Get('claim-fraud-assessments/:id')
+  async getClaimFraud(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT * FROM claim_fraud_assessments WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      [id, org],
+    );
+    if (rows.length === 0) return { error: 'assessment_not_found' };
+    const log = await pool.query(
+      `SELECT old_status, new_status, reason, changed_by_user_id, changed_at
+       FROM claim_fraud_assessment_status_log WHERE claim_fraud_assessment_id = $1 AND org_id = $2 ORDER BY changed_at`,
+      [id, org],
+    );
+    return { assessment: rows[0], status_log: log.rows, note: SIMULATION_NOTE };
+  }
+
+  @Post('claim-fraud-assessments')
+  async assessClaimFraud(
+    @Body()
+    body: {
+      claim_ref?: string;
+      insurance_claim_id?: string;
+      claim_type_code?: string;
+      claimed_amount?: number;
+      currency_code?: string;
+      policy_start_date?: string;
+      prior_claims_count?: number;
+      has_documents?: boolean;
+    },
+    @Headers('x-org-id') orgId?: string,
+    @Headers('x-user-id') userId?: string,
+  ) {
+    const ref = (body?.claim_ref || '').trim();
+    if (!ref) return { error: 'claim_ref_required' };
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const pool = getPool();
+    // duplicate check
+    const dup = await pool.query(
+      `SELECT id FROM claim_fraud_assessments WHERE org_id = $1 AND claim_ref = $2 AND deleted_at IS NULL`,
+      [org, ref],
+    );
+    const indicators: string[] = [];
+    let score = 0;
+    const amount = Number(body?.claimed_amount);
+    if (Number.isFinite(amount) && amount >= 100000) { indicators.push('HIGH_AMOUNT'); score += 30; }
+    if (dup.rowCount && dup.rowCount > 0) { indicators.push('DUPLICATE_CLAIM_REF'); score += 40; }
+    if (body?.policy_start_date) {
+      const start = new Date(body.policy_start_date);
+      const days = (Date.now() - start.getTime()) / (1000 * 60 * 60 * 24);
+      if (Number.isFinite(days) && days < 90) { indicators.push('SHORT_POLICY_TENURE'); score += 25; }
+    }
+    if (Number(body?.prior_claims_count) >= 3) { indicators.push('FREQUENT_CLAIMS'); score += 20; }
+    if (body?.has_documents === false) { indicators.push('MISSING_DOCUMENTS'); score += 15; }
+    let level = 'LOW';
+    if (score >= 70) level = 'CRITICAL';
+    else if (score >= 45) level = 'HIGH';
+    else if (score >= 20) level = 'MEDIUM';
+    const id = randomUUID();
+    try {
+      await pool.query(
+        `INSERT INTO claim_fraud_assessments (id, org_id, claim_ref, insurance_claim_id, claim_type_code, claimed_amount, currency_code, risk_score, risk_level_code, indicators, status, created_by_user_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,'OPEN',$11)`,
+        [id, org, ref, (body?.insurance_claim_id && /^[0-9a-f-]{36}$/i.test(body.insurance_claim_id)) ? body.insurance_claim_id : null, body?.claim_type_code || null, Number.isFinite(amount) ? amount : null, body?.currency_code || 'NAD', score, level, JSON.stringify(indicators), userId || null],
+      );
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.includes('uq_claim_fraud_assessments_org_ref')) {
+        return { error: 'assessment_already_exists', claim_ref: ref };
+      }
+      throw e;
+    }
+    await pool.query(
+      `INSERT INTO claim_fraud_assessment_status_log (status_log_id, org_id, claim_fraud_assessment_id, old_status, new_status, reason, changed_by_user_id)
+       VALUES ($1,$2,$3,NULL,'OPEN','assessed',$4)`,
+      [randomUUID(), org, id, userId || null],
+    );
+    return { id, claim_ref: ref, risk_score: score, risk_level_code: level, indicators, status: 'OPEN', note: SIMULATION_NOTE };
+  }
+
+  @Post('claim-fraud-assessments/:id/transition')
+  async transitionClaimFraud(
+    @Param('id') id: string,
+    @Body() body: { status: string; reason?: string },
+    @Headers('x-org-id') orgId?: string,
+    @Headers('x-user-id') userId?: string,
+  ) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const pool = getPool();
+    const current = await pool.query(
+      `SELECT status FROM claim_fraud_assessments WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      [id, org],
+    );
+    if (current.rowCount === 0) return { error: 'assessment_not_found' };
+    const from = current.rows[0].status as string;
+    const allowed = await (async () => {
+      const { rows } = await pool.query(`SELECT metadata->'next' AS next FROM type_definition WHERE domain = 'claim_fraud_status' AND code = $1 AND active = true`, [from]);
+      const n = rows[0]?.next;
+      return Array.isArray(n) ? n.map(String) : [];
+    })();
+    if (!allowed.includes(body?.status)) {
+      return { error: 'invalid_transition', from, to: body?.status, allowed };
+    }
+    if (!body?.reason || !body.reason.trim()) return { error: 'reason_required' };
+    await pool.query(
+      `INSERT INTO claim_fraud_assessment_status_log (status_log_id, org_id, claim_fraud_assessment_id, old_status, new_status, reason, changed_by_user_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+      [randomUUID(), org, id, from, body.status, body.reason, userId || null],
+    );
+    await pool.query(`UPDATE claim_fraud_assessments SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [body.status, id, org]);
+    return { id, status: body.status, note: SIMULATION_NOTE };
+  }
+
+
 }
 
 @Module({ controllers: [AppController] })

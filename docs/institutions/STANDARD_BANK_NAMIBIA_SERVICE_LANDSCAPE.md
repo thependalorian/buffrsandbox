@@ -30,7 +30,7 @@ superseded_by:
 
 ### Visual landscape
 
-![Standard Bank Namibia BIAN service landscape](./figures/standard-bank-namibia-service-landscape.svg)
+<!-- figure not available: Standard Bank Namibia BIAN service landscape -->
 
 ---
 

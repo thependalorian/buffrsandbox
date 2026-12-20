@@ -1,7 +1,7 @@
 ---
 status: canonical
 owner: Product owner
-last_reviewed: 2026-11-09
+last_reviewed: 2026-12-20
 supersedes:
 superseded_by:
 ---
@@ -167,6 +167,7 @@ Only the PDFs and DOCX files are the legal copy of record when present (Gazette/
 | RegLens quality standards | `../reglens/reglens/docs/quality_goals.md` | REGLENS | Quality bar | No | TESTING, SECURITY (AI controls) |
 | National Sandbox Framework | `../reglens/reglens/docs/national-sandbox-framework.md` | REGLENS | Regulator-facing framework; keep consistent with PRD | No | PRD |
 | RegLens concept note | `../reglens/reglens/docs/concept_note.md` | REGLENS | Concept | No | PRD |
+| LifeCompass documents (Old Mutual Namibia crawled data) | `/Users/georgenekwaya/Downloads/ai-agent-mastery-main/LifeCompass/documents/` (10 files) | External reference | Crawled public insurer data, untrusted | No | Insurance, health and wealth simulation enhancement plan (`docs/INSURANCE_HEALTH_WEALTH_ENHANCEMENT_PLAN.md`), terminology and product domain knowledge only; not law, not copied |
 | RegLens BoN youth programme note | `../reglens/reglens/docs/bon_fintech_youth_programme_note.md` | REGLENS | Note | No | PRD context |
 | Global Sandbox Research | `../../../sandbox-research/canon/GLOBAL_SANDBOX_RESEARCH.md` | SANDBOX | Market and design precedent | No | PRD (competitive landscape) |
 | NayaOne Namibia analysis | `../../../sandbox-research/nayaone/analysis/NAYAONE_ANALYSIS_FOR_NAMIBIA_SANDBOX.md` | SANDBOX | Vendor / digital sandbox research | No | Design ideas only |

@@ -5,7 +5,7 @@ Score: 5 | Vote: FUND IF
 - Small market, no incumbent in it. The brief states that none of the three supervisors (BoN, NAMFISA, CRAN) operates digital sandbox infrastructure and that no African regulator-run digital sandbox of this kind is known to the project. The Monopoly lens wants a small market owned first; one country with three supervisors is that shape.
 - Timing is real. BoN revised and signed its FinTech Innovation Regulatory Framework on 3 March 2026, and CRAN announced an ICT sandbox on 12 June 2026 with the framework still to be developed. Each has process only.
 - A candidate durable advantage: cross-mandate products (mobile money, SIM-card finance, postal banking) need review by more than one supervisor, so one shared platform could become the place where all three already work. That is a network effect between supervisors and innovators, if it forms.
-- Engineering depth is evidenced: 58 services, 738 passing tests, a live console and site. Breadth of simulated rails, identity and PKI would be costly for a copycat to rebuild.
+- Engineering depth is evidenced: 62 services, 738 passing tests, a live console and site. Breadth of simulated rails, identity and PKI would be costly for a copycat to rebuild.
 
 ## What would kill it (the top 3, most dangerous first)
 1. No distribution and no anchor. No supervisor has signed, adopted or written a letter of support, and no pilot exists. The framework is a proposal. A platform whose key users are regulators is not a business until one sponsors it.

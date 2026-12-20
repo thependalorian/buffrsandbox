@@ -18,7 +18,7 @@ A low score here is a verdict on the business as it stands today (no sponsor, no
 
 1. **No supervisor has sponsored, signed or written in support (all three).** The framework is a proposal nobody has adopted. The users who must adopt the platform have not used it, and a bank or vendor will not pay for a sandbox the supervisors do not recognise.
 2. **The paying side is undefined (all three).** Supervisors use it free, vendors and banks pay, but there is no price, no first customer, no market size and no count of Namibian firms who would test. Offers calls this a market with no money in it yet.
-3. **No single offer (all three).** The pitch is a platform: synthetic data, open banking, four rails, identity and PKI, a registry, three workspace modes, an Observation Deck, a marketplace, evidence packs and RegLens across 58 services. It does not fit in one sentence, and nothing says what a first customer must buy, how fast they get a result or what is promised if it fails.
+3. **No single offer (all three).** The pitch is a platform: synthetic data, open banking, four rails, identity and PKI, a registry, three workspace modes, an Observation Deck, a marketplace, evidence packs and RegLens across 62 services. It does not fit in one sentence, and nothing says what a first customer must buy, how fast they get a result or what is promised if it fails.
 4. **Funding and cost are open (Offers, Monopoly, Product).** The grant assumption has no application on record and nobody has the cost to run.
 5. **Competitors are unscanned (Offers, Monopoly).** A well-funded foreign vendor (the brief cites NayaOne behind the UK FCA sandbox) could pitch a supervisor directly, and nothing yet says what stops a copycat.
 
@@ -47,3 +47,7 @@ This differs from what was pitched. The pitch is the whole stack for three super
 ## Next
 
 `/founder-competitors` to see who else could reach the same supervisors, then `/founder-consumer` to put the offer in front of simulated buyers. Open numbers (market size, price, cost to run, number of firms) stay open until those skills answer them.
+
+## Update 2026-12-20
+
+Platform now has 62 services and 865 documented routes (0 without auth). Health vertical delivered (insurance, impairment, investment, group assurance, severe illness, claim fraud detection). Postal network service delivered (operators, service points, hubs). Open gaps G-113 to G-120 remain for the NamPost vertical. Founder docs refreshed for service and route counts.

@@ -1,7 +1,7 @@
 ---
 status: canonical
 owner: Security owner
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-20
 binding_standard: buffr-ai/BUFFR_SECURITY_STANDARD.md revision 5 (2026-11-02)
 supersedes: docs/security-setup.md, docs/security/identity-service-route-classification.md, docs/security/tenant-lookup-allowlist.json, docs/security/
 superseded_by:
@@ -337,7 +337,7 @@ Requirement ids CT-1 to CT-11 (agreements) and PT-1 to PT-6 (actions a portal tr
 
 ## 14. Health data simulator threat model (G-102)
 
-Scope: the health-data-service (port 3062) and health-provider-service (port 3066). Synthetic data only; no real health data is stored or processed. Every response is labelled `simulation: true`.
+Scope: the health-data-service (port 3062), health-provider-service (port 3066) and postal-network-service (port 3067). Synthetic data only; no real health or postal data is stored or processed. Every response is labelled `simulation: true`.
 
 Assets: synthetic patient identifiers, observations, conditions, medications, allergies, encounters, diagnostics, claims, FHIR resources, terminology. Platform MPI is shared across organisations; requester org is logged on every access (G-089, G-096).
 
@@ -354,3 +354,102 @@ Threats and mitigations:
 - Supply chain: npm audit tracked in section 6; health services inherit the same base image and pins.
 
 Residual and open items (not yet evidenced): external penetration test on the release candidate (release gate B), consent adapter contract tests, threat-model review by a named owner, and pen-test evidence filed under `docs/`. Civil Registration and Identification Act 13 of 2024 is not yet in force; identity verification stays synthetic until commencement.
+
+## Merged sources (2026-12-20)
+
+The following superseded files were merged into this document. Their content lives here; the originals remain as `status: superseded` for traceability until deletion is approved.
+
+- `PRIVILEGED_ACCESS_MATRIX.md`
+- `DELETION_ACTION_STUBS.md`
+
+
+---
+
+## Merged from `PRIVILEGED_ACCESS_MATRIX.md` (2026-12-20)
+
+# Privileged access matrix (G-073, control GV-16)
+
+Owner: Product lead (G-073). Review cadence: quarterly, or on any role/permission change.
+Source of truth: role gates in `apps/*/src` (`requirePlatformAdmin`, `roleViolation`, `roleStepUpGate`) and `db/api/route-inventory.json`.
+
+A privileged operation is one that changes platform state beyond a single tenant's own records, or reads another tenant's data. Each row names the gate that enforces it and whether step-up authentication is required (see `docs/SECURITY.md` §2.7 and `roleStepUpGate` in `packages/db`).
+
+## 1. Platform-admin gates (`requirePlatformAdmin`)
+
+| Service | File | Gate | Step-up | Privileged operations gated | Review date |
+|---|---|---|---|---|---|
+| consent-service | `src/scope-texts.ts` | `requirePlatformAdmin(role)` | yes (MFA) | consent scope text authoring/publish | (blank) |
+| identity-service | `src/main.ts` | `requirePlatformAdmin(who.role)` | yes (MFA) | org/user/role/grant/break-glass administration | (blank) |
+| key-management-service | `src/main.ts` | `requirePlatformAdmin(role)` | yes (MFA) | key material and rotation administration | (blank) |
+| marketplace-service | `src/main.ts` | `requirePlatformAdmin(memberRole)` | yes (MFA) | marketplace listing/approval administration | (blank) |
+| oidc-service | `src/clients-api.ts` | `requirePlatformAdmin(role)` | yes (MFA) | OAuth client registration and secret rotation | (blank) |
+| sandbox-lifecycle-service | `src/main.ts` | `requirePlatformAdmin(memberRole)` | yes (MFA) | application stage transitions and instrument references | (blank) |
+| workspace-service | `src/main.ts` | `requirePlatformAdmin(memberRole)` | yes (MFA) | workspace provisioning, quota and compute administration | (blank) |
+
+## 2. Service-token gates (write audit/audit-trail, no human caller)
+
+Routes classified `service token (handler)` in `db/api/route-inventory.json` (22 routes) are callable only with `SANDBOX_SERVICE_TOKEN`. They are not privileged-user access; they are service-to-service writes (audit events, evidence). Review: confirm each caller holds a scoped token and is listed in the vendor/connection register (`governance-service` vendors).
+
+## 3. Public (documented) routes
+
+27 routes are classified `public (documented)` in `db/api/route-inventory.json` (health probes, discovery, documentation). These are reviewed for accidental over-exposure at each quarterly review.
+
+## 4. Tenant middleware routes
+
+453 routes rely on `createTenantMiddleware` plus in-route checks. Org isolation is enforced by `org_id` on every query; review confirms no route reads across orgs without an explicit platform-admin gate.
+
+## 5. Review record
+
+| Review date | Reviewer | Findings | Next review |
+|---|---|---|---|
+| (none yet) | — | First review pending | 2026-Q1 |
+
+This matrix is the engineering artifact for G-073 (GV-16). The tabletop and 5-hour NAM-CSIRT drill remain blocked on named participants and a date (G-073 next action).
+
+
+---
+
+## Merged from `DELETION_ACTION_STUBS.md` (2026-12-20)
+
+# Per-service deletion action stubs (G-073, DL-1 to DL-20)
+
+A disposition task (`governance-service` POST `/disposition-tasks`) records that a named person did the deletion work in the owning service. `governance-service` deletes nothing in another service; completing a task leaves an immutable tombstone (a hash of the subject, never the subject). The deletion itself is performed in the owning service via the action below. Status `stub` means the contract is documented but the endpoint is not yet implemented.
+
+## Contract
+
+Each owning service exposes (or will expose):
+
+- `DELETE /subjects/:subjectType/:subjectId` (tenant middleware + platform admin or the org owner), returning `{ deleted: true, tombstone_ref }` where `tombstone_ref` is the hash the disposition task records.
+- The action must be idempotent and must write its own audit event via `audit-service`.
+
+## Service stubs
+
+| # | Service | Subject data held | Target table(s) | Deletion action | Status |
+|---|---|---|---|---|---|
+| DL-1 | identity-service | users, sessions, orgs, grants | `users`, `sessions`, `organizations`, `access_grants` | `DELETE /subjects/user/:id` (anonymise user, revoke sessions/grants) | stub |
+| DL-2 | synthetic-data-service | synthetic parties, accounts, transactions | `synthetic_parties`, `synthetic_accounts`, `synthetic_transactions` | `DELETE /subjects/party/:id` (soft delete + tombstone) | implemented (2026-12-11) |
+| DL-3 | bank-simulator-service | accounts, transactions, balances | `accounts`, `transactions` | `DELETE /subjects/account/:id` | stub |
+| DL-4 | ledger-service | ledger entries | `ledger_entries` | `DELETE /subjects/ledger/:id` (reversal entry, never edit) | stub |
+| DL-5 | emoney-service | wallets, transfers | `wallets`, `transfers` | `DELETE /subjects/wallet/:id` | stub |
+| DL-6 | card-service | cards, authorizations | `cards`, `card_authorizations` | `DELETE /subjects/card/:id` | stub |
+| DL-7 | dispute-service | dispute cases | `dispute_cases` | `DELETE /subjects/dispute/:id` | stub |
+| DL-8 | risk-service | risk alerts, cases | `risk_alerts`, `risk_cases` | `DELETE /subjects/risk/:id` | stub |
+| DL-9 | consent-service | consents, scope grants | `consents`, `consent_scopes` | `DELETE /subjects/consent/:id` | stub |
+| DL-10 | digital-id-service | digital identities | `digital_identities` | `DELETE /subjects/digital-id/:id` | stub |
+| DL-11 | workspace-service | workspaces, compute | `workspaces`, `workspace_apps` | `DELETE /subjects/workspace/:id` | stub |
+| DL-12 | marketplace-service | listings, orders | `marketplace_listings`, `marketplace_orders` | `DELETE /subjects/listing/:id` | stub |
+| DL-13 | financial-intelligence-service | FI records | `fi_*` tables | `DELETE /subjects/fi/:id` | stub |
+| DL-14 | regulator-workflow-service | applications, decisions | `applications`, `decisions` | `DELETE /subjects/application/:id` (regulator-owned; never auto) | stub |
+| DL-15 | sandbox-lifecycle-service | lifecycle records | `lifecycle_*` | `DELETE /subjects/lifecycle/:id` | stub |
+| DL-16 | audit-service | audit events (read-only trail) | `audit_events` | no deletion (append-only); subject deletion recorded as a tombstone reference only | n/a |
+| DL-17 | observation-deck-service | deck views | `observation_views` | `DELETE /subjects/observation/:id` | stub |
+| DL-18 | channel-service | channel records | `channels` | `DELETE /subjects/channel/:id` | stub |
+| DL-19 | economics-service | economic records | `economics_*` | `DELETE /subjects/economics/:id` | stub |
+| DL-20 | infrastructure-service | infrastructure records | `infrastructure_*` | `DELETE /subjects/infrastructure/:id` | stub |
+
+Services not listed (atm, qr, namclear, niss, ips, sadc-rtgs, nps-roadmap, policy, pki, certificate, esignature, tokenisation, distributed-ledger, ml-sandbox, e-invoicing, customs, tax-administration, namclear) hold no subject PII beyond transactional records and follow the same contract on demand; add a row when a subject type is introduced.
+
+## Verification
+
+- `governance-service` exposes `GET /deletion-actions` returning this list (implemented).
+- Each stub is closed only when the owning service ships the endpoint and a test, recorded here with a date.

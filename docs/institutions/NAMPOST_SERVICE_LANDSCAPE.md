@@ -37,7 +37,7 @@ superseded_by:
 
 ### Visual landscape
 
-![NamPost BIAN service landscape](./figures/nampost-service-landscape.svg)
+<!-- figure not available: NamPost BIAN service landscape -->
 
 ### Operating context (research — Documented)
 

@@ -30,7 +30,7 @@ superseded_by:
 
 ### Visual landscape
 
-![FNB Namibia BIAN service landscape](./figures/fnb-namibia-service-landscape.svg)
+<!-- figure not available: FNB Namibia BIAN service landscape -->
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 status: canonical
 owner: API owner
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-20
 supersedes: docs/api/, docs/api/openapi-coverage.md, docs/api/public-routes.json
 superseded_by:
 ---
@@ -107,7 +107,9 @@ The service records that a notice is due and that one was made. It sends nothing
 
 `health-provider-service` sits behind the tenant middleware at `/health-providers` (`UPSTREAM_HEALTH_PROVIDERS`, port 3066). It simulates a health provider directory with invented providers, facilities and practitioners. It is not connected to any health system and holds no real data. Every response carries `simulation: true` and `simulation_note`. Reads need a session whose role is INNOVATOR_USER, FINTECH_USER, BANK_OPS, REGULATOR, PLATFORM_ADMIN, CUSTODIAN_OFFICER or CLINICIAN, or a service token; any other role gets 403. Endpoints: `GET /health`, `GET /providers`, `GET /providers/:ref`, `GET /facilities`, `GET /facilities/:ref`, `GET /practitioners`, `GET /practitioners/:ref`.
 
-`health-data-service` also exposes consent (`POST /consents`, `GET /consents`, `POST /consents/:id/revoke`), break-glass (`POST /break-glass`), FHIR transform (`POST /fhir/transform`), terminology (`GET /terminology/code-systems`, `GET /terminology/concepts`), research approvals (`POST /research/approvals`, `POST /research/approvals/:id/decide`), analytics (`POST /analytics/aggregate`) and data deletion requests (`POST /deletion-requests`). Every access check consults active consent records or break-glass events before granting.
+`health-data-service` also exposes consent (`POST /consents`, `GET /consents`, `POST /consents/:id/revoke`), break-glass (`POST /break-glass`), FHIR transform (`POST /fhir/transform`), terminology (`GET /terminology/code-systems`, `GET /terminology/concepts`), research approvals (`POST /research/approvals`, `POST /research/approvals/:id/decide`), analytics (`POST /analytics/aggregate`) and data deletion requests (`POST /deletion-requests`). It also owns the insurance, impairment, investment, group assurance and severe illness simulation (migrations 0288 to 0294): insurance providers and products, insurance policies and claims (with items and documents, approve, reject and pay), impairment assessments with ADL scores and finalise, investment products, retirement funds and investment accounts, group assurance schemes and members, and severe illness conditions. Every access check consults active consent records or break-glass events before granting. Every response carries `simulation: true`.
+
+`postal-network-service` sits behind the tenant middleware at `/postal-network` (`UPSTREAM_POSTAL_NETWORK`, port 3067). It simulates a postal operator, service point and hub directory with invented data. It is not connected to any postal operator and holds no real data. Every response carries `simulation: true` and `simulation_note`. Reads need a session whose role is INNOVATOR_USER, FINTECH_USER, BANK_OPS, REGULATOR, PLATFORM_ADMIN or CUSTODIAN_OFFICER, or a service token; any other role gets 403. Endpoints: `GET /operators`, `GET /operators/:ref`, `GET /service-points`, `GET /service-points/:ref`, `GET /hubs`, `GET /hubs/:ref`.
 
 | Route | Behaviour |
 |---|---|
