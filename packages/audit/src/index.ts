@@ -20,6 +20,7 @@ export type AuditEvent = {
   upstream?: string;
 };
 
+/** Store one audit event through audit-service before the caller changes state. Throws a 503 (`audit_unavailable`) when the event is not stored. */
 export async function recordAuditEvent(e: AuditEvent): Promise<void> {
   const upstream = e.upstream ?? process.env.UPSTREAM_AUDIT ?? "http://127.0.0.1:3012";
   let ok = false;

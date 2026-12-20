@@ -15,6 +15,7 @@ import {
   Panel,
   StatusBadge,
 } from "../../../components/ui";
+import { failureMessage, LoadGate, type LoadState } from "../../../components/domain";
 
 type PiiAttestation = {
   id?: string;
@@ -29,36 +30,71 @@ export default function DataPage() {
   const { fetchApi } = useApi();
   const [error, setError] = useState<string | null>(null);
   const [datasets, setDatasets] = useState<
-    Array<{ slug?: string; rows?: number }>
+    Array<{
+      slug?: string;
+      rows?: number;
+      name?: string;
+      version?: string | null;
+      provenance?: string | null;
+      workspace_scope?: string | null;
+      scenarios?: string[];
+      limitations?: string[];
+      export_allowed?: boolean;
+      connection_mode?: string;
+    }>
   >([]);
+  const [catalogMode, setCatalogMode] = useState<string | null>(null);
   const [txs, setTxs] = useState<Array<Record<string, unknown>>>([]);
   const [attestation, setAttestation] = useState<PiiAttestation | null>(null);
   const [attesting, setAttesting] = useState(false);
+  const [catalogState, setCatalogState] = useState<LoadState>("loading");
+  const [txState, setTxState] = useState<LoadState>("loading");
+  const [attestState, setAttestState] = useState<LoadState>("loading");
 
   const loadCatalog = useCallback(async () => {
     const r = await fetchApi("/synthetic/catalog");
     if (!r.ok) {
-      setError(r.error || copy.gatewayDown);
+      setError(failureMessage(r));
+      setDatasets([]);
+      setCatalogState("failed");
       return;
     }
     setError(null);
-    const data = r.data as { datasets?: Array<{ slug?: string; rows?: number }> };
+    const data = r.data as {
+      datasets?: Array<{
+        slug?: string;
+        rows?: number;
+        name?: string;
+        version?: string | null;
+        provenance?: string | null;
+      }>;
+      connection_mode?: string;
+    };
     setDatasets(Array.isArray(data.datasets) ? data.datasets : []);
+    setCatalogMode(data.connection_mode || null);
+    setCatalogState("ready");
   }, [fetchApi]);
 
   const loadTx = useCallback(async () => {
     const r = await fetchApi("/bank/transactions?limit=10");
     if (!r.ok) {
-      setError(r.error || copy.gatewayDown);
+      setError(failureMessage(r));
+      setTxs([]);
+      setTxState("failed");
       return;
     }
     const data = r.data as { data?: Array<Record<string, unknown>> };
     setTxs(Array.isArray(data.data) ? data.data : []);
+    setTxState("ready");
   }, [fetchApi]);
 
   const loadAttestation = useCallback(async () => {
     const r = await fetchApi("/synthetic/pii-attestation/latest");
-    if (!r.ok) return;
+    if (!r.ok) {
+      setAttestState("failed");
+      return;
+    }
+    setAttestState("ready");
     const data = r.data as { attestation?: PiiAttestation | null };
     setAttestation(data.attestation ?? null);
   }, [fetchApi]);
@@ -108,12 +144,12 @@ export default function DataPage() {
         items={[
           {
             label: "Datasets",
-            value: datasets.length,
+            value: catalogState === "ready" ? datasets.length : copy.workbench.states.notLoaded,
             hint: "Catalog entries",
           },
           {
             label: "Sample txs",
-            value: txs.length,
+            value: txState === "ready" ? txs.length : copy.workbench.states.notLoaded,
             hint: "Latest fetch",
           },
           {
@@ -126,39 +162,60 @@ export default function DataPage() {
 
       <Panel
         title="Catalog"
-        description="Synthetic Namibian datasets available to workspaces."
+        description={
+          catalogMode
+            ? `Synthetic Namibian datasets. Connection mode: ${catalogMode} (Buffr simulation only).`
+            : "Synthetic Namibian datasets available to workspaces."
+        }
         actions={
           <Link href="/workspaces" className="btn btn-primary">
             Provision a workspace
           </Link>
         }
       >
-        {datasets.length === 0 ? (
-          <EmptyState title="No datasets" />
-        ) : (
-          <DataTable
-            columns={["Slug", "Rows"]}
-            rows={datasets.map((d) => [d.slug || "—", String(d.rows ?? "—")])}
-          />
-        )}
+        <LoadGate state={catalogState} label={copy.workbench.states.loading}>
+          {datasets.length === 0 ? (
+            <EmptyState title="No datasets" />
+          ) : (
+            <DataTable
+              caption="Synthetic datasets"
+              columns={["Name", "Slug", "Version", "Provenance", "Scope", "Export", "Scenarios", "Rows"]}
+              rows={datasets.map((d) => [
+                d.name || d.slug || copy.workbench.ledger.notRecorded,
+                d.slug || copy.workbench.ledger.notRecorded,
+                d.version || copy.workbench.ledger.notRecorded,
+                d.provenance || copy.workbench.ledger.notRecorded,
+                d.workspace_scope || copy.workbench.ledger.notRecorded,
+                d.export_allowed === true ? "allowed" : "refused",
+                Array.isArray(d.scenarios) && d.scenarios.length > 0
+                  ? d.scenarios.join(", ")
+                  : copy.workbench.ledger.notRecorded,
+                String(d.rows ?? copy.workbench.ledger.notRecorded),
+              ])}
+            />
+          )}
+        </LoadGate>
       </Panel>
 
       <Panel
         title="PII attestation (D35/D36)"
-        description="Regulator-presentable, signed artifact confirming the synthetic seed contains no real-PII-shaped data (Namibian ID/mobile-number patterns, email addresses)."
+        description="A signed record of one scan of the synthetic seed for real-PII-shaped data such as Namibian ID and mobile-number patterns and email addresses. It is evidence of that scan only. It is not a certification and no supervisor endorses it."
         actions={
           <Button onClick={runAttestation} disabled={attesting}>
             {attesting ? "Running…" : "Run attestation"}
           </Button>
         }
       >
-        {!attestation ? (
+        {attestState === "failed" && !attestation ? (
+          <EmptyState title={copy.workbench.states.unavailableShort} detail="The latest attestation did not load. Run one to record a new result." />
+        ) : !attestation ? (
           <EmptyState
             title="No attestation on record"
             detail="Run one to generate a signed artifact for this org."
           />
         ) : (
           <DataTable
+            caption="Latest PII attestation"
             columns={["Status", "Records scanned", "Findings", "Content hash", "At"]}
             rows={[
               [
@@ -182,19 +239,22 @@ export default function DataPage() {
         title="Sample transactions"
         description="From GET /bank/transactions. Holder names come from metadata, with no merchants join."
       >
-        {txs.length === 0 ? (
-          <EmptyState title="No transactions" />
-        ) : (
-          <DataTable
-            columns={["ID", "Amount", "Currency", "Status"]}
-            rows={txs.map((t) => [
-              String(t.id),
-              String(t.amount),
-              String(t.currency_code || "NAD"),
-              String(t.status || "—"),
-            ])}
-          />
-        )}
+        <LoadGate state={txState} label={copy.workbench.states.loading}>
+          {txs.length === 0 ? (
+            <EmptyState title="No transactions" />
+          ) : (
+            <DataTable
+              caption="Sample transactions"
+              columns={["ID", "Amount", "Currency", "Status"]}
+              rows={txs.map((t) => [
+                String(t.id),
+                String(t.amount ?? copy.workbench.ledger.notRecorded),
+                String(t.currency_code || copy.workbench.ledger.notRecorded),
+                String(t.status || copy.workbench.ledger.notRecorded),
+              ])}
+            />
+          )}
+        </LoadGate>
       </Panel>
     </>
   );

@@ -1,10 +1,12 @@
 // Pure rules for break-glass access. The numbers and roles come from configuration rows.
 
 export type BreakGlassPolicy = { expiryHours: number; approverRoles: string[] };
+/** The break-glass policy used when the configuration rows are missing: 8 hours, approved by an OWNER or ADMIN. */
 export const FALLBACK_BREAK_GLASS_POLICY: BreakGlassPolicy = { expiryHours: 8, approverRoles: ["OWNER", "ADMIN"] };
 
 export type Grant = { status: string; expiresAt: Date | null };
 
+/** Build the break-glass policy (expiry hours and approver roles) from its configuration rows, with the built-in values as the fallback. */
 export function breakGlassPolicyFromRows(rows: { code: string; metadata: { value?: number; roles?: string[] } }[]): BreakGlassPolicy {
   const hours = rows.find((r) => r.code === "EXPIRY_HOURS")?.metadata?.value;
   const roles = rows.find((r) => r.code === "APPROVER_ROLES")?.metadata?.roles;
@@ -14,6 +16,7 @@ export function breakGlassPolicyFromRows(rows: { code: string; metadata: { value
   };
 }
 
+/** The time a break-glass grant approved at `now` stops opening tenant records. */
 export function grantExpiry(now: Date, p: BreakGlassPolicy): Date {
   return new Date(now.getTime() + p.expiryHours * 3_600_000);
 }

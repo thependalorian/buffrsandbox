@@ -1,0 +1,63 @@
+{
+  "service": "distributed-ledger-sandbox-service",
+  "routes": {
+    "POST /sessions": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "network_profile": "permissioned-dev"
+      },
+      "capture": {
+        "sessId": "id"
+      }
+    },
+    "GET /sessions/:id": {
+      "status": 200,
+      "params": {
+        "id": "{sessId}"
+      }
+    },
+    "POST /sessions/:id/blocks": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{sessId}"
+      },
+      "body": {
+        "payload": {
+          "note": "Contract run."
+        }
+      }
+    },
+    "GET /sessions/:id/chain": {
+      "status": 200,
+      "params": {
+        "id": "{sessId}"
+      }
+    },
+    "POST /sessions/:id/transition": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{sessId}"
+      },
+      "body": {
+        "status": "STOPPED",
+        "reason": "Contract run."
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /sessions": {
+      "status": 200
+    }
+  }
+}

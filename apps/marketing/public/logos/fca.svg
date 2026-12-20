@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   id="svg3776"
+   version="1.1"
+   height="86"
+   width="149.51532"
+   viewBox="0 0 110.5571 65.94">
+  <metadata
+     id="metadata3780">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <defs
+     id="defs3767">
+    <style
+       id="style3765">.cls-1{fill:#701b45}</style>
+  </defs>
+  <g
+     transform="translate(-3.8776744)"
+     data-name="FCA logo"
+     id="FCA_logo">
+    <path
+       style="fill:#701b45"
+       id="path3769"
+       transform="translate(0,0.08)"
+       d="M 39.39,-0.08 14.1,65.86 H 66.38 L 91.67,-0.08 Z M 65.65,49.8 a 18.34,18.34 0 0 1 -3.3,2.57 20.56,20.56 0 0 1 -4.48,2 18.05,18.05 0 0 1 -5.61,0.83 20.13,20.13 0 0 1 -8,-1.53 18.33,18.33 0 0 1 -6.2,-4.28 19.59,19.59 0 0 1 -4,-6.49 22.5,22.5 0 0 1 -1.44,-8.17 22.41,22.41 0 0 1 1.44,-8.08 20.56,20.56 0 0 1 4,-6.61 18.72,18.72 0 0 1 6.23,-4.46 19.52,19.52 0 0 1 8.09,-1.58 18.94,18.94 0 0 1 5.6,0.77 18.69,18.69 0 0 1 4.34,1.92 16.78,16.78 0 0 1 3.19,2.51 18.34,18.34 0 0 1 2.15,2.6 l -4,3.42 A 24.13,24.13 0 0 0 62,23.1 a 11.6,11.6 0 0 0 -2.33,-2 13.58,13.58 0 0 0 -3.13,-1.48 12.87,12.87 0 0 0 -4.07,-0.59 12.94,12.94 0 0 0 -10.18,4.6 14.84,14.84 0 0 0 -2.74,5 18.92,18.92 0 0 0 -0.94,6 18.12,18.12 0 0 0 1,6 14.9,14.9 0 0 0 2.74,4.87 12.58,12.58 0 0 0 4.31,3.25 13.24,13.24 0 0 0 5.66,1.18 13.72,13.72 0 0 0 4.57,-0.68 13.08,13.08 0 0 0 3.25,-1.62 12.66,12.66 0 0 0 2.18,-1.92 l 1.44,-1.62 4,3.3 a 13.76,13.76 0 0 1 -2.11,2.41 z"
+       class="cls-1" />
+    <path
+       style="fill:#701b45"
+       id="path3771"
+       d="M 20.98,32.03 H 6.04 V 19.19 H 25.9 L 27.97,13.78 0,13.79 V 55.75 H 6.04 V 37.38 h 12.88 z"
+       class="cls-1" />
+    <path
+       style="fill:#701b45"
+       id="path3773"
+       transform="translate(0,0.08)"
+       d="m 92.4,13.7 h 5.8 l 16.44,42 h -6.73 L 103.57,44 H 87 l -4.3,11.66 h -6.36 z m 9.35,25.16 -6.46,-18.43 -6.49,18.43 z"
+       class="cls-1" />
+  </g>
+</svg>

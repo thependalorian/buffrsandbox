@@ -1,0 +1,846 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "bank-simulator-service",
+    "version": "0.1.0",
+    "description": "Generated from apps/bank-simulator-service/src by scripts/generate-openapi.mjs."
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "bank-simulator-service_get_health",
+        "tags": [
+          "bank-simulator-service"
+        ],
+        "summary": "GET /health",
+        "x-auth": "open (health probe)",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stats": {
+      "get": {
+        "operationId": "bank-simulator-service_get_stats",
+        "tags": [
+          "bank-simulator-service"
+        ],
+        "summary": "GET /stats",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/transactions": {
+      "get": {
+        "operationId": "bank-simulator-service_get_transactions",
+        "tags": [
+          "bank-simulator-service"
+        ],
+        "summary": "GET /transactions",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/telemetry": {
+      "get": {
+        "operationId": "bank-simulator-service_get_telemetry",
+        "tags": [
+          "bank-simulator-service"
+        ],
+        "summary": "GET /telemetry",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/fault-scenarios": {
+      "get": {
+        "operationId": "bank-simulator-service_get_fault_scenarios",
+        "tags": [
+          "bank-simulator-service"
+        ],
+        "summary": "GET /fault-scenarios",
+        "x-auth": "tenant middleware",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/{institution}/accounts": {
+      "post": {
+        "operationId": "bank-simulator-service_post_institution_accounts",
+        "tags": [
+          "bank-simulator-service"
+        ],
+        "summary": "POST /:institution/accounts",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "institution",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "customer_id": {
+                    "type": "string"
+                  },
+                  "account_number_masked": {
+                    "type": "string"
+                  },
+                  "account_type": {
+                    "type": "string"
+                  },
+                  "product_category": {
+                    "type": "string"
+                  },
+                  "currency_code": {
+                    "type": "string"
+                  },
+                  "balance": {
+                    "type": "number"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "metadata": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "customer_id",
+                  "account_number_masked",
+                  "account_type",
+                  "balance"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      },
+      "get": {
+        "operationId": "bank-simulator-service_get_institution_accounts",
+        "tags": [
+          "bank-simulator-service"
+        ],
+        "summary": "GET /:institution/accounts",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "institution",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/{institution}/products": {
+      "get": {
+        "operationId": "bank-simulator-service_get_institution_products",
+        "tags": [
+          "bank-simulator-service"
+        ],
+        "summary": "GET /:institution/products",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "institution",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/{institution}/accounts/{accountId}/transactions": {
+      "post": {
+        "operationId": "bank-simulator-service_post_institution_accounts_accountId_transactions",
+        "tags": [
+          "bank-simulator-service"
+        ],
+        "summary": "POST /:institution/accounts/:accountId/transactions",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "institution",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "merchant_id": {
+                    "type": "string"
+                  },
+                  "merchant_name": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "currency_code": {
+                    "type": "string"
+                  },
+                  "direction": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "booked_at": {
+                    "type": "string"
+                  },
+                  "metadata": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "direction"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      },
+      "get": {
+        "operationId": "bank-simulator-service_get_institution_accounts_accountId_transactions",
+        "tags": [
+          "bank-simulator-service"
+        ],
+        "summary": "GET /:institution/accounts/:accountId/transactions",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "institution",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-fault-scenario",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          }
+        }
+      }
+    },
+    "/{institution}/accounts/{accountId}": {
+      "get": {
+        "operationId": "bank-simulator-service_get_institution_accounts_accountId",
+        "tags": [
+          "bank-simulator-service"
+        ],
+        "summary": "GET /:institution/accounts/:accountId",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "institution",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-fault-scenario",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/{institution}/accounts/{accountId}/balances": {
+      "get": {
+        "operationId": "bank-simulator-service_get_institution_accounts_accountId_balances",
+        "tags": [
+          "bank-simulator-service"
+        ],
+        "summary": "GET /:institution/accounts/:accountId/balances",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "institution",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-fault-scenario",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          }
+        }
+      }
+    },
+    "/{institution}/payee-check": {
+      "post": {
+        "operationId": "bank-simulator-service_post_institution_payee_check",
+        "tags": [
+          "bank-simulator-service"
+        ],
+        "summary": "POST /:institution/payee-check",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "institution",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-fault-scenario",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account_id": {
+                    "type": "string"
+                  },
+                  "payee_name": {
+                    "type": "string"
+                  },
+                  "account_number_masked": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "account_id",
+                  "payee_name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          }
+        }
+      }
+    },
+    "/{institution}/payments": {
+      "post": {
+        "operationId": "bank-simulator-service_post_institution_payments",
+        "tags": [
+          "bank-simulator-service"
+        ],
+        "summary": "POST /:institution/payments",
+        "x-auth": "tenant middleware",
+        "parameters": [
+          {
+            "name": "institution",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-fault-scenario",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account_id": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "currency_code": {
+                    "type": "string"
+                  },
+                  "creditor_name": {
+                    "type": "string"
+                  },
+                  "creditor_account": {
+                    "type": "string"
+                  },
+                  "payment_type": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "idempotency_key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "account_id",
+                  "amount",
+                  "creditor_name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected: missing or invalid field"
+          },
+          "401": {
+            "description": "No valid credential"
+          },
+          "403": {
+            "description": "Credential valid, action not permitted"
+          },
+          "404": {
+            "description": "Resource not found in the caller's organisation"
+          }
+        }
+      }
+    }
+  }
+}

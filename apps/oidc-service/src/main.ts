@@ -16,7 +16,7 @@ import { ProtocolController } from './protocol';
  * Owns: oauth_clients, oauth_client_keys, oauth_signing_keys, oauth_pushed_authorization_requests, oauth_authorization_codes,
  * oauth_access_tokens, oauth_refresh_tokens and their status logs. Consents are not written here: consent-service owns them.
  * The resource servers (ais, pis, cof, cop) call GET /introspect. The third-party endpoints below are open to the tenant
- * middleware on purpose: each authenticates its caller with client credentials, a request_uri or a token (docs/api/public-routes.json).
+ * middleware on purpose: each authenticates its caller with client credentials, a request_uri or a token (docs/API.md §8).
  */
 const OPEN_ROUTES = [
   'GET /.well-known/*', 'GET /jwks.json', 'POST /par', 'GET /authorize', 'POST /token', 'POST /revoke', 'GET /userinfo', 'GET /introspect',

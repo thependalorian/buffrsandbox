@@ -17,6 +17,9 @@ const stack = new Stack(ROOT, [{ name: 'identity-service' }, { name: 'reglens-se
   MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
   SANDBOX_SERVICE_TOKEN: SERVICE_TOKEN,
   UPSTREAM_IDENTITY: 'http://127.0.0.1:{identity-service}',
+  OLLAMA_URL: 'http://127.0.0.1:1', // nothing listens: the model path must answer 503, never reach a real model
+  OLLAMA_MODEL: 'unreachable-test-model',
+  OLLAMA_RETRIES: '0',
 });
 const fx = new Fixtures(pool, stack);
 const R = 'reglens-service';
@@ -65,13 +68,13 @@ const statusOf = async (id: string) => (await pool.query(`SELECT status FROM reg
 const logOf = async (id: string) => (await pool.query(`SELECT old_status, new_status FROM reglens_finding_status_log WHERE finding_id = $1 ORDER BY changed_at, status_log_id`, [id])).rows;
 
 describe('run and detection', () => {
-  it('a run creates no findings, because the detection engine is not built', async () => {
+  it('a run creates no findings until a detector or a submitter adds one', async () => {
     const run = await newRun();
     const got = await stack.call(R, 'GET', `/runs/${run}`, { token: reviewer.token });
     expect(got.status).toBe(200);
     expect(got.json.findings).toEqual([]);
     expect(got.json.status).toBe('PENDING');
-    expect(got.json.coverage.detection_engine).toBe('not built');
+    expect(got.json.coverage.detection_engine).toBe('not run');
   });
 
   it('a service can submit a finding and it starts DETECTED, with a log row', async () => {
@@ -251,5 +254,64 @@ describe('restart', () => {
   it('nothing else about the non-existent finding changes: an unknown id is not found', async () => {
     const r = await stack.call(R, 'POST', `/findings/${NIL}/hitl`, { token: reviewer.token, body: { action: 'APPROVE' } });
     expect(r.status).toBe(404);
+  });
+});
+
+describe('detector and risk-demo runner', () => {
+  it('the rule detector records findings that are citation-checked and wait for a human', async () => {
+    const run = await newRun();
+    const d = await stack.call(R, 'POST', `/runs/${run}/detect`, { headers: svc, body: { detector: 'rules' } });
+    expect(d.status).toBe(201);
+    expect(d.json.findings.length).toBeGreaterThan(0);
+    for (const f of d.json.findings) expect(['HITL_PENDING', 'REFINEMENT_REQUESTED']).toContain(f.status);
+    expect(d.json.findings.some((f: { status: string }) => f.status === 'HITL_PENDING')).toBe(true);
+    expect((await pool.query(`SELECT count(*)::int AS n FROM reglens_findings WHERE run_id = $1 AND status IN ('APPROVED','PUBLISHED')`, [run])).rows[0].n).toBe(0);
+    await pool.query(`UPDATE reglens_findings SET deleted_at = now() WHERE run_id = $1`, [run]);
+  });
+
+  it('the model detector answers 503 when Ollama is unreachable', async () => {
+    const run = await newRun();
+    const d = await stack.call(R, 'POST', `/runs/${run}/detect`, { headers: svc, body: { detector: 'model' } });
+    expect(d.status).toBe(503);
+    expect(d.json.error).toBe('ollama_unreachable');
+    expect((await stack.call(R, 'POST', `/runs/${run}/detect`, { headers: svc, body: { detector: 'bogus' } })).status).toBe(400);
+  });
+
+  it('precheck and compare refuse an outsider, validate their input, and answer 503 when no model is reachable', async () => {
+    const draft = { draft_title: `lifecycle-test ${fx.runId} draft`, draft_text: 'Providers must retain records for five years.' };
+    const pair = { label_a: 'Namibia', label_b: 'Kenya', topic: 'consent' };
+    for (const [path, body] of [['/precheck', draft], ['/compare', pair]] as const) {
+      expect((await stack.call(R, 'POST', path, { body })).status).toBe(401);
+      expect((await stack.call(R, 'POST', path, { token: outsider.token, body })).status).toBe(403);
+    }
+    expect((await stack.call(R, 'POST', '/precheck', { headers: svc, body: { draft_title: 'x' } })).json.error).toBe('draft_text_required');
+    expect((await stack.call(R, 'POST', '/precheck', { headers: svc, body: { draft_text: 'x' } })).json.error).toBe('draft_title_required');
+    expect((await stack.call(R, 'POST', '/compare', { headers: svc, body: { label_b: 'b', topic: 't' } })).json.error).toBe('label_a_required');
+    expect((await stack.call(R, 'POST', '/compare', { headers: svc, body: { label_a: 'a', topic: 't' } })).json.error).toBe('label_b_required');
+    expect((await stack.call(R, 'POST', '/compare', { headers: svc, body: { label_a: 'a', label_b: 'b' } })).json.error).toBe('topic_required');
+    for (const [path, body] of [['/precheck', draft], ['/compare', pair]] as const) {
+      const r = await stack.call(R, 'POST', path, { headers: svc, body });
+      expect(r.status).toBe(503);
+      expect(r.json.error).toBe('ollama_unreachable');
+    }
+  });
+
+  it.each(['BW', 'FNB', 'SB', 'NED', 'NAMPOST'])('%s-RISK-DEMO produces one HITL_PENDING finding and never publishes', async (code) => {
+    const r = await stack.call(R, 'POST', `/risk-demo/${code}-RISK-DEMO`, { headers: svc });
+    expect(r.status).toBe(201);
+    expect(r.json.status).toBe('HITL_PENDING');
+    expect(r.json.checks.length).toBe(3);
+    const f = await pool.query(`SELECT status, finding_type_code FROM reglens_findings WHERE id = $1`, [r.json.finding_id]);
+    expect(f.rows[0]).toEqual({ status: 'HITL_PENDING', finding_type_code: 'GAP' });
+    const pub = await stack.call(R, 'POST', `/findings/${r.json.finding_id}/publish`, { headers: svc });
+    expect(pub.status).toBe(403);
+    expect(await statusOf(r.json.finding_id)).toBe('HITL_PENDING');
+    await pool.query(`UPDATE reglens_findings SET deleted_at = now() WHERE id = $1`, [r.json.finding_id]);
+    await pool.query(`UPDATE reglens_runs SET deleted_at = now() WHERE id = $1`, [r.json.run_id]);
+  });
+
+  it('an unknown scenario is 404 and an outsider cannot run one', async () => {
+    expect((await stack.call(R, 'POST', '/risk-demo/XX-RISK-DEMO', { headers: svc })).status).toBe(404);
+    expect((await stack.call(R, 'POST', '/risk-demo/BW-RISK-DEMO', { token: outsider.token })).status).toBe(403);
   });
 });

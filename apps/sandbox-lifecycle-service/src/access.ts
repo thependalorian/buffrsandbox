@@ -33,7 +33,8 @@ export async function authorizedApplication(pool: Queryable, applicationId: stri
             EXISTS (SELECT 1 FROM organizations o
                       JOIN regulators r ON r.code = o.metadata->>'regulator_code' AND r.deleted_at IS NULL
                       JOIN application_regulators ar ON ar.regulator_id = r.id AND ar.application_id = a.id AND ar.deleted_at IS NULL
-                     WHERE o.org_id = $2 AND o.org_type = 'REGULATOR' AND o.deleted_at IS NULL) AS is_supervisor,
+                     WHERE o.org_id = $2 AND o.org_type = 'REGULATOR' AND o.deleted_at IS NULL
+                       AND COALESCE(o.metadata->>'participant_authority', 'false') <> 'true') AS is_supervisor,
             EXISTS (SELECT 1 FROM organizations o WHERE o.org_id = $2 AND o.is_operator AND o.deleted_at IS NULL) AS is_operator
        FROM sandbox_applications a
       WHERE a.id = $1 AND a.deleted_at IS NULL`,
@@ -74,7 +75,8 @@ export async function authorizedChild(
 export async function isSupervisorFor(pool: Queryable, regulatorId: string, callerOrg: string | undefined): Promise<boolean> {
   const { rowCount } = await pool.query(
     `SELECT 1 FROM organizations o JOIN regulators r ON r.code = o.metadata->>'regulator_code' AND r.deleted_at IS NULL
-      WHERE o.org_id = $1 AND o.org_type = 'REGULATOR' AND r.id = $2 AND o.deleted_at IS NULL`,
+      WHERE o.org_id = $1 AND o.org_type = 'REGULATOR' AND r.id = $2 AND o.deleted_at IS NULL
+        AND COALESCE(o.metadata->>'participant_authority', 'false') <> 'true'`,
     [callerOrg || PLATFORM_OPERATOR_ORG_ID, regulatorId],
   );
   return (rowCount ?? 0) > 0;

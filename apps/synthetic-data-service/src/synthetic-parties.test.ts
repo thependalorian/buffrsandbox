@@ -56,6 +56,26 @@ describe('synthetic parties', () => {
     expect(slug.rows).toBe(2);
   });
 
+  it('catalogue entries carry product metadata and refuse partner_test mode (G-064, G-067)', async () => {
+    const r = await stack.call(SD, 'GET', '/catalog', asUser());
+    expect(r.status).toBe(200);
+    expect(r.json.connection_mode).toBe('simulation');
+    expect(r.json.provider).toBe('synthetic-data-service');
+    const person = r.json.datasets.find((d: { slug: string }) => d.slug === 'synthetic_customers');
+    expect(person.provenance).toBe('invented');
+    expect(person.contains_real_identity_data).toBe(false);
+    expect(person.export_allowed).toBe(false);
+    expect(Array.isArray(person.scenarios)).toBe(true);
+    expect(person.schema_summary).toBeTruthy();
+    const one = await stack.call(SD, 'GET', '/catalog/synthetic_customers', asUser());
+    expect(one.json.dataset.slug).toBe('synthetic_customers');
+    const refused = await stack.call(SD, 'GET', '/catalog', {
+      token: user.token,
+      headers: { 'x-org-id': org, 'x-connection-mode': 'partner_test' },
+    });
+    expect(refused.json.error).toBe('connection_mode_unavailable');
+  });
+
   it('the no-real-PII attestation scans every party type in the target table', async () => {
     const clean = await stack.call(SD, 'POST', '/pii-attestation/run', asUser());
     expect(clean.status).toBe(201);

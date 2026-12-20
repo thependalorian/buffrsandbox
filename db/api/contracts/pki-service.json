@@ -1,0 +1,162 @@
+{
+  "service": "pki-service",
+  "routes": {
+    "POST /accreditation-process/classify": {
+      "as": "applicant",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "supplies_service": true,
+        "performs_certification_function": false,
+        "claims_recognised_status": false,
+        "applicant_origin": "NAMIBIA_BASED"
+      }
+    },
+    "POST /accreditations": {
+      "as": "applicant",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "applicant_name": "Acme",
+        "accreditation_class": "SERVICE",
+        "product_or_service_name": "Sign",
+        "purpose": "Contract run."
+      },
+      "capture": {
+        "accId": "id"
+      }
+    },
+    "GET /accreditations/:id": {
+      "as": "applicant",
+      "status": 200,
+      "params": {
+        "id": "{accId}"
+      }
+    },
+    "POST /accreditations/:id/accredit": {
+      "as": "officer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{accId}"
+      }
+    },
+    "GET /accreditations/:id/certificate": {
+      "as": "applicant",
+      "status": 200,
+      "params": {
+        "id": "{accId}"
+      }
+    },
+    "POST /accreditations/:id/suspend": {
+      "as": "officer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{accId}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "POST /accreditations/:id/unsuspend": {
+      "as": "officer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{accId}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "POST /accreditations/:id/expire": {
+      "as": "officer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{accId}"
+      }
+    },
+    "POST /accreditations #two": {
+      "as": "applicant",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "applicant_name": "Acme",
+        "accreditation_class": "SERVICE",
+        "product_or_service_name": "Sign",
+        "purpose": "Contract run."
+      },
+      "capture": {
+        "accId2": "id"
+      }
+    },
+    "POST /accreditations/:id/accredit #two": {
+      "as": "officer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{accId2}"
+      }
+    },
+    "POST /accreditations/:id/revoke": {
+      "as": "officer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{accId2}"
+      },
+      "body": {
+        "reason": "Contract run.",
+        "notice_reference": "CRAN/2026/01"
+      }
+    },
+    "POST /accreditations/expire-due": {
+      "as": "officer",
+      "status": [
+        200,
+        201
+      ]
+    },
+    "GET /accreditation-process": {
+      "status": 200
+    },
+    "GET /accreditations": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  },
+  "actors": {
+    "applicant": {
+      "role": "INNOVATOR_USER",
+      "mfa": false
+    },
+    "officer": {
+      "role": "REGULATOR",
+      "org": "a0000000-0000-4000-8000-000000000022"
+    }
+  }
+}

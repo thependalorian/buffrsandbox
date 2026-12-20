@@ -1,0 +1,1296 @@
+    STRATEGIC PLAN 2021 - 2026
+
+
+
+
+STRATEGIC PLAN
+             NamRA STRATEGIC PLAN 2021 - 2026   PAGE 1
+PAGE 2   NamRA STRATEGIC PLAN 2021 - 2026
+TABLE OF CONTENTS
+1.  Statement from the Board Chairperson						4
+2.  Message from the Commissioner							5
+3.  List of Abbreviations									6
+4.  Executive Summary										7
+5.  Vision, Mission and Values									8
+    5.1. Our Vision											8
+    5.2. Our Mission										8
+    5.3. Our Values											8
+6. The NamRA Leadership Model								9
+7. Environmental Scanning									10
+    7.1. Economic Outlook									10
+8. Environmental Analysis									12
+    8.1. External Environment Analysis (PESTEL Analysis)				12
+          8.1.1. Political										12
+          8.1.2. Economic										12
+          8.1.3. Sociological									13
+          8.1.4. Technological									13
+          8.1.5. Environmental									13
+          8.1.6. Legal											13
+    8.2. SWOT Analysis										14
+          8.2.1. Strengths										14
+          8.2.2. Weaknesses									14
+          8.2.3. Opportunities									15
+          8.2.4.Threats										15
+9. Strategy 											16
+    9.1. Strategy Map										16
+10. Strategic Objectives										17
+   10.1. S01: Maximise Revenue Collection							17
+   10.2. S02: Minimise Revenue Leakages							17
+   10.3. S03: Improve Voluntary Compliance						18
+   10.4. S04: Enhance Trade Facilitation							18
+   10.5. S05: Enhance Stakeholder Engagement and Awareness			      19
+   10.6. S06: Optimise Organisational Efficiency and Governance			 19
+   10.7. S07: Enhance Digital Transformation						20
+   10.8. S08: Invest In and Retain Talent							20
+   10.9. S09: Enhance Culture Transformation						21
+11. Strategy Execution										22
+    11.1. Theme: Revenue										22
+    11.2. Theme: Customer									23
+    11.3. Theme: Internal Processes and Governance					            24
+    11.4. Theme: Results Driven People							25
+12. Budgetary Provision 									26
+
+
+
+
+                                       NamRA STRATEGIC PLAN 2021 - 2026   PAGE 3
+STATEMENT FROM THE
+BOARD
+CHAIRPERSON
+Since its establishment in April 2021, NamRA
+has diligently pursued its mandate to
+administer and enforce Namibia’s revenue
+laws. As stipulated by law, our Board is tasked
+with crafting the strategic vision and mission
+of NamRA, ensuring a long-term plan for
+the Agency’s operations. Additionally, we
+oversee and provide guidance on financial
+matters and the recruitment process and
+other crucial components of our Agency’s
+functionality.
+                                                  NamRA’s role as a key contributor to the
+I am pleased to acknowledge the                   sustainable development of Namibia’s
+commendable efforts of NamRA in                   economy cannot be overstated. By aligning
+implementing its Strategic Plan over the          our efforts with the broader national
+years. The dedication and commitment of           development agenda, we aim to foster
+our team has been instrumental in achieving       a culture of compliance, innovation, and
+our objectives thus far.                          excellence in tax administration.
+
+As we embark on the final term of our board,      In closing, I extend my gratitude to all
+scheduled to conclude in December 2024,           stakeholders for their continued support
+it is with a sense of pride that we reflect       and collaboration. Together, we will continue
+on the milestones achieved and challenges         to propel NamRA towards greater heights
+overcomed. The revision of our Strategic          of success and service to our nation.
+Plan is to include contemporary issues and
+reinforce corporate governance standards          Anna Nakale-Kawana
+underscores our dedication to flexibility         Board Chairperson
+and high standards.
+
+The Strategic Plan for 2021 - 2026
+outlines nine strategic objectives aimed at
+enhancing operational efficiency, taxpayer
+compliance, and facilitating legitimate
+trade across borders. Our focus remains on
+promoting transparency and fairness in the
+tax environment, guided by principles of
+accountability and integrity.
+
+
+
+
+ PAGE 4       NamRA STRATEGIC PLAN 2021 - 2026
+MESSAGE FROM THE
+COMMISSIONER
+I am pleased to present NamRA’s revised
+Strategic Plan for the years 2021 – 2026. Our
+commitment to effective tax administration
+and revenue collection remains unwavering
+as we embark on this journey towards
+operational excellence and service delivery.
+This inclusive document outlines our
+key priorities and strategies to drive our
+mission forward and to realise our vision of
+becoming a world-class revenue agency.
+
+NamRA, established in accordance with
+the Namibia Revenue Agency Act No. 12 of         private sector, stakeholders, our Board of
+2017, holds a pivotal role in administering      Directors, and our dedicated staff. Your
+and enforcing various revenue laws to            support and collaboration have been
+ensure compliance and facilitate legitimate      essential in achieving our goals. We rely on
+trade across borders. Our revised Strategic      the continued support of our stakeholders
+Plan now entails four Strategic themes:          to successfully implement this Strategic Plan
+Revenue, Customer, Internal Processes and        and drive positive change for our nation.
+Governance, and Results-driven People
+and nine Strategic Objectives, all aimed at      Looking ahead, NamRA is focused on
+enhancing operational efficiency, service        delivering key strategic outcomes, including
+delivery, taxpayer compliance, and trade         improved customer service, enhanced tax
+facilitation.                                    compliance, employee development, and
+                                                 organisational    capacity    strengthening.
+Reflecting on our journey, NamRA has             These outcomes will guide our efforts to
+achieved significant milestones in revenue       meet the evolving needs of our dynamic
+collection and compliance, contributing to       society and expand our impact.
+the growth of our national economy. Our
+                                                 As we move forward, let us continue in our
+success in exceeding revenue targets and
+                                                 efforts to contribute to domestic revenue
+expanding our revenue base demonstrates
+                                                 mobilisation in support of the country’s
+our commitment to excellence. Our
+                                                 social development goals. Together, we can
+operational     achievements,      including
+                                                 make a meaningful impact and drive positive
+taxpayer education programs, streamlined
+                                                 change for the benefit of all Namibians.
+services, and strategic partnerships, have
+been instrumental in our success. These
+initiatives have enhanced our service            Sam SHIVUTE
+delivery, compliance efforts, and overall        Commissioner
+effectiveness in revenue collection.
+
+I extend my heartfelt appreciation to all
+who have played a role in NamRA’s success
+– from the government and development
+partners to the taxpaying community, the
+
+
+                                                NamRA STRATEGIC PLAN 2021 - 2026    PAGE 5
+         LIST OF ABBREVIATIONS
+         AfCFTA    -      Africa Continental Free Trade Area
+         ASYCUDA   -      Automated System for Customs Data
+         ATAF      -      African Tax Administration Forum
+         DTAs 		   -      Double Taxation Agreements
+         EOI 		    -      Exchange of Information
+         IMF 		    -      International Monetary Fund
+         GIZ 		    -      German Corporation for International Cooperation
+         NamRA     -      Namibia Revenue Agency
+         ICT 		    -      Information Communication Technology
+         IFFs 		   -      Illicit Financial Flows
+         ITAS      -      Integrated Tax Administration System
+         MFPE      -      Ministry of Finance and Public Enterprises
+         OTA 		    -      Office of Technical Assistance - US Treasury
+         WCO 		    -      World Customs Organization
+         SACU      -      Southern African Customs Union
+         SADC		    -      Southern African Development Community
+         UCR 		    -      Unique Consignment Reference
+         UN 		     -      United Nations
+         UNODC     -      United Nations Office on Drugs and Crime
+         VAT 		    -      Value Added Tax
+         WTO 		    -      World Trade Organization
+
+
+
+
+PAGE 6     NamRA STRATEGIC PLAN 2021 - 2026
+EXECUTIVE SUMMARY
+The Namibia Revenue Agency (NamRA) was established in accordance
+with section 2 of the Namibia Revenue Agency Act No. 12 of 2017.
+NamRA’s mandate is to administer and enforce the following Revenue
+Laws:
+(a)   Customs and Excise Act, 1998 (Act No. 20 of 1998) as amended
+(b)   Income Tax Act, 1981 (Act No. 24 of 1981) as amended
+(c)   Export Levy Act, 2016 (Act No.2 of 2016)
+(d)   Petroleum Taxation Act, (Act No. 3 of 1991)
+(e)   Stamp Duties Act, 1993 (Act No.15 of 1993)
+(f)   Transfer Duties Act, 1993 (Act No. 14 of 1993)
+(g)   Value Added Act, 2000 (Act No. 10 of 2000) as amended
+
+NamRA has reviewed and extended its Strategic Plan for the next two
+financial years in line with our commitment to effective tax administration
+and revenue collection. This revised plan now encompasses nine
+Strategic Objectives aimed at enhancing operational efficiency, service
+delivery, taxpayer compliance, and facilitating legitimate trade across
+borders.
+
+The Agency’s revised Strategic Plan 2021 - 2026 is shaped by its
+mandate to:
+• Assess and collect taxes and duties on behalf of the State in terms of
+  the laws set out in the Schedule.
+• Receive and record all revenue on behalf of the State;
+• Enforce the Tax and Customs & Excise Laws with respect to the
+  collection of revenue as provided by those laws;
+• Levy penalties and interest on overdue accounts, collect unpaid taxes
+  and impose liens over properties, as provided by revenue laws;
+• Provide Customs and Excise services that facilitate trade, maximise
+  revenue collection, and protect Namibian borders from illegal
+  importation and exportation of goods;
+• Improve service delivery to taxpayers and promote compliance with
+  the revenue laws;
+• Provide information to and advise the Minister on all matters relating
+  to the administration and collection of revenue in terms of the laws
+  set out in the Schedule.
+
+NamRA’s strategic focus continues to centre on promoting transparency
+and fairness in the tax environment, guided by the principles of
+accountability and integrity. With a renewed strategic approach and
+expanded Strategic Objectives, NamRA is well-positioned to reinforce
+its pivotal role as a key contributor to the sustainable development of
+the country’s economy. By aligning the Agency’ efforts with the broader
+national developmental agenda, NamRA is committed to fostering a
+culture of compliance, service delivery, innovation and excellence in
+revenue administration.
+
+                          NamRA STRATEGIC PLAN 2021 - 2026      PAGE 7
+VISION, MISSION
+AND VALUES
+OUR VISION
+
+We aspire to be a world-class Revenue Agency, serving with passion to
+positively impact the livelihoods of every Namibian.
+
+OUR MISSION
+
+We administer and enforce the revenue laws of Namibia with consistency,
+fairness, efficiency and effectiveness in an effort to mobilise domestic
+revenue.
+
+OUR VALUES
+INTEGRITY       We have set ourselves, high ethical standards in the
+                execution of our duties and strive to do what is right
+                in all circumstances.
+FAIRNESS        We treat everyone in the same situation equally.
+DIVERSITY       We recognise and appreciate differences in ethnicity,
+                backgrounds, age, skills, perspectives and education.
+                We believe that a diverse workforce is one of our
+                biggest assets.
+EFFICIENCY      We will continuously identify and develop solutions
+                to address inefficiencies in our processes, systems
+                and operations to be customer-centric and improve
+                service delivery.
+AGILITY         We believe in the concept of continuous improvement,
+                embracing change, leveraging on Information
+                Communication Technology (ICT) and always ready
+                to respond to the demand of digital transformation.
+
+
+
+
+PAGE 8       NamRA STRATEGIC PLAN 2021 - 2026
+                             The NamRA Leadership Model
+   Leading with                                                                         The Commissioner and his Senior Leadership team developed a NamRA Leadership Model
+                                                                                        in 2023. The Model is designed with the goal of providing a structured framework to guide
+                                                                                        and shape the behaviors, actions and decision-making of all NamRA Leaders.
+   passion to                                                                           The leadership model shall serve as a foundation of the NamRA culture. It sets the tone
+   positively impact                                                                    for a culture that values integrity, innovation and inclusivity.
+
+
+   the NamRA Culture                                                                    Every leader in NamRA Shall:
+                                                                                        1. Serve with passion and execute the strategy
+                                                                                        2. Work in and on NamRA
+                                                                                        3. Be a servant striving for a worthy cause.
+
+                                                                                        Every NamRA leader shall exemplify and embody our leadership model as a guiding
+                                                                                        principle in their actions and decision-making.
+
+
+
+
+                                                                                                                                                                                                                                     Goes above and beyond the
+                                                                                                                                                                                                                                     call of duty to achieve extra-
+                                                                                                           DIVINE PURPOSE                                                                                                            ordinary results.
+                                                                                                     Our work is a divine assignment,
+The TICK Framework integrated                                                                          ordained by a divine power.
+in decision making: The timing
+and deadlines associated with
+a decision, the potential impact                                                                            TRANSFORMATION
+of the decision, the associated                                                                       Bringing about significant and
+costs involved, the knowledge                                                                        positive change deliberately and
+available to make informed and                                                                                 systematically.
+strategic choices.                                                                                                                                                                                                                   Servant leaders prioritize the
+                                                                                                          HIGH PERFORMANCE                                                                                                           needs of their team members,
+                                                                                                     GoesHIGH
+                                                                                                           above  and beyond the call                                                                                                the taxpayers/traders and
+                                                                                                                 PERFORMANCE
+                                                                                                     of duty to achieve extra-ordinary                                                                                               stakeholders.
+                                                                                                                   results                                                                                                           They lead by serving others.
+
+
+
+
+                                                                                                                                                                                 changes to contribute to the overall
+                                   taxpayers/traders and the state.
+
+
+
+
+                                                                                                                                                                                  Create meaningful and beneficial
+                                                                                                                                                                                  success and progress of NamRA
+                                    Be accountable to others, the
+
+
+
+
+                                                                                                                                                         member. Be a listener
+
+
+
+
+                                                                                                                                                                                                                   POSITIVE IMPACT
+                                                                                                                                                          Engage every team
+                                                                                                                                                           ENGAGED STAFF
+                                                                      SMSE LEADERSHIP
+
+
+
+
+                                                                                                                                           SERVANTHOOD
+                                         ACCOUNTABILITY
+
+
+
+
+                                                                       DEVELOPMENT
+
+
+
+                                                                                            TICK
+
+
+
+
+                                                                                                            A PEOPLE CENTRED
+                                                                                                            LEADERSHIP MODEL
+
+
+
+
+Intentional development of
+leadership capabilities at all                                                                              NamRA VALUES
+levels: Supervisory, Middle,
+Senior and Executive                                                                                                                                                                                                                                  VALUES
+Management level                                                                                                                                                                                                                                      Integrity
+                                                                                                                 KAIZEN                                                                                                                               Fairness
+                                                                                                                                                                                                                                                      Efficiency
+                                                                                                          IMPROVED SERVICE                                                                                                                            Diversity
+                                                                                                                                                                                                                                                      Agility
+
+
+
+                                                                                                            WORTHY CAUSE
+Enhanced quality and
+efficiency of the services
+rendered to taxpayers and                                                                                                                                                                                                            Embracing Kaizen to
+stakeholders.                                                                                                                                                                                                                        empower self and teams, to
+                                                                                                                                                                                                                                     continuously learn, evolve
+Enhancing the taxpayer/trader                                                                                                                                                                                                        to identify opportunities for
+experience.                                                                                        This cause is bigger than ourselves. One                                                                                          improvement.
+                                                                                                     that is aligned to Domestic Revenue
+                                                                                                   Mobilisation, contributing to the overall
+                                                                                                    well-being of Namibia and her people.
+
+
+
+
+                                                                                                                          NamRA STRATEGIC PLAN 2021 - 2026                                                                                      PAGE 9
+ENVIRONMENTAL SCANNING
+
+
+
+
+Economic Outlook
+
+The Namibian economy is currently
+experiencing a notable transformation,             The persistent sluggish growth in various
+characterised by the emergence of new              sectors of the economy may persist as oil
+sectors. This shift is accompanied by a            prices continue their upward movement
+growing population, as reflected in the            after the main OPEC+ producers extend
+latest national Census data indicating a           their oil cuts as a precautionary measure to
+population growth of 3.02 million. This            stabilise the oil market. Thus, it is expected to
+demographic expansion not only brings              impact inflation levels that were starting to
+about fiscal responsibilities but also             slow down. The upward inflation expectation
+signals potential market opportunities for         is aided by recurring droughts in Southern
+economic growth and development. In line           Africa. In addition, supply-induced inflation
+with the insights of the economic scholar          might increase monetary risk (repo rate
+Adam Smith, a productive tax system plays          hikes) further by the end of 2024. The cost
+a crucial role in ensuring the financial health    of capital remains elevated, spilling across
+of the treasury by effectively collecting          sectors and affecting the deployment of
+sufficient revenue. By reducing deficit            capital, due to the central bank’s measures
+financing, a well-managed tax system can           to keep inflation under control.
+mitigate negative impacts on economic
+growth, fostering a stable and sustainable         The outlook also looks gloomy for the
+economic environment. Bank of Namibia              agricultural sector, particularly livestock
+projected domestic economy to decelerate           and rain-fed crops, as the current drought
+to 3.7 percent in 2024 before improving            compel many communal farmers to de-
+to 4.1 percent in 2025. The projected              stock in order to avoid losses. Subsequently,
+slowdown is largely on account of weaker           a low supply of throughput for abattoirs
+global demand and slower growth in the             and a low supply of weaners is expected
+primary sector. With recent oil discoveries        throughout the year. These factors are
+and the Green Hydrogen project in the              projected to impact revenue collection from
+pre-feasibility stage, there is optimism           the beef sector and duties collected from
+that these developments could spur to              weaners’ exports.
+employment creation, economic growth,
+and industrialisation, especially if certain
+components are domesticated.
+
+
+   PAGE 10      NamRA STRATEGIC PLAN 2021 - 2026
+Another gloomy outlook for revenue                 The country’s service sector is expected
+collection stems from rising production            to continue growing driven by various
+costs attributed to high electricity rates         projects such as mine expansions (Langer
+(ECB increasing bulk tariffs). As the price        Heinrich and Bannerman Etango Project),
+of oil keeps increasing, this will also push up    consultations and feasibility studies for the
+prices of goods that are already elevated          oil and gas industry. Depending on the
+in the economy corroding the purchasing            extent of the local content utilisation, these
+power of consumers. Thus, private                  projects could boost revenue collection.
+consumption is expected to slow down
+in response to high prices, impacting the          Regional integration is slowly picking up,
+collection of VAT until prices stabilise. The      with various bilateral moves between
+reduced private spending/consumption is            Namibian, Zambia, Botswana. The launch
+expected to be exacerbated by the high             of the 24-hour operation border posts will
+level of unemployment in the country. In the       increase trade between Namibia and the
+medium term, the absence of large-scale            rest of Africa. This is expected to improve
+employment creation projects suggests              operational efficiency and market access
+that personal income tax revenue is unlikely       for Namibia enterprises.
+to see significant growth. The fishing sector
+has, however, shown mixed signals, with            The determining factor going forward
+a reduction of fish lending in several fish        amid external factors, climate-induced
+varieties as reported in the 4th Quarter of        phenomena and various projects being at
+2023 Agriculture Bulletin. The outlook for         infant stages, improved tax compliance is
+the sector looks negative as fish landing          essential to maximise revenue collection.
+continues to decrease. Horse Mackerel              Thus, to minimise the potential impact
+dominates the country’s fishing sector in          of various negative outlooks projected,
+terms of volume and markets, which also            optimising collection efficiency will be
+translates into diversified revenue collection.    crucial for the Agency.
+
+
+
+
+                                                  NamRA STRATEGIC PLAN 2021 - 2026    PAGE 11
+ENVIRONMENTAL
+ANALYSIS
+External Environment Analysis
+
+
+
+
+                                               ANALYSIS
+This section assesses major external factors at international, national, regional, or local events
+that could influence NamRA’s operations. PESTEL (Political, Economic, Social, Technological,
+Environmental and Legal) analysis will assist the Agency to recognise and capitalise on
+opportunities offered by the existing conditions in the business environment. Furthermore,
+this analysis is useful in identifying current or possible future challenges.
+
+
+
+
+                 POLITICAL                          ECONOMIC
+ • Political stability (Peace and rule of            • Improved performance in mining, tourism
+   law) Namibia enjoys a stable political              and manufacturing industries.
+   environment.                                      • Regional and International Economic
+ • Good governance in the public sector                cooperation. Namibia is an active member
+   encourages better service delivery and              of the following bodies: SADC, SACU, IMF,
+   improved accountability.                            ATAF, UN, WTO and WCO
+ • Government support (MFPE) for future              • Bilateral and multilateral agreements on
+   successes in budget funding, tax policy             trade.
+   reviews, enforcement actions, and                 • Co-operation with other Revenue
+   political will for policy reforms.                  Agencies.
+                                                     • The Special Economic Zones which are
+                                                       designed to create and boost economic
+                                                       growth by capitalising on foreign direct
+                                                       investments.
+                                                     • Implementation of the African
+                                                       Continental Free Trade Area (AfCFTA).
+                                                     • Higher inflation rates, such as the current
+                                                       inflation rate of 4.8% impact the cost of
+                                                       living, doing business, borrowing, and
+                                                       every other facet of the economy.
+                                                     • Rising interest rates increase the cost
+                                                       of debt, resulting in decreased business
+                                                       activities and lower revenue generation.
+                                                     • Illicit economic activities.
+                                                     • Volatile Exchange rate.
+                                                     • Namibia grey-listed.
+                                                     • Improved Roads, Railway, and Port
+                                                       infrastructures will attract investors
+                                                       and tourists, enhancing economic
+                                                       growth.
+
+
+
+   PAGE 12      NamRA STRATEGIC PLAN 2021 - 2026
+                SOCIOLOGICAL                     TECHNOLOGICAL
+• Diverse cultures in Namibia – diverse            • Emerging technologies.
+  ideas and innovation                             • Automated systems, e.g. ITAS, ASYCUDA
+• Social Transformation                              World, E-certificate, UCR.
+• Gender equality and women                        • Cybercrime, fraud, and spam pose
+  empowerment                                        a threat to the security of data and
+• Social Welfare                                     systems.
+• Chronic diseases increase public                 • The integration of a National Single
+  expenditure and the reduction of the               Window will simplify and modernise trade
+  active labour force affecting economic             operations
+  growth.
+• High levels of social ills such as
+  corruption, fraud, money laundering,
+  and non-compliance negatively impact
+  revenue collection.
+• Rural-urban migration
+• High unemployment rate
+
+
+
+
+           ENVIRONMENTAL                         LEGAL
+• Abundance of renewable energy sources            • Copyrights – creators of works are
+  that can be exploited commercially, e.g:           protected by copyright law.
+  solar energy, green hydrogen.                    • Legislative reform
+• Drought, floods, and veld fires affecting        • Service Level agreements, e.g. Contracts
+  the agriculture sector.                            and Memorandum of Understanding with
+• Oil spills in the ocean are a threat to            key stakeholders.
+  marine life, affecting the fishing industry      • Delay in the judicial process.
+  and leading to a decline in revenue.             • Lenient tax penalties
+• Ozone-depleting substances, e.g. Carbon          • High litigation costs
+  dioxide - the main cause of global
+  warming and climate change.
+• Illegal wildlife trade and poaching
+
+
+
+
+                                                NamRA STRATEGIC PLAN 2021 - 2026    PAGE 13
+SWOT                                          ANALYSIS
+A SWOT analysis was conducted to determine organisational pains (weaknesses and threats) and
+enablers (strengths and opportunities). This analysis helps exploit opportunities and overcome
+weaknesses while protecting NamRA from threats of the external environment through the
+development of contingent plans. This review was undertaken to contextualise the plan. The analysis
+was developed through a comprehensive process that involved the collaborative effort of our
+taxpayers and management team. The tables below present a summary of the SWOT analysis.
+
+
+               Table 1: Strategies to leverage the Strengths
+               IDENTIFIED FACTOR                           REQUIRED ACTIONS
+                                                           • Maintain a sound relationship and mutual
+               Political support                             understanding with the line Ministry and
+                                                             other organs of the state.
+               Collaboration and support from key
+ STRENGTHS
+
+
+
+
+               development partners (e.g GRN, GIZ, IMF,    • Maintain the current partnerships and
+               ATAF, WCO, OTA-US Treasury and the            alliances in place.
+               UN)
+                                                           • Leverage autonomy for innovative policy
+                                                             implementation and efficient resources
+                                                             allocation while also emphasising
+               Semi-Autonomous Institution
+                                                             stakeholders engagement and capacity
+                                                             building to enhance effectiveness and
+                                                             transparency.
+               Non-intrusive equipment (Scanners)          • Invest in the maintenance of equipment.
+                                                           • Continuous evaluation, monitoring, and
+               Governance framework in place
+                                                             improvement of the Governance framework.
+
+               Table 2: Strategies to mitigate Weaknesses.
+               IDENTIFIED FACTOR                           REQUIRED ACTIONS
+                                                           • Implement Coordinated Border
+               Porous Border
+                                                             Management.
+               Lack of technical capacity and training in
+               auditing, transfer pricing, and advanced   • Develop key technical and specialised skills.
+               customs functions, and knowledge gaps in • Identify partners to strengthen NamRA’s
+  WEAKNESSES
+
+
+
+
+               specialised and emerging sectors such as     Technical Capacity.
+               mining, fisheries, oil, and gas.
+                                                           • Formulate legislative reforms that facilitate
+                                                             administration.
+                                                           • Improve administration efficiency through
+               Inefficiencies in administration              process re-engineering.
+                                                           • Build a high-performance culture.
+                                                           • Implement the 24hrs and One-stop border
+                                                             posts to improve efficiencies.
+                                                           • Optimise and stabilize core systems.
+               Inadequate system support and data
+                                                           • Capacitate staff with data analytical skills.
+               analytical capabilities.
+                                                           • Establish data analytics functions.
+               Inadequate taxpayers and traders’           • Develop and implement taxpayers’ and
+               education and engagement                      traders’ education strategies.
+
+
+
+    PAGE 14            NamRA STRATEGIC PLAN 2021 - 2026
+                Table 3: Strategies to capitalise on Opportunities
+                IDENTIFIED FACTOR                          REQUIRED ACTIONS
+                                                           • Simplify tax procedures.
+                                                           • Enhance the taxpayer/trader experience
+                Improved revenue collections                 through improved service delivery.
+OPPORTUNITIES
+
+                                                           • Develop and implement the compliance
+                                                             improvement plan.
+                Establishment of the NamRA Training        • Effective implementation of the Training
+                Academy                                      Academy concept note.
+                                                           • Continue engaging in international and
+                                                             national cooperation to combat tax evasion
+                Exchange of information, networking with
+                                                             and improve tax collection.
+                National and International Organisations
+                                                           • Seek opportunities for joint initiatives and
+                                                             information sharing.
+                                                           • Implement the digital transformation
+                                                             strategy.
+                Emerging technologies
+                                                           • Invest resources to explore and develop
+                                                             innovative technologies.
+
+                Table 4: Strategies required to mitigate the Threats
+                IDENTIFIED FACTOR                          REQUIRED ACTIONS
+                                                           • Review revenue laws and make
+                Outdated penalty provisions                  recommendations to the Minister of Finance
+                                                             and Public Enterprises.
+                                                           • Continuous implementation of the integrity
+                Fraud                                        awareness programme.
+                                                           • Implement the whistle-blower policy
+THREATS
+
+
+
+
+                                                           • Develop tax revenue maximisation
+                                                             strategies such as (Enforcement and
+                Reduced SACU Revenues
+                                                             Compliance, Freight tax, capital gain tax
+                                                             and Electronic invoicing)
+                                                           • Implement the Enforcement and
+                Non-compliance with revenue laws
+                                                             Compliance strategy.
+                                                           • Develop and implement NamRA’s Action
+                Illicit trade and financial flows
+                                                             Plan to combat illicit financial flows.
+                                                           • Enhance workplace security to protect staff
+                Personnel Security Threats                   from security threats and provide personnel
+                                                             security assistance when needed.
+                Cyber security                             • Implement the Cyber Security Plan.
+
+
+
+
+                                                        NamRA STRATEGIC PLAN 2021 - 2026       PAGE 15
+STRATEGY
+A total of Nine Strategic Objectives have been identified to propel NamRA towards the
+realisation of its mandate. These strategic objectives serve as a guide, shaping NamRA towards
+operational excellence and sustainable revenue collection, while guiding the institution
+achieving its mandates and realising its Vision of becoming a World Class Revenue Agency
+serving with passion to positively impact the livelihood of every Namibian.
+
+
+
+                         STRATEGY MAP
+
+REVENUE                       Maximise Revenue Collection                     Minimise Revenue Leakages
+
+
+
+
+                                                              Enhance Trade            Enhance Stakeholder
+                             Improve Voluntary
+CUSTOMER                        Compliance                     Facilitation              Engagement and
+                                                                                           Awareness
+
+
+
+
+INTERNAL
+                                Optimise Organisational
+PROCESSES AND                  Efficiency and Governance
+                                                                         Enhance Digital Transformation
+GOVERNANCE
+
+
+
+
+RESULTS                         Invest in and Retain Talent              Enhance Culture Transformation
+DRIVEN PEOPLE
+
+
+
+
+  PAGE 16       NamRA STRATEGIC PLAN 2021 - 2026
+STRATEGIC OBJECTIVES
+This section outlines the Strategic Objectives, baselines from the concluded financial year
+2023/2024, targets for the remaining Strategic Plan period 2025/2026, and initiatives
+designed to achieve these objectives.
+
+S01: MAXIMISE REVENUE COLLECTION
+Strategic Objective Description: This strategic objective is at the core of NamRA’s mission.
+It encompasses a comprehensive approach to enhancing the efficiency and effectiveness of
+revenue collection processes. It underscores the Agency’s commitment to transparency, and
+accountability in serving the public interest through robust revenue collection mechanisms.
+
+Performance Measures:
+Revenue collected to target
+
+TWO-YEAR TARGET                                            STRATEGIC INITIATIVES
+         BASELINE                                          • Optimise Domestic Taxes
+                                                             Revenue
+         N$ 76.5 Billion                                   • Broaden tax base
+                                                           • Enhance debt Management
+                                                           • Enhance tax compliance
+         TARGET
+                                                           • Optimise Customs and Excise
+         As announced by the Minister                        Revenue
+
+
+S02: MINIMISE REVENUE LEAKAGES
+Strategic Objective Description: Focused on implementing robust measures to identify and
+mitigate instances of tax evasion, fraud, and non-compliance that may lead to revenue losses.
+By leveraging data analytics, risk assessment tools, and compliance monitoring mechanisms
+to proactively detect and address potential leakages in the tax system.
+
+Performance Measures:
+Revenue collected from administrative efforts
+
+TWO-YEAR TARGET
+         BASELINE                                          STRATEGIC INITIATIVES
+         N$ 166,5 Million                                  • Enhance intelligence surveillance
+                                                             and investigation mechanisms
+                                                           • Enhance revenue controls
+         TARGET                                            • Enhance Strategic Enforcement
+         N$ 350 Million                                    • Compliance to International
+                                                             Instruments (EOI, BEPS and
+                                                             DTAs)
+                                                           • Enhance Compliance Risk
+                                                             Management
+                                                           • Enhance efficiency and
+                                                             effectiveness of the Tax and
+                                                             Customs audit functions.
+
+
+                                                NamRA STRATEGIC PLAN 2021 - 2026   PAGE 17
+S03: IMPROVE VOLUNTARY COMPLIANCE
+Strategic Objective Description: Promoting taxpayer registration, timely filing of tax
+declarations, on time payment of taxes, and accurate reporting of declarations by enhancing
+service delivery mechanisms, improving client experience, and rewarding compliant taxpayers.
+
+Performance Measures:
+Level of taxpayer compliance
+
+TWO-YEAR TARGET
+         BASELINE                                         STRATEGIC INITIATIVES
+         48%                                              • Strengthen mechanisms
+                                                            for service delivery, client
+                                                            experience and feedback
+         TARGET                                           • Enhance incentives and reward
+         75%                                                systems
+
+
+S04: ENHANCE TRADE FACILITATION
+Strategic Objective Description: Creating a more efficient and transparent trading environment
+that facilitates the smooth flow of goods across borders while ensuring compliance with
+customs regulations and tax laws. The implementation of Customs modernisation programs
+is aimed at streamlining Customs procedures, improving trade processes, and reducing
+barriers to international trade.
+
+Performance Measures:
+Implementation level of customs modernisation programme
+
+TWO-YEAR TARGET
+         BASELINE                                         STRATEGIC INITIATIVES
+         34%                                              • Pursue and improve Customs
+                                                            Modernisation programmes
+
+         TARGET
+         100%
+
+
+
+
+  PAGE 18       NamRA STRATEGIC PLAN 2021 - 2026
+S05: ENHANCE STAKEHOLDER ENGAGEMENT AND AWARENESS
+Strategic Objective Description: Building strong relationships with stakeholders, including
+individual taxpayers, businesses, government agencies, and the general public, to increase
+awareness and understanding of tax policies, regulations, and compliance requirements.
+It aims to foster open communication, collaboration, and trust between NamRA and its
+stakeholders to ensure mutual understanding and support for tax initiatives and reforms.
+
+Performance Measures:
+Implementation level of the engagement strategy
+
+TWO-YEAR TARGET
+         BASELINE                                         STRATEGIC INITIATIVES
+         NEW                                              • Enhance strategic partnership
+                                                            with key stakeholders.
+                                                          • Enhance taxpayer knowledge
+         TARGET                                             and awareness.
+         100%
+
+
+S06: OPTIMISE ORGANISATIONAL EFFICIENCY AND GOVERNANCE
+Strategic Objective Description: Enhancing the internal operations, processes, and
+governance structures of NamRA to improve efficiency, effectiveness, and transparency
+in delivering tax services and enforcing revenue laws. It aims to streamline administrative
+procedures, leverage technology and data analytics, and strengthen internal controls and risk
+management practices to optimise resource allocation, decision-making, and performance
+management.
+
+Performance Measures:
+• Corporate Governance Maturity Level
+• Efficiency of Systems and Processes
+
+TWO-YEAR TARGET
+         BASELINE                                         STRATEGIC INITIATIVES
+         Efficiency of Systems and                        • Optimise business processes
+         Processes: TBC                                   • Improve assets and facilities
+                                                          • Improve organisational change
+         TARGET                                             management
+                                                          • Optimise the project
+         Efficiency of Systems and                          management function
+         Processes: TBC                                   • Strengthen governance and
+                                                            internal controls
+                                                          • Strengthen Institutional Risk
+                                                            Management and Security
+
+
+
+
+                                               NamRA STRATEGIC PLAN 2021 - 2026   PAGE 19
+S07: ENHANCE DIGITAL TRANSFORMATION
+Strategic Objective Description: Leveraging technology and innovation to modernise and
+digitise NamRA’s processes, systems, and services for enhanced efficiency, effectiveness, and
+taxpayer experience. It aims to harness the power of digital tools to streamline tax compliance,
+improve service delivery, and enhance data management and analysis capabilities.
+
+Performance Measures:
+Implementation level of the digital transformation strategy
+
+TWO-YEAR TARGET
+         BASELINE                                          STRATEGIC INITIATIVES
+         60.4%                                             • Maintain a robust and resilient
+                                                             ICT Infrastructure
+                                                           • Develop, optimise and integrate
+         TARGET                                              ICT systems
+         100%                                              • Build a digital savvy
+                                                             organisation.
+
+S08: INVEST IN AND RETAIN TALENT
+Strategic Objective Description: Focused on leveraging the Employee Value Proposition to
+attract top talent, provide continuous learning and development opportunities, and promote
+a supportive and inclusive work environment.
+
+Performance Measures:
+• Level of employee engagement
+• Institutional performance score
+
+TWO-YEAR TARGET
+         BASELINE                                          STRATEGIC INITIATIVES
+         Level of employee engagement:                     • Optimise and align the Human
+         New                                                 Capital to Business
+         Institutional performance                         • Attract and retain a skilled and
+         Score: TBC                                          diverse workforce
+                                                           • Enhance employee engagement.
+         TARGET                                            • Promote employee wellness
+                                                           • Promote employee health and
+         Level of employee engagement:
+                                                             safety
+         75%
+                                                           • Continuous learning and
+         Institutional performance score:                    development
+         3.5                                               • Promote a high-performance
+                                                             culture and accountability.
+
+
+
+
+  PAGE 20        NamRA STRATEGIC PLAN 2021 - 2026
+S09: ENHANCE CULTURE TRANSFORMATION
+Strategic Objective Description: This objective aims to transform the NamRA culture by
+promoting values, behaviors, and norms that align with its vision, mission, and strategic
+priorities with a strong emphasis on ethical conduct and integrity.
+
+Performance Measures:
+Implementation level of Culture transformation strategy
+
+TWO-YEAR TARGET
+        BASELINE                                          STRATEGIC INITIATIVES
+        NEW                                               • Entrench the NamRA culture
+                                                          • Promote an ethical workforce
+
+        TARGET
+        100%
+
+
+
+
+                                             NamRA STRATEGIC PLAN 2021 - 2026    PAGE 21
+STRATEGY EXECUTION
+This section outlines how NamRA will measure the success of each strategic initiative,
+including key performance indicators, baselines, and targets for each year. It’s important to
+note that the 100% targets are based on the planned activities for a specific year and do not
+indicate the full attainment of the overall initiative.
+     STRATEGIC                                                                        TARGET
+    OBJECTIVES,         KEY PERFORMANCE INDICATOR          BASELINE
+    INITIATIVES                                                            2024/25              2025/26
+
+                                              THEME: REVENUE
+Strategic Objective
+                                                                                          As Announced
+1: Maximise revenue     Revenue (N$)                       N$ 76.5 Bil   N$ 85.3 Bil
+                                                                                          by the Minister
+collection
+Initiative 1:
+Optimise Domestic       Domestic Tax Revenue Collected     N$ 48.7 Bil   N$ 57.3 Bil             TBC
+Taxes Revenue
+                        Number of Newly Registered
+                        Taxpayers through                     New          4 000                 4 400
+Initiative 2:           Administrative Efforts
+Broaden tax base
+                        Number of joint operations
+                                                               2             4                     4
+                        conducted
+Initiative 3:
+                        Revenue collected to total debt
+Enhance debt                                                   3%           12%                   15%
+                        Focused
+management
+                        On-time Filing Rate (OTFR)              -           75%                  90%
+Initiative 4:           Submission of Outstanding
+                                                                -           75%                  90%
+Enhance tax             Returns
+compliance              On-time Payment Rate (OTPR)             -           75%                  90%
+                        Accurate Reporting Rate (ARR)           -           75%                  90%
+Initiative 5:
+Optimise Customs        SACU receipts                      N$ 27,8 Bil    N$ 28 Bil              TBC
+and Excise Revenue
+Strategic Objective
+                        Revenue (N$) collected through
+2: Minimise revenue                                         166,5 Mil      250 Mil              350 Mil
+                        administrative efforts
+leakages
+                        Number of effective
+Initiative 1: Enhance                                          0              1                    1
+                        mechanisms implemented
+intelligence
+surveillance and        Revenue collected (N$) by          N$100 mil      N$150 mil            N$200 mil
+Investigation           Domestic Taxes and Centralised
+mechanisms              Investigations, Intelligence and
+                        Strategic Enforcement              N$ 66,5 mil   N$ 100 mil            N$ 150 mil
+
+                                                              New        1 Mechanism       1 Mechanism
+Initiative 2:
+                        Number of control mechanisms
+Enhance revenue                                               New            6                     12
+                        implemented
+controls
+                                                               0             5                     8
+Initiative 3:                                                 50%           100%                 100%
+Enhance strategic       Implementation rate of the
+enforcement             enforcement strategy
+controls                                                      35%           55%                  65%
+     STRATEGIC                                                                                    TARGET
+    OBJECTIVES,             KEY PERFORMANCE INDICATOR                  BASELINE
+    INITIATIVES                                                                         2024/25            2025/26
+
+                           Level of compliance to international
+Initiative 4:                                                              0              100%              100%
+                           instruments
+Compliance to
+International              Implementation level of the
+Instruments                initiatives and mechanisms to curb
+(Exchange of                                                               0              100%              100%
+                           tax base erosion and illicit financial
+Information, Double        flows
+Tax Agreements, Base
+                           Amount of assessments raised
+Erosion and Profit
+                           and collected from multi-nationals             New             75%               75%
+Shifting)
+                           through enforcement
+                           Implementation level of the
+Initiative 5: Enhance                                                     New             100%              100%
+                           Compliance Improvement Plan
+compliance risk
+management                 Implementation of the Customs
+                                                                          New             100%              100%
+                           Compliance strategy
+Initiative 6: Enhance
+efficiency and
+effectiveness of the       Rate of the audit yield                        New             100%              100%
+Tax and Customs
+Audit Functions
+
+                                                     THEME: CUSTOMER
+
+Strategic Objective
+3: Improve voluntary       Level of Taxpayer Compliance                   48%             60%               75%
+compliance
+
+
+Initiative 1: Strengthen   Net Promoter score (NPS)                       New              30                40
+mechanisms for
+service delivery,          Satisfaction Rate                              New             75%               80%
+Client Experience and      Implementation of the Client
+feedback                                                                  New             100%              100%
+                           Service Charter
+
+                           Taxpayer/Trader Appreciation day
+Initiative 2: Enhance                                                     New             100%              100%
+                           hosted in line with set guidelines
+incentives and
+rewards systems
+                           Implementation of Section 102 of
+                                                                          New             100%              100%
+                           the Customs and Excise Act
+
+Strategic Objective        Implementation level of the
+4: Enhance trade           Customs Modernisation                          34%             60%               40%
+facilitation               Programmes
+
+Initiative 1: Pursue
+and Improve Customs        Number of customs modernisation
+                                                                          34%             60%               40%
+Modernisation              programmes implemented
+Programmes
+Strategic Objective 5:
+Enhance stakeholder        Level of implementation of the
+                                                                          New             90%               90%
+engagement and             stakeholder strategy
+awareness
+
+Initiative 1: Enhance
+                           Nr. of strategic stakeholders
+strategic partnership                                                     New              16                16
+                           conducted
+with key stakeholders
+
+                           Nr. of Awareness sessions
+Initiative 2: Enhance                                                      25              40                40
+                           conducted
+taxpayer knowledge
+and awareness              Level of taxpayer knowledge and
+                                                                          New             70%               85%
+                           awareness
+
+
+
+
+                                                                    NamRA STRATEGIC PLAN 2021 - 2026       PAGE 23
+    STRATEGIC                                                                      TARGET
+   OBJECTIVES,          KEY PERFORMANCE INDICATOR           BASELINE
+   INITIATIVES                                                         2024/25              2025/26
+
+                            THEME: INTERNAL PROCESSES AND GOVERNANCE
+Strategic Objective
+6: Optimise
+                       Efficiency of Systems and
+organisational                                                New        TBC                 TBC
+                       Processes
+efficiency and
+governance
+                       Number of processes aligned to
+                                                              New        TBC                 TBC
+Initiative 1:          international best practice
+Optimise business      Number of processes re-
+processes              engineered/aligned and                 New        TBC                 TBC
+                       implemented
+                       Level of the assets and facilities
+                                                              New        40%                 80%
+                       strategy implemented
+Initiative 2: Improve
+assets and facilities Transfer of Assets from MOF              -       31-Mar-25             90%
+                      Maintenance of Assets and
+                                                              New        TBC                 TBC
+                      Facilities
+Initiative 3: Improve
+                      Level of successful
+organisational
+                      implementation of change                0%         75%                 75%
+change
+                      initatives
+management
+Initiative 4:
+Optimise
+                       Operationalisation
+the project                                                   New        TBC                 TBC
+                       of the Project Management Unit
+management
+function
+                       Level of Compliance
+                       Management Plan                        New        100%                100%
+                       implementation
+                       Level of institutional compliance      New        100%                100%
+Initiative 5:          Implementation rate of Internal
+Strengthen                                                   57.10%      100%                100%
+                       Audit Plan
+Governance and
+                       Implementation of Risk
+Internal Controls
+                       Mitigation, Internal and
+(accountability,
+                       External Audit Findings and
+compliance, M&E)                                              New        70%                 85%
+                       Developmental Partners
+                       Recommendations
+                       (Closure rate)
+                       Corporate Governance Maturity
+                                                              New         2                   3
+                       Review
+                       Implementation rate of security
+                                                              60%        75%                 85%
+                       policies and programs
+                       Implementation level of the Risk
+Initiative 6:                                                 New        100%                100%
+                       Management Plan
+Strengthen
+Institutional Risk     Implementation level of
+Management &           the Business Continuity                New        80%                 100%
+Security (ICT,Risk &   Management System Plan
+Internal Affairs)      Attain an ICT Security Maturity
+                                                               2          3                   3
+                       level 3-level (Defined)
+                       Risk Maturity level                    New         2                   3
+
+
+
+
+  PAGE 24         NamRA STRATEGIC PLAN 2021 - 2026
+     STRATEGIC                                                                           TARGET
+    OBJECTIVES,          KEY PERFORMANCE INDICATOR            BASELINE
+    INITIATIVES                                                                2024/25            2025/26
+
+Strategic Objective
+                        Rate of digital transformation
+7: Enhance Digital                                              60.4%            75%               100%
+                        strategy
+Transformation
+Initiative 1:
+Maintain a robust       Availability and functionality
+                                                                 90%             95%               98%
+and resilient ICT       rate of ICT infrastructure
+Infrastructure
+Initiative 2:
+                        Systems Optimisation and
+Develop, optimise
+                        Stabilisation (ITAS, ASYCUDA               -             TBC               TBC
+and integrate ICT
+                        and ERP System)
+systems
+                        Implementation rate of the
+                                                                  30             100%              100%
+Initiative 3: Build     paperless environment
+a digital savvy
+                        Implementation level of the Data         15%             50%               100%
+organisation
+                        Strategy                                 0%              65%               75%
+
+                                       THEME: RESULTS DRIVEN PEOPLE
+
+Strategic Objective     Level of employee engagement             New             70%               75%
+8: Invest in and
+retain talent           Institutional performance score          TBC              3.5               3.5
+
+Initiative 1:           Implementation rate of the
+                                                                  0              100%              100%
+Optimise and align      strategic workforce plan
+the Human Capital
+to Business (fit for    Structure aligned to Strategy             0              50%               65%
+purpose )
+Initiative 2: Attract
+and retain a
+                        Staff Turnover Rate                      0.5              3%                3%
+skilled and diverse
+workforce
+Initiative 3:
+                        (Employer of choice Net
+Enhance employee                                                  0                7                7
+                        Promoter score (ENPS)
+engagement
+Initiative 4:
+                        Implementation rate of Wellness
+Promote employee                                                 0%              100%              100%
+                        programmes
+wellness
+                        Compliance rate with Health and
+Initiative 5:                                                    30%             100%              100%
+                        Safety regulation
+Promote employee
+Health and Safety       Implementation rate of SHEQ
+                                                                 20%             100%              100%
+                        Programmes
+                        Implementation level of the
+Initiative 6:                                                    0%              90%               90%
+                        annual training plan
+Continuous
+Learning and            Implementation level of the
+Development             Leadership Development                   15%             60%               80%
+                        Program
+Initiative 7:
+Promote a high-     Level of individual performance
+                                                                  0              75%               80%
+performance culture (meet expectations)
+and accountability
+
+
+
+
+                                                           NamRA STRATEGIC PLAN 2021 - 2026       PAGE 25
+    STRATEGIC                                                                          TARGET
+   OBJECTIVES,         KEY PERFORMANCE INDICATOR           BASELINE
+   INITIATIVES                                                               2024/25             2025/26
+
+Strategic Objective
+                      Implementation level of the
+9: Enhance Culture                                           New              100%                100%
+                      culture transformation strategy
+Transformation
+Initiative 1:
+Entrench the          Culture Assessments                    New              TBC                 TBC
+NamRA Culture
+Initiative 2:
+                      Implementation rate of the
+Promote an ethical                                           56%              100%                100%
+                      ethics and integrity program
+workforce.
+
+
+
+
+BUDGETARY PROVISION
+We chose a conservative approach to implement the remaining years of our Strategic Plan.
+The cost is geared towards achieving various programmes and cost drivers as extrapolated
+in the Strategy. The cost of revenue collection is not easy, taking into consideration the
+vastness of our country and distance between various NamRA service points.
+
+COST ACTIVITY                                   2024/25         2025/26          2026/27             2027/28
+
+Commissioner’s Office                       23,730,760        25,154,606      26,663,882          28,263,715
+
+Support Services                             101,412,672     107,497,433       113,947,278        120,784,115
+Information Communication
+                                            135,340,855      143,461,306     152,068,984           161,193,124
+Technology
+Customs and Excise                           59,685,227       63,266,341       67,062,321         71,086,061
+
+Domestic Taxes                               20,001,412       21,201,496      22,473,586          23,822,001
+
+Internal Affairs, Security and SHEQ          20,318,282       21,537,379      22,829,622          24,199,399
+
+Stakeholder Management                       62,501,102       66,251,169      70,226,239          74,439,813
+
+Human Resources                             858,557,915      910,071,390     964,675,673        1,022,556,214
+
+Funding Evolution                         1,281,548,226     1,358,441,119   1,439,947,586    1,526,344,441
+
+Government have been advocating for the expansion of NamRA services, with specific
+emphasis on enhancing and facilitating trade. The introduction of the One-Stop-Border
+posts and expansion of border operation hours to the desired 24 hours will surely attract
+financial projections. Such have not been filtered in as it has been provided for by Central
+Government.
+
+It is also worth noting that NamRA has inherited a significant number of assets and buildings
+some of which will require maintenance or replacement. NamRA is also housed and will
+require its own Head Office, and an extra Capital Budget of N$ 250 million is hence proposed.
+
+
+
+
+  PAGE 26          NamRA STRATEGIC PLAN 2021 - 2026
+NamRA STRATEGIC PLAN 2021 - 2026   PAGE 27
+STRATEGIC PLAN
+2021-2026
+PAGE 28   NamRA STRATEGIC PLAN 2021 - 2026
+

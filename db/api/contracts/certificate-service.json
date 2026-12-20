@@ -1,0 +1,136 @@
+{
+  "service": "certificate-service",
+  "routes": {
+    "POST /certificates": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "subject_name": "Contract subject",
+        "csp_accreditation_id": "{accId}"
+      },
+      "capture": {
+        "serial": "serial_number"
+      }
+    },
+    "GET /certificates/:serial": {
+      "status": 200,
+      "params": {
+        "serial": "{serial}"
+      }
+    },
+    "GET /certificates/:serial/evidence-check": {
+      "status": 200,
+      "params": {
+        "serial": "{serial}"
+      }
+    },
+    "POST /certificates/:serial/suspend": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "serial": "{serial}"
+      }
+    },
+    "POST /certificates/:serial/unsuspend": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "serial": "{serial}"
+      }
+    },
+    "POST /certificates/:serial/expire": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "serial": "{serial}"
+      }
+    },
+    "POST /certificates #two": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "subject_name": "Contract subject two",
+        "csp_accreditation_id": "{accId}"
+      },
+      "capture": {
+        "serial2": "serial_number"
+      }
+    },
+    "POST /certificates/:serial/revoke": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "serial": "{serial2}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "GET /certificates": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  },
+  "needs": [
+    "pki-service"
+  ],
+  "actors": {
+    "applicant": {
+      "role": "INNOVATOR_USER",
+      "mfa": false
+    },
+    "officer": {
+      "role": "REGULATOR",
+      "org": "a0000000-0000-4000-8000-000000000022"
+    }
+  },
+  "setup": [
+    {
+      "service": "pki-service",
+      "method": "POST",
+      "path": "/accreditations",
+      "as": "applicant",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "applicant_name": "Acme",
+        "accreditation_class": "SERVICE",
+        "product_or_service_name": "Sign",
+        "purpose": "Contract run."
+      },
+      "capture": {
+        "accId": "id"
+      }
+    },
+    {
+      "service": "pki-service",
+      "method": "POST",
+      "path": "/accreditations/:id/accredit",
+      "as": "officer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{accId}"
+      }
+    }
+  ]
+}

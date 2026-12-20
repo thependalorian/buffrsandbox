@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: buffr
       POSTGRES_DB: buffrsandbox
     ports:
-      - "5544:5432"
+      - "127.0.0.1:5544:5432"
     volumes:
       - buffr_pg:/var/lib/postgresql/data
     healthcheck:
@@ -21,7 +21,7 @@ services:
     # A sibling umbrella project already binds host port 6379 to its own redis.
 
   migrate:
-    image: node:22-alpine
+    image: node:24.9.0-alpine
     working_dir: /work
     volumes:
       - ./:/work
@@ -31,6 +31,27 @@ services:
       postgres:
         condition: service_healthy
     command: sh -c "npm ci --workspace=@buffrsandbox/db --include-workspace-root && npx tsx packages/db/src/migrate.ts"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000}
+        WORKSPACE_FRAME_ORIGINS: ${WORKSPACE_FRAME_ORIGINS:-http://*.ws.localhost:3062}
+    ports: ["3100:3100"]
+    environment:
+      GATEWAY_URL: http://api-gateway:3000
+      # Reached through a proxy that sets x-forwarded-for: set this to 1 so the sign-in rate limit sees the person, not the proxy.
+      CONSOLE_TRUST_FORWARDED_FOR: ${CONSOLE_TRUST_FORWARDED_FOR:-}
+    healthcheck:
+      # The session route answers 401 without a cookie; anything below 500 means the server is up.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/api/session').then((r)=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    depends_on:
+      - api-gateway
 
   api-gateway:
     build:
@@ -88,6 +109,12 @@ services:
       UPSTREAM_DIGITAL_ID: http://digital-id-service:3047
       UPSTREAM_CONSENTS: http://consent-service:3048
       UPSTREAM_NPRS: http://nprs-simulator-service:3052
+      UPSTREAM_BIPA: http://bipa-simulator-service:3060
+      UPSTREAM_HEALTH: http://health-data-service:3062
+      UPSTREAM_HEALTH_PROVIDERS: http://health-provider-service:3066
+      UPSTREAM_GOVERNANCE: http://governance-service:3061
+      UPSTREAM_REGULATORY_REPORTING: http://regulatory-reporting-service:3064
+      UPSTREAM_COMPLIANCE_TASKS: http://compliance-task-service:3065
       UPSTREAM_NSA: http://nsa-simulator-service:3053
       UPSTREAM_PROOF_OF_LIFE: http://proof-of-life-service:3054
     depends_on:
@@ -121,6 +148,10 @@ services:
       - infrastructure-service
       - tax-administration-service
       - customs-service
+      - bipa-simulator-service
+      - health-data-service
+      - health-provider-service
+      - governance-service
       - e-invoicing-service
       - framework-register-service
       - reconciliation-service
@@ -131,7 +162,7 @@ services:
     build:
       context: .
       dockerfile: apps/identity-service/Dockerfile
-    ports: ["3001:3001"]
+    ports: ["127.0.0.1:3001:3001"]
     environment:
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
@@ -146,8 +177,9 @@ services:
     build:
       context: .
       dockerfile: apps/institution-service/Dockerfile
-    ports: ["3002:3002"]
+    ports: ["127.0.0.1:3002:3002"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
     depends_on:
       postgres:
@@ -159,8 +191,9 @@ services:
     build:
       context: .
       dockerfile: apps/regulator-workflow-service/Dockerfile
-    ports: ["3003:3003"]
+    ports: ["127.0.0.1:3003:3003"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
     depends_on:
       postgres:
@@ -172,7 +205,7 @@ services:
     build:
       context: .
       dockerfile: apps/oidc-service/Dockerfile
-    ports: ["3004:3004"]
+    ports: ["127.0.0.1:3004:3004"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -208,8 +241,9 @@ services:
     build:
       context: .
       dockerfile: apps/key-management-service/Dockerfile
-    ports: ["3050:3050"]
+    ports: ["127.0.0.1:3050:3050"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       # Two different 32-byte base64 keys. The audit master stays with the audit custodian.
       KMS_MASTER_KEY: ${KMS_MASTER_KEY:-}
@@ -220,16 +254,37 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  # The only way into a workspace app. Dual-homed: the default network for workspace-service, and each
+  # workspace's internal network (attached at run time). Development hosts are <id>--<app>.ws.localhost:3062.
+  workspace-ingress-service:
+    build:
+      context: .
+      dockerfile: apps/workspace-ingress-service/Dockerfile
+    ports: ["127.0.0.1:3062:3062"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      WORKSPACE_SECRET_KEY: ${WORKSPACE_SECRET_KEY:-}
+      WORKSPACE_APP_BASE_URL: ${WORKSPACE_APP_BASE_URL:-http://ws.localhost:3062}
+      WORKSPACE_FRAME_ANCESTORS: ${WORKSPACE_FRAME_ANCESTORS:-http://localhost:3100}
+      UPSTREAM_WORKSPACES: http://workspace-service:3010
+    networks:
+      - default
+    depends_on:
+      workspace-service:
+        condition: service_started
+
   egress-proxy-service:
     build:
       context: .
       dockerfile: apps/egress-proxy-service/Dockerfile
-    ports: ["3051:3051"]
+    ports: ["127.0.0.1:3051:3051"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      WORKSPACE_SECRET_KEY: ${WORKSPACE_SECRET_KEY:-}
+    # Attached at run time to each workspace network (ws-net-<id>) by workspace-service.
     networks:
       - default
-      - workspace-compute
     depends_on:
       postgres:
         condition: service_healthy
@@ -241,8 +296,9 @@ services:
     build:
       context: .
       dockerfile: apps/ais-service/Dockerfile
-    ports: ["3022:3022"]
+    ports: ["127.0.0.1:3022:3022"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_OIDC: http://oidc-service:3004
       UPSTREAM_BANK: http://bank-simulator-service:3005
@@ -260,7 +316,7 @@ services:
     build:
       context: .
       dockerfile: apps/pis-service/Dockerfile
-    ports: ["3023:3023"]
+    ports: ["127.0.0.1:3023:3023"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -313,8 +369,9 @@ services:
     build:
       context: .
       dockerfile: apps/cof-service/Dockerfile
-    ports: ["3024:3024"]
+    ports: ["127.0.0.1:3024:3024"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_OIDC: http://oidc-service:3004
       UPSTREAM_BANK: http://bank-simulator-service:3005
@@ -332,8 +389,9 @@ services:
     build:
       context: .
       dockerfile: apps/cop-service/Dockerfile
-    ports: ["3025:3025"]
+    ports: ["127.0.0.1:3025:3025"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_OIDC: http://oidc-service:3004
       UPSTREAM_BANK: http://bank-simulator-service:3005
@@ -351,8 +409,9 @@ services:
     build:
       context: .
       dockerfile: apps/namclear-service/Dockerfile
-    ports: ["3026:3026"]
+    ports: ["127.0.0.1:3026:3026"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_NISS: http://niss-service:3027
     depends_on:
@@ -367,8 +426,9 @@ services:
     build:
       context: .
       dockerfile: apps/niss-service/Dockerfile
-    ports: ["3027:3027"]
+    ports: ["127.0.0.1:3027:3027"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_SADC_RTGS: http://sadc-rtgs-service:3028
     depends_on:
@@ -381,8 +441,9 @@ services:
     build:
       context: .
       dockerfile: apps/sadc-rtgs-service/Dockerfile
-    ports: ["3028:3028"]
+    ports: ["127.0.0.1:3028:3028"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
     depends_on:
       postgres:
@@ -394,8 +455,9 @@ services:
     build:
       context: .
       dockerfile: apps/ips-service/Dockerfile
-    ports: ["3029:3029"]
+    ports: ["127.0.0.1:3029:3029"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_NISS: http://niss-service:3027
       UPSTREAM_COP: http://cop-service:3025
@@ -413,8 +475,9 @@ services:
     build:
       context: .
       dockerfile: apps/ledger-service/Dockerfile
-    ports: ["3030:3030"]
+    ports: ["127.0.0.1:3030:3030"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
     depends_on:
       postgres:
@@ -426,8 +489,9 @@ services:
     build:
       context: .
       dockerfile: apps/risk-service/Dockerfile
-    ports: ["3031:3031"]
+    ports: ["127.0.0.1:3031:3031"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_FINANCIAL_INTELLIGENCE: http://financial-intelligence-service:3049
     depends_on:
@@ -440,8 +504,9 @@ services:
     build:
       context: .
       dockerfile: apps/dispute-service/Dockerfile
-    ports: ["3032:3032"]
+    ports: ["127.0.0.1:3032:3032"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
     depends_on:
       postgres:
@@ -453,8 +518,9 @@ services:
     build:
       context: .
       dockerfile: apps/policy-service/Dockerfile
-    ports: ["3033:3033"]
+    ports: ["127.0.0.1:3033:3033"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
     depends_on:
       postgres:
@@ -466,8 +532,9 @@ services:
     build:
       context: .
       dockerfile: apps/financial-intelligence-service/Dockerfile
-    ports: ["3049:3049"]
+    ports: ["127.0.0.1:3049:3049"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_RISK: http://risk-service:3031
     depends_on:
@@ -480,8 +547,9 @@ services:
     build:
       context: .
       dockerfile: apps/card-service/Dockerfile
-    ports: ["3034:3034"]
+    ports: ["127.0.0.1:3034:3034"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_RISK: http://risk-service:3031
       UPSTREAM_POLICY: http://policy-service:3033
@@ -499,8 +567,9 @@ services:
     build:
       context: .
       dockerfile: apps/emoney-service/Dockerfile
-    ports: ["3035:3035"]
+    ports: ["127.0.0.1:3035:3035"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_LEDGER: http://ledger-service:3030
       UPSTREAM_POLICY: http://policy-service:3033
@@ -518,8 +587,9 @@ services:
     build:
       context: .
       dockerfile: apps/channel-service/Dockerfile
-    ports: ["3036:3036"]
+    ports: ["127.0.0.1:3036:3036"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_POLICY: http://policy-service:3033
       UPSTREAM_RISK: http://risk-service:3031
@@ -537,8 +607,9 @@ services:
     build:
       context: .
       dockerfile: apps/nps-roadmap-service/Dockerfile
-    ports: ["3037:3037"]
+    ports: ["127.0.0.1:3037:3037"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
     depends_on:
       postgres:
@@ -550,8 +621,9 @@ services:
     build:
       context: .
       dockerfile: apps/economics-service/Dockerfile
-    ports: ["3038:3038"]
+    ports: ["127.0.0.1:3038:3038"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_IDENTITY: http://identity-service:3001
     depends_on:
@@ -566,8 +638,9 @@ services:
     build:
       context: .
       dockerfile: apps/bank-simulator-service/Dockerfile
-    ports: ["3005:3005"]
+    ports: ["127.0.0.1:3005:3005"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       REDIS_URL: redis://redis:6379
     depends_on:
@@ -582,9 +655,11 @@ services:
     build:
       context: .
       dockerfile: apps/sandbox-lifecycle-service/Dockerfile
-    ports: ["3006:3006"]
+    ports: ["127.0.0.1:3006:3006"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_IDENTITY: http://identity-service:3001
     depends_on:
       postgres:
         condition: service_healthy
@@ -595,8 +670,9 @@ services:
     build:
       context: .
       dockerfile: apps/observation-deck-service/Dockerfile
-    ports: ["3007:3007"]
+    ports: ["127.0.0.1:3007:3007"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       UPSTREAM_LIFECYCLE: http://sandbox-lifecycle-service:3006
       UPSTREAM_REGULATORS: http://regulator-workflow-service:3003
       UPSTREAM_BANK: http://bank-simulator-service:3005
@@ -616,8 +692,9 @@ services:
     build:
       context: .
       dockerfile: apps/synthetic-data-service/Dockerfile
-    ports: ["3008:3008"]
+    ports: ["127.0.0.1:3008:3008"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_BANK: http://bank-simulator-service:3005
     depends_on:
@@ -632,7 +709,7 @@ services:
     build:
       context: .
       dockerfile: apps/marketplace-service/Dockerfile
-    ports: ["3009:3009"]
+    ports: ["127.0.0.1:3009:3009"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -647,8 +724,9 @@ services:
     build:
       context: .
       dockerfile: apps/workspace-service/Dockerfile
-    ports: ["3010:3010"]
+    ports: ["127.0.0.1:3010:3010"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_DIGITAL_ID: http://digital-id-service:3047
       DIGITAL_ID_REQUIRED: ${DIGITAL_ID_REQUIRED:-0}
@@ -656,16 +734,30 @@ services:
       # to disable and fall back to the placeholder endpoint_url (e.g. in
       # CI/smoke environments without Docker-in-Docker access).
       WORKSPACE_COMPUTE_ENABLED: ${WORKSPACE_COMPUTE_ENABLED:-1}
-      WORKSPACE_COMPUTE_NETWORK: buffrsandbox_workspace-compute
+      # One /28 per workspace network from this pool (4,096 workspaces per host).
+      WORKSPACE_SUBNET_POOL: ${WORKSPACE_SUBNET_POOL:-10.213.0.0/16}
       EGRESS_PROXY_URL: http://egress-proxy-service:3051
+      # Derives each workspace's editor, terminal, notebook and proxy secrets. Required: without it
+      # no workspace starts. The egress proxy holds the same key to verify proxy logins.
+      WORKSPACE_SECRET_KEY: ${WORKSPACE_SECRET_KEY:-}
+      # Optional VM-backed runtime registered in the Docker daemon (kata-runtime or runsc). Empty = runc.
+      WORKSPACE_DOCKER_RUNTIME: ${WORKSPACE_DOCKER_RUNTIME:-}
+      # Browsers reach workspace apps at <workspace id>--<app>.<host of this URL> (workspace-ingress-service).
+      WORKSPACE_APP_BASE_URL: ${WORKSPACE_APP_BASE_URL:-http://ws.localhost:3062}
+      # The sandbox API as a workspace container sees it, through the egress proxy.
+      WORKSPACE_SANDBOX_API_URL: http://api-gateway:3000
+      UPSTREAM_IDENTITY: http://identity-service:3001
+      UPSTREAM_SYNTHETIC: http://synthetic-data-service:3008
+      UPSTREAM_NOTIFICATIONS: http://notification-service:3013
     # TRUST-BOUNDARY: mounting the Docker socket lets this service start/stop
-    # containers on the host — see the comment above startCodeServerContainer()
+    # containers on the host — see the comment above startWorkspaceCompute()
     # in apps/workspace-service/src/main.ts for the full tradeoff.
+    # Never on a workspace network: untrusted workspace code must never reach the
+    # service that holds the Docker socket. Browsers reach the apps through workspace-ingress-service.
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - default
-      - workspace-compute
     depends_on:
       postgres:
         condition: service_healthy
@@ -678,7 +770,7 @@ services:
     build:
       context: .
       dockerfile: apps/audit-service/Dockerfile
-    ports: ["3012:3012"]
+    ports: ["127.0.0.1:3012:3012"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -692,8 +784,9 @@ services:
     build:
       context: .
       dockerfile: apps/notification-service/Dockerfile
-    ports: ["3013:3013"]
+    ports: ["127.0.0.1:3013:3013"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
     depends_on:
       postgres:
@@ -705,8 +798,9 @@ services:
     build:
       context: .
       dockerfile: apps/qr-service/Dockerfile
-    ports: ["3014:3014"]
+    ports: ["127.0.0.1:3014:3014"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
     depends_on:
       postgres:
@@ -718,8 +812,9 @@ services:
     build:
       context: .
       dockerfile: apps/distributed-ledger-sandbox-service/Dockerfile
-    ports: ["3016:3016"]
+    ports: ["127.0.0.1:3016:3016"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
     depends_on:
       postgres:
@@ -731,8 +826,9 @@ services:
     build:
       context: .
       dockerfile: apps/ml-sandbox-service/Dockerfile
-    ports: ["3017:3017"]
+    ports: ["127.0.0.1:3017:3017"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
     depends_on:
       postgres:
@@ -744,8 +840,9 @@ services:
     build:
       context: .
       dockerfile: apps/tokenisation-sandbox-service/Dockerfile
-    ports: ["3039:3039"]
+    ports: ["127.0.0.1:3039:3039"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
     depends_on:
       postgres:
@@ -757,8 +854,9 @@ services:
     build:
       context: .
       dockerfile: apps/reglens-service/Dockerfile
-    ports: ["3021:3021"]
+    ports: ["127.0.0.1:3021:3021"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
     depends_on:
       postgres:
@@ -770,8 +868,9 @@ services:
     build:
       context: .
       dockerfile: apps/regulatory-status-service/Dockerfile
-    ports: ["3040:3040"]
+    ports: ["127.0.0.1:3040:3040"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_REGULATORS: http://regulator-workflow-service:3003
     depends_on:
@@ -786,7 +885,7 @@ services:
     build:
       context: .
       dockerfile: apps/pki-service/Dockerfile
-    ports: ["3041:3041"]
+    ports: ["127.0.0.1:3041:3041"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -801,8 +900,9 @@ services:
     build:
       context: .
       dockerfile: apps/certificate-service/Dockerfile
-    ports: ["3042:3042"]
+    ports: ["127.0.0.1:3042:3042"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_PKI: http://pki-service:3041
     depends_on:
@@ -817,8 +917,9 @@ services:
     build:
       context: .
       dockerfile: apps/esignature-service/Dockerfile
-    ports: ["3043:3043"]
+    ports: ["127.0.0.1:3043:3043"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_CERTIFICATES: http://certificate-service:3042
     depends_on:
@@ -833,8 +934,9 @@ services:
     build:
       context: .
       dockerfile: apps/atm-service/Dockerfile
-    ports: ["3044:3044"]
+    ports: ["127.0.0.1:3044:3044"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
       UPSTREAM_BANK: http://bank-simulator-service:3005
     depends_on:
@@ -849,8 +951,9 @@ services:
     build:
       context: .
       dockerfile: apps/infrastructure-service/Dockerfile
-    ports: ["3045:3045"]
+    ports: ["127.0.0.1:3045:3045"]
     environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
     depends_on:
       postgres:
@@ -862,7 +965,7 @@ services:
     build:
       context: .
       dockerfile: apps/tax-administration-service/Dockerfile
-    ports: ["3055:3055"]
+    ports: ["127.0.0.1:3055:3055"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -882,7 +985,7 @@ services:
     build:
       context: .
       dockerfile: apps/customs-service/Dockerfile
-    ports: ["3056:3056"]
+    ports: ["127.0.0.1:3056:3056"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -899,7 +1002,7 @@ services:
     build:
       context: .
       dockerfile: apps/e-invoicing-service/Dockerfile
-    ports: ["3057:3057"]
+    ports: ["127.0.0.1:3057:3057"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -916,7 +1019,7 @@ services:
     build:
       context: .
       dockerfile: apps/framework-register-service/Dockerfile
-    ports: ["3058:3058"]
+    ports: ["127.0.0.1:3058:3058"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -932,7 +1035,7 @@ services:
     build:
       context: .
       dockerfile: apps/reconciliation-service/Dockerfile
-    ports: ["3059:3059"]
+    ports: ["127.0.0.1:3059:3059"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -948,7 +1051,7 @@ services:
     build:
       context: .
       dockerfile: apps/digital-id-service/Dockerfile
-    ports: ["3047:3047"]
+    ports: ["127.0.0.1:3047:3047"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -963,7 +1066,7 @@ services:
     build:
       context: .
       dockerfile: apps/consent-service/Dockerfile
-    ports: ["3048:3048"]
+    ports: ["127.0.0.1:3048:3048"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -985,11 +1088,73 @@ services:
       esignature-service:
         condition: service_started
 
+  bipa-simulator-service:
+    build:
+      context: .
+      dockerfile: apps/bipa-simulator-service/Dockerfile
+    ports: ["127.0.0.1:3060:3060"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_IDENTITY: http://identity-service:3001
+      UPSTREAM_AUDIT: http://audit-service:3012
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  health-data-service:
+    build:
+      context: .
+      dockerfile: apps/health-data-service/Dockerfile
+    ports: ["127.0.0.1:3062:3062"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_IDENTITY: http://identity-service:3001
+      UPSTREAM_AUDIT: http://audit-service:3012
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  health-provider-service:
+    build:
+      context: .
+      dockerfile: apps/health-provider-service/Dockerfile
+    ports: ["127.0.0.1:3066:3066"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  governance-service:
+    build:
+      context: .
+      dockerfile: apps/governance-service/Dockerfile
+    ports: ["127.0.0.1:3061:3061"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_IDENTITY: http://identity-service:3001
+      UPSTREAM_AUDIT: http://audit-service:3012
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
   nprs-simulator-service:
     build:
       context: .
       dockerfile: apps/nprs-simulator-service/Dockerfile
-    ports: ["3052:3052"]
+    ports: ["127.0.0.1:3052:3052"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -1005,7 +1170,7 @@ services:
     build:
       context: .
       dockerfile: apps/nsa-simulator-service/Dockerfile
-    ports: ["3053:3053"]
+    ports: ["127.0.0.1:3053:3053"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -1022,7 +1187,7 @@ services:
     build:
       context: .
       dockerfile: apps/proof-of-life-service/Dockerfile
-    ports: ["3054:3054"]
+    ports: ["127.0.0.1:3054:3054"]
     environment:
       SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
       DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
@@ -1037,7 +1202,7 @@ services:
 
   data-api:
     image: postgrest/postgrest:v12.2.3
-    ports: ["3015:3000"]
+    ports: ["127.0.0.1:3015:3000"]
     environment:
       PGRST_DB_URI: postgres://buffr:buffr@postgres:5432/buffrsandbox
       PGRST_DB_SCHEMAS: public
@@ -1049,17 +1214,43 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  regulatory-reporting-service:
+    build:
+      context: .
+      dockerfile: apps/regulatory-reporting-service/Dockerfile
+    ports: ["127.0.0.1:3064:3064"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_AUDIT: http://audit-service:3012
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+
+  compliance-task-service:
+    build:
+      context: .
+      dockerfile: apps/compliance-task-service/Dockerfile
+    ports: ["127.0.0.1:3065:3065"]
+    environment:
+      SANDBOX_SERVICE_TOKEN: ${SANDBOX_SERVICE_TOKEN:-}
+      DATABASE_URL: postgres://buffr:buffr@postgres:5432/buffrsandbox
+      UPSTREAM_AUDIT: http://audit-service:3012
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+
 networks:
   default: {}
-  # Real per-workspace compute (workstream 4): dedicated network for
-  # per-workspace code-server containers, separate from the default service
-  # network. NOT internal:true — Docker's internal networks disable the
-  # NAT/port-publishing path entirely, which broke every container's host
-  # port binding (endpoint_url) when tried. These containers therefore have
-  # outbound internet access, same as the other sandbox services already do.
-  # Network-egress isolation is a separate infrastructure decision tracked in
-  # docs/DESIGN_SYSTEM.md Section 8.
-  workspace-compute: {}
+  # Workspace containers do not use a compose network: workspace-service creates one internal network
+  # per workspace (ws-net-<id>, no gateway) and attaches egress-proxy-service (the way out) and
+  # workspace-ingress-service (the way in) to it. See docs/SECURITY.md, Workspace access and isolation.
 
 volumes:
   buffr_pg:

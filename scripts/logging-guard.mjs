@@ -1,11 +1,11 @@
-// Gate: no raw console calls in committed code. Services log through createLogger from @buffrsandbox/telemetry (CODE_STYLE rule 9).
+// Gate: no raw console calls in committed code. Services log through createLogger from @buffrsandbox/telemetry (DESIGN_SYSTEM §0 rule 9).
 // Usage: node scripts/logging-guard.mjs [root]   (exit 1 on any finding). Tests may use the console; source may not.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const SKIP_DIRS = new Set(["node_modules", "dist", ".next", "coverage", ".turbo", "out", "build"]);
+const SKIP_DIRS = new Set(["node_modules", "dist", ".next", ".next-a11y", "coverage", ".turbo", "out", "build"]);
 // Built from parts so this scanner does not contain the call it forbids.
 const BANNED = new RegExp("\\bconsole" + "\\.(log|info|warn|error|debug|trace)\\s*\\(");
 

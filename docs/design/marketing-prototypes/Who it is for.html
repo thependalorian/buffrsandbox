@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en"><head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300..800&amp;display=swap" data-poppy-fonts="true"><style data-poppy-fonts="true">@font-face{font-family:'DM Sans Fallback';src:local('Arial');size-adjust:104.53%;ascent-override:94.9%;descent-override:29.66%;line-gap-override:0%}</style>
+<!-- design notes:
+identity: Governed Workbench. A calm editorial DM Sans frame on warm white, with compact white panels and IBM Plex Mono status chips. Blue #0029D6 is reserved for actions and human-decision nodes; amber appears only on limitation chips.
+hero: A left-aligned text hero with a headline, a Namibian synthetic-data standfirst and four outlined role anchors, set beside a functional map of the four roles around one shared sandbox. The map shows live rails crossed out and evidence flowing to a blue supervisor node.
+highest-investment moment: The hero responsibility map is an original SVG. Every connection in it is a true statement from the brief.
+mid-page pivot: After four 5/7 role chapters, the page changes to a white "who decides what" ledger. It shows the decision, who holds it and what the sandbox supplies, so the reading mode moves from capability browsing to accountability.
+mobile edit: The header drops to wordmark plus "Apply". Anchors become a 2×2 grid and the map follows them. Chapters run motif, heading, capabilities, limits. The ledger becomes stacked label/value cards, and the sticky role columns release.
+conversion section: An ink band repeats the four role glyphs from the anchors as role-specific next steps, with one blue "Prepare to apply" action.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who it is for — Buffr Sandbox</title>
+<meta name="description" content="Buffr Sandbox is shared Namibian synthetic-data testing infrastructure. See what innovators, supervisors, banks and institutions, and vendors can do in it, and what each role cannot do.">
+<style>
+:root{
+  --ds-ground:#F7F6F2;--ds-surface:#FFFFFF;--ds-ink:#171D35;--ds-muted:#4A5068;--ds-line:#DAD8D0;
+  --ds-accent:#0029D6;--ds-accent-2:#EDF1FF;--ds-accent-3:#8A5A00;
+  --page-action:#0029D6;--page-action-ink:#FFFFFF;
+  --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --gut:clamp(20px,5vw,120px);
+  --sec:clamp(64px,8vw,96px);
+  --r-btn:8px;--r-card:12px;
+}
+html,body{background:var(--ds-ground);color:var(--ds-ink);font-family:var(--sans)}
+.bs{background:var(--ds-ground);color:var(--ds-ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.bs *{box-sizing:border-box}
+.wrap{width:min(1200px,100% - 2*var(--gut));margin-inline:auto}
+.bs a{color:inherit}
+.bs :focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-9999px;top:0}
+.skip:focus{left:12px;top:12px;z-index:50;background:var(--ds-surface);padding:10px 14px;border:1px solid var(--ds-accent);border-radius:var(--r-btn)}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ds-muted);margin:0 0 14px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:var(--r-btn);font-family:var(--sans);font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap;transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease}
+.btn-primary{background:var(--page-action);color:var(--page-action-ink);border:1px solid var(--page-action)}
+.btn-primary:hover{background:#0021ab;border-color:#0021ab}
+.btn-ghost{background:var(--ds-surface);color:var(--ds-ink);border:1px solid var(--ds-line)}
+.btn-ghost:hover{border-color:var(--ds-accent);background:var(--ds-accent-2)}
+.tlink{color:var(--ds-accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.tlink:hover{text-decoration-thickness:2px}
+
+/* header */
+.top{position:sticky;top:0;z-index:40;background:rgba(247,246,242,.94);border-bottom:1px solid var(--ds-line);backdrop-filter:saturate(1.2)}
+.top-in{display:flex;align-items:center;gap:24px;min-height:64px}
+.word{font-weight:600;font-size:18px;text-decoration:none;color:var(--ds-ink);white-space:nowrap;letter-spacing:-.01em}
+.nav{display:flex;gap:4px;margin:0 0 0 auto;padding:0;list-style:none}
+.nav-l{display:inline-flex;align-items:center;min-height:40px;padding:0 10px;border-radius:var(--r-btn);font-size:15px;color:var(--ds-muted);text-decoration:none}
+.nav-l:hover{color:var(--ds-ink);background:var(--ds-accent-2)}
+.nav-l[aria-current='page']{color:var(--ds-accent);font-weight:600}
+.top .btn{min-height:44px;padding:0 16px;font-size:15px}
+.short{display:none}
+
+/* hero */
+.hero{padding:clamp(40px,6vw,88px) 0 var(--sec)}
+.hero-g{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:center}
+.hero-t{grid-column:1 / span 7}
+.hero-f{grid-column:8 / span 5;margin:0}
+.h1{font-size:clamp(40px,4.9vw,66px);line-height:1.04;letter-spacing:-.025em;font-weight:600;margin:0 0 24px;max-width:13ch}
+.stand{font-size:clamp(18px,1.5vw,21px);line-height:1.55;color:var(--ds-muted);max-width:56ch;margin:0 0 32px}
+.anchors{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.anchors .btn{font-weight:500}
+.glyph{width:14px;height:14px;flex:none}
+.hero-f svg{width:100%;height:auto;display:block}
+.cap{font-family:var(--mono);font-size:12px;color:var(--ds-muted);margin-top:10px;line-height:1.5}
+@media (prefers-reduced-motion:no-preference){
+  .rise{animation:rise 500ms ease-out both}
+  .rise.d2{animation-delay:80ms}
+  @keyframes rise{from{transform:translateY(10px)}to{transform:none}}
+}
+
+/* boundary band */
+.bound{background:var(--ds-accent-2);border-left:3px solid var(--ds-accent);border-radius:0 var(--r-card) var(--r-card) 0;padding:24px clamp(20px,3vw,32px)}
+.bound-g{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:0;padding:0;list-style:none}
+.bound-g li{font-size:16px;line-height:1.5}
+.bound-g b{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-accent);margin-bottom:6px;font-weight:500}
+
+/* chapters */
+.chap{padding:var(--sec) 0;border-top:1px solid var(--ds-line);scroll-margin-top:64px}
+.chap:first-of-type{border-top:0}
+.chap-g{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,5vw,72px);align-items:start}
+.chap-l{position:sticky;top:96px}
+.motif{background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:var(--r-card);padding:16px;margin:0 0 28px}
+.motif svg{width:100%;height:auto;display:block}
+.h2{font-size:clamp(28px,2.7vw,38px);line-height:1.12;letter-spacing:-.02em;font-weight:600;margin:0 0 16px}
+.lede{color:var(--ds-muted);margin:0 0 20px;max-width:46ch}
+.panel{background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:var(--r-card);padding:clamp(20px,2vw,24px)}
+.caps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.capi{position:relative;padding:16px 16px 16px 40px;border:1px solid var(--ds-line);border-radius:var(--r-card);background:var(--ds-surface);transition:transform 150ms ease,border-color 150ms ease}
+.capi::before{content:'';position:absolute;left:16px;top:24px;width:10px;height:10px;border:1.5px solid var(--ds-ink);border-radius:2px}
+.capi:hover,.capi:focus-within{transform:translateY(-2px);border-color:var(--ds-accent)}
+.capi h3{font-size:17px;font-weight:600;margin:0 0 4px;line-height:1.35}
+.capi p{margin:0;font-size:15.5px;line-height:1.55;color:var(--ds-muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.chip{display:inline-flex;align-items:center;min-height:28px;padding:4px 10px;border-radius:6px;font-family:var(--mono);font-size:12px;line-height:1.3;border:1px solid var(--ds-line);background:var(--ds-surface);color:var(--ds-ink)}
+.chip-sim{border-color:#b9c5f5;background:var(--ds-accent-2);color:var(--ds-accent)}
+.chip-lim{border-color:#e2cfa6;color:var(--ds-accent-3)}
+.limits{margin-top:16px;background:var(--ds-ground);border:1px solid var(--ds-line);border-radius:var(--r-card);padding:20px}
+.limits h3{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-accent-3);font-weight:500;margin:0 0 12px}
+.limits ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.limits li{position:relative;padding-left:22px;font-size:15.5px;line-height:1.5}
+.limits li::before{content:'';position:absolute;left:2px;top:.62em;width:10px;height:1.5px;background:var(--ds-accent-3)}
+.callout{margin:16px 0 0;background:var(--ds-accent);color:#FFFFFF;border-radius:var(--r-card);padding:20px 24px}
+.callout p{margin:0;font-size:18px;line-height:1.45;font-weight:500}
+.callout .mono{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;color:#dfe5ff}
+.more{margin:20px 0 0;font-size:16px}
+
+/* ledger */
+.ledger{background:var(--ds-surface);border-top:1px solid var(--ds-line);border-bottom:1px solid var(--ds-line);padding:var(--sec) 0}
+.ledger-h{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,5vw,72px);margin-bottom:40px;align-items:end}
+.ledger-h p{margin:0;color:var(--ds-muted);max-width:52ch}
+.rows{list-style:none;margin:0;padding:0;border:1px solid var(--ds-line);border-radius:var(--r-card);overflow:hidden}
+.row{display:grid;grid-template-columns:1.25fr .9fr 1.45fr;border-top:1px solid var(--ds-line)}
+.row:first-child{border-top:0}
+.row>div{padding:18px 20px;font-size:15.5px;line-height:1.5}
+.row>div+div{border-left:1px solid var(--ds-line)}
+.row-head{background:var(--ds-ground)}
+.row-head>div{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-muted);padding-block:12px}
+.who{font-weight:600}
+.who.human{color:var(--ds-accent)}
+.who.human::before{content:'';display:inline-block;width:9px;height:9px;background:var(--ds-accent);transform:rotate(45deg);margin-right:10px;vertical-align:1px}
+.k{display:none}
+.row .dec{font-weight:500}
+
+/* faq */
+.faq{padding:var(--sec) 0}
+.faq-g{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,5vw,72px);align-items:start}
+.qs{display:grid;gap:12px}
+.q{background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:var(--r-card);transition:border-color 150ms ease}
+.q[open],.q:hover{border-color:var(--ds-accent)}
+.q summary{list-style:none;cursor:pointer;padding:18px 52px 18px 20px;font-weight:600;font-size:17px;line-height:1.4;position:relative;min-height:44px}
+.q summary::-webkit-details-marker{display:none}
+.q summary::after{content:'';position:absolute;right:22px;top:50%;width:10px;height:10px;border-right:1.5px solid var(--ds-ink);border-bottom:1.5px solid var(--ds-ink);transform:translateY(-70%) rotate(45deg);transition:transform 150ms ease}
+.q[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+.q .a{padding:0 20px 20px;color:var(--ds-muted);font-size:16px}
+.q .a p{margin:0}
+
+/* conversion */
+.conv{background:var(--ds-ink);color:#FFFFFF;padding:var(--sec) 0}
+.conv-g{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,5vw,72px);align-items:start}
+.conv .h2{color:#FFFFFF}
+.conv .lede{color:#c9cde0}
+.paths{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.path{display:block;height:100%;border:1px solid #3a4160;border-radius:var(--r-card);padding:20px;text-decoration:none;color:#FFFFFF;transition:border-color 150ms ease,transform 150ms ease}
+.path:hover,.path:focus-visible{border-color:#9fb1ff;transform:translateY(-2px)}
+.path .glyph{width:18px;height:18px;margin-bottom:12px}
+.path strong{display:block;font-size:17px;margin-bottom:4px}
+.path span{display:block;font-size:15px;color:#c9cde0;line-height:1.5}
+.path em{display:block;font-style:normal;margin-top:10px;font-size:15px;font-weight:600;color:#c4cfff;text-decoration:underline;text-underline-offset:3px}
+.conv .btn-primary{border-color:#7f94ff;margin-top:8px}
+.conv-note{font-family:var(--mono);font-size:12px;color:#c9cde0;margin:16px 0 0;line-height:1.5}
+
+/* footer */
+.foot{padding:48px 0;border-top:1px solid var(--ds-line)}
+.foot-g{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:flex-start}
+.flinks{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px}
+.flink{display:inline-flex;min-height:44px;align-items:center;font-size:15px;color:var(--ds-muted);text-decoration:none}
+.flink:hover{color:var(--ds-accent);text-decoration:underline}
+.small{font-size:14px;color:var(--ds-muted);margin:6px 0 0;max-width:46ch}
+
+/* svg */
+.st{fill:none;stroke:var(--ds-ink);stroke-width:1.5}
+.sb{fill:none;stroke:var(--ds-accent);stroke-width:1.5}
+.sd{stroke-dasharray:4 4}
+.tx{font-family:var(--mono);font-size:11px;fill:var(--ds-ink)}
+.txm{font-family:var(--mono);font-size:10.5px;fill:var(--ds-muted)}
+.txw{font-family:var(--mono);font-size:11px;fill:#FFFFFF}
+.txb{font-family:var(--mono);font-size:11px;fill:var(--ds-accent)}
+.fw{fill:var(--ds-surface)}.fs{fill:var(--ds-accent-2)}.fb{fill:var(--ds-accent)}.fg{fill:var(--ds-ground)}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .draw{stroke-dasharray:420;animation:draw linear both;animation-timeline:view();animation-range:entry 10% cover 35%}
+    @keyframes draw{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+  }
+}
+@media (prefers-reduced-motion:reduce){.bs *{transition:none!important;animation:none!important}}
+
+/* responsive */
+@media (max-width:1100px){.nav{display:none}.top .btn{margin-left:auto}}
+@media (max-width:900px){
+  .hero-t,.hero-f{grid-column:1 / -1}
+  .hero-f{max-width:560px}
+  .chap-g,.ledger-h,.faq-g,.conv-g{grid-template-columns:1fr}
+  .chap-l{position:static}
+  .bound-g{grid-template-columns:1fr;gap:14px}
+}
+@media (max-width:640px){
+  .bs{font-size:16px}
+  .long{display:none}.short{display:inline}
+  .top-in{gap:12px;min-height:60px}
+  .anchors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .anchors .btn{justify-content:flex-start;padding:0 12px;font-size:15px;white-space:normal;line-height:1.2;text-align:left}
+  .stand{margin-bottom:24px}
+  .motif{margin-bottom:20px}
+  .chap-l .lede{margin-bottom:0}
+  .rows{border:0;border-radius:0;display:grid;gap:12px;overflow:visible}
+  .row{grid-template-columns:1fr;border:1px solid var(--ds-line);border-radius:var(--r-card)}
+  .row-head{display:none}
+  .row>div{padding:12px 16px}
+  .row>div+div{border-left:0;border-top:1px solid var(--ds-line)}
+  .k{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-muted);margin-bottom:4px;font-weight:400}
+  .paths{grid-template-columns:1fr}
+  .conv .btn-primary{width:100%}
+}
+@media (max-width:360px){.word{font-size:16px}.top .btn{padding:0 12px}.anchors .btn{font-size:14px}}
+</style>
+<style data-poppy-repair="true">.bs .btn-primary,.bs .btn-primary:hover,.top .btn-primary .long,.top .btn-primary .short{color:var(--page-action-ink)}</style></head>
+<body>
+<div class="bs">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="word" href="/" data-poppy-root-page="true">Buffr Sandbox</a>
+    <nav aria-label="Site">
+      <ul class="nav">
+        <li><a class="nav-l" href="/how-it-works" data-poppy-connected-page="how-it-works">How it works</a></li>
+        <li><a class="nav-l" href="/sandbox" data-poppy-connected-page="sandbox">Explore the sandbox</a></li>
+        <li><a class="nav-l" href="/workspaces" data-poppy-connected-page="workspaces">Workspaces</a></li>
+        <li><a class="nav-l" href="/who-its-for" aria-current="page" data-poppy-connected-page="who-its-for">Who it is for</a></li>
+        <li><a class="nav-l" href="/reglens" data-poppy-connected-page="reglens">Buffr RegLens</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-primary" href="/apply" data-poppy-connected-page="apply"><span class="long">Prepare to apply</span><span class="short">Apply</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap hero-g">
+      <div class="hero-t rise">
+        <h1 class="h1" id="h1">Four roles. One shared sandbox. Separate decisions.</h1>
+        <p class="stand">Buffr Sandbox is shared Namibian testing infrastructure built on synthetic data. Innovators test, supervisors observe and decide, banks and institutions try integrations against simulated rails, and vendors list in the marketplace. Each role has clear capabilities and clear limits.</p>
+        <nav aria-label="Jump to a role">
+          <ul class="anchors">
+            <li><a class="btn btn-ghost" href="#innovators"><svg class="glyph" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" class="st"></circle></svg>Innovators</a></li>
+            <li><a class="btn btn-ghost" href="#supervisors"><svg class="glyph" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" transform="rotate(45 7 7)" class="fb"></rect></svg>Supervisors</a></li>
+            <li><a class="btn btn-ghost" href="#institutions"><svg class="glyph" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="1" class="st"></rect></svg>Banks &amp; institutions</a></li>
+            <li><a class="btn btn-ghost" href="#vendors"><svg class="glyph" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5 12 12H2Z" class="st"></path></svg>Vendors</a></li>
+          </ul>
+        </nav>
+      </div>
+      <figure class="hero-f rise d2">
+        <svg viewBox="0 0 520 440" role="img" aria-labelledby="mapT mapD">
+          <title id="mapT">How the four roles relate to the shared sandbox</title>
+          <desc id="mapD">Innovators, banks and institutions, and vendors connect to one shared synthetic sandbox with consent, accounts and payments lanes. The sandbox is not connected to live rails. It produces exit evidence that goes to supervisors as an input. Supervisors, shown as the human decision node, make the decision.</desc>
+          <rect x="0.75" y="0.75" width="518.5" height="438.5" rx="12" class="fw" stroke="#DAD8D0" stroke-width="1.5"></rect>
+          <rect x="170" y="140" width="190" height="160" rx="12" class="fs"></rect>
+          <rect x="170" y="140" width="190" height="160" rx="12" class="st"></rect>
+          <text x="186" y="165" class="tx">SHARED SANDBOX</text>
+          <text x="186" y="180" class="txm">synthetic data only</text>
+          <path d="M186 210H344M186 242H344M186 274H344" class="st"></path>
+          <circle cx="244" cy="210" r="3.5" class="fb"></circle><circle cx="292" cy="242" r="3.5" class="fb"></circle><circle cx="216" cy="274" r="3.5" class="fb"></circle>
+          <text x="186" y="204" class="txm">consent</text><text x="186" y="236" class="txm">accounts</text><text x="186" y="268" class="txm">payments</text>
+          <rect x="20" y="34" width="150" height="46" rx="8" class="fw"></rect><rect x="20" y="34" width="150" height="46" rx="8" class="st"></rect>
+          <text x="34" y="62" class="tx">Innovators</text>
+          <path d="M95 80V112Q95 120 103 120H210V140" class="st"></path>
+          <text x="34" y="104" class="txm">test</text>
+          <rect x="20" y="360" width="150" height="46" rx="8" class="fw"></rect><rect x="20" y="360" width="150" height="46" rx="8" class="st"></rect>
+          <text x="32" y="388" class="tx">Banks &amp; institutions</text>
+          <path d="M95 360V328Q95 320 103 320H230V300" class="st"></path>
+          <text x="34" y="346" class="txm">integrate</text>
+          <rect x="350" y="360" width="150" height="46" rx="8" class="fw"></rect><rect x="350" y="360" width="150" height="46" rx="8" class="st"></rect>
+          <text x="364" y="388" class="tx">Vendors</text>
+          <path d="M425 360V328Q425 320 417 320H310V300" class="st"></path>
+          <text x="432" y="346" class="txm">list</text>
+          <rect x="20" y="198" width="112" height="44" rx="8" class="fg"></rect><rect x="20" y="198" width="112" height="44" rx="8" class="st sd"></rect>
+          <text x="34" y="224" class="tx">Live rails</text>
+          <path d="M132 220H170" class="st sd"></path>
+          <path d="M144 212l12 16M156 212l-12 16" stroke="#8A5A00" stroke-width="2" fill="none"></path>
+          <text x="20" y="262" class="txm">not connected</text>
+          <rect x="394" y="196" width="106" height="56" rx="8" class="fw"></rect><rect x="394" y="196" width="106" height="56" rx="8" class="st"></rect>
+          <path d="M482 196v12h12" class="st"></path>
+          <text x="406" y="222" class="tx">Exit</text><text x="406" y="238" class="tx">evidence</text>
+          <path d="M360 224H394" class="st"></path>
+          <path d="M447 196V84" class="sb"></path><path d="M441 92l6-10 6 10" class="sb"></path>
+          <text x="454" y="150" class="txb">input,</text><text x="454" y="164" class="txb">not a</text><text x="454" y="178" class="txb">licence</text>
+          <rect x="350" y="34" width="150" height="46" rx="8" class="fb"></rect>
+          <text x="364" y="55" class="txw">Supervisors</text>
+          <text x="364" y="70" class="txw">decide · human</text>
+          <path d="M350 57H300Q290 57 290 67V140" class="st sd"></path>
+          <text x="252" y="50" class="txm">observe</text>
+        </svg>
+        <figcaption class="cap">Diagram: who touches the shared sandbox and where the decision sits.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <aside class="bound" aria-label="Boundaries that apply to every role">
+      <ul class="bound-g">
+        <li><b>Synthetic only</b>No real personal data enters the sandbox. Accounts, consents and payments are generated.</li>
+        <li><b>No live rails</b>Payment rails are simulated. Nothing connects to live payment infrastructure.</li>
+        <li><b>Supervisor decides</b>Exit evidence informs supervisors. It is not a licence, and it is not an approval.</li>
+      </ul>
+    </aside>
+  </div>
+
+  <!-- INNOVATORS -->
+  <section class="chap" id="innovators" aria-labelledby="h-inn">
+    <div class="wrap chap-g">
+      <div class="chap-l">
+        <figure class="motif">
+          <svg viewBox="0 0 360 190" role="img" aria-labelledby="mInn">
+            <title id="mInn">A synthetic data generator feeds consent, accounts and payments lanes, which converge into an evidence record.</title>
+            <rect x="16" y="65" width="86" height="60" rx="8" class="fs"></rect><rect x="16" y="65" width="86" height="60" rx="8" class="st"></rect>
+            <text x="26" y="91" class="tx">generator</text><text x="26" y="107" class="txm">synthetic</text>
+            <path class="st draw" d="M102 95C140 95 140 40 180 40H250"></path>
+            <path class="st draw" d="M102 95H250"></path>
+            <path class="st draw" d="M102 95C140 95 140 150 180 150H250"></path>
+            <text x="170" y="32" class="txm">consent</text><text x="170" y="87" class="txm">accounts</text><text x="170" y="142" class="txm">payments</text>
+            <path d="M250 40C266 40 266 95 274 95M250 150C266 150 266 95 274 95M250 95H274" class="st"></path>
+            <rect x="274" y="65" width="70" height="60" rx="8" class="fw"></rect><rect x="274" y="65" width="70" height="60" rx="8" class="st"></rect>
+            <path d="M330 65v12h14" class="st"></path>
+            <text x="284" y="99" class="tx">evidence</text>
+          </svg>
+        </figure>
+        <p class="eyebrow">For innovators</p>
+        <h2 class="h2" id="h-inn">Build against open banking and payments without touching a real customer.</h2>
+        <p class="lede">Take a product through consent, account data and payment initiation end to end, on generated data. Leave with a record of what you tested and what happened.</p>
+      </div>
+      <div>
+        <div class="panel">
+          <ul class="chips" aria-label="Status">
+            <li class="chip chip-sim">Simulated</li>
+            <li class="chip">Synthetic data</li>
+          </ul>
+          <ul class="caps">
+            <li class="capi"><h3>Sandbox open banking</h3><p>Call open banking APIs that return synthetic accounts and transactions behind a simulated consent step, so you can test the full permission flow before anything is real.</p></li>
+            <li class="capi"><h3>Simulated payment rails</h3><p>Initiate payments and follow each one through its states. The simulation keeps an accepted payment distinct from a settled one, which is the difference that matters when you reconcile.</p></li>
+            <li class="capi"><h3>A workspace of your own</h3><p>Write, run and repeat your tests in a dedicated workspace inside the sandbox. <a class="tlink" href="/workspaces" data-poppy-connected-page="workspaces">See what a workspace includes</a></p></li>
+            <li class="capi"><h3>Exit evidence</h3><p>Assemble a record of the scenarios you ran and their outcomes. You keep it, and you can share it with a supervisor as part of a conversation you choose to have.</p></li>
+          </ul>
+          <div class="limits">
+            <h3>Limits</h3>
+            <ul>
+              <li>No real personal data, and no way to bring your own customer data in.</li>
+              <li>No connection to live payment rails. Every result reflects simulated behaviour.</li>
+              <li>Exit evidence is not a licence. It does not guarantee any supervisory outcome.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="more"><a class="tlink" href="/how-it-works" data-poppy-connected-page="how-it-works">See how the journey works, from first test to exit evidence</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUPERVISORS -->
+  <section class="chap" id="supervisors" aria-labelledby="h-sup">
+    <div class="wrap chap-g">
+      <div class="chap-l">
+        <figure class="motif">
+          <svg viewBox="0 0 360 190" role="img" aria-labelledby="mSup">
+            <title id="mSup">An observation deck looks over sandbox lanes. Below it, a draft finding passes through a review gate locked to a named human approver before it can be published.</title>
+            <rect x="16" y="14" width="328" height="86" rx="8" class="fs"></rect><rect x="16" y="14" width="328" height="86" rx="8" class="st"></rect>
+            <text x="28" y="34" class="tx">observation deck</text>
+            <path class="st draw" d="M28 56H332M28 72H332M28 88H332"></path>
+            <circle cx="120" cy="56" r="3" class="fb"></circle><circle cx="210" cy="72" r="3" class="fb"></circle><circle cx="280" cy="88" r="3" class="fb"></circle>
+            <rect x="16" y="128" width="92" height="44" rx="8" class="fw"></rect><rect x="16" y="128" width="92" height="44" rx="8" class="st"></rect>
+            <text x="28" y="154" class="tx">draft</text>
+            <path d="M108 150H148" class="st"></path>
+            <rect x="148" y="122" width="64" height="56" rx="10" class="fb"></rect>
+            <rect x="168" y="148" width="24" height="18" rx="3" fill="none" stroke="#FFFFFF" stroke-width="1.5"></rect>
+            <path d="M173 148v-6a7 7 0 0 1 14 0v6" fill="none" stroke="#FFFFFF" stroke-width="1.5"></path>
+            <path d="M212 150H252" class="st sd"></path>
+            <rect x="252" y="128" width="92" height="44" rx="8" class="fw"></rect><rect x="252" y="128" width="92" height="44" rx="8" class="st"></rect>
+            <text x="264" y="154" class="tx">publish</text>
+            <text x="136" y="118" class="txb">named approver</text>
+          </svg>
+        </figure>
+        <p class="eyebrow">For supervisors</p>
+        <h2 class="h2" id="h-sup">Watch testing as it happens. The decision stays yours.</h2>
+        <p class="lede">The sandbox gives supervisors a place to follow testing and read the evidence it produces. It gives them no automated verdicts.</p>
+      </div>
+      <div>
+        <div class="panel">
+          <ul class="chips" aria-label="Status">
+            <li class="chip chip-sim">Human approval required</li>
+            <li class="chip chip-lim">Model adapter: not yet active</li>
+          </ul>
+          <ul class="caps">
+            <li class="capi"><h3>Observation deck</h3><p>Follow testing activity across the shared sandbox from a dedicated observation view, alongside the synthetic scenarios it runs on.</p></li>
+            <li class="capi"><h3>Review of exit evidence</h3><p>Read what an innovator has assembled about their tests. Treat it as one input among the information you already weigh.</p></li>
+            <li class="capi"><h3>Buffr RegLens, human-reviewed</h3><p>RegLens helps organise observations into draft findings. A finding is never published until a named person approves it. <a class="tlink" href="/reglens" data-poppy-connected-page="reglens">Read how the RegLens review gate works</a></p></li>
+          </ul>
+          <div class="callout" role="note">
+            <span class="mono">Independent decisions</span>
+            <p>Supervisors retain independent decisions. Nothing the sandbox produces decides for them: not evidence, not observations, not RegLens drafts.</p>
+          </div>
+          <div class="limits">
+            <h3>Limits</h3>
+            <ul>
+              <li>The sandbox does not authorise, licence or approve any participant or product.</li>
+              <li>RegLens findings never publish automatically, and its model adapter is not yet active.</li>
+              <li>Observations come from synthetic activity. They describe sandbox behaviour, not a live market.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTITUTIONS -->
+  <section class="chap" id="institutions" aria-labelledby="h-ins">
+    <div class="wrap chap-g">
+      <div class="chap-l">
+        <figure class="motif">
+          <svg viewBox="0 0 360 190" role="img" aria-labelledby="mIns">
+            <title id="mIns">An institution's test system connects to a simulated payment rail. A payment moves from initiated to accepted to settled, annotated that accepted is not settled. The rail stops short of live rails.</title>
+            <rect x="16" y="14" width="130" height="44" rx="8" class="fw"></rect><rect x="16" y="14" width="130" height="44" rx="8" class="st"></rect>
+            <text x="28" y="40" class="tx">your test system</text>
+            <path d="M52 58V112" class="st"></path>
+            <path class="st draw" d="M24 120H290"></path>
+            <text x="170" y="106" class="txm">simulated rail</text>
+            <circle cx="52" cy="120" r="7" class="fw"></circle><circle cx="52" cy="120" r="7" class="st"></circle>
+            <circle cx="150" cy="120" r="7" class="fw"></circle><circle cx="150" cy="120" r="7" class="st"></circle>
+            <circle cx="250" cy="120" r="7" class="fb"></circle>
+            <text x="26" y="150" class="txm">initiated</text><text x="124" y="150" class="txm">accepted</text><text x="216" y="150" class="txm">settled</text>
+            <path d="M158 170H242" class="sb"></path><text x="140" y="184" class="txb">accepted ≠ settled</text>
+            <path d="M290 120H344" class="st sd"></path>
+            <path d="M310 112l12 16M322 112l-12 16" stroke="#8A5A00" stroke-width="2" fill="none"></path>
+            <text x="300" y="106" class="txm">live</text>
+          </svg>
+        </figure>
+        <p class="eyebrow">For banks &amp; institutions</p>
+        <h2 class="h2" id="h-ins">Try integrations on shared infrastructure instead of building a sandbox of your own.</h2>
+        <p class="lede">Institutions meet innovators on the same synthetic data and the same simulated rails, so both sides test against identical conditions.</p>
+      </div>
+      <div>
+        <div class="panel">
+          <ul class="chips" aria-label="Status">
+            <li class="chip chip-sim">Simulated</li>
+            <li class="chip chip-lim">Not connected to live rails</li>
+          </ul>
+          <ul class="caps">
+            <li class="capi"><h3>Shared test infrastructure</h3><p>Use one common environment rather than standing up and maintaining separate test setups for each innovator you work with.</p></li>
+            <li class="capi"><h3>Simulated integration</h3><p>Point your test systems at sandbox open banking and the simulated payment rails to see how an integration would behave, step by step.</p></li>
+            <li class="capi"><h3>Visible payment states</h3><p>Follow a payment from initiated to accepted to cleared or settled. Integration logic that treats acceptance as settlement shows up here, before it matters. <a class="tlink" href="/sandbox" data-poppy-connected-page="sandbox">Explore the sandbox services</a></p></li>
+            <li class="capi"><h3>Workspaces</h3><p>Keep your integration tests in a dedicated workspace that runs inside the sandbox. <a class="tlink" href="/workspaces" data-poppy-connected-page="workspaces">See how workspaces are set up</a></p></li>
+          </ul>
+          <div class="limits">
+            <h3>Limits</h3>
+            <ul>
+              <li>No real customer or personal data enters the sandbox, from you or anyone else.</li>
+              <li>No connection to live rails. Simulated results are not a measure of production behaviour.</li>
+              <li>Testing alongside an innovator is not an approval of them, by you or by a supervisor.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VENDORS -->
+  <section class="chap" id="vendors" aria-labelledby="h-ven">
+    <div class="wrap chap-g">
+      <div class="chap-l">
+        <figure class="motif">
+          <svg viewBox="0 0 360 190" role="img" aria-labelledby="mVen">
+            <title id="mVen">A vendor listing passes a structural check and becomes listed. A certification seal beside it is crossed through, because no certification is issued.</title>
+            <rect x="16" y="24" width="118" height="140" rx="10" class="fw"></rect><rect x="16" y="24" width="118" height="140" rx="10" class="st"></rect>
+            <text x="28" y="48" class="tx">listing</text>
+            <path d="M28 70H118M28 90H104M28 110H118M28 130H90" class="st"></path>
+            <path d="M144 40h-6v108h6M206 40h6v108h-6" class="st"></path>
+            <text x="150" y="88" class="txm">structure</text><text x="150" y="104" class="txm">checked</text>
+            <path class="st draw" d="M212 94H244"></path>
+            <rect x="244" y="72" width="100" height="44" rx="6" class="fs"></rect><rect x="244" y="72" width="100" height="44" rx="6" class="st"></rect>
+            <text x="258" y="98" class="tx">listed</text>
+            <circle cx="294" cy="160" r="18" class="st sd"></circle>
+            <path d="M280 146l28 28" stroke="#8A5A00" stroke-width="2"></path>
+            <text x="186" y="164" class="txm">certified?</text><text x="186" y="178" class="txm">no</text>
+          </svg>
+        </figure>
+        <p class="eyebrow">For vendors</p>
+        <h2 class="h2" id="h-ven">List what you offer, and be clear about what the listing means.</h2>
+        <p class="lede">The marketplace lets vendors present services to sandbox participants. Before a listing appears, it is checked for structure, and only for structure.</p>
+      </div>
+      <div>
+        <div class="panel">
+          <ul class="chips" aria-label="Status">
+            <li class="chip chip-lim">Structural validation — not certification</li>
+          </ul>
+          <ul class="caps">
+            <li class="capi"><h3>Marketplace listing</h3><p>Present your product or service to the innovators and institutions working in the sandbox, in a consistent listing format.</p></li>
+            <li class="capi"><h3>Structural validation</h3><p>Your submission is checked for shape: that it is complete and follows the expected structure. This keeps listings comparable to one another.</p></li>
+            <li class="capi"><h3>The same synthetic environment</h3><p>Show how your offering fits into consent, account and payment flows using the sandbox's synthetic data and simulated rails, never live ones.</p></li>
+          </ul>
+          <div class="limits">
+            <h3>Limits</h3>
+            <ul>
+              <li>Structural validation is not certification. It does not assess quality, security or compliance.</li>
+              <li>A listing is not an endorsement by Buffr Sandbox or by any supervisor.</li>
+              <li>Participants make their own choices about which vendors to work with.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIVOT: who decides what -->
+  <section class="ledger" aria-labelledby="h-led">
+    <div class="wrap">
+      <div class="ledger-h">
+        <h2 class="h2" id="h-led">Who decides what</h2>
+        <p>The sandbox supplies conditions and records. Every decision that counts sits with a person or an organisation outside the software. This ledger sets out where each one sits.</p>
+      </div>
+      <ul class="rows">
+        <li class="row row-head" aria-hidden="true"><div>Decision</div><div>Held by</div><div>What the sandbox supplies</div></li>
+        <li class="row"><div class="dec"><span class="k">Decision</span>Any regulatory decision about a participant or product</div><div class="who human"><span class="k">Held by</span>Supervisor, independently</div><div><span class="k">Sandbox supplies</span>An observation view and exit evidence as inputs. Evidence is not a licence.</div></li>
+        <li class="row"><div class="dec"><span class="k">Decision</span>Whether a RegLens finding is published</div><div class="who human"><span class="k">Held by</span>A named human approver</div><div><span class="k">Sandbox supplies</span>Draft findings behind a review gate. Nothing publishes on its own.</div></li>
+        <li class="row"><div class="dec"><span class="k">Decision</span>What to test, and how</div><div class="who"><span class="k">Held by</span>The innovator</div><div><span class="k">Sandbox supplies</span>Synthetic open banking, simulated payment rails and a workspace.</div></li>
+        <li class="row"><div class="dec"><span class="k">Decision</span>Whether to integrate with an innovator</div><div class="who"><span class="k">Held by</span>The bank or institution</div><div><span class="k">Sandbox supplies</span>Simulated integration on shared infrastructure. No live connection.</div></li>
+        <li class="row"><div class="dec"><span class="k">Decision</span>Whether to work with a vendor</div><div class="who"><span class="k">Held by</span>The participant</div><div><span class="k">Sandbox supplies</span>A structurally validated listing. Not certification.</div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" aria-labelledby="h-faq">
+    <div class="wrap faq-g">
+      <div>
+        <h2 class="h2" id="h-faq">Questions each role tends to ask first</h2>
+        <p class="lede">Short answers, drawn from the same boundaries that apply everywhere in the sandbox.</p>
+      </div>
+      <div class="qs">
+        <details class="q"><summary>If we finish testing, are we licensed?</summary><div class="a"><p>No. Exit evidence records what you tested and what happened. Supervisors may read it, but it is not a licence. Supervisors make their decisions independently.</p></div></details>
+        <details class="q"><summary>Will our tests touch real customer data or live payments?</summary><div class="a"><p>No. The sandbox runs only on synthetic data, and its payment rails are simulated. There is no connection to live rails.</p></div></details>
+        <details class="q"><summary>Can RegLens publish a finding without a person?</summary><div class="a"><p>No. RegLens produces drafts. A finding is published only after a named human approver signs it off, and its model adapter is not yet active. <a class="tlink" href="/reglens" data-poppy-connected-page="reglens">Read about the RegLens review gate</a></p></div></details>
+        <details class="q"><summary>Does a marketplace listing mean our product is certified?</summary><div class="a"><p>No. Listings pass structural validation, which checks completeness and format. It is not certification, endorsement or a compliance review.</p></div></details>
+        <details class="q"><summary>We are a bank. Do we still need our own test environment?</summary><div class="a"><p>The sandbox is shared infrastructure, so you can test integrations against the same synthetic conditions innovators use. Whether that replaces any internal testing is your decision.</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONVERSION -->
+  <section class="conv" aria-labelledby="h-conv">
+    <div class="wrap conv-g">
+      <div>
+        <h2 class="h2" id="h-conv">Found your role? Prepare your application.</h2>
+        <p class="lede">The apply page sets out, as a checklist, what to have ready before you ask for access. Reading it commits you to nothing.</p>
+        <a class="btn btn-primary" href="/apply" data-poppy-connected-page="apply">Prepare to apply</a>
+        <p class="conv-note">Synthetic data only · No live rails · Supervisors decide</p>
+      </div>
+      <ul class="paths">
+        <li><a class="path" href="/how-it-works" data-poppy-connected-page="how-it-works"><svg class="glyph" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#FFFFFF" stroke-width="1.5"></circle></svg><strong>Innovators</strong><span>Start with the journey from first test to exit evidence.</span><em>See how it works</em></a></li>
+        <li><a class="path" href="/reglens" data-poppy-connected-page="reglens"><svg class="glyph" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" transform="rotate(45 7 7)" fill="#9fb1ff"></rect></svg><strong>Supervisors</strong><span>See how the review gate keeps every finding with a person.</span><em>Read about RegLens</em></a></li>
+        <li><a class="path" href="/sandbox" data-poppy-connected-page="sandbox"><svg class="glyph" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="1" fill="none" stroke="#FFFFFF" stroke-width="1.5"></rect></svg><strong>Banks &amp; institutions</strong><span>Look through the simulated rails and open banking services.</span><em>Explore the sandbox</em></a></li>
+        <li><a class="path" href="/workspaces" data-poppy-connected-page="workspaces"><svg class="glyph" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5 12 12H2Z" fill="none" stroke="#FFFFFF" stroke-width="1.5"></path></svg><strong>Vendors</strong><span>See the environment where participants would meet your offering.</span><em>View workspaces</em></a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-g">
+    <div>
+      <a class="word" href="/" data-poppy-root-page="true">Buffr Sandbox</a>
+      <p class="small">Shared Namibian synthetic-data testing infrastructure. Visual prototype. © 2026 Buffr Sandbox.</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul class="flinks">
+        <li><a class="flink" href="/" data-poppy-root-page="true">Home</a></li>
+        <li><a class="flink" href="/how-it-works" data-poppy-connected-page="how-it-works">How it works</a></li>
+        <li><a class="flink" href="/sandbox" data-poppy-connected-page="sandbox">Explore the sandbox</a></li>
+        <li><a class="flink" href="/workspaces" data-poppy-connected-page="workspaces">Workspaces</a></li>
+        <li><a class="flink" href="/who-its-for" aria-current="page" data-poppy-connected-page="who-its-for">Who it is for</a></li>
+        <li><a class="flink" href="/reglens" data-poppy-connected-page="reglens">Buffr RegLens</a></li>
+        <li><a class="flink" href="/apply" data-poppy-connected-page="apply">Prepare to apply</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</div>
+
+</body></html>

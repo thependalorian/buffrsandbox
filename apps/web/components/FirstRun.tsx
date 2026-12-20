@@ -3,12 +3,18 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useApi } from "../lib/api";
+import { copy } from "../lib/copy";
 import { Panel, StatusBadge } from "./ui";
 
 type Step = { key: string; label: string; detail: string; href: string; done: boolean };
 
 const SUBMITTED_OR_LATER = ["SUBMITTED", "UNDER_REVIEW", "SELECTED", "TESTING", "REPORTING", "EXITED"];
 const TESTING_OR_LATER = ["TESTING", "REPORTING", "EXITED"];
+
+function stepStatus(done: boolean, isNext: boolean): string {
+  if (done) return copy.primitives.firstRun.done;
+  return isNext ? copy.primitives.firstRun.next : copy.primitives.firstRun.todo;
+}
 
 // A guided first run for a firm. Every step reads live state, so it ticks itself as the firm
 // does the work, and the first step not done is the one to take next.
@@ -39,14 +45,15 @@ export function FirstRun() {
       }
       const wsList = ((ws.data || {}) as { workspaces?: Array<{ status: string }> }).workspaces || [];
       const keyList = ((keys.data || {}) as { api_keys?: Array<{ status: string }> }).api_keys || [];
+      const t = copy.primitives.firstRun;
       setSteps([
-        { key: "apply", label: "Start an application", detail: "Describe the product you want to test. One record serves every supervisor assigned to it.", href: "/apply", done: appList.length > 0 },
-        { key: "submit", label: "Submit it with every required item", detail: "Submission stays blocked until each required item has evidence.", href: "/lifecycle", done: appList.some((a) => SUBMITTED_OR_LATER.includes(a.status)) },
-        { key: "agreement", label: "Reach a testing agreement", detail: "Your supervisor decides admission and sets the caps. You will see them here.", href: "/lifecycle", done: appList.some((a) => TESTING_OR_LATER.includes(a.status)) },
-        { key: "workspace", label: "Open your workspace", detail: "An isolated environment with synthetic data and the reference interfaces.", href: "/workspaces", done: wsList.some((w) => w.status === "READY") },
-        { key: "key", label: "Create a sandbox API key", detail: "Scope it to your workspace. It expires on its own and rotates without downtime.", href: "/credentials", done: keyList.some((k) => k.status === "ACTIVE") },
-        { key: "faults", label: "Run your first test", detail: "Trigger a timeout, an expired consent or a duplicate request and watch how your product copes. Each run is recorded.", href: "/tpp", done: activityCount > 0 },
-        { key: "report", label: "Submit your first report", detail: "Reports draw from the same records your test produced. Late reports show as late.", href: "/lifecycle", done: reportSubmitted },
+        { key: "apply", ...t.apply, href: "/apply", done: appList.length > 0 },
+        { key: "submit", ...t.submit, href: "/lifecycle", done: appList.some((a) => SUBMITTED_OR_LATER.includes(a.status)) },
+        { key: "agreement", ...t.agreement, href: "/lifecycle", done: appList.some((a) => TESTING_OR_LATER.includes(a.status)) },
+        { key: "workspace", ...t.workspace, href: "/workspaces", done: wsList.some((w) => w.status === "READY") },
+        { key: "key", ...t.key, href: "/credentials", done: keyList.some((k) => k.status === "ACTIVE") },
+        { key: "faults", ...t.faults, href: "/tpp", done: activityCount > 0 },
+        { key: "report", ...t.report, href: "/lifecycle", done: reportSubmitted },
       ]);
     })();
     return () => {
@@ -57,13 +64,13 @@ export function FirstRun() {
   if (!steps) return null;
   const next = steps.find((s) => !s.done);
   return (
-    <Panel title="Your first run" description="Seven steps from application to first report. The next step is highlighted.">
+    <Panel title={copy.primitives.firstRun.title} description={copy.primitives.firstRun.description}>
       <ol className="first-run">
         {steps.map((s) => (
-          <li key={s.key} style={{ marginBottom: "0.6rem", fontWeight: next?.key === s.key ? 600 : 400 }}>
-            <StatusBadge status={s.done ? "DONE" : next?.key === s.key ? "NEXT" : "TO DO"} />{" "}
+          <li key={s.key} className={next?.key === s.key ? "first-run-next" : undefined}>
+            <StatusBadge status={stepStatus(s.done, next?.key === s.key)} />{" "}
             <Link href={s.href}>{s.label}</Link>
-            <div style={{ fontSize: "0.85rem", opacity: 0.8 }}>{s.detail}</div>
+            <div className="first-run-detail">{s.detail}</div>
           </li>
         ))}
       </ol>

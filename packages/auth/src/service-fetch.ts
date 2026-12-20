@@ -15,6 +15,7 @@ import { currentRequestId } from "./request-context.js";
 const DEFAULT_TIMEOUT_MS = 10_000;
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 
+/** True for a host the services may call directly: loopback, a name with no dot, or a configured internal suffix. */
 export function isInternalHost(hostname: string, env: Record<string, string | undefined> = process.env): boolean {
   if (LOOPBACK.has(hostname)) return true;
   if (!hostname.includes(".")) return true;
@@ -22,6 +23,7 @@ export function isInternalHost(hostname: string, env: Record<string, string | un
   return suffixes.some((s) => hostname.endsWith(s));
 }
 
+/** Thrown when a service call to an upstream fails after its retries or while its circuit breaker is open. */
 export class UpstreamUnavailableError extends Error {
   constructor(readonly upstream: string, readonly cause_: unknown) {
     super(`upstream ${upstream} unavailable: ${cause_ instanceof Error ? cause_.message : String(cause_)}`);
@@ -38,6 +40,7 @@ const intEnv = (name: string, fallback: number) => {
   const v = Number(process.env[name]);
   return Number.isInteger(v) && v >= 0 ? v : fallback;
 };
+/** Forget every circuit breaker state. For tests. */
 export function resetCircuitBreakers() { breakers.clear(); }
 
 /**

@@ -1,0 +1,59 @@
+{
+  "service": "dispute-service",
+  "routes": {
+    "POST /cases": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "dispute_type_code": "REFUND",
+        "reason_code": "NOT_RECEIVED",
+        "amount": 100,
+        "currency_code": "NAD"
+      },
+      "capture": {
+        "caseId": "id"
+      }
+    },
+    "GET /cases/:id": {
+      "status": 200,
+      "params": {
+        "id": "{caseId}"
+      }
+    },
+    "POST /cases/:id/evidence": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{caseId}"
+      },
+      "body": {
+        "item_type": "RECEIPT",
+        "summary": "Contract run."
+      }
+    },
+    "POST /cases/:id/transition": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{caseId}"
+      },
+      "body": {
+        "status": "EVIDENCE",
+        "reason": "Contract run."
+      }
+    },
+    "GET /cases": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  }
+}

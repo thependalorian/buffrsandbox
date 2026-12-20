@@ -7,17 +7,20 @@ import {
   Button,
   Callout,
   DataTable,
+  EmptyState,
   ErrorBanner,
   Field,
+  LoadingState,
   PageHeader,
   Panel,
   StatusBadge,
   Tabs,
 } from "../../../components/ui";
+import { failureMessage, type LoadState } from "../../../components/domain";
 
 // DigiNam PKI cluster -- pki-service (csp_accreditations), certificate-service
 // (digital_certificates), esignature-service (electronic_signatures) --
-// deliberately three services (docs/service-boundaries.md), but one console
+// deliberately three services (docs/ARCHITECTURE.md), but one console
 // page: they're usually viewed as one logical flow (accredit -> issue
 // certificate -> sign), so tab-switching within one shell (Tabs primitive)
 // is the right UI shape even though the backend stays split.
@@ -62,12 +65,15 @@ export default function DigitalTrustPage() {
   const [applicantName, setApplicantName] = useState("Demo CSP Applicant");
   const [accreditationClass, setAccreditationClass] = useState("PROVIDER");
   const [productName, setProductName] = useState("Sandbox DigiNam CSP");
+  const [purpose, setPurpose] = useState("");
+  const [purposeTouched, setPurposeTouched] = useState(false);
   const [subjectName, setSubjectName] = useState("Demo Certificate Subject");
   const [cspAccreditationId, setCspAccreditationId] = useState("");
   const [signerName, setSignerName] = useState("Demo Signer");
   const [documentRef, setDocumentRef] = useState("sandbox://diginam/doc");
   const [signatureLevel, setSignatureLevel] = useState("ADVANCED");
   const [certSerial, setCertSerial] = useState("");
+  const [loads, setLoads] = useState<Record<"accreditations" | "certificates" | "signatures", LoadState>>({ accreditations: "loading", certificates: "loading", signatures: "loading" });
 
   const load = useCallback(async () => {
     const [a, c, s] = await Promise.all([
@@ -75,11 +81,10 @@ export default function DigitalTrustPage() {
       fetchApi("/certificates/certificates"),
       fetchApi("/esignatures/signatures"),
     ]);
-    if (!a.ok && !c.ok && !s.ok) {
-      setError(copy.gatewayDown);
-    } else {
-      setError(null);
-    }
+    const st = (x: { ok: boolean }): LoadState => (x.ok ? "ready" : "failed");
+    setLoads({ accreditations: st(a), certificates: st(c), signatures: st(s) });
+    const bad = [a, c, s].find((x) => !x.ok);
+    setError(bad ? failureMessage(bad) : null);
     const accreds = a.ok ? ((a.data as { accreditations?: Accreditation[] }).accreditations || []) : [];
     const certs = c.ok ? ((c.data as { certificates?: Certificate[] }).certificates || []) : [];
     const sigs = s.ok ? ((s.data as { signatures?: Signature[] }).signatures || []) : [];
@@ -102,13 +107,17 @@ export default function DigitalTrustPage() {
 
   async function applyAccreditation() {
     setNotice(null);
+    if (!purpose.trim()) {
+      setPurposeTouched(true);
+      return;
+    }
     const r = await fetchApi("/pki/accreditations", {
       method: "POST",
       body: JSON.stringify({
         applicant_name: applicantName,
         accreditation_class: accreditationClass,
         product_or_service_name: productName,
-        purpose: "console operator demo accreditation",
+        purpose: purpose.trim(),
       }),
     });
     if (!r.ok) {
@@ -173,7 +182,7 @@ export default function DigitalTrustPage() {
     <>
       <PageHeader
         title={copy.nav.digitalTrust}
-        description="CRAN Root CA simulation under ETA 2019 Chapter 5: accreditation, digital certificates, and electronic signatures -- three services, one console view. Sandbox simulation only, not a real CA trust chain."
+        description="A simulated root certificate authority modelled on Chapter 5 of the Electronic Transactions Act 2019: accreditation, digital certificates and electronic signatures. Three services, one view. It is a sandbox simulation with no real trust chain and no CRAN endorsement."
         tabs={
           <Tabs
             items={[
@@ -200,7 +209,11 @@ export default function DigitalTrustPage() {
 
       {tab === "accreditations" ? (
         <>
+          {loads.accreditations === "loading" ? <LoadingState label={copy.workbench.states.loading} /> : null}
+          {loads.accreditations === "failed" ? <EmptyState title={copy.workbench.states.unavailableShort} detail={copy.workbench.states.unavailable} /> : null}
+          {loads.accreditations === "ready" ? (
           <DataTable
+            caption="Accreditations"
             columns={["Applicant", "Class", "Certificate #", "Status", ""]}
             rows={accreditations.map((a) => [
               a.applicant_name || "—",
@@ -216,6 +229,7 @@ export default function DigitalTrustPage() {
               ),
             ])}
           />
+          ) : null}
           {canWrite ? (
             <Panel title="Apply for CSP accreditation" description="POST /pki/accreditations then Accredit">
               <Field id="applicant" label="Applicant name">
@@ -235,7 +249,16 @@ export default function DigitalTrustPage() {
               <Field id="product" label="Product / service">
                 <input id="product" value={productName} onChange={(e) => setProductName(e.target.value)} />
               </Field>
-              <Button onClick={applyAccreditation}>Apply</Button>
+              <Field
+                id="purpose"
+                label={copy.enteredReasons.purposeLabel}
+                hint={copy.enteredReasons.purposeHint}
+                required
+                error={purposeTouched && !purpose.trim() ? copy.enteredReasons.purposeRequired : undefined}
+              >
+                <textarea id="purpose" value={purpose} onChange={(e) => setPurpose(e.target.value)} />
+              </Field>
+              <Button onClick={applyAccreditation} disabled={!purpose.trim()}>Apply</Button>
             </Panel>
           ) : null}
         </>
@@ -243,7 +266,11 @@ export default function DigitalTrustPage() {
 
       {tab === "certificates" ? (
         <>
+          {loads.certificates === "loading" ? <LoadingState label={copy.workbench.states.loading} /> : null}
+          {loads.certificates === "failed" ? <EmptyState title={copy.workbench.states.unavailableShort} detail={copy.workbench.states.unavailable} /> : null}
+          {loads.certificates === "ready" ? (
           <DataTable
+            caption="Certificates"
             columns={["Subject", "Serial", "Status", "Valid from", "Valid until"]}
             rows={certificates.map((c) => [
               c.subject_name || "—",
@@ -253,6 +280,7 @@ export default function DigitalTrustPage() {
               c.not_after ? new Date(c.not_after).toLocaleDateString() : "—",
             ])}
           />
+          ) : null}
           {canWrite ? (
             <Panel
               title="Issue certificate"
@@ -276,7 +304,11 @@ export default function DigitalTrustPage() {
 
       {tab === "signatures" ? (
         <>
+          {loads.signatures === "loading" ? <LoadingState label={copy.workbench.states.loading} /> : null}
+          {loads.signatures === "failed" ? <EmptyState title={copy.workbench.states.unavailableShort} detail={copy.workbench.states.unavailable} /> : null}
+          {loads.signatures === "ready" ? (
           <DataTable
+            caption="Electronic signatures"
             columns={["Signer", "Document ref", "Level", "Status"]}
             rows={signatures.map((s) => [
               s.signer_name || "—",
@@ -285,6 +317,7 @@ export default function DigitalTrustPage() {
               <StatusBadge key="s" status={s.status || "UNKNOWN"} />,
             ])}
           />
+          ) : null}
           {canWrite ? (
             <Panel title="Create electronic signature" description="ADVANCED/RECOGNISED require an ISSUED certificate serial">
               <Field id="signer" label="Signer name">

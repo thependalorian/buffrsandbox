@@ -1,0 +1,277 @@
+{
+  "service": "marketplace-service",
+  "routes": {
+    "POST /listings": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "title": "Contract listing",
+        "slug": "contract-listing-{uuid1}",
+        "category": "PAYMENTS",
+        "vendor_org_id": "a0000000-0000-4000-8000-000000000001"
+      },
+      "capture": {
+        "listingId": "id"
+      }
+    },
+    "GET /listings/:id/assurance": {
+      "status": 200,
+      "params": {
+        "id": "{listingId}"
+      }
+    },
+    "POST /listings/:id/test-in-sandbox": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{listingId}"
+      }
+    },
+    "GET /listings/:id/conformance-tests": {
+      "status": 200,
+      "params": {
+        "id": "{listingId}"
+      }
+    },
+    "POST /listings/:id/conformance-tests": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{listingId}"
+      }
+    },
+    "GET /listings/:id/openapi/validations": {
+      "status": 200,
+      "params": {
+        "id": "{listingId}"
+      }
+    },
+    "POST /listings/:id/openapi/validate": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{listingId}"
+      }
+    },
+    "POST /listings/:id/evaluation-invites": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{listingId}"
+      },
+      "body": {
+        "vendor_org_id": "a0000000-0000-4000-8000-000000000001",
+        "message": "Contract run."
+      },
+      "capture": {
+        "inv1": "id"
+      }
+    },
+    "POST /evaluation-invites/:id/accept": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{inv1}"
+      }
+    },
+    "POST /listings/:id/evaluation-invites #decline": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{listingId}"
+      },
+      "body": {
+        "vendor_org_id": "a0000000-0000-4000-8000-000000000001",
+        "message": "Contract run."
+      },
+      "capture": {
+        "inv2": "id"
+      }
+    },
+    "POST /evaluation-invites/:id/decline": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{inv2}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "POST /listings/:id/evaluation-invites #cancel": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{listingId}"
+      },
+      "body": {
+        "vendor_org_id": "a0000000-0000-4000-8000-000000000001",
+        "message": "Contract run."
+      },
+      "capture": {
+        "inv3": "id"
+      }
+    },
+    "POST /evaluation-invites/:id/cancel": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{inv3}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "POST /listings/:id/invoice": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{listingId}"
+      },
+      "capture": {
+        "invId": "id"
+      }
+    },
+    "GET /listings/:id/invoices": {
+      "status": 200,
+      "params": {
+        "id": "{listingId}"
+      }
+    },
+    "POST /invoices/:id/mark-paid": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{invId}"
+      },
+      "before": [
+        {
+          "sql": "UPDATE marketplace_listing_invoices SET status = 'PENDING', paid_at = NULL WHERE id = $1",
+          "args": [
+            "{invId}"
+          ]
+        }
+      ]
+    },
+    "POST /listings/:id/transition": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{listingId}"
+      },
+      "body": {
+        "status": "PUBLISHED",
+        "reason": "Contract run."
+      }
+    },
+    "POST /scorecards": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "listing_id": "{listingId}",
+        "performance_score": 80,
+        "security_score": 80,
+        "compliance_score": 80,
+        "cost_score": 80
+      }
+    },
+    "POST /challenges": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "title": "Contract challenge",
+        "brief": "Contract run."
+      }
+    },
+    "GET /challenges": {
+      "status": 200
+    },
+    "GET /evaluation-invites": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /listings": {
+      "status": 200
+    },
+    "GET /scorecards": {
+      "status": 200
+    },
+    "GET /telemetry": {
+      "status": 200
+    },
+    "POST /compliance-apps": {
+      "status": 201,
+      "body": {
+        "complianceDomainCode": "REGULATORY_REPORTING",
+        "metadata": {
+          "contract": true,
+          "ref": "{uuid1}"
+        }
+      },
+      "capture": {
+        "appId": "id"
+      }
+    },
+    "GET /compliance-apps": {
+      "status": 200
+    },
+    "GET /compliance-apps/:id": {
+      "status": 200,
+      "params": {
+        "id": "{appId}"
+      }
+    },
+    "POST /compliance-apps/:id/status": {
+      "status": 201,
+      "params": {
+        "id": "{appId}"
+      },
+      "body": {
+        "status": "ACTIVE",
+        "reason": "contract run"
+      }
+    }
+  },
+  "actors": {
+    "operator": {
+      "role": "PLATFORM_ADMIN",
+      "org": "a0000000-0000-4000-8000-000000000001",
+      "member": "OWNER"
+    }
+  }
+}

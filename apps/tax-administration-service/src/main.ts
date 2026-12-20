@@ -110,6 +110,20 @@ const amountOf = (v: unknown): string | null => {
 
 @Controller()
 class AppController {
+
+  @Post('vat/calculate')
+  async calculateVat(@Body() body: { baseAmount?: number; deductibleAmount?: number; currencyCode?: string }, @Headers('x-org-id') orgId?: string) {
+    const org = orgOf(orgId);
+    const base = Number(body?.baseAmount ?? 0);
+    const deductible = Number(body?.deductibleAmount ?? 0);
+    if (!Number.isFinite(base) || !Number.isFinite(deductible) || base < 0 || deductible < 0) return { error: 'invalid_amounts' };
+    const rate = await policy<number>('VAT_STANDARD_RATE', 15);
+    const taxable = Math.max(0, base - deductible);
+    const tax = Math.round(taxable * (rate / 100) * 100) / 100;
+    await audit(org, 'VAT_CALCULATED', 'tax_policy', 'VAT_STANDARD_RATE', { base, deductible, taxable, tax, rate });
+    return { taxable_amount: taxable, vat_rate: rate, vat_amount: tax, currency_code: body?.currencyCode?.trim().toUpperCase() || 'NAD' };
+  }
+
   @Get('health')
   health() {
     return { status: 'ok', service: SERVICE_NAME, port: 3055, note: 'Simulation. Nothing connects to the Namibia Revenue Agency.' };

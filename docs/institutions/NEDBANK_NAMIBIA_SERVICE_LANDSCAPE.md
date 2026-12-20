@@ -1,7 +1,7 @@
 ---
 status: reference
 owner: Product owner
-last_reviewed: 2026-10-14
+last_reviewed: 2026-11-09
 supersedes:
 superseded_by: 
 ---
@@ -14,6 +14,7 @@ superseded_by:
 **Org seed:** `nedbank-na` (`0012_host_bank_organizations.sql`)  
 **Document type:** Buffr Sandbox institution map — not Nedbank Group SA internal architecture.
 
+**BIAN BA pack:** [nedbank-namibia/bian/](./nedbank-namibia/bian/) — same nine-file shape as the Bank Windhoek pack (products through MobiMoney digital).  
 **Evidence:** LifeCompass `consolidated_banks/Nedbank_Namibia` crawls + Integrated Report mentions.  
 **Standards:** [STANDARDS_CROSSWALK.md](./STANDARDS_CROSSWALK.md)
 
@@ -29,6 +30,10 @@ Namibia-evidenced Silver / Gold / Platinum naming instead.
 | Full bank behaviour in sandbox? | **No** — synthetic packs + OB rails. |
 | Real product names represented? | **Yes** — Silver Pay-as-you-use, Gold Bundled, Platinum Bundle, Nedfleet, etc. |
 | BIAN domains as runtimes? | **No** — shared simulator + unbundled OB. |
+
+### Visual landscape
+
+![Nedbank Namibia BIAN service landscape](./figures/nedbank-namibia-service-landscape.svg)
 
 ---
 
@@ -50,7 +55,7 @@ Namibia-evidenced Silver / Gold / Platinum naming instead.
 
 | Domain ID | Service domain | Seeded product(s) | Category | ISO BA | Surface |
 |---|---|---|---|---|---|
-| NED-OE-01 | Current account | Silver Pay-as-you-use; Gold Bundled Account; Platinum Bundle | TRANSACTIONAL | acmt | AIS |
+| NED-OE-01 | Current account | Silver Pay-as-you-use Account; Gold Bundled Account; Platinum Bundle | TRANSACTIONAL | acmt | AIS |
 | NED-OE-02 | Deposit / savings | Savings Account; Gold Combo Account | SAVINGS | camt | AIS |
 | NED-OE-03 | Term deposit | Fixed Deposit | FIXED_DEPOSIT | camt | AIS |
 | NED-OE-04 | Card account | Gold Credit Card | CREDIT_CARD | caaa | AIS stub |
@@ -109,6 +114,7 @@ transactions. Not ported.
 
 ## 7. Source of truth in code
 
+- BIAN BA pack: [nedbank-namibia/bian/](./nedbank-namibia/bian/)
 - Products: `apps/synthetic-data-service/src/seed.ts` (`code: 'NED'`)
 - Ledger: `apps/bank-simulator-service`
 - Index: [README.md](./README.md)

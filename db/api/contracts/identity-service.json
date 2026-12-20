@@ -1,0 +1,270 @@
+{
+  "service": "identity-service",
+  "routes": {
+    "POST /sessions": {
+      "as": "none",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "email": "{email}",
+        "password": "{password}"
+      },
+      "capture": {
+        "sessTok": "token"
+      }
+    },
+    "POST /sessions/revoke": {
+      "as": "none",
+      "status": [
+        200,
+        201
+      ],
+      "headers": {
+        "authorization": "Bearer {sessTok}"
+      }
+    },
+    "POST /users": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "email": "contract-{uuid1}@test.invalid",
+        "display_name": "Contract User",
+        "password": "Contract-run-Passw0rd!x",
+        "role": "INNOVATOR_USER"
+      }
+    },
+    "POST /orgs": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "name": "Contract org",
+        "slug": "contract-{uuid2}",
+        "org_type": "INNOVATOR"
+      }
+    },
+    "GET /orgs/:id": {
+      "status": 200,
+      "params": {
+        "id": "{org}"
+      }
+    },
+    "PUT /orgs/:orgId/innovator-profile": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "orgId": "{org}"
+      },
+      "body": {
+        "legal_form": "STARTUP",
+        "country_code": "na",
+        "sector": "payments",
+        "contact_name": "Ada",
+        "contact_email": "ada@test.invalid"
+      }
+    },
+    "GET /orgs/:orgId/innovator-profile": {
+      "status": 200,
+      "params": {
+        "orgId": "{org}"
+      }
+    },
+    "GET /innovator-profiles/:orgId/active": {
+      "as": "service",
+      "status": 200,
+      "params": {
+        "orgId": "{org}"
+      }
+    },
+    "POST /api-keys": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "label": "Contract key"
+      },
+      "capture": {
+        "keyId": "id",
+        "keyToken": "token"
+      }
+    },
+    "GET /api-keys/verify": {
+      "as": "none",
+      "status": 200,
+      "headers": {
+        "x-api-key": "{keyToken}"
+      }
+    },
+    "POST /api-keys/:id/rotate": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{keyId}"
+      },
+      "capture": {
+        "keyId2": "id"
+      }
+    },
+    "POST /api-keys/:id/revoke": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{keyId2}"
+      }
+    },
+    "POST /break-glass": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "org_id": "{org}",
+        "reason": "Contract run."
+      },
+      "capture": {
+        "grantId": "id"
+      }
+    },
+    "POST /break-glass/:id/:decision": {
+      "as": "second",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{grantId}",
+        "decision": "approve"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "GET /orgs/:id/export": {
+      "status": 200,
+      "params": {
+        "id": "{org}"
+      }
+    },
+    "GET /break-glass-check": {
+      "as": "service",
+      "status": 200,
+      "query": {
+        "org_id": "{org}",
+        "user_id": "{user}"
+      }
+    },
+    "POST /mfa/enroll": {
+      "as": "newbie",
+      "status": [
+        200,
+        201
+      ],
+      "capture": {
+        "mfaSecret": "secret"
+      }
+    },
+    "POST /mfa/verify": {
+      "as": "newbie",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "code": "{totp:mfaSecret}"
+      }
+    },
+    "GET /api-keys": {
+      "status": 200
+    },
+    "GET /break-glass": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /innovator-profiles/summary": {
+      "status": 200
+    },
+    "GET /me": {
+      "status": 200
+    },
+    "GET /orgs": {
+      "status": 200
+    },
+    "GET /sessions/verify": {
+      "status": 200
+    },
+    "POST /internal/workspace-keys": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "before": [
+        {
+          "sql": "INSERT INTO workspaces (id, org_id, status, dataset_bundle, endpoint_url) VALUES ($1, $2, 'PROVISIONING', 'customers-10k', 'http://workspace-service:3010/contract')",
+          "args": [
+            "{uuid1}",
+            "{org}"
+          ]
+        }
+      ],
+      "body": {
+        "org_id": "{org}",
+        "workspace_id": "{uuid1}",
+        "user_id": "{user}"
+      }
+    },
+    "POST /internal/workspace-keys/renew": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "org_id": "{org}",
+        "workspace_id": "{uuid1}"
+      },
+      "expect": {
+        "renewed": 0
+      }
+    },
+    "POST /internal/workspace-keys/revoke": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "org_id": "{org}",
+        "workspace_id": "{uuid1}"
+      },
+      "expect": {
+        "revoked": 1
+      }
+    }
+  },
+  "actors": {
+    "second": {
+      "role": "PLATFORM_ADMIN",
+      "member": "OWNER"
+    },
+    "newbie": {
+      "role": "INNOVATOR_USER",
+      "mfa": false
+    }
+  }
+}

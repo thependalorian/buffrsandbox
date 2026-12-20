@@ -1,7 +1,7 @@
 import { corsOptions, enforceBootGuard, serviceAuthHeaders, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
@@ -33,8 +33,16 @@ const CONSENT_SCOPES = [
   'TAX_CERTIFICATE',
   'LAND_RECORD',
   'KYC_PROFILE',
+  'HEALTH_RECORD',
+  'HEALTH_OBSERVATION',
+  'HEALTH_CONDITION',
+  'HEALTH_MEDICATION',
+  'HEALTH_ALLERGY',
+  'HEALTH_ENCOUNTER',
+  'HEALTH_ALL',
 ];
 const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
+const HEALTH_SCOPES = ['HEALTH_RECORD', 'HEALTH_OBSERVATION', 'HEALTH_CONDITION', 'HEALTH_MEDICATION', 'HEALTH_ALLERGY', 'HEALTH_ENCOUNTER', 'HEALTH_ALL'];
 
 @Controller()
 class AppController {
@@ -213,6 +221,94 @@ class AppController {
       [id, org],
     );
     await writeStatusLog(org, id, 'GRANTED', 'REVOKED', body.reason);
+    return { id, status: 'REVOKED' };
+  }
+
+  /** Health-data consent: patient grants a grantee org access to a health scope.
+   *  Canonical consent-service owns the grant state (DEC-30); health-data-service
+   *  delegates create/grant/revoke/decision here and keeps only a local cache. */
+  @Post('consents/health')
+  async createHealthConsent(
+    @Body()
+    body: { patient_ref?: string; grantee_org_id?: string; scope_code?: string; purpose_code?: string; expires_at?: string },
+    @Headers('x-org-id') orgId?: string,
+  ) {
+    if (!body?.patient_ref || !body?.grantee_org_id) {
+      return { error: 'patient_ref_and_grantee_org_id_required' };
+    }
+    const scope = (body.scope_code || 'HEALTH_ALL').trim().toUpperCase();
+    if (!HEALTH_SCOPES.includes(scope)) {
+      return { error: 'invalid_health_scope', valid: HEALTH_SCOPES };
+    }
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const id = randomUUID();
+    const expiresAt = body.expires_at || new Date(Date.now() + NINETY_DAYS_MS).toISOString();
+    await getPool().query(
+      `INSERT INTO consent_records
+         (id, org_id, consent_type_code, subject_ref, grantee_org_id, scope_code, purpose, status, requested_at, decided_at, expires_at)
+       VALUES ($1, $2, 'HEALTH_DATA', $3, $4, $5, $6, 'GRANTED', now(), now(), $7::timestamptz)`,
+      [id, org, body.patient_ref.trim(), body.grantee_org_id, scope, body.purpose_code || 'CONTINUITY_OF_CARE', expiresAt],
+    );
+    await writeStatusLog(org, id, null, 'GRANTED', 'health_consent_granted');
+    return { id, status: 'GRANTED', scope_code: scope, expires_at: expiresAt };
+  }
+
+  @Get('consents/health/decision')
+  async healthConsentDecision(
+    @Query('patient_ref') patientRef: string | undefined,
+    @Query('grantee_org_id') granteeOrgId: string | undefined,
+    @Query('scope_code') scopeCode: string | undefined,
+    @Headers('x-org-id') orgId?: string,
+  ) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const scope = (scopeCode || 'HEALTH_ALL').trim().toUpperCase();
+    const { rows } = await getPool().query(
+      `SELECT id, status, expires_at FROM consent_records
+       WHERE org_id = $1 AND consent_type_code = 'HEALTH_DATA'
+         AND subject_ref = $2 AND grantee_org_id = $3 AND (scope_code = $4 OR scope_code = 'HEALTH_ALL')
+         AND deleted_at IS NULL
+       ORDER BY created_at DESC LIMIT 1`,
+      [org, patientRef, granteeOrgId, scope],
+    );
+    if (rows.length === 0) return { granted: false };
+    const r = rows[0];
+    const expired = r.expires_at && new Date(r.expires_at).getTime() < Date.now();
+    const granted = r.status === 'GRANTED' && !expired;
+    return { granted, id: r.id, status: r.status, expires_at: r.expires_at };
+  }
+
+  @Get('consents/health/:id')
+  async getHealthConsent(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const { rows } = await getPool().query(
+      `SELECT * FROM consent_records WHERE id = $1 AND org_id = $2 AND consent_type_code = 'HEALTH_DATA' AND deleted_at IS NULL`,
+      [id, org],
+    );
+    if (rows.length === 0) return { error: 'consent_not_found' };
+    return rows[0];
+  }
+
+  @Post('consents/health/:id/revoke')
+  async revokeHealthConsent(
+    @Param('id') id: string,
+    @Body() body: { reason?: string },
+    @Headers('x-org-id') orgId?: string,
+  ) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const current = await getPool().query(
+      `SELECT status FROM consent_records WHERE id = $1 AND org_id = $2 AND consent_type_code = 'HEALTH_DATA' AND deleted_at IS NULL`,
+      [id, org],
+    );
+    if (current.rowCount === 0) return { error: 'consent_not_found' };
+    if (current.rows[0].status !== 'GRANTED') {
+      return { error: 'invalid_transition', current_status: current.rows[0].status };
+    }
+    const reason = body?.reason || 'revoked';
+    await getPool().query(
+      `UPDATE consent_records SET status = 'REVOKED', updated_at = now() WHERE id = $1 AND org_id = $2`,
+      [id, org],
+    );
+    await writeStatusLog(org, id, 'GRANTED', 'REVOKED', reason);
     return { id, status: 'REVOKED' };
   }
 

@@ -1,12 +1,14 @@
 // Prints the SQL that loads the crowdfunding and P2P corpus rows (two instruments and their cited provisions) into reglens_instruments and
-// reglens_provisions. Every excerpt is cut from the source text under docs/reference/sources by two anchor phrases; the script fails if an
-// anchor is missing, so no excerpt can drift from the source. Whitespace is collapsed, which is also how RegLens compares quotes.
+// reglens_provisions. Every excerpt is cut from docs/reference/NAMFISA.md (verbatim extracts) by two anchor phrases; the script fails if an
+// anchor is missing, so no excerpt can drift from the source. PDF sha256 still comes from docs/reference/sources/. Whitespace is collapsed.
 // Usage: node scripts/generate-crowdfunding-migration.mjs > fragment.sql
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 
 const dir = new URL("../docs/reference/sources/", import.meta.url);
-const text = (f) => readFileSync(new URL(f + ".txt", dir), "utf8").replace(/\s+/g, " ");
+const namfisaPack = new URL("../docs/reference/NAMFISA.md", import.meta.url);
+// Prefer authority pack (verbatim extracts); .txt files remain on disk as fallback copies of record
+const text = (_f) => readFileSync(namfisaPack, "utf8").replace(/\s+/g, " ");
 const sha = (f) => createHash("sha256").update(readFileSync(new URL(f, dir))).digest("hex");
 const ORG = "a0000000-0000-4000-8000-000000000001";
 const uuid = (s) => { const h = createHash("md5").update(s).digest("hex"); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`; };

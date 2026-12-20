@@ -1,5 +1,5 @@
 // Composes the full target schema (db/target/full-schema.sql) from:
-//   1. the current schema, read from docs/audits/schema-inventory.json (made by scripts/schema-inventory.mjs
+//   1. the current schema, read from db/audits/schema-inventory.json (made by scripts/schema-inventory.mjs
 //      from a database with every migration applied),
 //   2. the transformation rules in scripts/lib/target-rules.mjs (rename, UUID keys, org_id-first indexes,
 //      actor foreign keys, comments),
@@ -9,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { root, mapTable, targetNames, domainOf, classOf, statefulOf, tableComment, loadInventory, overlayDefs, colComment } from "../../scripts/lib/target-rules.mjs";
 
-const raw = JSON.parse(fs.readFileSync(path.join(root, "docs/audits/schema-inventory.json"), "utf8"));
+const raw = JSON.parse(fs.readFileSync(path.join(root, "db/audits/schema-inventory.json"), "utf8"));
 const inv = raw.inventory;
 const overlay = overlayDefs();
 const overlaySql = fs.readFileSync(path.join(root, "db/target/schema.sql"), "utf8");

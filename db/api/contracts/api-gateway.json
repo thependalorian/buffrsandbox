@@ -1,0 +1,13 @@
+{
+  "service": "api-gateway",
+  "routes": {
+    "GET /": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  }
+}

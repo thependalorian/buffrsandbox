@@ -12,8 +12,10 @@ import {
   Field,
   FormRow,
   KpiGrid,
+  LiveStatus,
   PageHeader,
   Panel,
+  Skeleton,
 } from "../../../components/ui";
 
 // Real date-range filter + offset pagination (docs/DESIGN_SYSTEM.md Section 6
@@ -38,6 +40,8 @@ export default function AuditPage() {
   const { fetchApi } = useApi();
   const [error, setError] = useState<string | null>(null);
   const [events, setEvents] = useState<Evt[]>([]);
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  const t = copy.consoleStates.audit;
   const [total, setTotal] = useState(0);
   const [typeFilter, setTypeFilter] = useState<string>("ALL");
   const [fromDate, setFromDate] = useState("");
@@ -45,7 +49,11 @@ export default function AuditPage() {
   const [page, setPage] = useState(0);
   const [knownTypes, setKnownTypes] = useState<string[]>([]);
 
+  const rangeInvalid = Boolean(fromDate && toDate && fromDate > toDate);
+
   const load = useCallback(async () => {
+    if (rangeInvalid) return;
+    setState("loading");
     const params = new URLSearchParams();
     if (typeFilter !== "ALL") params.set("event_type", typeFilter);
     if (fromDate) params.set("from", new Date(fromDate).toISOString());
@@ -56,6 +64,7 @@ export default function AuditPage() {
     if (!r.ok) {
       setError(r.error || copy.gatewayDown);
       setEvents([]);
+      setState("failed");
       return;
     }
     setError(null);
@@ -63,10 +72,11 @@ export default function AuditPage() {
     const rows = Array.isArray(data.events) ? data.events : [];
     setEvents(rows);
     setTotal(data.total ?? rows.length);
+    setState("ready");
     setKnownTypes((prev) =>
       Array.from(new Set([...prev, ...rows.map((e) => e.event_type).filter(Boolean)])).sort() as string[],
     );
-  }, [fetchApi, typeFilter, fromDate, toDate, page]);
+  }, [fetchApi, typeFilter, fromDate, toDate, page, rangeInvalid]);
 
   useEffect(() => {
     load();
@@ -94,8 +104,8 @@ export default function AuditPage() {
   return (
     <>
       <PageHeader
-        title="Audit trail"
-        description="Append-only record of sandbox actions, kept for 7 years."
+        title={t.title}
+        description={t.description}
         actions={
           <div className="page-header-actions">
             <Button variant="ghost" onClick={load}>
@@ -107,6 +117,7 @@ export default function AuditPage() {
           </div>
         }
       />
+      <LiveStatus message={state === "loading" ? t.loading : state === "ready" ? t.updated : ""} />
       {error ? <ErrorBanner message={error} /> : null}
 
       <FormRow columns={2}>
@@ -120,81 +131,77 @@ export default function AuditPage() {
             }}
           >
             <option value="ALL">All types</option>
-            {knownTypes.map((t) => (
-              <option key={t} value={t}>
-                {t}
+            {knownTypes.map((k) => (
+              <option key={k} value={k}>
+                {k}
               </option>
             ))}
           </select>
         </Field>
-        <Field id="dateRange" label="Date range">
-          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-            <input
-              type="date"
-              aria-label="From date"
-              value={fromDate}
-              onChange={(e) => {
-                setFromDate(e.target.value);
-                resetToFirstPage();
-              }}
-            />
-            <span>to</span>
-            <input
-              type="date"
-              aria-label="To date"
-              value={toDate}
-              onChange={(e) => {
-                setToDate(e.target.value);
-                resetToFirstPage();
-              }}
-            />
-          </div>
+        <Field id="fromDate" label="From date" hint={t.dateRangeHint}>
+          <input
+            id="fromDate"
+            type="date"
+            value={fromDate}
+            onChange={(e) => {
+              setFromDate(e.target.value);
+              resetToFirstPage();
+            }}
+          />
+        </Field>
+        <Field id="toDate" label="To date" error={rangeInvalid ? t.rangeInvalid : undefined}>
+          <input
+            id="toDate"
+            type="date"
+            value={toDate}
+            onChange={(e) => {
+              setToDate(e.target.value);
+              resetToFirstPage();
+            }}
+          />
         </Field>
       </FormRow>
 
-      <KpiGrid
-        items={[
-          { label: "Total matching", value: total, hint: "Current filter" },
-          { label: "This page", value: events.length, hint: `Page ${page + 1} of ${pageCount}` },
-          {
-            label: "Most recent",
-            value: events[0]?.event_type || "—",
-            hint: events[0]?.created_at ? new Date(events[0].created_at).toLocaleString() : undefined,
-          },
-        ]}
-      />
+      {state === "ready" ? (
+        <KpiGrid
+          items={[
+            { label: t.measureTotal, value: total, hint: t.measureTotalHint },
+            { label: t.measurePage, value: events.length, hint: `Page ${page + 1} of ${pageCount}` },
+            ...(events[0]?.event_type
+              ? [{ label: t.measureLatest, value: events[0].event_type, hint: events[0].created_at ? new Date(events[0].created_at).toLocaleString() : undefined }]
+              : []),
+          ]}
+        />
+      ) : null}
 
       <Panel
-        title="Events"
+        title={t.eventsTitle}
         actions={
-          <div style={{ display: "flex", gap: "0.5rem" }}>
-            <Button
-              variant="ghost"
-              disabled={page === 0}
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
-            >
+          <div className="page-header-actions">
+            <Button variant="ghost" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
               Previous
             </Button>
-            <Button
-              variant="ghost"
-              disabled={page + 1 >= pageCount}
-              onClick={() => setPage((p) => p + 1)}
-            >
+            <Button variant="ghost" disabled={page + 1 >= pageCount} onClick={() => setPage((p) => p + 1)}>
               Next
             </Button>
           </div>
         }
       >
-        {events.length === 0 ? (
-          <EmptyState title="No audit events" detail="Try widening the date range or clearing the event-type filter." />
+        {state === "loading" ? (
+          <Skeleton />
+        ) : state === "failed" ? (
+          <ErrorBanner message={t.failed} />
+        ) : events.length === 0 ? (
+          <EmptyState title={t.emptyTitle} detail={t.emptyDetail} />
         ) : (
           <DataTable
+            caption={t.eventsCaption}
             columns={["Type", "Resource", "Resource id", "At"]}
             rows={events.map((e) => [
-              e.event_type || "—",
-              e.resource_type || "—",
-              e.resource_id || "—",
-              e.created_at ? new Date(e.created_at).toLocaleString() : "—",
+              e.event_type ?? copy.observation.notAvailable,
+              e.resource_type ?? copy.observation.notAvailable,
+              e.resource_id ?? copy.observation.notAvailable,
+              e.created_at ? new Date(e.created_at).toLocaleString() : copy.observation.notAvailable,
             ])}
           />
         )}

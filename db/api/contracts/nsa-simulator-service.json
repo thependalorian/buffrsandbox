@@ -1,0 +1,54 @@
+{
+  "service": "nsa-simulator-service",
+  "routes": {
+    "GET /geo/units/:code": {
+      "status": 200,
+      "params": {
+        "code": "ER"
+      }
+    },
+    "POST /geo/validate": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "region_code": "ER",
+        "constituency_code": "ER-ARANDIS"
+      }
+    },
+    "GET /statistics/returns/population": {
+      "status": 200,
+      "capture": {
+        "retBody": "body",
+        "retSig": "signature"
+      }
+    },
+    "POST /statistics/returns/verify": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "body": "{raw:retBody}",
+        "signature": "{retSig}"
+      },
+      "expect": {
+        "valid": true
+      }
+    },
+    "GET /geo/dataset": {
+      "status": 200
+    },
+    "GET /geo/units": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /statistics/population": {
+      "status": 200
+    }
+  }
+}

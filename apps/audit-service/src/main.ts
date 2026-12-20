@@ -1,8 +1,8 @@
-import { corsOptions, createTenantMiddleware, enforceBootGuard, isServiceCall } from '@buffrsandbox/auth';
+import { corsOptions, createTenantMiddleware, enforceBootGuard, isServiceCall, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { createLogger } from '@buffrsandbox/telemetry';
 import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Post, Body, Headers, Query, Module, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Post, Body, Headers, Query, Module, UnauthorizedException } from '@nestjs/common';
 import { randomUUID, createHash } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
 
@@ -31,6 +31,8 @@ class AppController {
     if (!isServiceCall(headers)) {
       throw new UnauthorizedException({ error: 'service_token_required' });
     }
+    if (typeof body?.event_type !== 'string' || body.event_type.trim() === '') throw new BadRequestException({ error: 'event_type_required' });
+    if (orgId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orgId)) throw new BadRequestException({ error: 'org_id_invalid' });
     const pool = getPool();
     const org = orgId || PLATFORM_OPERATOR_ORG_ID;
     // A9/N96: which credential type authenticated the actor whose action this audit
@@ -153,6 +155,7 @@ const logger = createLogger('audit-service');
 async function bootstrap() {
   enforceBootGuard('audit-service', ['SANDBOX_SERVICE_TOKEN']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  app.useGlobalFilters(new DatabaseErrorFilter()); // a malformed id is a 400, an unreachable upstream a 503, never an unhandled 500
   hardenService(app, 'audit-service');
   app.enableCors(corsOptions());
   const tenant = createTenantMiddleware();

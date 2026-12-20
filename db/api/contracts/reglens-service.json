@@ -1,0 +1,301 @@
+{
+  "service": "reglens-service",
+  "routes": {
+    "POST /runs": {
+      "as": "reviewer",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "query_text": "contract run query"
+      },
+      "capture": {
+        "runId": "id"
+      }
+    },
+    "GET /runs/:id": {
+      "as": "reviewer",
+      "status": 200,
+      "params": {
+        "id": "{runId}"
+      }
+    },
+    "POST /runs/:id/findings": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{runId}"
+      },
+      "before": [
+        {
+          "sql": "SELECT citation_code AS cc, left(verbatim_excerpt, 40) AS cq FROM reglens_provisions WHERE org_id = $1 AND verbatim_excerpt IS NOT NULL AND length(verbatim_excerpt) > 40 AND deleted_at IS NULL LIMIT 1",
+          "args": [
+            "a0000000-0000-4000-8000-000000000001"
+          ],
+          "capture": {
+            "citCode": "cc",
+            "citQuote": "cq"
+          }
+        }
+      ],
+      "body": {
+        "title": "contract run finding one",
+        "summary": "Two instruments ask for the same evidence.",
+        "finding_type_code": "HORIZONTAL",
+        "citations": [
+          {
+            "citation_code": "{citCode}",
+            "verbatim_quote": "{citQuote}"
+          }
+        ]
+      },
+      "capture": {
+        "f1": "id"
+      },
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      }
+    },
+    "POST /findings/:id/validate": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{f1}"
+      },
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      }
+    },
+    "POST /findings/:id/hitl": {
+      "as": "reviewer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{f1}"
+      },
+      "body": {
+        "action": "APPROVE",
+        "notes": "Contract run."
+      }
+    },
+    "POST /findings/:id/publish": {
+      "as": "second",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{f1}"
+      }
+    },
+    "POST /runs/:id/findings #two": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{runId}"
+      },
+      "body": {
+        "title": "contract run finding two",
+        "summary": "Two instruments ask for the same evidence.",
+        "finding_type_code": "HORIZONTAL",
+        "citations": [
+          {
+            "citation_code": "{citCode}",
+            "verbatim_quote": "{citQuote}"
+          }
+        ]
+      },
+      "capture": {
+        "f2": "id"
+      },
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      }
+    },
+    "POST /findings/:id/validate #two": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      },
+      "params": {
+        "id": "{f2}"
+      }
+    },
+    "POST /findings/:id/hitl #refine": {
+      "as": "reviewer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{f2}"
+      },
+      "body": {
+        "action": "REFINE",
+        "notes": "Contract run."
+      }
+    },
+    "POST /findings/:id/revise": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{f2}"
+      },
+      "body": {
+        "citations": [
+          {
+            "citation_code": "{citCode}",
+            "verbatim_quote": "{citQuote}"
+          }
+        ]
+      },
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      }
+    },
+    "POST /findings/:id/archive": {
+      "as": "reviewer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{f2}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "POST /runs/:id/detect": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{runId}"
+      },
+      "body": {
+        "detector": "rules"
+      },
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      }
+    },
+    "POST /precheck": {
+      "as": "service",
+      "status": [
+        200,
+        201,
+        503
+      ],
+      "body": {
+        "draft_title": "Contract run draft",
+        "draft_text": "Providers must retain records for five years."
+      }
+    },
+    "POST /compare": {
+      "as": "service",
+      "status": [
+        200,
+        201,
+        503
+      ],
+      "body": {
+        "label_a": "Namibia",
+        "label_b": "Kenya",
+        "topic": "consent"
+      }
+    },
+    "POST /risk-demo/:scenario_id": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "scenario_id": "BW-RISK-DEMO"
+      },
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      }
+    },
+    "GET /corpus/instruments": {
+      "status": 200
+    },
+    "GET /corpus/provisions": {
+      "status": 200
+    },
+    "GET /findings/published": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /port-map": {
+      "status": 200
+    },
+    "GET /runs": {
+      "status": 200
+    },
+    "POST /corpus/quality-metrics": {
+      "status": 201,
+      "body": {
+        "runId": "{uuid1}",
+        "metricCode": "PRECISION",
+        "metricValue": 0.9,
+        "payload": {
+          "contract": true
+        }
+      }
+    },
+    "GET /corpus/quality-metrics": {
+      "status": 200
+    },
+    "POST /corpus/bias-audit-results": {
+      "status": 201,
+      "body": {
+        "runId": "{uuid1}",
+        "findingCode": "DEMOGRAPHIC_BALANCE",
+        "result": "PASS",
+        "payload": {
+          "contract": true
+        }
+      }
+    },
+    "GET /corpus/bias-audit-results": {
+      "status": 200
+    }
+  },
+  "actors": {
+    "reviewer": {
+      "role": "REGULATOR",
+      "org": "a0000000-0000-4000-8000-000000000001"
+    },
+    "second": {
+      "role": "PLATFORM_ADMIN",
+      "org": "a0000000-0000-4000-8000-000000000001",
+      "member": "OWNER"
+    }
+  }
+}

@@ -1,0 +1,1925 @@
+[
+  {
+    "file": "0001_type_definition.sql",
+    "lines": 56,
+    "purpose": "0001_type_definition.sql \u2014 Wiebe config catalogue (Phase 0a)",
+    "create_tables": [
+      "type_definition"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0002_organizations.sql",
+    "lines": 73,
+    "purpose": "0002_organizations.sql \u2014 tenancy + identity (Phase 0a)",
+    "create_tables": [
+      "users",
+      "organizations",
+      "organization_status_log",
+      "organization_members"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0003_audit_events.sql",
+    "lines": 43,
+    "purpose": "0003_audit_events.sql \u2014 append-only + FORCE RLS (Phase 0a)",
+    "create_tables": [
+      "audit_events"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0004_regulators_rails_rubric.sql",
+    "lines": 123,
+    "purpose": "0004_regulators_rails_rubric.sql (Phase 2 schema; Namibia pack seeds)",
+    "create_tables": [
+      "regulators",
+      "rail_products",
+      "eligibility_rubric_configs",
+      "institutions",
+      "institution_status_log"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0005_lifecycle.sql",
+    "lines": 147,
+    "purpose": "0005_lifecycle.sql (Phase 2)",
+    "create_tables": [
+      "sandbox_applications",
+      "sandbox_application_status_log",
+      "application_regulators",
+      "application_rail_products",
+      "testing_agreements",
+      "sandbox_activity_logs",
+      "exit_pack_artifacts",
+      "sandbox_exit_certificates",
+      "sandbox_exit_certificate_status_log"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0006_open_banking.sql",
+    "lines": 152,
+    "purpose": "0006_open_banking.sql (Phase 1 \u2014 V045 shapes) Consent / oauth tables owned by open-banking-service. PIS/CoF operational ownership unbundled 2026-08-28: see 0025_open_banking_pis_cof.sql and docs/service-boundaries.md (ais-service / pis-service / cof-service).",
+    "create_tables": [
+      "oauth_clients",
+      "oauth_client_status_log",
+      "open_banking_consents",
+      "open_banking_consent_status_log",
+      "oauth_pushed_authorization_requests",
+      "oauth_authorization_codes",
+      "oauth_access_tokens",
+      "cof_audit_logs",
+      "ob_payment_order_list"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0007_synthetic_core.sql",
+    "lines": 93,
+    "purpose": "0007_synthetic_core.sql (Phase 1 bank-sim) HISTORICAL BUNDLE \u2014 do not add new domains here. Per-service ownership (runtime; status_logs in 0045; cross-service FKs dropped in 0046): synthetic-data-service: synthetic_customers, merchants bank-simulator-service: bank_accounts, trans",
+    "create_tables": [
+      "synthetic_customers",
+      "bank_accounts",
+      "merchants",
+      "transactions",
+      "namqr_transactions"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0009_regulator_directives_committee.sql",
+    "lines": 74,
+    "purpose": "0009_regulator_directives_committee.sql (Phase 2 \u2014 V018 rewritten)",
+    "create_tables": [
+      "regulator_directives",
+      "regulator_directive_status_log",
+      "committee_meetings",
+      "committee_meeting_status_log"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0010_marketplace_workspace.sql",
+    "lines": 114,
+    "purpose": "0010_marketplace_workspace.sql (Phase 3)",
+    "create_tables": [
+      "marketplace_listings",
+      "marketplace_listing_status_log",
+      "vendor_scorecards",
+      "corporate_challenges",
+      "corporate_challenge_status_log",
+      "workspaces",
+      "workspace_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0011_phase5_extensions.sql",
+    "lines": 94,
+    "purpose": "0011_phase5_extensions.sql \u2014 NAMQR / GFIN / DLT / ML (grandfathered catch-all filename) GRANDFATHERED catch-all file. New domains must use domain-first filenames (0045_*, not phase5_* / *extensions*). Virtual split map in docs/innovation-sandbox-extensions.md: namqr_payloads     ",
+    "create_tables": [
+      "namqr_payloads",
+      "gfin_share_records",
+      "dlt_sandbox_sessions",
+      "dlt_sandbox_session_status_log",
+      "ml_sandbox_sessions",
+      "ml_sandbox_session_status_log"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0012_host_bank_organizations.sql",
+    "lines": 23,
+    "purpose": "0012_host_bank_organizations.sql (Phase 2 follow-up) The Namibia institution pack (0004) seeded five banks into `institutions`, but no corresponding `organizations` rows existed \u2014 so \"any HOST_BANK org can own an application\" was true in schema only, with a single-tenant reality ",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0015_notifications.sql",
+    "lines": 42,
+    "purpose": "0015_notifications.sql (notification-service \u2014 no prior schema existed for this service)",
+    "create_tables": [
+      "notifications",
+      "notification_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0017_bank_product_categories.sql",
+    "lines": 25,
+    "purpose": "0017_bank_product_categories.sql Closes a real gap: bank_accounts.account_type held a free product-name string with no queryable category (Wiebe rule violation \u2014 a fixed list with no type_definition domain). Also the synthetic seed only modeled 2-3 transactional-account products ",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0018_identity_auth.sql",
+    "lines": 20,
+    "purpose": "0018_identity_auth.sql Real session-token auth against the already-designed permission model (users.password_hash existed from 0002_organizations.sql but nothing issued or verified a credential against it). Not a new permission model \u2014 org_id, organization_members, roles were alr",
+    "create_tables": [
+      "sessions"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0019_api_request_traces.sql",
+    "lines": 24,
+    "purpose": "0019_api_request_traces.sql Closes docs/prd.md's Observation Deck gap: \"shows application/regulatory state, not live technical telemetry (no per-request trace of a vendor's actual API traffic during a test session)\". Real per-request logging in bank-simulator-service and open-ban",
+    "create_tables": [
+      "api_request_traces"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0020_ml_scorecards.sql",
+    "lines": 25,
+    "purpose": "0020_ml_scorecards.sql Closes the gap flagged by the user directly: \"explainability, robustness, privacy, fairness\" scorecard dimensions for the AI/ML sandbox track (docs/ai-ml-sandbox-reference.md). Honest about scope, same as ml-sandbox-service's session tracker itself: no mode",
+    "create_tables": [
+      "ml_sandbox_scorecards"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0021_seed_cran_regulator.sql",
+    "lines": 15,
+    "purpose": "Seed CRAN as first-class Namibia regulator (pack.json already listed CRAN; 0004 only seeded BON + NAMFISA). Rail-triggered on applications; not deferred until ICT sandbox policy launches. See docs/regulator-model.md.",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0022_regulator_organizations.sql",
+    "lines": 61,
+    "purpose": "0022_regulator_organizations.sql Mirror 0012 for supervisors: REGULATOR login/Deck tenants for BON, NAMFISA, CRAN. Jurisdiction pack catalogue rows in `regulators` stay under PLATFORM_OPERATOR (0004 / 0021). These orgs enable Deck tenancy and demo REGULATOR personas.",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0023_gfin_share_columns.sql",
+    "lines": 10,
+    "purpose": "0023_gfin_share_columns.sql MoU / peer regulator metadata on gfin_share_records (prd + regulator-model).",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0024_buffr_reglens.sql",
+    "lines": 81,
+    "purpose": "0024_buffr_reglens.sql Buffr RegLens \u2014 first-party Observation Deck policy sludge extension. Owned by buffr-reglens-service. HITL required before findings are publishable. Never implies a licence grant.",
+    "create_tables": [
+      "buffr_reglens_runs",
+      "buffr_reglens_run_status_log",
+      "buffr_reglens_findings"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0025_open_banking_pis_cof.sql",
+    "lines": 44,
+    "purpose": "0025_open_banking_pis_cof.sql Unbundles PIS / CoF operational artefacts from the consent/oauth pack in 0006. Ownership after the open-banking service split (docs/service-boundaries.md): open-banking-service \u2192 oauth_*, open_banking_consents* (auth / consent only) ais-service      ",
+    "create_tables": [
+      "ob_payment_order_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0026_confirmation_of_payee.sql",
+    "lines": 35,
+    "purpose": "0026_confirmation_of_payee.sql Confirmation of Payee (CoP) \u2014 distinct from CoF (Confirmation of Funds). Ownership: cop-service \u2192 cop_audit_logs Scope: banking:payee.verify (open_banking_scope) Results: cop_result type_definition (MATCH / CLOSE_MATCH / NO_MATCH / \u2026) UK CoP/CRM dra",
+    "create_tables": [
+      "cop_audit_logs"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0027_nps_fmi_core.sql",
+    "lines": 281,
+    "purpose": "0027_nps_fmi_core.sql Namibia NPS FMI core: Namclear (ACH), NISS (RTGS), IPS (instant payments). Ownership: namclear-service \u2192 namclear_*; niss-service \u2192 niss_*; ips-service \u2192 ips_* Regulatory calibration: buffr-intelligence/docs/regulatory.md (AR 2025 NISS metrics).",
+    "create_tables": [
+      "namclear_participants",
+      "namclear_batches",
+      "namclear_batch_status_log",
+      "namclear_clearing_instructions",
+      "namclear_clearing_instruction_status_log",
+      "namclear_net_positions",
+      "niss_participants",
+      "niss_settlement_accounts",
+      "niss_settlements",
+      "niss_settlement_status_log",
+      "niss_settlement_entries",
+      "ips_participants",
+      "ips_payment_instructions",
+      "ips_payment_instruction_status_log",
+      "ips_confirmations"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0028_nps_fmi_cycles.sql",
+    "lines": 64,
+    "purpose": "0028_nps_fmi_cycles.sql ACH settlement cycles + NISS priority queue. IPS remains always-on (no cut-off).",
+    "create_tables": [
+      "namclear_settlement_cycles",
+      "namclear_settlement_cycle_status_log",
+      "niss_settlement_queue"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0029_nps_fmi_liquidity.sql",
+    "lines": 61,
+    "purpose": "0029_nps_fmi_liquidity.sql NISS liquidity facilities, MRR, collateral (synthetic). Owned by niss-service.",
+    "create_tables": [
+      "niss_mrr_positions",
+      "niss_collateral_positions",
+      "niss_liquidity_draws"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0030_nps_fmi_regulatory.sql",
+    "lines": 119,
+    "purpose": "0030_nps_fmi_regulatory.sql PSD-6/8/9/11/13 sandbox artefacts. Owned by regulator-workflow-service. Canon: buffr-intelligence/docs/regulatory.md \u2014 never auto-licence.",
+    "create_tables": [
+      "fmi_authorisation_applications",
+      "fmi_authorisation_application_status_log",
+      "fmi_designations",
+      "fmi_designation_status_log",
+      "fmi_penalty_notices",
+      "fmi_eft_conduct_attestations",
+      "fmi_stp_attestations",
+      "fmi_pfmi_self_assessments"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0031_sadc_rtgs.sql",
+    "lines": 67,
+    "purpose": "0031_sadc_rtgs.sql Regional RTGS + PSDIR-10 TCIB roadmap. Owned by sadc-rtgs-service.",
+    "create_tables": [
+      "sadc_rtgs_participants",
+      "sadc_rtgs_settlements",
+      "sadc_rtgs_settlement_status_log",
+      "sadc_rtgs_messages"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0032_payment_quotes.sql",
+    "lines": 55,
+    "purpose": "0032_payment_quotes.sql B1 masterclass \u00a7\u00a758, 62, 65 \u2014 quote / fee / policyVersion before PIS confirm. Owned by pis-service (ob_payment_quote_*). Legal\u2192technical\u2192evidence triad.",
+    "create_tables": [
+      "ob_payment_quotes",
+      "ob_payment_quote_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0033_product_ledger.sql",
+    "lines": 162,
+    "purpose": "0033_product_ledger.sql B2 masterclass \u00a7\u00a725\u201326 \u2014 product double-entry ledger + reconciliation break loop. Owned by future ledger-service (ledger_* / reconciliation_*). Distinct from niss_* settlement. Immutable postings: no UPDATE on ledger_postings; corrections = reverse posting",
+    "create_tables": [
+      "ledger_accounts",
+      "ledger_journals",
+      "ledger_journal_status_log",
+      "ledger_postings",
+      "reconciliation_runs",
+      "reconciliation_run_status_log",
+      "reconciliation_breaks",
+      "reconciliation_break_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0034_risk_cases.sql",
+    "lines": 79,
+    "purpose": "0034_risk_cases.sql B5 masterclass \u00a7\u00a741, 50, 66 \u2014 fraud / AML case engine skeleton. Owned by future risk-service (risk_*). AML and FRAUD share risk_cases via case_type_code (Wiebe). Deck breach caps remain on lifecycle; this is the case/evidence path.",
+    "create_tables": [
+      "risk_alerts",
+      "risk_cases",
+      "risk_case_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0035_dispute_cases.sql",
+    "lines": 69,
+    "purpose": "0035_dispute_cases.sql B6 masterclass \u00a7\u00a742, 91 \u2014 dispute / refund / chargeback lifecycle objects. Owned by future dispute-service (dispute_*). Distinct from risk_cases.",
+    "create_tables": [
+      "dispute_cases",
+      "dispute_case_status_log",
+      "dispute_evidence_items"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0036_evidence_packs.sql",
+    "lines": 65,
+    "purpose": "0036_evidence_packs.sql B10 masterclass \u00a7\u00a718, 58, 100 \u2014 evidence pack gate artefacts (not auto-licence). Owned by sandbox-lifecycle-service (evidence_*). Links releases / capabilities to legal basis.",
+    "create_tables": [
+      "evidence_packs",
+      "evidence_pack_status_log",
+      "evidence_pack_items"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0037_policy_evaluations.sql",
+    "lines": 76,
+    "purpose": "0037_policy_evaluations.sql B11 masterclass \u00a7\u00a753, 65 \u2014 policy-as-code evaluation records (append-only decisions). Owned by future policy-service (policy_*). type_definition holds policy catalogues; evaluations persist decision evidence with policy_version.",
+    "create_tables": [
+      "policy_definitions",
+      "policy_definition_status_log",
+      "policy_evaluations"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0038_namqr_trust.sql",
+    "lines": 48,
+    "purpose": "0038_namqr_trust.sql B7 masterclass \u00a7\u00a768, 114 \u2014 NAMQR trust-chain artefacts (validate before orchestration). Owned by namibia-qr-service (namqr_*). Payload builder remains; trust checks are additive.",
+    "create_tables": [
+      "namqr_trust_checks",
+      "namqr_trust_check_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0039_card_rail.sql",
+    "lines": 63,
+    "purpose": "0039_card_rail.sql B3 masterclass \u00a776 \u2014 PSD-4 card transaction conduct (sandbox scheme stand-in). Owned by card-service (card_*). Do NOT route card through namclear_* / ips_*. Sandbox: no real PAN storage; token_ref only. Not a BoN licence or scheme membership.",
+    "create_tables": [
+      "card_authorizations",
+      "card_authorization_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0040_emoney_trust.sql",
+    "lines": 127,
+    "purpose": "0040_emoney_trust.sql B4 masterclass \u00a7\u00a775, 73 \u2014 PSD-3 e-money issuance + trust-account segregation (sandbox). Owned by emoney-service (emoney_*). Distinct from bank_accounts and ledger_*; float recon may soft-call ledger-service. Never auto-licence an e-money issuer.",
+    "create_tables": [
+      "emoney_trust_accounts",
+      "emoney_wallets",
+      "emoney_wallet_status_log",
+      "emoney_movements",
+      "emoney_float_reconciliations",
+      "emoney_float_reconciliation_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0041_channel_playbooks.sql",
+    "lines": 70,
+    "purpose": "0041_channel_playbooks.sql B8 masterclass \u00a7\u00a780\u201384, 119 \u2014 channel playbooks (USSD / agent / mobile / web). Owned by channel-service (channel_*). Same policy intent as PIS; distinct interaction lifecycle \u2014 do NOT fold USSD/agent into pis-service.",
+    "create_tables": [
+      "channel_sessions",
+      "channel_session_status_log",
+      "channel_session_steps"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0042_nps_roadmap_ritual.sql",
+    "lines": 58,
+    "purpose": "0042_nps_roadmap_ritual.sql B12 masterclass \u00a7107 \u2014 NPS Strategy 2030 as policy-roadmap alignment engine. Owned by nps-roadmap-service (nps_roadmap_*). Themes already in type_definition (nps_2030_theme from 0036). Do NOT fold ritual ownership into evidence_* or FMI rails.",
+    "create_tables": [
+      "nps_roadmap_reviews",
+      "nps_roadmap_review_status_log",
+      "nps_roadmap_commitments"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0043_regulatory_economics.sql",
+    "lines": 202,
+    "purpose": "0043_regulatory_economics.sql B9 masterclass \u00a779 \u2014 regulatory economics monitor (PSD-10 + Notice 2025 framing). Owned by economics-service (economics_*). Fee caps seeded from Government Gazette No. 8816 (24 Dec 2025) / PSD-10 \u2014 sandbox catalogue fidelity, not a BoN filing. Source",
+    "create_tables": [
+      "economics_fee_standards",
+      "economics_fee_observations",
+      "economics_conformance_runs",
+      "economics_conformance_run_status_log",
+      "economics_alerts",
+      "economics_capital_snapshots",
+      "economics_licence_obligations",
+      "economics_licence_obligation_status_log"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0044_exit_reject_reasons.sql",
+    "lines": 25,
+    "purpose": "0044_exit_reject_reasons.sql sandbox-lifecycle-service \u2014 exit_reject_reason catalogue + certificate reject columns. Complements exit_certificate_status (DRAFT / ISSUED / REVOKED) in 0005_lifecycle.sql. Also seeds audit_event_type rows for auth trust_mode (header vs session).",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0045_namqr_and_bank_status_logs.sql",
+    "lines": 59,
+    "purpose": "0045_namqr_and_bank_status_logs.sql Closes Wiebe status_log gaps for tables created in 0007_synthetic_core.sql. Ownership COMMENT ON TABLE clarifies the historical 0007 bundle (3 owners). Additive only \u2014 no DROP, no rewrite of 0007.",
+    "create_tables": [
+      "bank_account_status_log",
+      "transaction_status_log",
+      "namqr_transaction_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0046_decouple_0007_cross_service_fks.sql",
+    "lines": 15,
+    "purpose": "0046_decouple_0007_cross_service_fks.sql Drop cross-service FK constraints from the historical 0007_synthetic_core.sql bundle. Columns remain as soft VARCHAR(36) references; ownership validated over HTTP at runtime. KEEP transactions.account_id \u2192 bank_accounts (same owner: bank-s",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0047_dlt_ml_tokenisation_runtimes.sql",
+    "lines": 98,
+    "purpose": "0047_dlt_ml_tokenisation_runtimes.sql \u2014 DLT chain blocks, ML notebook runs, tokenisation mints",
+    "create_tables": [
+      "dlt_blocks",
+      "ml_notebook_runs",
+      "tokenisation_assets",
+      "tokenisation_mint_requests",
+      "tokenisation_mint_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0048_regulator_mou.sql",
+    "lines": 81,
+    "purpose": "0048_regulator_mou.sql First-class regulator_mou table. Promotes the BoN<->CRAN and NAMFISA<->CRAN MoUs out of docs/regulator-model.md prose into a real config-backed table. Owned by regulator-workflow-service. join_when is config, not a hard-coded kernel (docs/regulator-model.md",
+    "create_tables": [
+      "regulator_mou",
+      "regulator_mou_status_log"
+    ],
+    "regulator_touch": true,
+    "eta_touch": true,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0049_application_regulator_mou_link.sql",
+    "lines": 10,
+    "purpose": "0049_application_regulator_mou_link.sql Additive-only link from an application_regulators row (0005) to the MoU (0048) that justified a multi-regulator assignment (e.g. mobile-money -> BoN+CRAN rows both carrying the BoN<->CRAN MoU id). Soft reference: application_regulators is o",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0050_regulatory_status_simulation.sql",
+    "lines": 69,
+    "purpose": "0050_regulatory_status_simulation.sql Sandbox-only simulated TPP/fintech regulatory-status check. Owned by regulatory-status-service. NOT a live registry lookup, NOT a Konsentus integration -- purely a configurable test fixture (docs/regulator-model.md \"shared digital layer\" post",
+    "create_tables": [
+      "regulatory_status_fixtures",
+      "regulatory_status_fixture_status_log",
+      "regulatory_status_checks"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0051_csp_accreditation.sql",
+    "lines": 125,
+    "purpose": "0051_csp_accreditation.sql CRAN Root CA / CSP-accreditation workflow simulation under the Electronic Transactions Act 4 of 2019 Chapter 5 (ss.41-48, \"Accreditation of Security Services or Products\"). Owned by pki-service. Never auto-accredits.  s.42(4): accreditation certificate ",
+    "create_tables": [
+      "csp_accreditations",
+      "csp_accreditation_status_log"
+    ],
+    "regulator_touch": true,
+    "eta_touch": true,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0052_digital_certificates.sql",
+    "lines": 62,
+    "purpose": "0052_digital_certificates.sql Simulated digital-certificate issuance/validation/revocation. Owned by certificate-service. \"digital certificate\" per Electronic Transactions Act 4 of 2019 s.1: data/device enabling verification that a data message was sent/created by a specific pers",
+    "create_tables": [
+      "digital_certificates",
+      "digital_certificate_status_log",
+      "certificate_status_checks"
+    ],
+    "regulator_touch": false,
+    "eta_touch": true,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0053_electronic_signatures.sql",
+    "lines": 64,
+    "purpose": "0053_electronic_signatures.sql Simulated electronic-signature creation/verification. Owned by esignature-service. Three-tier hierarchy per Electronic Transactions Act 4 of 2019 s.1/s.20: ordinary electronic signature; advanced electronic signature (unique to signer, objectively i",
+    "create_tables": [
+      "electronic_signatures",
+      "electronic_signature_status_log",
+      "electronic_signature_verifications"
+    ],
+    "regulator_touch": false,
+    "eta_touch": true,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0054_atm_network.sql",
+    "lines": 101,
+    "purpose": "0054_atm_network.sql Simulated Namibian ATM/VTM/blockchain-ATM network. Owned by atm-service. Sandbox stand-in only -- not a live NamPost/bank ATM network, no real cash movement, no third-party crypto rail (see docs/innovation-sandbox-extensions.md).",
+    "create_tables": [
+      "atm_terminals",
+      "atm_terminal_status_log",
+      "atm_transactions",
+      "atm_transaction_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0055_usf_infrastructure.sql",
+    "lines": 117,
+    "purpose": "0055_usf_infrastructure.sql Reference/test data for CRAN's Universal Service Fund tower rollout, subsidy disbursement, and coverage-gap analytics. Owned by infrastructure-service. Sandbox stand-in only -- not live CRAN USF disbursement records (see docs/innovation-sandbox-extensi",
+    "create_tables": [
+      "usf_towers",
+      "usf_tower_status_log",
+      "usf_subsidy_disbursements",
+      "usf_subsidy_disbursement_status_log",
+      "usf_coverage_gaps"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0058_reference_bank_replay_and_fault_scenarios.sql",
+    "lines": 36,
+    "purpose": "0058_reference_bank_replay_and_fault_scenarios.sql Closes docs/prd.md gap: duplicate idempotency-key replay + per-request (not just per-account) fault-injection scenario selection on bank-simulator-service. See docs/open-questions.md Q23/Q24.",
+    "create_tables": [
+      "bank_payment_idempotency"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0059_marketplace_interoperability.sql",
+    "lines": 60,
+    "purpose": "0059_marketplace_interoperability.sql Closes docs/prd.md gap #3: OpenAPI rendering/validation on listings, plus cross-vendor interoperability/conformance testing against a category baseline. Both new tables are check-run logs (immutable point-in-time results), same shape as a sta",
+    "create_tables": [
+      "listing_openapi_validations",
+      "listing_conformance_results"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0060_ml_feature_manifest.sql",
+    "lines": 35,
+    "purpose": "0060_ml_feature_manifest.sql Closes the leakage-check gap named in docs/ai-ml-sandbox-reference.md \u00a73.3: the credit-scoring notebook accepted named features with no declared availability stage, so a feature only knowable after loan maturity (e.g. realized repayment outcome) could",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0061_identity_workspace_lifecycle_hardening.sql",
+    "lines": 66,
+    "purpose": "0061_identity_workspace_lifecycle_hardening.sql Implements the user-directed decisions in docs/open-questions.md (2026-09-01 pass): A2/A8 (M2M API keys), A9/N96 (audit auth_method), B13/V148/W151 (workspace idle timeout with a distinct ABANDONED status), R119/R121 (case officer a",
+    "create_tables": [
+      "api_keys",
+      "api_key_status_log"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0069_digital_id_verification.sql",
+    "lines": 79,
+    "purpose": "0069_digital_id_verification.sql Synthetic national digital-ID (e-KYC) verification simulator. Owned by digital-id-service. Distinct from pki-service (0051, CRAN Root CA / ETA 2019 signing-and-certificate trust layer) -- this is the identity layer of the digital public infrastruc",
+    "create_tables": [
+      "id_verification_requests",
+      "id_verification_status_log",
+      "id_verification_checks"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0070_consent_manager.sql",
+    "lines": 76,
+    "purpose": "0070_consent_manager.sql General-purpose consent / data-exchange simulator. Owned by consent-manager-service. This is the DPI \"data exchange\" layer (DigiLocker / Account Aggregator analogue) -- distinct from open-banking-service's AIS-scoped consent (0004-family tables), which on",
+    "create_tables": [
+      "consent_requests",
+      "consent_status_log",
+      "consent_data_shares"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0071_diginam_demo_seeds.sql",
+    "lines": 71,
+    "purpose": "0071_diginam_demo_seeds.sql Demo certificate + ADVANCED e-signature under the seeded CRAN Root CA (e0000001-0051-\u2026) so /digital-trust cert and signature tabs are non-empty on a fresh migrate. Sandbox simulation only \u2014 not a real CA chain.",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0072_marketplace_listing_billing.sql",
+    "lines": 75,
+    "purpose": "0072_marketplace_listing_billing.sql Vendor listing fee/billing: config-driven fee schedule + invoices gating PUBLISHED.",
+    "create_tables": [
+      "marketplace_fee_schedule",
+      "marketplace_listing_invoices",
+      "marketplace_listing_invoice_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0073_evaluation_invites.sql",
+    "lines": 45,
+    "purpose": "0073_evaluation_invites.sql W152/X158 \u2014 host-bank-initiated vendor evaluation invites: accept/decline/cancel.",
+    "create_tables": [
+      "evaluation_invites",
+      "evaluation_invite_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0074_workspace_compute_and_org_export.sql",
+    "lines": 16,
+    "purpose": "0074_workspace_compute_and_org_export.sql Real per-workspace compute bookkeeping (container_id/host_port) + org export audit trail.",
+    "create_tables": [
+      "org_export_artifacts"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0075_pii_attestations.sql",
+    "lines": 21,
+    "purpose": "0075_pii_attestations.sql D35/D36 \u2014 a signed, regulator-presentable artifact confirming the synthetic seed contains no real-PII-shaped data (Namibian ID numbers, real mobile numbers, non-synthetic email domains). Owner: synthetic-data-service. Append-only artifact log, same shape",
+    "create_tables": [
+      "pii_attestations"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0076_host_institution_type.sql",
+    "lines": 46,
+    "purpose": "0076_host_institution_type.sql Buffr Sandbox can host non-bank institutions (MNOs, payment service providers, microfinance institutions, e-money issuers) that offer overlapping services to the banks already seeded here -- \"host bank\" was never structurally accurate, it just happe",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0077_namfisa_sandbox_process.sql",
+    "lines": 230,
+    "purpose": "0077_namfisa_sandbox_process.sql sandbox-lifecycle-service. Models NAMFISA's seven-stage Regulatory Sandbox process (NAMFISA Regulatory Sandbox Guidance Note, Microlending Cohort) as config and evidence tables instead of free-form JSON: Stage 1  application requirements (business",
+    "create_tables": [
+      "sandbox_process_parameters",
+      "sandbox_application_items",
+      "sandbox_application_item_status_log",
+      "sandbox_progress_reports",
+      "sandbox_progress_report_status_log",
+      "application_regulator_review_log"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0078_financial_intelligence.sql",
+    "lines": 134,
+    "purpose": "0078_financial_intelligence.sql financial-intelligence-service (fi_*). Sandbox SupTech / RegTech for AML/CFT reporting: * sanctions screening against a SYNTHETIC fixture list (never a real UN / national list) * suspicious transaction report (STR) drafts built from escalated AML c",
+    "create_tables": [
+      "fi_sanctions_list_entries",
+      "fi_sanctions_screenings",
+      "fi_sanctions_screening_status_log",
+      "fi_str_reports",
+      "fi_str_report_status_log"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0079_microlending_conduct_policy.sql",
+    "lines": 48,
+    "purpose": "0079_microlending_conduct_policy.sql policy-service. Microlending conduct rule pack (RegTech, advisory): thresholds and citations are config, evaluated by apps/policy-service/src/microlending.ts. Sources read in full: Microlending Act, 2018 (Act 7 of 2018); General Notice 571 of ",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0080_regulatory_corpus_and_mou_commitments.sql",
+    "lines": 250,
+    "purpose": "0080_regulatory_corpus_and_mou_commitments.sql (a) buffr-reglens-service: a citable regulatory corpus (instruments + provisions) so RegLens findings and policy-service rule citations resolve to primary text. Seeded ONLY with documents read in full for this build; each carries the",
+    "create_tables": [
+      "buffr_reglens_instruments",
+      "buffr_reglens_provisions",
+      "buffr_reglens_finding_status_log",
+      "regulator_mou_commitments",
+      "regulator_mou_commitment_status_log"
+    ],
+    "regulator_touch": true,
+    "eta_touch": true,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0081_api_key_scope_expiry.sql",
+    "lines": 33,
+    "purpose": "0081_api_key_scope_expiry.sql Sandbox API keys: scope to one workspace and its datasets, default expiry and rotation with a grace period. Policy values are configuration rows, not code. Additive only. No triggers, no cascades.",
+    "create_tables": [
+      "api_key_dataset"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0082_application_rejection_reasons.sql",
+    "lines": 20,
+    "purpose": "0082_application_rejection_reasons.sql A shared taxonomy of reasons for declining a sandbox application. A refusal needs a code from this catalogue and written reasons. Each supervisor edits the rows for its own process: adding a reason is an INSERT, not a migration. Additive onl",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0083_workspace_usage_metering.sql",
+    "lines": 25,
+    "purpose": "0083_workspace_usage_metering.sql Usage metering and quotas for governed workspaces. Usage rows are immutable: no updated_at, no UPDATE, corrections are new rows. Quota limits are configuration rows (type_definition, domain workspace_usage_metric), so a supervisor tunes a limit w",
+    "create_tables": [
+      "workspace_usage_event"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0084_break_glass_access.sql",
+    "lines": 43,
+    "purpose": "0084_break_glass_access.sql Break-glass access for the platform operator to a tenant's records. The tenant's own account holder approves each grant. A grant expires on its own. Every change is a row in the status log. The expiry and the approving roles are configuration rows. Add",
+    "create_tables": [
+      "break_glass_grant",
+      "break_glass_grant_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0085_key_management.sql",
+    "lines": 54,
+    "purpose": "0085_key_management.sql key-management-service: tenant data keys, wrapped by a master key held outside the database. Audit keys use a separate master (separate custody). The table holds wrapped keys only. Every status change and every use is an immutable row. Additive only.",
+    "create_tables": [
+      "managed_key",
+      "managed_key_status_log",
+      "managed_key_use_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0086_workspace_egress.sql",
+    "lines": 22,
+    "purpose": "0086_workspace_egress.sql Egress control for workspace traffic. The allow-list is configuration rows. Each decision is an immutable row. Deny by default. Additive only.",
+    "create_tables": [
+      "egress_decision_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0087_innovator_organization_type.sql",
+    "lines": 17,
+    "purpose": "0087_innovator_organization_type.sql Fintechs, third party providers and other firms testing in the sandbox are one kind of participant: the innovator. Adds the INNOVATOR codes, moves existing rows, retires the FINTECH codes. Retired codes stay as inactive rows so history keeps i",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0088_schema_conformance_views.sql",
+    "lines": 156,
+    "purpose": "0088_schema_conformance_views.sql Schema conformance views (spec 17.2). Each view lists violations of one Wiebe rule in the public schema, one row per offending object. A view that returns rows is a finding. Accepted exceptions are configuration rows (type_definition, domain conf",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0089_mfa_factors.sql",
+    "lines": 48,
+    "purpose": "0089_mfa_factors.sql Real multi-factor authentication for privileged roles: TOTP factors (secret encrypted by the application), a status log, the session's last MFA verification time, and policy rows. Additive. A privileged session without mfa_verified_at is refused at session ve",
+    "create_tables": [
+      "user_mfa_factors",
+      "user_mfa_factor_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0090_applicant_transition_targets.sql",
+    "lines": 8,
+    "purpose": "0090_applicant_transition_targets.sql The application statuses an applicant may set for themselves. Every other transition is a regulator decision and needs a decision role with recent MFA. Configuration, not code.",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0091_conformance_reference_columns_exclude_keys.sql",
+    "lines": 19,
+    "purpose": "0091_conformance_reference_columns_exclude_keys.sql A column named *_id that is the table's own primary key is not a reference to anything. The view in 0088 flagged them (for example status_log_id on every status log table). This view skips primary key columns so what remains is ",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0092_conformance_classification.sql",
+    "lines": 182,
+    "purpose": "0092_conformance_classification.sql Classifies every finding the 0088 conformance views reported (gap G-005, Phase 2). 1. Same-service references become foreign keys (checked: matching id types, zero orphan rows). 2. Status logs: the view recognises a companion by foreign key as ",
+    "create_tables": [
+      "gfin_share_record_status_log",
+      "tokenisation_asset_status_log"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0093_niss_queue_no_transitions.sql",
+    "lines": 11,
+    "purpose": "0093_niss_queue_no_transitions.sql niss_settlement_queue rows are inserted as QUEUED and no code moves them on, so there is no transition to log yet. Releasing queued settlements is not built. The status log must be created in the same change that builds the release.",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0094_reglens_finding_lifecycle.sql",
+    "lines": 56,
+    "purpose": "0094_reglens_finding_lifecycle.sql RegLens finding lifecycle (gap G-008). The review state becomes the finding's status, with eight states and their allowed transitions held as configuration. Who may move a finding is part of the configuration: SUBMITTER (an analysis service or a",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0095_evidence_and_regulator_decisions.sql",
+    "lines": 220,
+    "purpose": "0095_evidence_and_regulator_decisions.sql Evidence items and requirements, eligibility snapshots, track assignment, regulator decisions and overrides (target domains 6, 7, 8, 4). Additive: new tables only. Generated from db/target/schema.sql (approved under DEC-17). Keys are VARC",
+    "create_tables": [
+      "evidence_requirements",
+      "evidence_items",
+      "evidence_item_status_log",
+      "evidence_verification_events",
+      "eligibility_snapshot_events",
+      "regulator_decision_events",
+      "track_assignment_events",
+      "decision_override_events"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0096_incidents_data_requests_and_registers.sql",
+    "lines": 387,
+    "purpose": "0096_incidents_data_requests_and_registers.sql Incidents and timeline, data requests, disposition and deletion tombstones, vendor and capability registers, audit chain anchors, workspace resets (target domains 11, 64 to 68, 59). Additive. Generated from db/target/schema.sql (appr",
+    "create_tables": [
+      "incidents",
+      "incident_status_log",
+      "incident_timeline_events",
+      "data_requests",
+      "data_request_status_log",
+      "disposition_tasks",
+      "disposition_task_status_log",
+      "deletion_tombstone_events",
+      "vendor_register_entries",
+      "vendor_register_entry_status_log",
+      "capability_register_entries",
+      "capability_register_entry_status_log",
+      "audit_chain_anchor_events",
+      "workspace_reset_events"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0097_reglens_review_publication_and_citations.sql",
+    "lines": 87,
+    "purpose": "0097_reglens_review_publication_and_citations.sql RegLens corpus chunks, immutable review decisions, publication events and finding citations (target domains 50, 51, 52). Additive; references the current buffr_reglens_* tables, which keep the foreign keys when they are renamed in",
+    "create_tables": [
+      "reglens_corpus_chunks",
+      "reglens_review_events",
+      "reglens_publication_events",
+      "reglens_finding_citation_events"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0098_access_grants_and_synthetic_parties.sql",
+    "lines": 210,
+    "purpose": "0098_access_grants_and_synthetic_parties.sql Access grants (break-glass becomes a grant type in M3), synthetic parties, cards and programmes, rail participants (target domains 2, 14 to 20, 31 to 34). Additive: the current tables stay in use until M3 moves their data. Generated fr",
+    "create_tables": [
+      "access_grants",
+      "access_grant_status_log",
+      "synthetic_parties",
+      "synthetic_cards",
+      "synthetic_card_status_log",
+      "synthetic_programmes",
+      "rail_participants"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0099_national_registry_simulation.sql",
+    "lines": 172,
+    "purpose": "0099_national_registry_simulation.sql NPRS identity records, match and death-signal events, proof-of-life checks, geography and census reference (target domains 44, 45, 46). Simulation only, synthetic only, template hashes only; no claim of integration with any official register ",
+    "create_tables": [
+      "nprs_identity_records",
+      "nprs_identity_record_status_log",
+      "nprs_death_signal_events",
+      "nprs_match_events",
+      "proof_of_life_checks",
+      "proof_of_life_check_status_log",
+      "geo_units"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0100_ais_access_events.sql",
+    "lines": 22,
+    "purpose": "0100_ais_access_events.sql AIS access events: one immutable row per account-information read under a consent (target domain 24). Additive. Generated from db/target/schema.sql (approved under DEC-17). Keys are VARCHAR(36) like the current schema; they become UUID in phase M4 toget",
+    "create_tables": [
+      "ais_access_events"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0101_conformance_views_target.sql",
+    "lines": 99,
+    "purpose": "0101_conformance_views_target.sql The 14 conformance views of the target (spec 17.2) that the live schema lacks. Additive: views only. Each returns one row per violation and reads the current schema (current_schema()). Rollback: DROP VIEW the 14 views.",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0102_regulator_and_agreement_status_logs.sql",
+    "lines": 69,
+    "purpose": "0102_regulator_and_agreement_status_logs.sql Stateful tables that lack a status log: regulators (has status) and testing_agreements (has none: gains status and its log). Additive: one new table, one new column with a default, backfill rows. testing_agreements.status backfill: not",
+    "create_tables": [
+      "regulator_status_log",
+      "testing_agreement_status_log"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0103_org_first_indexes.sql",
+    "lines": 28,
+    "purpose": "0103_org_first_indexes.sql Every index on a tenant table starts with org_id. For each index that does not, an org_id-first twin is created. The old indexes stay until phase M5 (no drops in M2), so conformance_operational_table_without_tenant_index keeps counting them until then. ",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0104_actor_foreign_keys.sql",
+    "lines": 51,
+    "purpose": "0104_actor_foreign_keys.sql Every actor column (a user id) gets a foreign key to users (decision D-04), except audit_events.actor_user_id, which must outlive its user. Tables that M3 merges away, and the RegLens review columns that M5 drops, are skipped. Additive: constraints onl",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0105_conformance_exceptions_target.sql",
+    "lines": 25,
+    "purpose": "0105_conformance_exceptions_target.sql Accepted exceptions of the target, as configuration rows (type_definition, domain conformance_exception). Each carries a category, owner and review date. Additive: rows only. Rollback: DELETE FROM type_definition WHERE domain = 'conformance_",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0106_log_table_grants.sql",
+    "lines": 21,
+    "purpose": "0106_log_table_grants.sql Append-only tables (logs, events, postings): the application role has no UPDATE, DELETE or TRUNCATE on them. The role is sandbox_app; where it does not exist (local Docker, dev database) nothing is changed. Additive: privilege revocation only, no data or",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0107_table_comments_existing.sql",
+    "lines": 410,
+    "purpose": "0107_table_comments_existing.sql Table and column comments on the high-risk existing tables: audit, RegLens, lifecycle, consent, open banking, payment order and quote, ledger. Derived from names by rule (docs/DATABASE.md, gap G-027 for review). Additive: comments only. Rollback: ",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0108_consent_records_compatibility.sql",
+    "lines": 108,
+    "purpose": "0108_consent_records_compatibility.sql M3-1 (DEC-19): open banking consents and data-share consents become one table, consent_records, with consent_type_code. See docs/DATABASE.md §15 (M3-1). Non-destructive: the old tables stay (frozen, dropped in M5); rows are copied ",
+    "create_tables": [
+      "consent_records"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0109_reglens_table_alignment.sql",
+    "lines": 67,
+    "purpose": "0109_reglens_table_alignment.sql M3-2 (DEC-19): the product prefix leaves the RegLens tables. See docs/DATABASE.md §15 (M3-2). Non-destructive: tables are renamed (rows, indexes, foreign keys follow), the old names remain as views. Rollback: DROP VIEW the six old-na",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0110_rail_participant_merge.sql",
+    "lines": 31,
+    "purpose": "0110_rail_participant_merge.sql M3-3 (DEC-19, D-09): the four rail participant tables become rail_participants (rail_code). See docs/DATABASE.md §15 (M3-3). Non-destructive: rows are copied with the same ids, the old tables are frozen (dropped in M5), four comp",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0111_synthetic_party_merge.sql",
+    "lines": 14,
+    "purpose": "0111_synthetic_party_merge.sql M3-4 (DEC-19, D-10): synthetic_customers becomes synthetic_parties (party_type_code PERSON). See docs/DATABASE.md §15 (M3-4). Non-destructive: rows copied with the same ids, old table frozen (dropped in M5), one compatibility view.",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0112_access_grant_merge.sql",
+    "lines": 28,
+    "purpose": "0112_access_grant_merge.sql M3-5 (DEC-19): break-glass grants become access_grants (grant_type_code BREAK_GLASS). See docs/DATABASE.md §15 (M3-5). Memberships stay in organization_members (decision D-11 is deferred). Non-destructive: rows copied with the same ids, ",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0113_uuid_keys.sql",
+    "lines": 2123,
+    "purpose": "M4: UUID keys (generated by scripts/generate-uuid-migration.mjs; do not edit by hand). 839 columns in 260 tables become UUID. Foreign keys (302) and views (39) are dropped and recreated unchanged. audit_events.resource_id stays text: it names a row in one of several tables (regis",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0114_retire_frozen_tables.sql",
+    "lines": 22,
+    "purpose": "0114_retire_frozen_tables.sql M5: retire the ten tables frozen by the M3 merges and their eight compatibility views. Every service reads and writes the surviving tables (consent_records, rail_participants, synthetic_parties, access_grants and their logs); the merge tests proved t",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0115_org_first_index_cutover.sql",
+    "lines": 48,
+    "purpose": "0115_org_first_index_cutover.sql M5 (indexes): every index on a tenant table starts with org_id. Migration 0103 created an org_id-first twin for each offender and left the old index in place; the twins have served every tenant query since. This drops the old indexes, rebuilds the",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0116_reglens_column_alignment.sql",
+    "lines": 60,
+    "purpose": "0116_reglens_column_alignment.sql M5 (columns): RegLens takes the target column set. The human decision and the publication live in the immutable reglens_review_events and reglens_publication_events (written by the service since 0109), so the duplicated hitl_* and published_* col",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0117_table_and_column_descriptions.sql",
+    "lines": 2680,
+    "purpose": "Authored table and column descriptions (gap G-027). Source: db/descriptions. Generated by scripts/generate-descriptions-migration.mjs. Comments only; no data or structure changes. Rollback: re-run migration 0107 and the earlier comment migrations.",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0118_payment_table_names.sql",
+    "lines": 34,
+    "purpose": "0118_payment_table_names.sql M3 (naming): the open-banking payment tables lose the source prefix and the list suffix. Payment orders and quotes are one concept whichever rail created them. Rows, indexes and foreign keys follow the rename; constraint and index names are renamed to",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0119_oidc_tokens_and_keys.sql",
+    "lines": 180,
+    "purpose": "0119_oidc_tokens_and_keys.sql W3: the authorisation server grows the pieces the Namibian open banking standards need. Tokens are stored as hashes (a database read no longer yields a usable token); refresh tokens rotate in families with reuse detection; clients can authenticate wi",
+    "create_tables": [
+      "oauth_refresh_tokens",
+      "oauth_refresh_token_status_log",
+      "oauth_client_keys",
+      "oauth_client_key_status_log",
+      "oauth_signing_keys",
+      "oauth_signing_key_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0120_oidc_consent_link_and_client_status.sql",
+    "lines": 16,
+    "purpose": "0120_oidc_consent_link_and_client_status.sql W3: a pushed authorisation request records the consent created from it, so approving the consent can find the request (challenge, redirect address, nonce) without those values being parked in the consent row. Client statuses become a c",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0121_refresh_family_exception.sql",
+    "lines": 7,
+    "purpose": "0121_refresh_family_exception.sql oauth_refresh_tokens.family_id names a family of tokens descended from one authorisation. It is a grouping identifier minted by the authorisation server, not a reference to a row of another table, so it has no foreign key. Registered as an accept",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0122_consent_receipts_and_scope_texts.sql",
+    "lines": 53,
+    "purpose": "0122_consent_receipts_and_scope_texts.sql W3: a customer who approves open banking access receives a signed consent receipt, and the consent screen shows each permission in plain language. Receipts are immutable events (a corrected receipt is a new row). Scope texts are configura",
+    "create_tables": [
+      "consent_receipt_events"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0123_fault_scenario_catalogue.sql",
+    "lines": 13,
+    "purpose": "0123_fault_scenario_catalogue.sql The bank simulator's per-request fault catalogue grows from five to twelve scenarios (header x-fault-scenario). Each is a configuration row: http_status and message for a failure, or delay_ms for a slow answer that then proceeds normally. Adding ",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0124_demo_persona_users.sql",
+    "lines": 17,
+    "purpose": "0124_demo_persona_users.sql The console's demo personas send an identity in headers (header-trust demo mode only). Actor columns now reference users, and keys are UUIDs, so each persona needs a real user row or its writes fail. Four fixed users, members of the platform operator o",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0125_nsa_census_geography_and_registry_config.sql",
+    "lines": 187,
+    "purpose": "0125_nsa_census_geography_and_registry_config.sql W4: the registry simulation gets its reference data and configuration. * geo_units: the 2023 Population and Housing Census geography, 14 regions and 121 constituencies (population 3,022,401), loaded for the platform operator organ",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0126_registry_policy.sql",
+    "lines": 6,
+    "purpose": "0126_registry_policy.sql How long a successful register match stays current before it is stale, as configuration (read by nprs-simulator-service). Rollback: DELETE the row.",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0127_open_banking_standard_alignment.sql",
+    "lines": 35,
+    "purpose": "0127_open_banking_standard_alignment.sql Alignment with the Namibian Open Banking Standards v1.0 (Bank of Namibia, final 25 April 2025): * section 9.5.2 defines the scopes banking:accounts.basic.read, banking:payments.write and banking:payments.read (the status of a payment). The",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0128_crowdfunding_p2p_and_cran_process.sql",
+    "lines": 158,
+    "purpose": "0128_crowdfunding_p2p_and_cran_process.sql W5. (1) NAMFISA sandbox cohorts become a dimension: applications, process parameters and eligibility rubrics carry a cohort_code. The microlending cohort exists; the crowdfunding and peer-to-peer lending cohort (effective 28 November 202",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0129_cran_accreditation_regulation_periods.sql",
+    "lines": 10,
+    "purpose": "CRAN Accreditation Regulations (GN 953/2025): the binding periods. DECISION_TARGET_BUSINESS_DAYS (0128) is the CRAN briefing figure and stays as the stated target; these are the regulation figures.",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0130_bon_fintech_framework_config.sql",
+    "lines": 27,
+    "purpose": "BoN FinTech Innovations Regulatory Framework (3 October 2022) as configuration: two programmes, four analytical stages, risk considerations, five outcomes and the stated periods. Rows cite their section; nothing here is invented.",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0131_incident_clocks_and_statutory_periods.sql",
+    "lines": 20,
+    "purpose": "Incident reporting clocks and statutory periods taken from PSD-12, PSD-13, PSD-1, PSD-8, the PSMA 2023, the Electronic Transactions Act and the NAMFISA guidance note. Each row cites its provision. Business days are counted by the rule of the instrument that states them; the PSMA ",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": true,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0132_namqr_token_vault_id.sql",
+    "lines": 4,
+    "purpose": "NAMQR Token Vault: the identifier in tag 65 maps to the parameters stored when the code was generated, so a scanned code can be validated against them (NAMQR Standards v5.0, section 4 and 6.4.2).",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0133_namqr_token_vault_ref_rename.sql",
+    "lines": 4,
+    "purpose": "The Token Vault identifier is an external reference, not a foreign key; the name must not end in _id (conformance_unconstrained_reference_columns).",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0134_namqr_verified_address_entries.sql",
+    "lines": 37,
+    "purpose": "Verified Address Entries: the public keys against which signed NAMQR codes are checked (NAMQR Standards v5.0, Annexure I). An acquirer registers a key for a merchant alias (ListVAE); a payee PSP registers a key for its org id with no alias (ListKeys). Status changes are rows in t",
+    "create_tables": [
+      "namqr_verified_address_entries",
+      "namqr_verified_address_entry_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0135_namfisa_levies.sql",
+    "lines": 28,
+    "purpose": "NAMFISA levies on financial institutions, Government Notice 265 of 2017: rates, bases, due rules and interest as configuration. Each row cites its paragraph. The notice states no amounts in N$ other than the three flat levies.",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0136_payment_system_notice_2_config.sql",
+    "lines": 19,
+    "purpose": "Payment System Notice No. 2 (27 June 2025): e-money wallet limits, minimum capital and Bank of Namibia licensing fees as configuration. Replaces the synthetic wallet limit stub, which is retired (soft deleted).",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0137_fia_obligations.sql",
+    "lines": 20,
+    "purpose": "Financial Intelligence Act obligations as configuration, with the clock on a suspicious transaction report recorded on the report itself. Values are from the Act and the Financial Intelligence Regulations in docs/reference/sources.",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0138_synthetic_crowdfunding_party_types.sql",
+    "lines": 10,
+    "purpose": "Synthetic party types for the crowdfunding and peer-to-peer lending cohort: issuers, three investor classes, platform operators, borrowers and lenders.",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0139_regulator_decision_types.sql",
+    "lines": 7,
+    "purpose": "Decision types a supervisor records against an application (regulator_decision_events.decision_type_code).",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0140_idempotency_records.sql",
+    "lines": 19,
+    "purpose": "Remembered responses for any POST that carries an Idempotency-Key, written by the shared interceptor of every service. A record is immutable; one that has expired is soft-deleted and replaced.",
+    "create_tables": [
+      "idempotency_records"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": true
+  },
+  {
+    "file": "0141_idempotency_required_routes.sql",
+    "lines": 5,
+    "purpose": "Routes that refuse a request without an Idempotency-Key. These are the money-moving hops called only between services, whose callers send a derived key. Entry points used by the console (payments, instructions, authorizations) are added when the console sends keys.",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0142_namra_participant_and_tax_config.sql",
+    "lines": 137,
+    "purpose": "NamRA as a participating authority, and the configuration the tax, customs and e-invoicing simulations run on. Mirrors 0021 and 0022 (CRAN). NamRA is not a default supervisor of any sandbox application (DEC-21): it joins when tax collection, e-invoicing, customs data or trade ver",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0143_tax_administration.sql",
+    "lines": 253,
+    "purpose": "Tax administration simulation: synthetic taxpayers, accounts, returns, assessments, payments, refunds, amnesty enrolment and tax clearance. Sandbox only: nothing connects to NamRA or its systems and every amount is synthetic (DEC-20, DEC-21). Taxpayer references use the sandbox's",
+    "create_tables": [
+      "taxpayers",
+      "taxpayer_status_log",
+      "tax_accounts",
+      "tax_account_status_log",
+      "tax_returns",
+      "tax_return_status_log",
+      "tax_assessments",
+      "tax_assessment_status_log",
+      "tax_payments",
+      "tax_payment_status_log",
+      "tax_refunds",
+      "tax_refund_status_log",
+      "tax_amnesty_enrolments",
+      "tax_amnesty_enrolment_status_log",
+      "tax_clearance_certificates",
+      "tax_clearance_certificate_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0144_customs_and_trade_verification.sql",
+    "lines": 186,
+    "purpose": "Customs and trade verification simulation: synthetic traders, declarations with a Unique Consignment Reference, duties, release events and the reconciliation of bank payments against customs declarations. Sandbox only (DEC-20, DEC-21). The reconciliation follows the Trade Verific",
+    "create_tables": [
+      "customs_traders",
+      "customs_trader_status_log",
+      "customs_declarations",
+      "customs_declaration_status_log",
+      "customs_duties",
+      "customs_release_events",
+      "trade_verification_events",
+      "export_proceeds",
+      "export_proceed_status_log"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0145_e_invoicing.sql",
+    "lines": 69,
+    "purpose": "E-invoicing simulation. The NamRA Annual Report 2023/4 (section 5) describes a planned electronic invoicing project that reports sales data to the revenue authority in real time, expected to start by March 2025; its status as at October 2026 is not confirmed. Channels, rules and ",
+    "create_tables": [
+      "einvoice_submissions",
+      "einvoice_submission_status_log",
+      "einvoice_validation_events"
+    ],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0146_framework_register.sql",
+    "lines": 149,
+    "purpose": "Framework register: the version register, adoption register and change control the national framework (section 1.2) gives the custodian. The custodian holds the text and the registers. It admits, assigns, caps, suspends or exits no firm, grants no licence, and sees no application",
+    "create_tables": [
+      "framework_versions",
+      "framework_version_status_log",
+      "framework_adoptions",
+      "framework_adoption_status_log",
+      "framework_change_requests",
+      "framework_change_request_status_log",
+      "framework_change_review_events"
+    ],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0147_status_transition_config.sql",
+    "lines": 25,
+    "purpose": "Status transitions as configuration (fix F6). Five services held their allowed transitions as constants in code (dispute, marketplace listing, ML session, distributed-ledger session, workspace). The Wiebe rule is that fixed lists live in type_definition, and the target status mac",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0148_regulatory_status_policy.sql",
+    "lines": 8,
+    "purpose": "Regulatory-status policy (fix F3). An unknown third-party provider is NOT_REGISTERED, not AUTHORISED. A caller may force any status that is a downgrade; setting or forcing AUTHORISED needs one of the listed roles. Values are configuration so a supervisor changes them by data row.",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0149_table_and_column_descriptions_namra.sql",
+    "lines": 3199,
+    "purpose": "Authored table and column descriptions (gap G-027). Source: db/descriptions. Generated by scripts/generate-descriptions-migration.mjs. Comments only; no data or structure changes. Rollback: re-run migration 0107 and the earlier comment migrations.",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0150_regulatory_status_authorising_org_types.sql",
+    "lines": 12,
+    "purpose": "Follow-up to 0148 (fix F3). The status service sees the organisation of the caller, not a role, so the authorising rule is expressed as the organisation types allowed to set AUTHORISED (a named user in one of them, or a platform service call such as the demo-client seed). The rol",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0151_framework_change_touches.sql",
+    "lines": 5,
+    "purpose": "Framework change control (section 1.2): a change is reviewed by every supervisor it touches and takes effect only on the custodian's dated approval. The request therefore records which supervisors it touches, and approval needs a review from each of them. Additive. Rollback: drop",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0152_tax_assessment_amnesty_from_part_paid.sql",
+    "lines": 6,
+    "purpose": "An assessment in arrears that has received part of its capital is PART_PAID. Settling the capital under the amnesty programme must still be able to close it, so PART_PAID may move to SETTLED_UNDER_AMNESTY. Configuration only. Rollback: restore the previous next list.",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0153_einvoice_legal_anchors.sql",
+    "lines": 19,
+    "purpose": "Legal anchors of the e-invoicing simulation. The Electronic Transactions Act 4 of 2019 supplies the footing for electronic records, not the rules for tax invoices: its text (docs/reference and buffr-connect/Regulation & Compliance Resources) has no provision on invoices, value ad",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": true,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0154_electronic_transaction_legal_basis.sql",
+    "lines": 91,
+    "purpose": "Grounding of the electronic simulations in law (owner instruction 2026-11-04: every electronic transaction or movement rests on the Electronic Transactions Act). Four parts. (1) A legal basis register, one row per capability, naming the ETA sections that give the electronic recor",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": true,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0155_electronic_transaction_basis_corrections.sql",
+    "lines": 10,
+    "purpose": "Corrects 0153 and 0154. The Electronic Transactions Act 4 of 2019 edition on file (buffr-connect/Regulation & Compliance Resources) states it was brought into force on 16 March 2020 by GN 75/2020 EXCEPT section 20, Chapter 4 and Chapter 5, and marks section 20 and Chapter 5 \"not ",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": true,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0156_electronic_signature_in_force.sql",
+    "lines": 8,
+    "purpose": "Supersedes the status change in 0155. Owner instruction 2026-11-04: the Electronic Transactions Act 4 of 2019 is in force, including section 20 and Chapter 5 (reported commencement 15 June 2026, Government Notice 182 of 2026). The Act edition on file predates that notice and stil",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": true,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0157_all_services_under_the_act.sql",
+    "lines": 7,
+    "purpose": "Owner instruction 2026-11-04: the sandbox is made of electronic transactions, information and data, so no service sits outside the Electronic Transactions Act 4 of 2019. 0154 classed six services as having no legal effect (NOT_APPLICABLE). That class is withdrawn: synthetic data,",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": true,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0158_table_and_column_descriptions_revenue_and_custody.sql",
+    "lines": 3212,
+    "purpose": "Authored table and column descriptions (gap G-027). Source: db/descriptions. Generated by scripts/generate-descriptions-migration.mjs. Comments only; no data or structure changes. Rollback: re-run migration 0107 and the earlier comment migrations.",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": true,
+    "soft_delete": true
+  },
+  {
+    "file": "0159_framework_version_3_draft.sql",
+    "lines": 10,
+    "purpose": "Framework version 3 (draft): every electronic message in the layer is evidence under the Electronic Transactions Act (section 13.8, no service exempt), and the Namibia Revenue Agency takes part as an authority for tax, customs and e-invoicing without becoming a supervisor (sectio",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": true,
+    "status_log": true,
+    "soft_delete": false
+  },
+  {
+    "file": "0160_reglens_corpus_acts_and_determinations.sql",
+    "lines": 33,
+    "purpose": "RegLens corpus: the Acts and determinations the legal-basis register cites (owner instruction 2026-11-04: RegLens covers all regulations, policies and acts). Seeded only with text read in full. Each excerpt is an exact substring of the source (whitespace normalised, typographic l",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": true,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0161_legal_basis_corpus_links.sql",
+    "lines": 14,
+    "purpose": "Links each legal-basis capability to the RegLens corpus citations (reglens_provisions.citation_code) that ground it, so a rule, its Act and its excerpt are one trace. Config only. Rollback: remove the corpus_citations key from the rows.",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": true,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0162_reglens_corpus_psd7_psd9_read_in_full.sql",
+    "lines": 14,
+    "purpose": "Corrections and additions to the RegLens corpus after reading PSD-7 (lines 1 to 125) and the PSD-9 file (lines 1 to 66) in full. PSD-7: issued 17 October 2013, published in Gazette 5355 on 3 December 2013 under the Payment System Management Act, 2003 (Act 18 of 2003); effective 3",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0163_idempotency_required_console_routes.sql",
+    "lines": 8,
+    "purpose": "Closes G-039. The console now sends an Idempotency-Key for every POST (apps/web/lib/api.tsx), and the service-to-service callers of these routes send derived keys (pis-service: card, ach, instant; ips-service: rtgs), so these entry points may require one. Config only. Rollback: d",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0164_name_by_capability.sql",
+    "lines": 15,
+    "purpose": "Naming audit closure (G-026). Name by capability, not by the document it came from. The ten regulatory_period codes carried a determination number as a prefix; each row already records its provision in metadata.source, so the code now names the rule. The two break_glass_* domains",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0165_reconciliation_service_legal_basis.sql",
+    "lines": 4,
+    "purpose": "reconciliation-service is split from ledger-service (G-025); like every service it is registered under the Electronic Transactions Act. Config only. Rollback: delete the row.",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": true,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0166_reconciliation_break_transitions.sql",
+    "lines": 6,
+    "purpose": "Allowed moves for a reconciliation break, as configuration (read by allowedNext in reconciliation-service). A break opens, may be resolved automatically or by a person, or escalated; an escalated break is resolved by a person; resolved breaks are final (a new break is opened for ",
+    "create_tables": [],
+    "regulator_touch": false,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  },
+  {
+    "file": "0167_reglens_payment_system_notice_2.sql",
+    "lines": 22,
+    "purpose": "RegLens corpus: Payment System Notice No. 2 of 27 June 2025, read in full (file lines 1 to 248). Issued under section 46(1) of the Payment System Management Act, 2023; repeals Notice No. 1 of 26 March 2024. Every excerpt is an exact substring of the source text (whitespace normal",
+    "create_tables": [],
+    "regulator_touch": true,
+    "eta_touch": false,
+    "status_log": false,
+    "soft_delete": false
+  }
+]

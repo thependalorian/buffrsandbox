@@ -8,7 +8,7 @@ import { Tabs } from "./ui";
 /**
  * Renders Namibia's national e-ID / National Identity Card as a SYNTHETIC
  * SPECIMEN artifact for a regulator/fintech evaluating the platform's DPI
- * identity layer (digital-id-service, docs/schema.md: id_verification_requests).
+ * identity layer (digital-id-service, docs/DATABASE.md: id_verification_requests).
  *
  * Framing decision (docs/DESIGN_SYSTEM.md Section 1.1/1.3/1.7): this is a
  * console (apps/web) surface, so the page chrome around this

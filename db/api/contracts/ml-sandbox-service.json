@@ -1,0 +1,83 @@
+{
+  "service": "ml-sandbox-service",
+  "routes": {
+    "POST /sessions": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "notebook_profile": "credit-risk-basic"
+      },
+      "capture": {
+        "sessId": "id"
+      }
+    },
+    "GET /sessions/:id": {
+      "status": 200,
+      "params": {
+        "id": "{sessId}"
+      }
+    },
+    "POST /sessions/:id/notebooks/run": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{sessId}"
+      },
+      "body": {
+        "notebook_name": "credit-risk-basic",
+        "input": {}
+      }
+    },
+    "GET /sessions/:id/runs": {
+      "status": 200,
+      "params": {
+        "id": "{sessId}"
+      }
+    },
+    "POST /sessions/:id/scorecard": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{sessId}"
+      },
+      "body": {
+        "explainability_score": 80,
+        "robustness_score": 80,
+        "privacy_score": 80,
+        "fairness_score": 80
+      }
+    },
+    "GET /sessions/:id/scorecards": {
+      "status": 200,
+      "params": {
+        "id": "{sessId}"
+      }
+    },
+    "POST /sessions/:id/transition": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{sessId}"
+      },
+      "body": {
+        "status": "STOPPED",
+        "reason": "Contract run."
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /sessions": {
+      "status": 200
+    }
+  }
+}

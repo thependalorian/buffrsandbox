@@ -11,8 +11,8 @@ superseded_by:
 ## Read first
 
 1. Read `docs/AGENTS.md` (canonical agent rules). This file only points and adds project facts.
-2. Read the canonical document for the task: `docs/PRD.md`, `docs/ARCHITECTURE.md` (service boundaries and imports), `docs/DATABASE.md` (schema; obey it for every table), `docs/API.md`, `docs/UX_FLOWS.md`, `docs/DESIGN_SYSTEM.md`, `docs/SECURITY.md` (obey it for security), `docs/CODE_STYLE.md`, `docs/TESTING.md`, `docs/OPERATIONS.md`, `docs/GOVERNANCE.md`.
-3. Check `docs/GAPS.md` and `docs/DECISIONS.md`; do not settle an open decision.
+2. Read the canonical document for the task: `docs/PRD.md`, `docs/ARCHITECTURE.md` (service boundaries and imports), `docs/DATABASE.md` (schema; obey it for every table), `docs/API.md`, `docs/APP_FLOW.md`, `docs/DESIGN_SYSTEM.md` (UI + code style §0), `docs/SECURITY.md` (obey it for security), `docs/TESTING.md`, `docs/PRD.md § Operations`, `docs/PRD.md § Governance`.
+3. Check `docs/GAPS.md` and `docs/PRD.md § Decisions`; do not settle an open decision.
 4. Update the matching canonical document in the same change as the code. Files marked `superseded` or `archived` are history, not rules.
 
 
@@ -38,10 +38,11 @@ CRAN ISBP 2023–2026 never mentions a sandbox)
 - Build **now**; do **not** wait for BoN/NAMFISA digital programmes or CRAN ICT pilot.
 - Sludge bridges: BoN↔CRAN MoU 2024-12-06; NAMFISA↔CRAN MoU 2023-11-27.
 - Exit never auto-licences; Buffr RegLens findings never auto-publish.
+- Synthetic today; architect for authorised progression (DEC-32). Do not activate or imply partner-test or live connections. Detail: `docs/PRD.md` (Progression, connection modes and research-to-build) and the production-programme skill.
 
 ## Engineering rules
 
-- **Everything is electronic X (standing, mandatory).** Every service handles electronic data, information, transactions, messages, communications, movements, transfers and requests, so the Electronic Transactions Act 4 of 2019 grounds all of it. Rules derive from the Act and the instrument beneath it, with the citation in config. A service is registered in `electronic_transaction_basis`, and every write is evidenced by `evidenceInterceptor` (installed by `hardenService`). `npm run guard:legal-basis` fails any gap. No exemptions. Details: `docs/ARCHITECTURE.md` section 11.
+- **Everything is electronic X (standing, mandatory).** Every service handles electronic data, information, transactions, messages, communications, movements, transfers and requests, so the Electronic Transactions Act 4 of 2019 grounds all of it. Rules derive from the Act and the instrument beneath it, with the citation in config. A service is registered in `electronic_transaction_basis`, and every write is evidenced by `evidenceInterceptor` (installed by `hardenService`). `npm run guard:legal-basis` fails any gap. No exemptions. Details: `docs/ARCHITECTURE.md` section 10.
 - NamRA is a participating authority (DEC-21): `tax-administration-service`, `customs-service`, `e-invoicing-service`. Ministry custody of the framework (DEC-22): `framework-register-service`. Money arithmetic uses `@buffrsandbox/money`, never floats.
 - Wiebe schema first (`docs/DATABASE.md`); hand-rolled SQL in `packages/db`.
 - True microservices under `apps/*-service` — no modular monolith.
@@ -59,8 +60,8 @@ CRAN ISBP 2023–2026 never mentions a sandbox)
   data-exchange → `digital-id-service` + `consent-service`; DigiNam consumers
   (PIS/OB evidence, consent share→digital-id check, workspace/TPP optional
   `DIGITAL_ID_REQUIRED`); TPP regulatory-status
-  simulation → `regulatory-status-service`; `atm-service`; `infrastructure-service` (USF).
-  Console DPI journey: `/dpi-journey`. Canon: `docs/ARCHITECTURE.md`; prefixes: `docs/naming-conventions.md`
+  simulation → `regulatory-status-service`; `atm-service`; `infrastructure-service` (USF); workspace ingress → `workspace-ingress-service` (only way into workspace apps; `workspace-service` keeps the Docker socket, `egress-proxy-service` the way out).
+  Console DPI journey: `/dpi-journey`. Canon: `docs/ARCHITECTURE.md`; prefixes: `docs/DESIGN_SYSTEM.md §0b`
   §1.4; FMI: `docs/DESIGN_SYSTEM.md` §4b. CI: `npm run guard:naming`.
 - Brand: `brand/logo-buffr-sandbox.png` (canonical) + `brand/tokens.css`; JPEG archived.
 - Stack: NestJS + TypeScript microservices (including **Buffr RegLens**); Next.js frontends.
@@ -69,7 +70,7 @@ CRAN ISBP 2023–2026 never mentions a sandbox)
 - AIS env: `BUFFR_AIS_URL` only.
 - Do not modify sibling `nampost_platform`.
 - No emojis; parameterized SQL; `org_id` on every operational query.
-- Marketing IA/copy: `docs/marketing.md` (approve before large UI redesign).
+- Marketing IA/copy: `docs/APP_FLOW.md §9` (approve before large UI redesign).
 - Product UI primitives: `apps/web/components/ui.tsx` + `brand/tokens.css`.
 - Extended sludge / MoU tables: `regulator_mou` (`0048`) — real table, not narrative;
   see `docs/DESIGN_SYSTEM.md` §4a (MoU / CRAN capability map absorbed there; former
@@ -89,12 +90,12 @@ CRAN ISBP 2023–2026 never mentions a sandbox)
 - NAMFISA process (0077), financial intelligence (`financial-intelligence-service`, `fi_*`,
   0078), microlending conduct rules (0079) and the RegLens corpus plus MoU commitments (0080):
   see the SupTech and RegTech section of `docs/PRD.md`. Nothing files with the FIC.
-- Innovation sandboxes (NAMQR, DLT, ML, tokenisation, GFIN): `docs/innovation-sandbox-extensions.md`.
+- Innovation sandboxes (NAMQR, DLT, ML, tokenisation, GFIN): `docs/PRD.md § Innovation sandbox extensions`.
   Never use phase-number roadmap labels or teaser-flag language in product/marketing copy — name the domain.
 
 ## Supply-chain security
 
-Standing rules from `docs/security-setup.md` (see `Security_Setup.pdf`):
+Standing rules from `docs/SECURITY.md` (see `Security_Setup.pdf`):
 
 - Exact pins in every `package.json` — no `^` or `~`.
 - Commit `package-lock.json`; never gitignore it.
@@ -110,7 +111,7 @@ Standing rules from `docs/security-setup.md` (see `Security_Setup.pdf`):
 
 - Header trust is off by default (`SANDBOX_ALLOW_HEADER_TRUST` must be exactly `true`). Production boot is refused by `enforceBootGuard` (`packages/auth/src/boot-guard.ts`); every service calls it before `NestFactory.create`. CORS comes from `corsOptions()`, never a bare `enableCors()`.
 - Audit events are written only by services holding `SANDBOX_SERVICE_TOKEN`; users read the trail with a tenant session.
-- Gaps, owners and checks live in `docs/gaps/gap-register.md` (index `docs/GAPS.md`), `docs/owners.md`, `docs/requirement-check-map.md`. A gap closes only with a dated passing check in its Evidence cell. New findings get the next `G-0xx`.
-- Schema findings: the `conformance_*` views (migration 0088) are ratcheted by `db/conformance/baseline.json`; accepted exceptions are `type_definition` rows (domain `conformance_exception`), classified in `docs/schema-conformance-exceptions.md`.
+- Gaps, owners and checks live in `docs/GAPS.md`, `docs/PRD.md § Governance 19`, `docs/TESTING.md (requirement map)`. A gap closes only with a dated passing check in its Evidence cell. New findings get the next `G-0xx`.
+- Schema findings: the `conformance_*` views (migration 0088) are ratcheted by `db/conformance/baseline.json`; accepted exceptions are `type_definition` rows (domain `conformance_exception`), classified in `docs/DATABASE.md` §12.
 - Gates in `ci:static`: `guard:openapi-coverage` (regenerate with `node scripts/route-inventory.mjs`), `duplication` (jscpd, 1%), `deadcode` (knip baseline; `node scripts/deadcode-check.mjs --update` only after removing code).
 - Dependency cool-down applies to tooling too: knip is pinned at 6.40.0 because 6.41.0 was inside the 7-day window on 2026-10-14.

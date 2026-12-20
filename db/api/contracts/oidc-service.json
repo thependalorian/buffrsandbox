@@ -1,0 +1,301 @@
+{
+  "service": "oidc-service",
+  "routes": {
+    "POST /register": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "client_name": "Contract managed client",
+        "redirect_uris": [
+          "http://127.0.0.1:4000/cb"
+        ]
+      },
+      "capture": {
+        "regClient": "client_id",
+        "regToken": "registration_access_token"
+      }
+    },
+    "GET /register/:clientId": {
+      "as": "none",
+      "status": 200,
+      "params": {
+        "clientId": "{regClient}"
+      },
+      "headers": {
+        "authorization": "Bearer {regToken}"
+      }
+    },
+    "PUT /register/:clientId": {
+      "as": "none",
+      "status": 200,
+      "params": {
+        "clientId": "{regClient}"
+      },
+      "headers": {
+        "authorization": "Bearer {regToken}"
+      },
+      "body": {
+        "client_name": "Contract managed client renamed",
+        "redirect_uris": [
+          "http://127.0.0.1:4000/cb"
+        ]
+      }
+    },
+    "DELETE /register/:clientId": {
+      "as": "none",
+      "status": [
+        200,
+        204
+      ],
+      "params": {
+        "clientId": "{regClient}"
+      },
+      "headers": {
+        "authorization": "Bearer {regToken}"
+      }
+    },
+    "POST /par": {
+      "as": "none",
+      "status": 201,
+      "headers": {
+        "authorization": "{demo_client_basic}"
+      },
+      "body": {
+        "redirect_uri": "http://localhost:3000/callback",
+        "code_challenge": "{pkce_challenge}",
+        "scope": "openid banking:accounts.basic.read",
+        "state": "s1",
+        "nonce": "n-1"
+      },
+      "capture": {
+        "requestUri": "request_uri"
+      }
+    },
+    "GET /authorize": {
+      "as": "none",
+      "status": 200,
+      "query": {
+        "request_uri": "{requestUri}",
+        "institution_code": "BW"
+      },
+      "capture": {
+        "consentId": "consent_id"
+      }
+    },
+    "POST /consents/:id/authorize": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{consentId}"
+      },
+      "body": {
+        "sca": {
+          "method": "SIMULATED_PUSH",
+          "approve": true
+        }
+      },
+      "capture": {
+        "authCode": "code"
+      }
+    },
+    "POST /token": {
+      "as": "none",
+      "status": 200,
+      "headers": {
+        "authorization": "{demo_client_basic}"
+      },
+      "body": {
+        "grant_type": "authorization_code",
+        "code": "{authCode}",
+        "code_verifier": "{pkce_verifier}",
+        "redirect_uri": "http://localhost:3000/callback"
+      },
+      "capture": {
+        "accessToken": "access_token"
+      }
+    },
+    "GET /userinfo": {
+      "as": "none",
+      "status": 200,
+      "headers": {
+        "authorization": "Bearer {accessToken}"
+      }
+    },
+    "GET /introspect": {
+      "as": "service",
+      "status": 200,
+      "headers": {
+        "authorization": "Bearer {accessToken}"
+      }
+    },
+    "POST /revoke": {
+      "as": "none",
+      "status": 200,
+      "headers": {
+        "authorization": "{demo_client_basic}"
+      },
+      "body": {
+        "token": "{accessToken}"
+      }
+    },
+    "POST /internal/consents/:id/tokens-revoked": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{consentId}"
+      },
+      "body": {}
+    },
+    "POST /par #reject": {
+      "as": "none",
+      "status": 201,
+      "headers": {
+        "authorization": "{demo_client_basic}"
+      },
+      "body": {
+        "redirect_uri": "http://localhost:3000/callback",
+        "code_challenge": "{pkce_challenge}",
+        "scope": "openid banking:accounts.basic.read",
+        "state": "s1",
+        "nonce": "n-1"
+      },
+      "capture": {
+        "requestUri2": "request_uri"
+      }
+    },
+    "GET /authorize #reject": {
+      "as": "none",
+      "status": 200,
+      "query": {
+        "request_uri": "{requestUri2}",
+        "institution_code": "BW"
+      },
+      "capture": {
+        "consentId2": "consent_id"
+      }
+    },
+    "POST /consents/:id/reject": {
+      "status": [
+        403
+      ],
+      "params": {
+        "id": "{consentId2}"
+      },
+      "body": {
+        "reason": "not mine"
+      }
+    },
+    "GET /.well-known/openid-configuration": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /clients": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /jwks.json": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /telemetry": {
+      "status": 200
+    },
+    "POST /register #second": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "client_name": "Contract keyed client",
+        "redirect_uris": [
+          "http://127.0.0.1:4000/cb"
+        ]
+      },
+      "capture": {
+        "regClient2": "client_id"
+      },
+      "before": []
+    },
+    "GET /clients/:clientId/participant-profile": {
+      "status": 200,
+      "params": {
+        "clientId": "{regClient2}"
+      }
+    },
+    "GET /internal/clients/:id": {
+      "as": "service",
+      "status": 200,
+      "params": {
+        "id": "{regRow}"
+      },
+      "before": [
+        {
+          "sql": "SELECT id::text AS rid FROM oauth_clients WHERE client_id = $1 AND deleted_at IS NULL",
+          "args": [
+            "{regClient2}"
+          ],
+          "capture": {
+            "regRow": "rid"
+          }
+        }
+      ]
+    },
+    "POST /clients/:clientId/keys": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "clientId": "{regClient2}"
+      },
+      "before": [],
+      "body": {
+        "jwk": {
+          "kty": "EC",
+          "x": "{p256_jwk_x}",
+          "y": "{p256_jwk_y}",
+          "crv": "P-256",
+          "kid": "contract-key-1",
+          "alg": "ES256",
+          "use": "sig"
+        }
+      }
+    },
+    "DELETE /clients/:clientId/keys/:kid": {
+      "status": [
+        200,
+        204
+      ],
+      "params": {
+        "clientId": "{regClient2}",
+        "kid": "contract-key-1"
+      }
+    },
+    "POST /clients/:clientId/status": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "clientId": "{regClient2}"
+      },
+      "body": {
+        "status": "ACTIVE",
+        "reason": "Contract run."
+      }
+    }
+  },
+  "env": {
+    "OIDC_ISSUER": "http://oidc.test"
+  }
+}

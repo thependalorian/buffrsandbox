@@ -7,7 +7,7 @@ NestJS + TypeScript — same stack as other `buffrsandbox` services.
 - Port: `3021`
 - Gateway: `/buffr-reglens/*` → this service
 - Schema: `0024_buffr_reglens.sql`
-- Upstream reference: `../../reglens` (corpus + agent patterns — port follow-on)
+- Upstream reference: `../../reglens` (port-source only; not a separate product). Capability audit: `GET /port-map` (`ported_from_upstream` / `not_ported`). Ported: finding lifecycle, citation check, rule detector, Ollama model detector, risk demo, corpus read, synthetic context, pre-rulemaking check (POST /precheck), cross-border comparison (POST /compare). Not ported (needs an embedding/retrieval layer and an agent framework not present here): triage, retrieval + reranking, exhaustive sweep, drift detection, structural fingerprinting, RACI signoff gate, quality judge, hash-chained audit, document management/ingestion, corpus chunks writer.
 - Related (not this service): NPS FMI PSD artefacts live on `regulator-workflow-service`
   `/fmi/*` — see `docs/DESIGN_SYSTEM.md` §4b. RegLens never auto-publishes; FMI never auto-licences.
 
@@ -33,4 +33,4 @@ Findings never publish without HITL. Not a licence path.
 
 **Unbundle / decouple:** Buffr RegLens stays its own service (`reglens-service`) —
 do not fold sludge analysis into `observation-deck-service` or `regulator-workflow-service`.
-Deck aggregates over HTTP. Standing rule: `docs/service-boundaries.md`.
+Deck aggregates over HTTP. Standing rule: `docs/ARCHITECTURE.md`.

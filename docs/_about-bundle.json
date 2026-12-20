@@ -1,0 +1,717 @@
+{
+  "about": {
+    "path": "/about",
+    "title": "About",
+    "description": "Why Buffr Sandbox exists, what it is for, and who it still needs to build it with.",
+    "eyebrow": "About Buffr Sandbox",
+    "headline": "Why Buffr Sandbox exists",
+    "introduction": "Notes from George Nekwaya, who builds Buffr Sandbox. B.Eng (NUST) | MBA : Data Analytics, Innovation & Strategy (Brandeis University) | Open Banking & Platforms in Finance (CFTE).",
+    "primary": {
+      "label": "Prepare to apply",
+      "href": "/apply"
+    },
+    "secondary": {
+      "label": "Explore the sandbox",
+      "href": "/sandbox"
+    },
+    "boundary": "Sandbox simulations only. Evidence is not a licence.",
+    "sections": [
+      {
+        "eyebrow": "A place to begin",
+        "title": "It started with a frustration.",
+        "paragraphs": [
+          "I build products, and I had no way to test whether they worked, at my own pace, against anything behaving like the real system. Paper processes and meetings exist. A safe place to try a product under national payment, consent and failure conditions did not.",
+          "During an internship in Tel Aviv I was asked to investigate commercial digital sandbox and related platforms, including NayaOne, a sandbox and synthetic data platform, and Pecan AI. Pecan AI is a predictive-analytics platform for banks and marketers: it scores and forecasts outcomes such as customer retention and campaign response so teams raise conversions and cut churn. The work led to broader independent research: global sandboxes, digital public infrastructure, payments, banking and security. The aim was not to copy a foreign product into Namibia. The aim was to ask what a national shared testing layer needs if Namibia wants to simulate the future of its own payment system."
+        ]
+      },
+      {
+        "eyebrow": "Three jobs",
+        "title": "Test. Observe. Learn.",
+        "tone": "soft",
+        "paragraphs": [
+          "The first job is a virtual world where an innovator tests an application with synthetic data and simulated services, before it touches live customers or live infrastructure. The second is regulatory oversight, so supervisors see whether a product meets the requirements and standards they set. The third is to help regulators see where their rules overlap, so they benchmark to the highest standard.",
+          "I call this the regulatory and policy sludge problem: the duplicated and conflicting requirements a firm works through, and the same overlaps supervisors face when they read across instruments. A named person reviews every finding. Nothing here is a licence."
+        ],
+        "rows": [
+          {
+            "icon": "flask",
+            "title": "Test",
+            "line": "Innovators explore products with synthetic data and simulated services."
+          },
+          {
+            "icon": "eye",
+            "title": "Observe",
+            "line": "Authorised reviewers see test information and evidence in context."
+          },
+          {
+            "icon": "search",
+            "title": "Learn",
+            "line": "Teams examine regulatory and policy sludge across the rules a product meets."
+          }
+        ]
+      },
+      {
+        "eyebrow": "Sandbox research",
+        "title": "Lessons from the sandboxes we studied.",
+        "paragraphs": [
+          "The independent research covered commercial platforms and the five most-studied regulatory sandboxes: the UK Financial Conduct Authority, Singapore's Monetary Authority, Australia's ASIC, Abu Dhabi's ADGM RegLab and Hong Kong's Monetary Authority. NayaOne is the permanent digital sandbox behind the FCA model: synthetic datasets, air-gapped workspaces, an API marketplace and a supervisor oversight layer.",
+          "What we took from them shapes Buffr Sandbox. From the FCA: start with synthetic data so firms test before they hold live customer data, then bind a case officer, a testing agreement and an exit into evidence. From MAS: publish reference interfaces firms call the same way they call a bank, and offer a faster path for lower-risk cases. From ASIC: keep hard caps and consumer duties in force even when licensing relief applies. From ADGM: open the door to firms beyond one city, and treat community, testing and licence as a ladder. From HKMA: treat the payment rail as a first-class test surface, and allow a bank-sponsored path where the licensed partner carries infrastructure.",
+          "Namibia already has process frameworks at the Bank of Namibia and NAMFISA, and CRAN has published an ICT sandbox direction. Buffr Sandbox is the shared technical half those processes need underneath: synthetic data, reference interfaces, simulated rails and a live supervisor view."
+        ],
+        "visual": {
+          "kind": "path",
+          "key": "sandboxes"
+        },
+        "rows": [
+          {
+            "icon": "database",
+            "title": "Synthetic data first",
+            "line": "Break the chicken-and-egg problem: test without a live customer-data partnership."
+          },
+          {
+            "icon": "code",
+            "title": "Reference interfaces",
+            "line": "Open-banking style services a product calls the same way it calls a bank."
+          },
+          {
+            "icon": "clipboard",
+            "title": "Agreement, caps, exit",
+            "line": "A written testing agreement, customer or exposure limits, and an exit into evidence."
+          },
+          {
+            "icon": "eye",
+            "title": "Supervisor view",
+            "line": "Case officers see evidence as the test runs, not only after a paper report."
+          }
+        ]
+      },
+      {
+        "eyebrow": "Focus of each programme",
+        "title": "Crypto, lending, payments: not one shape.",
+        "tone": "soft",
+        "paragraphs": [
+          "The five programmes cover different ground. A reading of the owner's research file and each regulator's published direction looks like this. Confirm details on the regulator's current pages. Fee figures, success rates and approval times stay out of this page on purpose."
+        ],
+        "rows": [
+          {
+            "icon": "flask",
+            "title": "FCA (United Kingdom)",
+            "line": "Broad fintech: open banking, payments, retail lending, insurance, AI, RegTech and some DLT. Permanent synthetic Digital Sandbox. Crypto is secondary to the main themes."
+          },
+          {
+            "icon": "flow",
+            "title": "MAS (Singapore)",
+            "line": "Fintech across payments, lending, insurance and wealth. Sandbox Express for lower-risk cases. APIX for bank and market interfaces. Crypto is not the headline."
+          },
+          {
+            "icon": "shield",
+            "title": "ASIC (Australia)",
+            "line": "Licensing-relief testing under hard client and exposure caps. Consumer protection stays in force. Open banking and Consumer Data Right. Not a crypto sandbox."
+          },
+          {
+            "icon": "key",
+            "title": "ADGM RegLab (Abu Dhabi)",
+            "line": "International entry, community-to-licence ladder, Islamic fintech, and a clear digital-assets and crypto focus."
+          },
+          {
+            "icon": "bank",
+            "title": "HKMA (Hong Kong)",
+            "line": "Bank-sponsored pilots, real-time payment rails and cross-border tests with mainland China. CBDC experiments sit beside the sandbox."
+          }
+        ],
+        "callouts": [
+          "Buffr Sandbox takes structure from all five. It does not import a foreign success rate or approval clock as a Namibian promise."
+        ]
+      },
+      {
+        "eyebrow": "The world we simulate",
+        "title": "One connected stack.",
+        "paragraphs": [
+          "Buffr Sandbox rehearses a national digital and payment stack as one system. Synthetic bank data feeds open-banking consent and payment initiation. Payments move on simulated rails and channel surfaces such as NAMQR and ATM. Identity, registers and electronic trust sit beside the rails so a product proves who someone is and whether a business stands, under the same test. Tax, customs and e-invoicing rehearse the revenue chain with NamRA as an advisory authority. Governed workspaces and a marketplace sit beside the stack. Supervisors watch from the Observation Deck. Policy analysis reads instruments for sludge. Evidence packs hold the result. Nothing connects to live operators, live registers or the real Root CA."
+        ],
+        "visual": {
+          "kind": "map"
+        },
+        "callouts": [
+          "Open banking sits on top of the rails. Digital public infrastructure sits beside them. Evidence ties the test to review.",
+          "Grouped bands name the main surfaces. The next sections deepen DPI, payments and the instruments behind them."
+        ]
+      },
+      {
+        "eyebrow": "Digital public infrastructure",
+        "title": "Public services a product meets before money moves.",
+        "tone": "soft",
+        "paragraphs": [
+          "Digital public infrastructure here means the shared public services a modern digital product depends on: proving identity, checking a person or a company against a register, exchanging data under consent, and signing with electronic trust. In Namibia those services sit under instruments such as the Electronic Transactions Act and CRAN's National Root CA architecture. The sandbox models them as simulations so an innovator rehearses the awkward cases without touching production systems.",
+          "Identity verification returns match and failure states for synthetic persons. The population-register simulator returns MATCHED, NOT_FOUND, PENDING, STALE or DECEASED_FLAGGED. The company-registry simulator returns MATCH, NAME_MISMATCH, NOT_FOUND or NOT_IN_GOOD_STANDING against invented entities. Consent covers named scopes and credential classes. Electronic trust rehearses accreditation, certificate issuance and e-signature. The real CRAN hierarchy is live in the country. This sandbox stays deliberately off it."
+        ],
+        "visual": {
+          "kind": "path",
+          "key": "dpi"
+        }
+      },
+      {
+        "eyebrow": "The payment system",
+        "title": "Actors, channels, clearing, settlement, oversight.",
+        "paragraphs": [
+          "The payment model follows five layers. Actors hold status and permissions. Instruments and channels carry consent, QR, USSD and agent paths. Clearing distinguishes Namclear batch cut-offs from Instant Payments Namibia (IPN) as the always-on switch. Settlement runs on NISS for domestic finality and SADC-RTGS for regional legs. Oversight holds obligations, fee caps and incident clocks as data. Accepted is not settled. A settled row is never edited. A correction is a new reverse instruction.",
+          "Open banking payment initiation and account information sit on top of those rails. Digital identity and consent feed the same journey: a product asks who someone is, obtains consent, starts a payment, and meets clearing and settlement states under supervision. NamRA appears as an advisory authority when a test touches tax, customs or trade verification, because bank payment data and customs declarations already meet in the real Trade Verification System. The sandbox rehearses the chain with synthetic data only."
+        ],
+        "visual": {
+          "kind": "path",
+          "key": "world"
+        },
+        "rows": [
+          {
+            "icon": "flow",
+            "title": "Namclear",
+            "line": "Batch clearing with Windhoek cut-offs. Late items land in the next cycle."
+          },
+          {
+            "icon": "pulse",
+            "title": "IPN",
+            "line": "Always-on instant switch. Instant payments do not wait for a batch."
+          },
+          {
+            "icon": "bank",
+            "title": "NISS and SADC-RTGS",
+            "line": "Domestic settlement and regional settlement. Final means irrevocable in the simulation."
+          },
+          {
+            "icon": "eye",
+            "title": "Observation Deck",
+            "line": "Supervisors see rail evidence, caps and status without a platform verdict."
+          }
+        ]
+      },
+      {
+        "eyebrow": "What grounds it",
+        "title": "Instruments and strategy, not inventing the rules.",
+        "tone": "soft",
+        "paragraphs": [
+          "The simulation is grounded in Namibia's published instruments and strategy, held as configuration where the platform already models them. The Bank of Namibia FinTech Innovation Regulatory Framework (2026) and NAMFISA's sandbox guidance define process. CRAN's June 2026 market development note sets the ICT sandbox direction. The National Payment System Vision and Strategy 2030, Inclusive Payments, Shared Prosperity, sets the themes the rails serve: trust, digital enablement, inclusion and foresight.",
+          "Payment behaviour is shaped on determinations and standards the Bank issues for efficiency, fees, EFT and related obligations, plus the national open banking and QR standards for consent, authentication and payload integrity. Electronic trust follows the Electronic Transactions Act structure and CRAN's published Root CA model. MoUs between the Bank of Namibia, NAMFISA and CRAN are the reason cross-supervisor sludge work is possible. The platform records supervisor decisions. It never makes them."
+        ],
+        "visual": {
+          "kind": "layers"
+        },
+        "callouts": [
+          "Grounding means published instruments and strategy as the source of behaviour. It does not mean a supervisor has adopted this platform."
+        ]
+      },
+      {
+        "eyebrow": "The framework",
+        "title": "A national framework, written down.",
+        "paragraphs": [
+          "A National Digital and Regulatory Sandbox Framework for Namibia. Digital means the shared technical testing layer. Regulatory means each supervisor's own sandbox process. I wrote it for discussion with the Bank of Namibia, NAMFISA and CRAN, with NamRA advising on tax, customs and electronic invoicing, and with custody proposed for the Ministry responsible for ICT.",
+          "It names no product and prescribes no technology. Buffr Sandbox is the reference implementation of the digital layer. It does not replace a supervisor's regulatory sandbox. The framework is a proposal. It does not grant permission to connect or to process real data."
+        ],
+        "visual": {
+          "kind": "flow",
+          "key": "rail"
+        }
+      },
+      {
+        "eyebrow": "Who builds the simulation",
+        "title": "Invite the people who run the rails.",
+        "tone": "soft",
+        "paragraphs": [
+          "Buffr Sandbox is the digital sandbox. Everything here runs on synthetic data, with demonstration accounts, so teams practise without live customer data. Today's boundary is synthetic. Authorised partner-test or live integrations remain a future path under separate agreements.",
+          "The regulatory sandbox stays with each supervisor. Bank of Namibia, NAMFISA and CRAN keep their own process and decisions. Custodianship of the national framework text belongs with the Ministry responsible for ICT.",
+          "Working groups from the Ministry of Home Affairs and Immigration, the Namibia Statistics Agency, banks, NamRA, the regulators, NamPost, NamClear and Instant Payments Namibia (IPN) contribute information, data shapes and the real processes they use, so the digital simulation gets closer to the real world."
+        ]
+      },
+      {
+        "eyebrow": "Jobs, skills, and scale",
+        "title": "Youth work at home, then more overseers abroad.",
+        "paragraphs": [
+          "Namibia's youth unemployment rate stood at 44.4 percent in the 2023 census labour-force figures for ages 15 to 34, against a national rate of 36.9 percent (Namibia Statistics Agency). More than 60 percent of youth face labour under-utilisation once the potential labour force is counted with the unemployed (61.4 percent).",
+          "The 9th National ICT Summit (12 to 16 October 2026, Ongwediva) ran under the theme Harnessing ICT for Inclusive Growth: Digital Pathways to Reduce Unemployment and Eradicate Poverty. The skills agenda put coding, software development, cybersecurity, data science and digital marketing in front of young people, alongside a youth hackathon and Project 1 000, a national initiative led by MICT to train and employ unemployed youth in the digital economy.",
+          "The World Economic Forum Future of Jobs Report 2025 (January 2025) surveys over 1,000 employers across 55 economies and 22 industry clusters. Namibia is not among the named economies, so the figures below are global. On current trends for 2025 to 2030 the report projects creation of 170 million jobs and displacement of 92 million, a structural churn of 22 percent of today's formal jobs and a net gain of 78 million. Employers expect 39 percent of workers' core skills to change by 2030. Fastest-growing roles include Big Data specialists, FinTech engineers, AI and machine learning specialists, and software and applications developers. Fastest-declining roles include bank tellers, data entry clerks and postal service clerks. The top three fastest-growing skill areas are AI and big data, networks and cybersecurity, and technological literacy. Broadening digital access ranks as the most transformative trend overall. A national sandbox gives young Namibians structured work on those skills against simulated national systems, with synthetic data and clear review.",
+          "Once the domestic layer is credible, the work points toward a regional or continental sandbox: more overseers from peer countries, shared rehearsal of cross-border payments, and policy comparison under each jurisdiction's own rules."
+        ]
+      }
+    ],
+    "closing": {
+      "title": "Start with a real question.",
+      "body": "If you are an innovator, prepare an application. If you run a process, a system or a rulebook a simulation needs to reflect, I want to hear how it works today, starting with your last real case.",
+      "primary": {
+        "label": "Prepare to apply",
+        "href": "/apply"
+      },
+      "secondary": {
+        "label": "Explore the sandbox",
+        "href": "/sandbox"
+      }
+    }
+  },
+  "mapCopy": {
+    "label": "The simulated national stack",
+    "caption": "Simulated services and boundaries. Nothing here connects to live national infrastructure.",
+    "groups": [
+      {
+        "title": "Data and open banking",
+        "nodes": [
+          {
+            "label": "Synthetic data",
+            "note": "Customers, accounts, merchants, transactions"
+          },
+          {
+            "label": "Open banking",
+            "note": "Consent, AIS, PIS, CoF, CoP"
+          }
+        ]
+      },
+      {
+        "title": "Rails and channels",
+        "nodes": [
+          {
+            "label": "Namclear",
+            "note": "Batch clearing with Windhoek cut-offs"
+          },
+          {
+            "label": "IPN",
+            "note": "Instant Payments Namibia always-on switch"
+          },
+          {
+            "label": "NISS and SADC-RTGS",
+            "note": "Domestic and regional settlement"
+          },
+          {
+            "label": "Channels",
+            "note": "NAMQR, ATM and related surfaces"
+          }
+        ]
+      },
+      {
+        "title": "Digital public infrastructure",
+        "nodes": [
+          {
+            "label": "Digital identity",
+            "note": "Synthetic e-KYC match and failure states"
+          },
+          {
+            "label": "BIPA",
+            "note": "Company registry checks against invented entities"
+          },
+          {
+            "label": "NSA registers",
+            "note": "Population-register checks against invented records"
+          },
+          {
+            "label": "Electronic trust",
+            "note": "PKI, certificates, e-signature"
+          }
+        ]
+      },
+      {
+        "title": "Build and revenue surfaces",
+        "nodes": [
+          {
+            "label": "Workspaces",
+            "note": "Governed browser test environments"
+          },
+          {
+            "label": "Marketplace",
+            "note": "Listings, evaluations, scorecards"
+          },
+          {
+            "label": "Revenue chain",
+            "note": "Tax, customs, e-invoicing rehearsal"
+          }
+        ]
+      },
+      {
+        "title": "Review and evidence",
+        "nodes": [
+          {
+            "label": "Observation",
+            "note": "Supervisor evidence view"
+          },
+          {
+            "label": "Evidence and policy",
+            "note": "Packs, exit records, human-reviewed sludge"
+          }
+        ]
+      }
+    ]
+  },
+  "layerCopy": {
+    "layers": [
+      {
+        "label": "Regulatory process",
+        "note": "Each supervisor",
+        "shared": false
+      },
+      {
+        "label": "Testing",
+        "note": "Shared",
+        "shared": true
+      },
+      {
+        "label": "Supervision",
+        "note": "Each supervisor",
+        "shared": false
+      },
+      {
+        "label": "Policy analysis",
+        "note": "Human reviewed",
+        "shared": false
+      }
+    ],
+    "caption": "Assurance runs through every layer. A named person approves."
+  },
+  "flowCopy": {
+    "consent": {
+      "steps": [
+        {
+          "label": "Request",
+          "note": "Asks for named data"
+        },
+        {
+          "label": "Consent",
+          "note": "Holder decides"
+        },
+        {
+          "label": "Account information",
+          "note": "Only consented data"
+        }
+      ],
+      "outcomesTitle": "Four end states",
+      "outcomes": [
+        "Granted",
+        "Refused",
+        "Revoked",
+        "Expired"
+      ],
+      "footnote": "Synthetic accounts."
+    },
+    "rail": {
+      "steps": [
+        {
+          "label": "Accepted",
+          "note": "Bank or TPP checks pass"
+        },
+        {
+          "label": "Cleared",
+          "note": "Namclear batch or IPN instant"
+        },
+        {
+          "label": "Settled",
+          "note": "NISS or SADC-RTGS, final"
+        }
+      ],
+      "outcomesTitle": "A reversal is new",
+      "outcomes": [
+        "Original stays on record",
+        "Reversal recorded beside it"
+      ],
+      "footnote": "Simulated national payment rails."
+    }
+  },
+  "pathVisuals": {
+    "sandboxes": {
+      "label": "Lessons from the five studied sandboxes",
+      "caption": "From my independent research of FCA, MAS, ASIC, ADGM and HKMA.",
+      "steps": [
+        {
+          "title": "FCA \u2014 synthetic first",
+          "body": "Broad fintech themes: open banking, payments, retail lending, insurance, AI and RegTech. A permanent synthetic Digital Sandbox lets firms test before live customer data. Crypto is secondary here.",
+          "icon": "flask"
+        },
+        {
+          "title": "MAS \u2014 interfaces and speed",
+          "body": "Payments, lending, insurance and wealth. APIX for bank and market interfaces. Sandbox Express for lower-risk cases. Crypto is not the headline.",
+          "icon": "flow"
+        },
+        {
+          "title": "ASIC \u2014 caps and consumer duty",
+          "body": "Licensing-relief testing under hard client and exposure caps. Consumer protection stays in force. Open banking and Consumer Data Right. Not a crypto programme.",
+          "icon": "shield"
+        },
+        {
+          "title": "ADGM \u2014 open entry, then licence",
+          "body": "International entry without a local base. Community, testing and licence in sequence. Clear digital-assets and crypto focus, plus Islamic fintech.",
+          "icon": "bank"
+        },
+        {
+          "title": "HKMA \u2014 rails and sponsors",
+          "body": "Bank-sponsored pilots, real-time payment rails and cross-border tests with mainland China. CBDC work sits beside the supervisory sandbox.",
+          "icon": "route"
+        }
+      ]
+    },
+    "dpi": {
+      "label": "Digital public infrastructure in the sandbox",
+      "caption": "Simulated public services. No live connection to national registers or the real Root CA.",
+      "steps": [
+        {
+          "title": "Identity",
+          "body": "Synthetic e-KYC: verify a person, return match or failure states, and keep a review trail.",
+          "icon": "id"
+        },
+        {
+          "title": "Registers",
+          "body": "Population-register and company-registry checks against invented records, including awkward mismatches.",
+          "icon": "database"
+        },
+        {
+          "title": "Consent and data exchange",
+          "body": "Named scopes, expiry, revoke and share credential classes such as identity results and tax certificates.",
+          "icon": "key"
+        },
+        {
+          "title": "Electronic trust",
+          "body": "Accreditation, certificate issuance and e-signature rehearsal shaped on the Electronic Transactions Act and CRAN's Root CA model, kept off the live hierarchy.",
+          "icon": "lock"
+        }
+      ]
+    },
+    "world": {
+      "label": "How the payment system connects",
+      "caption": "Five-layer national payment model the sandbox rehearses. Simulation only.",
+      "steps": [
+        {
+          "title": "A \u2014 Actors",
+          "body": "Banks, payment service providers, e-money issuers, third parties, merchants, agents and end users, each with status and permissions.",
+          "icon": "user"
+        },
+        {
+          "title": "B \u2014 Instruments and channels",
+          "body": "Account-to-account, card, e-money, QR, USSD, agent and web channels, with consent and step-up authentication.",
+          "icon": "route"
+        },
+        {
+          "title": "C \u2014 Clearing and switching",
+          "body": "Namclear batch clearing with cut-offs, IPN as the always-on instant switch, and the card switch kept apart.",
+          "icon": "flow"
+        },
+        {
+          "title": "D \u2014 Settlement and finality",
+          "body": "NISS for domestic settlement and SADC-RTGS for regional legs. Settled is final. A correction is a new reverse row.",
+          "icon": "bank"
+        },
+        {
+          "title": "E \u2014 Oversight and obligations",
+          "body": "Fee caps, incident clocks and strategy checks as data. The Observation Deck shows evidence. Nothing auto-licences.",
+          "icon": "eye",
+          "human": true
+        }
+      ]
+    }
+  },
+  "logoStrips": {
+    "supervisors": [
+      {
+        "id": "bon",
+        "label": "Bank of Namibia",
+        "src": "/logos/bon.png",
+        "width": 1419,
+        "height": 694
+      },
+      {
+        "id": "namfisa",
+        "label": "NAMFISA",
+        "src": "/logos/namfisa.png",
+        "width": 1011,
+        "height": 419
+      },
+      {
+        "id": "cran",
+        "label": "CRAN",
+        "src": "/logos/cran.png",
+        "width": 1000,
+        "height": 232
+      }
+    ],
+    "rails": [
+      {
+        "id": "namclear",
+        "label": "NamClear",
+        "src": "/logos/namclear.png",
+        "width": 660,
+        "height": 171
+      },
+      {
+        "id": "ipn",
+        "label": "Instant Payments Namibia",
+        "src": "/logos/ipn.png",
+        "width": 3116,
+        "height": 1382
+      },
+      {
+        "id": "niss",
+        "label": "NISS",
+        "src": "/logos/niss.png",
+        "width": 529,
+        "height": 480
+      },
+      {
+        "id": "nampost",
+        "label": "NamPost",
+        "src": "/logos/nampost.png",
+        "width": 220,
+        "height": 100
+      },
+      {
+        "id": "bipa",
+        "label": "BIPA",
+        "src": "/logos/bipa.png",
+        "width": 900,
+        "height": 293
+      },
+      {
+        "id": "namra",
+        "label": "NamRA",
+        "src": "/logos/namra.svg",
+        "width": 369,
+        "height": 160
+      },
+      {
+        "id": "nsa",
+        "label": "Namibia Statistics Agency",
+        "src": "/logos/nsa.svg",
+        "width": 400,
+        "height": 160
+      }
+    ],
+    "banks": [
+      {
+        "id": "bank-windhoek",
+        "label": "Bank Windhoek",
+        "src": "/logos/bank-windhoek.png",
+        "width": 490,
+        "height": 102
+      },
+      {
+        "id": "fnb",
+        "label": "FNB Namibia",
+        "src": "/logos/fnb.svg",
+        "width": 200,
+        "height": 80
+      },
+      {
+        "id": "standardbank",
+        "label": "Standard Bank Namibia",
+        "src": "/logos/standardbank.png",
+        "width": 293,
+        "height": 340
+      },
+      {
+        "id": "nedbank",
+        "label": "Nedbank Namibia",
+        "src": "/logos/nedbank.svg",
+        "width": 200,
+        "height": 48
+      },
+      {
+        "id": "nampost-symbol",
+        "label": "NamPost",
+        "src": "/logos/nampost-symbol.png",
+        "width": 104,
+        "height": 100
+      }
+    ],
+    "research": [
+      {
+        "id": "fca",
+        "label": "Financial Conduct Authority",
+        "src": "/logos/fca.svg",
+        "width": 200,
+        "height": 48
+      },
+      {
+        "id": "mas",
+        "label": "Monetary Authority of Singapore",
+        "src": "/logos/mas.svg",
+        "width": 200,
+        "height": 48
+      },
+      {
+        "id": "asic",
+        "label": "ASIC",
+        "src": "/logos/asic.svg",
+        "width": 200,
+        "height": 80
+      },
+      {
+        "id": "adgm",
+        "label": "Abu Dhabi Global Market",
+        "src": "/logos/adgm.png",
+        "width": 615,
+        "height": 162
+      },
+      {
+        "id": "hkma",
+        "label": "Hong Kong Monetary Authority",
+        "src": "/logos/hkma-mark.png",
+        "width": 505,
+        "height": 505
+      },
+      {
+        "id": "nayaone",
+        "label": "NayaOne",
+        "src": "/logos/nayaone.png",
+        "width": 200,
+        "height": 80
+      }
+    ],
+    "ministries": [
+      {
+        "id": "mict",
+        "label": "Ministry of Information and Communication Technology",
+        "src": "/logos/namibia-coat-of-arms.png",
+        "width": 669,
+        "height": 736
+      },
+      {
+        "id": "mohss",
+        "label": "Ministry of Health and Social Services",
+        "src": "/logos/namibia-coat-of-arms.png",
+        "width": 669,
+        "height": 736
+      }
+    ]
+  },
+  "governance": {
+    "eyebrow": "Governance",
+    "title": "How it stays accountable.",
+    "paragraphs": [
+      "Six facts describe how the platform stays accountable. Each is a rule of the sandbox. None is a certification."
+    ],
+    "rows": [
+      {
+        "title": "Record first",
+        "line": "Every state change is recorded in a tamper-evident audit trail before it happens. The action is refused if the record cannot be written."
+      },
+      {
+        "title": "Named approval",
+        "line": "A RegLens finding is published only after a named person approves it."
+      },
+      {
+        "title": "Evidence is not a licence",
+        "line": "It records what a test showed. It is not a licence, an approval or a finding of compliance."
+      },
+      {
+        "title": "Supervisors decide",
+        "line": "Supervisors keep their own decisions. The platform assigns no track."
+      },
+      {
+        "title": "Operator registers",
+        "line": "The operator keeps its own incident and vendor registers, held in a governance service."
+      },
+      {
+        "title": "Status today",
+        "line": "All data is synthetic and the rails are simulated. No supervisor has signed the steering charter and no pilot has started."
+      }
+    ],
+    "caption": "How a request is recorded."
+  },
+  "observationDeckLogo": {
+    "id": "observation-deck",
+    "label": "Observation Deck",
+    "src": "/logos/observation-deck.png",
+    "width": 340,
+    "height": 355
+  }
+}

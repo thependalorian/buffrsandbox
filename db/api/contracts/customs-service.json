@@ -1,0 +1,130 @@
+{
+  "service": "customs-service",
+  "routes": {
+    "POST /traders": {
+      "as": "filer",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "legal_name": "Synthetic Exporters",
+        "approved_exporter": true
+      },
+      "capture": {
+        "traderId": "id"
+      }
+    },
+    "POST /declarations": {
+      "as": "filer",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "customs_trader_id": "{traderId}",
+        "regime_code": "EXPORT",
+        "border_post_code": "WALVIS_BAY_PORT",
+        "goods_description": "Synthetic goods",
+        "declared_value_amount": "1000.00"
+      },
+      "capture": {
+        "declId": "id"
+      }
+    },
+    "GET /declarations/:id": {
+      "as": "filer",
+      "status": 200,
+      "params": {
+        "id": "{declId}"
+      }
+    },
+    "POST /declarations/:id/assessment": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{declId}"
+      },
+      "body": {
+        "duties": [
+          {
+            "duty_type_code": "IMPORT_DUTY",
+            "rate_percent": "10"
+          }
+        ]
+      }
+    },
+    "POST /declarations/:id/verification": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{declId}"
+      },
+      "body": {}
+    },
+    "POST /declarations/:id/status #paid": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{declId}"
+      },
+      "body": {
+        "status": "PAID",
+        "reason": "Contract run."
+      }
+    },
+    "POST /declarations/:id/status": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{declId}"
+      },
+      "body": {
+        "status": "RELEASED",
+        "reason": "Contract run."
+      },
+      "capture": {
+        "epId": "export_proceeds_id"
+      }
+    },
+    "POST /export-proceeds/:id/receipt": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{epId}"
+      },
+      "body": {
+        "amount": "500.00"
+      }
+    },
+    "GET /declarations": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /time-release": {
+      "status": 200
+    },
+    "GET /traders": {
+      "status": 200
+    }
+  },
+  "actors": {
+    "filer": {
+      "role": "INNOVATOR_USER",
+      "mfa": false
+    }
+  }
+}

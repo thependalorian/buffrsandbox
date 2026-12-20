@@ -4,18 +4,28 @@ import { useCallback, useEffect, useState } from "react";
 import { useApi } from "../../../lib/api";
 import { copy } from "../../../lib/copy";
 import Link from "next/link";
+import { failureMessage, type LoadState, VendorScorecard } from "../../../components/domain";
 import {
   Button,
   Callout,
   DataTable,
   EmptyState,
   ErrorBanner,
+  Field,
   KpiGrid,
+  LoadingState,
   Modal,
   PageHeader,
   Panel,
   StatusBadge,
 } from "../../../components/ui";
+
+type AssuranceLevel = {
+  code?: string;
+  label?: string;
+  completed?: boolean;
+  detail?: string | null;
+};
 
 type Listing = {
   id?: string;
@@ -23,15 +33,22 @@ type Listing = {
   slug?: string;
   status?: string;
   category?: string;
+  assurance_levels?: AssuranceLevel[];
+  assurance_note?: string;
+  pre_integrated?: boolean;
 };
 
 type Scorecard = {
   id?: string;
   listing_id?: string;
   status?: string;
-  performance_score?: number;
-  security_score?: number;
+  performance_score?: number | string | null;
+  security_score?: number | string | null;
+  compliance_score?: number | string | null;
+  cost_score?: number | string | null;
 };
+
+const SCORE_FIELDS = ["performance_score", "security_score", "compliance_score", "cost_score"] as const;
 
 type Challenge = {
   id?: string;
@@ -64,6 +81,7 @@ export default function MarketplacePage() {
   const [error, setError] = useState<string | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
   const [scorecards, setScorecards] = useState<Scorecard[]>([]);
+  const [scoreForm, setScoreForm] = useState<Record<(typeof SCORE_FIELDS)[number], string>>({ performance_score: "", security_score: "", compliance_score: "", cost_score: "" });
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [invoicesByListing, setInvoicesByListing] = useState<Record<string, Invoice[]>>({});
   const [invites, setInvites] = useState<EvaluationInvite[]>([]);
@@ -75,6 +93,8 @@ export default function MarketplacePage() {
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [challengeTitle, setChallengeTitle] = useState("");
+  const [challengeBrief, setChallengeBrief] = useState("");
+  const [loads, setLoads] = useState<Record<"listings" | "scorecards" | "challenges" | "invites", LoadState>>({ listings: "loading", scorecards: "loading", challenges: "loading", invites: "loading" });
   const [note, setNote] = useState<string | null>(null);
   // Journey dead-end fix (docs/DESIGN_SYSTEM.md Section 4.1's host-bank
   // journey, flagged 2026-09-09): "Test in Sandbox" provisions a real
@@ -92,11 +112,14 @@ export default function MarketplacePage() {
       fetchApi("/marketplace/challenges"),
       fetchApi("/marketplace/evaluation-invites"),
     ]);
+    const stateOf = (x: { ok: boolean }): LoadState => (x.ok ? "ready" : "failed");
+    setLoads({ listings: stateOf(l), scorecards: stateOf(s), challenges: stateOf(c), invites: stateOf(ei) });
+    const bad = [l, s, c, ei].find((x) => !x.ok);
     if (!l.ok) {
-      setError(l.error || copy.gatewayDown);
+      setError(failureMessage(l));
       setListings([]);
     } else {
-      setError(null);
+      setError(bad ? failureMessage(bad) : null);
       const data = l.data as { listings?: Listing[] };
       const nextListings = Array.isArray(data.listings) ? data.listings : [];
       setListings(nextListings);
@@ -138,7 +161,7 @@ export default function MarketplacePage() {
     const r = await fetchApi("/marketplace/listings", {
       method: "POST",
       body: JSON.stringify({
-        title: title || "Demo listing",
+        title: title.trim(),
         slug: slug || `listing-${Date.now()}`,
         category: "open-banking",
       }),
@@ -202,10 +225,9 @@ export default function MarketplacePage() {
       method: "POST",
       body: JSON.stringify({
         listing_id: listingId,
-        performance_score: 0.8,
-        security_score: 0.75,
-        compliance_score: 0.7,
-        cost_score: 0.6,
+        ...Object.fromEntries(
+          SCORE_FIELDS.filter((k) => scoreForm[k].trim() !== "").map((k) => [k, Math.min(100, Math.max(0, Number(scoreForm[k]))) / 100]),
+        ),
       }),
     });
     setBusy(null);
@@ -323,8 +345,8 @@ export default function MarketplacePage() {
     const r = await fetchApi("/marketplace/challenges", {
       method: "POST",
       body: JSON.stringify({
-        title: challengeTitle || "Corporate challenge",
-        brief: "Demo challenge brief",
+        title: challengeTitle.trim(),
+        brief: challengeBrief.trim(),
       }),
     });
     setBusy(null);
@@ -333,6 +355,7 @@ export default function MarketplacePage() {
       return;
     }
     setChallengeTitle("");
+    setChallengeBrief("");
     load();
   }
 
@@ -350,7 +373,9 @@ export default function MarketplacePage() {
       {error ? <ErrorBanner message={error} /> : null}
       {note && lastWorkspaceId ? (
         <Callout title={note} tone="ok">
-          <Link href="/workspaces">Open in Workspaces →</Link>
+          <Link href={lastWorkspaceId ? `/workspaces/${lastWorkspaceId}` : "/workspaces"}>
+            Open in Workspaces →
+          </Link>
         </Callout>
       ) : note ? (
         <p className="muted">{note}</p>
@@ -360,17 +385,17 @@ export default function MarketplacePage() {
         items={[
           {
             label: "Listings",
-            value: listings.length,
+            value: loads.listings === "ready" ? listings.length : copy.workbench.states.notLoaded,
             hint: "Catalogue size",
           },
           {
             label: "Scorecards",
-            value: scorecards.length,
+            value: loads.scorecards === "ready" ? scorecards.length : copy.workbench.states.notLoaded,
             hint: "Vendor evaluations",
           },
           {
             label: "Challenges",
-            value: challenges.length,
+            value: loads.challenges === "ready" ? challenges.length : copy.workbench.states.notLoaded,
             hint: "Open corporate challenges",
           },
         ]}
@@ -398,7 +423,7 @@ export default function MarketplacePage() {
             />
           </div>
         </div>
-        <Button onClick={createListing} disabled={busy === "createListing"}>
+        <Button onClick={createListing} disabled={busy === "createListing" || !title.trim()}>
           {busy === "createListing" ? "Creating…" : "Publish draft"}
         </Button>
       </Panel>
@@ -406,10 +431,13 @@ export default function MarketplacePage() {
       <div className="master-detail">
         <div className="master-detail-list">
           <Panel title="Listings" description="Vendor and open-banking discovery rows.">
-            {listings.length === 0 ? (
+            {loads.listings === "loading" ? <LoadingState label={copy.workbench.states.loading} /> : null}
+            {loads.listings === "failed" ? <EmptyState title={copy.workbench.states.unavailableShort} detail={copy.workbench.states.unavailable} /> : null}
+            {loads.listings !== "ready" ? null : listings.length === 0 ? (
               <EmptyState title="No listings" detail="Create one above." />
             ) : (
               <DataTable
+                caption="Marketplace listings"
                 columns={["Title", "Slug", "Status", "Open"]}
                 rows={listings.map((l) => [
                   l.title || "—",
@@ -461,6 +489,33 @@ export default function MarketplacePage() {
                       Request an invoice below before publishing this listing.
                     </Callout>
                   ) : null}
+                  <Panel
+                    title="Assurance levels"
+                    description={
+                      listing?.assurance_note ||
+                      "What was actually checked for this listing. None of these levels means regulator-approved."
+                    }
+                  >
+                    {listing?.pre_integrated === true ? (
+                      <Callout title="Pre-integrated claim refused" tone="warn">
+                        A listing cannot claim pre-integrated without a completed running-endpoint test.
+                      </Callout>
+                    ) : null}
+                    {!listing?.assurance_levels || listing.assurance_levels.length === 0 ? (
+                      <EmptyState title="No assurance levels" detail="Refresh listings after the marketplace service returns assurance_levels." />
+                    ) : (
+                      <DataTable
+                        caption="Listing assurance levels"
+                        columns={["Level", "Status", "Detail"]}
+                        rows={listing.assurance_levels.map((level) => [
+                          level.label || level.code || "—",
+                          level.completed ? "Completed" : "Not completed",
+                          level.detail || "—",
+                        ])}
+                      />
+                    )}
+                  </Panel>
+
                   <div className="page-header-actions" style={{ marginBottom: "1rem" }}>
                     <Button
                       variant="ghost"
@@ -520,19 +575,34 @@ export default function MarketplacePage() {
                       <p className="muted">Pending invoice awaiting payment reconciliation.</p>
                     ) : null}
                   </Panel>
-                  {listingScorecards.length === 0 ? (
-                    <EmptyState title="No scorecards for this listing" />
-                  ) : (
-                    <DataTable
-                      columns={["ID", "Perf", "Sec", "Status"]}
-                      rows={listingScorecards.map((s) => [
-                        s.id || "—",
-                        String(s.performance_score ?? "—"),
-                        String(s.security_score ?? "—"),
-                        <StatusBadge key={s.id} status={s.status || "DRAFT"} />,
-                      ])}
-                    />
-                  )}
+                  <Panel title="Scorecards" description="A reviewer enters each score from 0 to 100. Scores are human judgment, are never computed and never place a vendor on a track. Leave a field empty to record no score.">
+                    <div className="form-row cols-2">
+                      {SCORE_FIELDS.map((k) => (
+                        <div className="field" key={k}>
+                          <label htmlFor={`score-${k}`}>{copy.primitives.scorecard[k.replace("_score", "") as "performance" | "security" | "compliance" | "cost"]}</label>
+                          <input
+                            id={`score-${k}`}
+                            type="number"
+                            min={0}
+                            max={100}
+                            value={scoreForm[k]}
+                            onChange={(e) => setScoreForm({ ...scoreForm, [k]: e.target.value })}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    {loads.scorecards !== "ready" ? (
+                      <EmptyState title={loads.scorecards === "loading" ? copy.workbench.states.loading : copy.workbench.states.unavailableShort} detail={loads.scorecards === "failed" ? copy.workbench.states.unavailable : undefined} />
+                    ) : listingScorecards.length === 0 ? (
+                      <EmptyState title={copy.primitives.scorecard.empty} detail={copy.primitives.scorecard.emptyDetail} />
+                    ) : (
+                      <div className="resource-card-grid">
+                        {listingScorecards.map((s) => (
+                          <VendorScorecard key={s.id} scorecard={s} />
+                        ))}
+                      </div>
+                    )}
+                  </Panel>
                 </Panel>
               );
             })()
@@ -541,26 +611,27 @@ export default function MarketplacePage() {
       </div>
 
       <Panel title="Corporate challenges" description="Challenges open to vendors on the marketplace.">
-        <div className="field">
-          <label htmlFor="ct">Title</label>
-          <input
-            id="ct"
-            value={challengeTitle}
-            onChange={(e) => setChallengeTitle(e.target.value)}
-          />
-        </div>
-        <Button onClick={createChallenge} disabled={busy === "createChallenge"}>
+        <Field id="ct" label="Title" required>
+          <input id="ct" value={challengeTitle} onChange={(e) => setChallengeTitle(e.target.value)} />
+        </Field>
+        <Field id="cb" label="Brief" required hint="What the vendor is asked to solve.">
+          <textarea id="cb" rows={3} value={challengeBrief} onChange={(e) => setChallengeBrief(e.target.value)} />
+        </Field>
+        <Button onClick={createChallenge} disabled={busy === "createChallenge" || !challengeTitle.trim() || !challengeBrief.trim()}>
           {busy === "createChallenge" ? "Creating…" : "Create challenge"}
         </Button>
         <div style={{ marginTop: "1rem" }}>
-          {challenges.length === 0 ? (
+          {loads.challenges === "loading" ? <LoadingState label={copy.workbench.states.loading} /> : null}
+          {loads.challenges === "failed" ? <EmptyState title={copy.workbench.states.unavailableShort} detail={copy.workbench.states.unavailable} /> : null}
+          {loads.challenges !== "ready" ? null : challenges.length === 0 ? (
             <EmptyState title="No challenges" />
           ) : (
             <DataTable
+              caption="Corporate challenges"
               columns={["Title", "Status", "Brief"]}
               rows={challenges.map((c) => [
                 c.title || "—",
-                <StatusBadge key={c.id} status={c.status || "OPEN"} />,
+                <StatusBadge key={c.id} status={c.status || "UNKNOWN"} />,
                 (c.brief || "—").slice(0, 60),
               ])}
             />
@@ -590,15 +661,18 @@ export default function MarketplacePage() {
             </Button>
           </div>
         ) : null}
-        {invites.length === 0 ? (
+        {loads.invites === "loading" ? <LoadingState label={copy.workbench.states.loading} /> : null}
+        {loads.invites === "failed" ? <EmptyState title={copy.workbench.states.unavailableShort} detail={copy.workbench.states.unavailable} /> : null}
+        {loads.invites !== "ready" ? null : invites.length === 0 ? (
           <EmptyState title="No evaluation invites" />
         ) : (
           <DataTable
+            caption="Evaluation invites"
             columns={["Listing", "Vendor org", "Status", "Actions"]}
             rows={invites.map((inv) => [
               inv.listing_id || "—",
               inv.vendor_org_id || "—",
-              <StatusBadge key={inv.id} status={inv.status || "INVITED"} />,
+              <StatusBadge key={inv.id} status={inv.status || "UNKNOWN"} />,
               <div key={`a-${inv.id}`} className="page-header-actions">
                 {inv.status === "INVITED" && role === "VENDOR" ? (
                   <>

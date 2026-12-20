@@ -1,0 +1,7 @@
+{
+  "reasons": [
+    { "code": "NEEDS_EXTERNAL_PARTY", "meaning": "The success path needs a live connection to a party outside the platform, which the synthetic-only service does not make (DEC-32)." },
+    { "code": "DESTRUCTIVE_RESET", "meaning": "The route wipes or reseeds shared data; its own test runs it against a scratch tenant." },
+    { "code": "STREAM_OR_PROCESS", "meaning": "The route starts a long-lived process or stream (a workspace compute pod, a log stream) that a status check cannot judge." }
+  ]
+}

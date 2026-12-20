@@ -1,0 +1,52 @@
+{
+  "service": "ais-service",
+  "routes": {
+    "GET /accounts": {
+      "as": "none",
+      "status": 200,
+      "headers": {
+        "authorization": "Bearer {obToken}"
+      },
+      "capture": {
+        "acctId": "accounts.0.id"
+      }
+    },
+    "GET /accounts/:accountId/balances": {
+      "as": "none",
+      "status": 200,
+      "params": {
+        "accountId": "{uuid1}"
+      },
+      "headers": {
+        "authorization": "Bearer {obToken}"
+      }
+    },
+    "GET /accounts/:accountId/transactions": {
+      "as": "none",
+      "status": 200,
+      "params": {
+        "accountId": "{uuid1}"
+      },
+      "headers": {
+        "authorization": "Bearer {obToken}"
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  },
+  "setup_include": [
+    "open-banking-token"
+  ],
+  "setup": [
+    {
+      "sql": "INSERT INTO bank_accounts (id, org_id, institution_code, customer_id, account_number_masked, currency_code, balance, status) VALUES ($1, $2, 'BW', $3, '****4321', 'NAD', 1000, 'ACTIVE')",
+      "args": [
+        "{uuid1}",
+        "a0000000-0000-4000-8000-000000000001",
+        "{uuid2}"
+      ]
+    }
+  ]
+}

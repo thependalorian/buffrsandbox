@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useApi } from "../../../lib/api";
+import { copy } from "../../../lib/copy";
 import {
   Button,
   Callout,
@@ -14,6 +15,7 @@ import {
   StepPanel,
   Steps,
 } from "../../../components/ui";
+import { CapabilityClassNote } from "../../../components/CapabilityClassNote";
 
 function asRecord(data: unknown): Record<string, unknown> {
   return data && typeof data === "object" ? (data as Record<string, unknown>) : {};
@@ -110,11 +112,12 @@ export default function TokenisationPage() {
     <>
       <PageHeader
         title="Tokenisation sandbox"
-        description="Draft asset, activate, mint to recipient. Sandbox ledger only."
+        description="Draft an asset, activate it and mint to a recipient. Every step is a row in the sandbox database."
       />
+      <CapabilityClassNote code="TOKENISATION_SANDBOX" />
       {error ? <ErrorBanner message={error} /> : null}
-      <Callout title="Sandbox only" tone="info">
-        Not a live securities registry or on-chain mainnet deployment.
+      <Callout title={copy.workbench.standIns.tokenTitle} tone="warn">
+        {copy.workbench.standIns.tokenBody}
       </Callout>
       <Steps items={["Asset", "Activate", "Mint", "Executed"]} current={step} />
 

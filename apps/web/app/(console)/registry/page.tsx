@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useApi } from "../../../lib/api";
 import { copy } from "../../../lib/copy";
-import { Button, DataTable, EmptyState, ErrorBanner, Field, PageHeader, Panel, StatusBadge, Tabs } from "../../../components/ui";
+import { CompanyRegistry } from "./company-registry";
+import { Button, DataTable, EmptyState, ErrorBanner, Field, LiveStatus, PageHeader, Panel, Skeleton, StatusBadge, Tabs } from "../../../components/ui";
 
 // nprs-simulator-service, proof-of-life-service and nsa-simulator-service, reached through the gateway prefixes /nprs, /proof-of-life and /nsa.
 
-type Tab = "subjects" | "review" | "geography" | "return";
+type Tab = "subjects" | "review" | "geography" | "return" | "company";
 type Subject = { id: string; synthetic_party_id: string; status: string; death_review_status: string; created_at: string };
 type Unit = { code: string; name: string; unit_type_code: string; population: number; parent_code: string | null };
 type Clearance = { cleared: boolean; reasons: string[]; life_status: string };
@@ -18,6 +19,10 @@ export default function RegistryPage() {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [subjectsState, setSubjectsState] = useState<"loading" | "ready" | "failed">("loading");
+  const [unitsState, setUnitsState] = useState<"loading" | "ready" | "failed">("loading");
+  const [touched, setTouched] = useState(false);
+  const t = copy.consoleStates.registry;
   const [clearance, setClearance] = useState<Record<string, Clearance>>({});
   const [partyId, setPartyId] = useState("");
   const [nationalId, setNationalId] = useState("");
@@ -28,13 +33,22 @@ export default function RegistryPage() {
 
   const loadSubjects = useCallback(async () => {
     const r = await fetchApi("/nprs/subjects");
-    if (!r.ok) return setError(r.error || copy.gatewayDown);
+    if (!r.ok) {
+      setSubjectsState("failed");
+      return setError(r.error || copy.gatewayDown);
+    }
+    setSubjectsState("ready");
     setSubjects(((r.data as { subjects?: Subject[] })?.subjects) ?? []);
   }, [fetchApi]);
 
   const loadUnits = useCallback(async (type: string) => {
+    setUnitsState("loading");
     const r = await fetchApi(`/nsa/geo/units?type=${type}`);
-    if (!r.ok) return setError(r.error || copy.gatewayDown);
+    if (!r.ok) {
+      setUnitsState("failed");
+      return setError(r.error || copy.gatewayDown);
+    }
+    setUnitsState("ready");
     setUnits(((r.data as { units?: Unit[] })?.units) ?? []);
   }, [fetchApi]);
 
@@ -54,6 +68,8 @@ export default function RegistryPage() {
   }
 
   async function register() {
+    setTouched(true);
+    if (!partyId.trim() || !nationalId.trim()) return;
     const r = await act("/nprs/subjects", { synthetic_party_id: partyId, national_id: nationalId }, "Subject registered. Run a match to move it from pending.");
     if (r) { setNationalId(""); }
   }
@@ -77,20 +93,26 @@ export default function RegistryPage() {
     <>
       <PageHeader title={copy.nav.registry} description={copy.registry.notice} />
       {error ? <ErrorBanner message={error} /> : null}
-      {note ? <p className="muted">{note}</p> : null}
+      {note ? <p className="muted" role="status">{note}</p> : null}
+      <LiveStatus message={subjectsState === "loading" && tab !== "geography" ? t.loadingSubjects : unitsState === "loading" && tab === "geography" ? t.loadingGeography : ""} />
       <Tabs
         value={tab}
         onChange={(id) => { setNote(null); setTab(id as Tab); }}
-        items={[{ id: "subjects", label: "Subjects" }, { id: "review", label: `Death review (${pending.length})` }, { id: "geography", label: "Geography" }, { id: "return", label: "Signed return" }]}
+        items={[{ id: "subjects", label: "Subjects" }, { id: "review", label: subjectsState === "ready" ? `${t.reviewLabel} (${pending.length})` : t.reviewLabel }, { id: "geography", label: "Geography" }, { id: "return", label: "Signed return" }, { id: "company", label: copy.registry.companyTab }]}
       />
 
       {tab === "subjects" ? (
         <>
           <Panel title={copy.registry.subjectsTitle} description={copy.registry.subjectsHelp}>
-            {subjects.length === 0 ? (
+            {subjectsState === "loading" ? (
+              <Skeleton />
+            ) : subjectsState === "failed" ? (
+              <ErrorBanner message={t.failedSubjects} />
+            ) : subjects.length === 0 ? (
               <EmptyState title={copy.registry.subjectsEmpty} />
             ) : (
               <DataTable
+                caption={t.subjectsCaption}
                 columns={["Subject", "Identity", "Death review", "Payment", "Action"]}
                 rows={subjects.map((s) => [
                   s.id.slice(0, 8),
@@ -110,10 +132,10 @@ export default function RegistryPage() {
             <p className="muted">{copy.registry.clearanceHelp}</p>
           </Panel>
           <Panel title={copy.registry.registerTitle} description={copy.registry.registerHelp}>
-            <Field label="Synthetic party id" id="rp"><input id="rp" value={partyId} onChange={(e) => setPartyId(e.target.value)} /></Field>
-            <Field label="Identity number (made up)" id="rn"><input id="rn" value={nationalId} onChange={(e) => setNationalId(e.target.value)} autoComplete="off" /></Field>
+            <Field label="Synthetic party id" id="rp" required error={touched && !partyId.trim() ? t.partyRequired : undefined}><input id="rp" value={partyId} onChange={(e) => setPartyId(e.target.value)} /></Field>
+            <Field label="Identity number (made up)" id="rn" required error={touched && !nationalId.trim() ? t.idRequired : undefined}><input id="rn" value={nationalId} onChange={(e) => setNationalId(e.target.value)} autoComplete="off" /></Field>
             <div className="page-header-actions">
-              <Button onClick={register} disabled={!partyId.trim() || !nationalId.trim()}>Register</Button>
+              <Button onClick={register}>Register</Button>
               <Button variant="ghost" onClick={() => act("/nprs/match", { national_id: nationalId }, "Match request answered. See the subject list for the new state.")} disabled={!nationalId.trim()}>Match</Button>
             </div>
           </Panel>
@@ -122,10 +144,15 @@ export default function RegistryPage() {
 
       {tab === "review" ? (
         <Panel title={copy.registry.reviewTitle} description={copy.registry.reviewHelp}>
-          {pending.length === 0 ? (
+          {subjectsState === "loading" ? (
+            <Skeleton />
+          ) : subjectsState === "failed" ? (
+            <ErrorBanner message={t.failedSubjects} />
+          ) : pending.length === 0 ? (
             <EmptyState title={copy.registry.reviewEmpty} />
           ) : (
             <DataTable
+              caption={t.reviewCaption}
               columns={["Subject", "Resolution notes", "Decision"]}
               rows={pending.map((s) => [
                 s.id.slice(0, 8),
@@ -142,19 +169,28 @@ export default function RegistryPage() {
 
       {tab === "geography" ? (
         <Panel title={copy.registry.geoTitle} description={copy.registry.geoHelp}>
-          <div className="field">
-            <label htmlFor="ut">Level</label>
+          <Field id="ut" label="Level">
             <select id="ut" value={unitType} onChange={(e) => setUnitType(e.target.value)}>
               <option value="REGION">Regions</option>
               <option value="CONSTITUENCY">Constituencies</option>
             </select>
-          </div>
-          <DataTable
-            columns={["Code", "Name", "Region", "Population"]}
-            rows={units.map((u) => [u.code, u.name, u.parent_code ?? "-", Number(u.population).toLocaleString("en-NA")])}
-          />
+          </Field>
+          {unitsState === "loading" ? (
+            <Skeleton />
+          ) : unitsState === "failed" ? (
+            <ErrorBanner message={t.failedGeography} />
+          ) : (
+            <DataTable
+              caption={t.geographyCaption}
+              emptyTitle={t.geographyEmpty}
+              columns={["Code", "Name", "Region", "Population"]}
+              rows={units.map((u) => [u.code, u.name, u.parent_code ?? copy.observation.notAvailable, Number(u.population).toLocaleString("en-NA")])}
+            />
+          )}
         </Panel>
       ) : null}
+
+      {tab === "company" ? <CompanyRegistry /> : null}
 
       {tab === "return" ? (
         <Panel title={copy.registry.returnTitle} description={copy.registry.returnHelp}>
@@ -162,7 +198,7 @@ export default function RegistryPage() {
           {ret ? (
             <>
               <p>National population: <strong>{ret.body.national_population.toLocaleString("en-NA")}</strong></p>
-              <DataTable columns={["Region", "Population"]} rows={ret.body.regions.map((r) => [`${r.name} (${r.code})`, r.population.toLocaleString("en-NA")])} />
+              <DataTable caption={t.regionsCaption} columns={["Region", "Population"]} rows={ret.body.regions.map((r) => [`${r.name} (${r.code})`, r.population.toLocaleString("en-NA")])} />
               <p className="muted">SHA-256 <code>{ret.content_hash}</code></p>
               <p className="muted">Signature <code>{ret.signature}</code></p>
             </>

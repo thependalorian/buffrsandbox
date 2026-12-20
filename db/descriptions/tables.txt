@@ -12,6 +12,9 @@ audit_chain_anchor_events :: Periodic anchors of the audit hash chain: the head 
 audit_events :: Immutable, signature-chained audit trail of privileged and regulated actions, written only by audit-service.
 bank_accounts :: Synthetic bank accounts held by the bank simulator, with masked number, type, balance and product category.
 bank_payment_idempotency :: Remembered responses for payment requests to the bank simulator, keyed by idempotency key so a retry returns the first result.
+bipa_entities :: A synthetic company in the BIPA registry simulation: registration number, name, entity type, status, registration date, address and annual return status. Invented data, not the BIPA register.
+bipa_entity_members :: A director, shareholder, member or proprietor of a synthetic company, with the share held and whether the invented person is flagged as politically exposed.
+bipa_lookup_log :: One row for every know-your-business check made against the registry simulation, with the number and name claimed, the result, the reasons and who asked.
 capability_register_entries :: Register of the capabilities the platform claims, each tied to the owning service and the evidence that supports the claim.
 card_authorizations :: Simulated card authorisation requests with token, merchant, amount and the risk and policy results that decided them.
 certificate_status_checks :: Log of certificate status lookups (serial number and the status returned), written once per check.
@@ -20,10 +23,15 @@ channel_sessions :: Simulated customer sessions on a channel such as USSD or age
 cof_audit_logs :: Audit record of each confirmation-of-funds request: consent, account, amount and answer.
 committee_meetings :: Meetings of the sandbox supervisory committee with agenda title, minutes and action items.
 consent_data_shares :: Individual disclosures made under a data-share consent, naming the resource type and reference that was shared.
+consent_receipt_events :: Signed receipts issued to a customer for a consent they approved; immutable, a corrected receipt is a new row.
 consent_records :: Every consent given in the platform, open-banking or data-share, with subject, grantee, scopes, purpose, status and the reason it was decided.
 cop_audit_logs :: Audit record of each confirmation-of-payee check: the account, the name supplied, the result and any suggested name.
 corporate_challenges :: Innovation challenges that a host organisation poses to innovators, with the brief.
 csp_accreditations :: Accreditation of certificate service providers, with class, certificate number, suspension and revocation details and public listing.
+customs_declarations :: A customs declaration identified by a Unique Consignment Reference, with regime, border post, declared value and status.
+customs_duties :: A duty or levy calculated on a declaration, with its type, rate and amount.
+customs_release_events :: Immutable record of each step a declaration passed through, used to compute the time taken to release goods.
+customs_traders :: A synthetic trader with a simulated trader identification number who lodges customs declarations, and whether it is an approved exporter.
 data_requests :: Data-subject requests (access, correction, deletion) with a hash of the subject reference, due dates and the handler.
 decision_override_events :: Immutable record of a human overriding an automated or earlier decision, naming the subject, the person and the reason.
 deletion_tombstone_events :: Proof that a record was deleted or anonymised under a disposition task, keeping only a hash of the subject.
@@ -40,6 +48,8 @@ economics_fee_observations :: Fees charged on a quote or payment order, checked 
 economics_fee_standards :: Configured fee ceilings and bands by amount range that observed fees are measured against.
 economics_licence_obligations :: Licence fees and similar obligations of a payment institution, with amount and status.
 egress_decision_log :: Record of each outbound network request a workspace made and whether the egress proxy allowed or blocked it.
+einvoice_submissions :: An electronic invoice submitted by a supplier for validation and real-time reporting to the revenue authority, with amounts, content hash and status.
+einvoice_validation_events :: Immutable result of one validation rule applied to an electronic invoice submission.
 electronic_signature_verifications :: Each verification of an electronic signature, with the result and who asked.
 electronic_signatures :: Simulated electronic signatures over a document, with signer, level, certificate and signed payload.
 eligibility_rubric_configs :: Scoring rubrics for sandbox eligibility, with dimension weights and pass thresholds per jurisdiction.
@@ -55,20 +65,29 @@ evidence_packs :: Assembled bundles of evidence for an application, with the leg
 evidence_requirements :: Evidence a regulator requires for a decision, with the source of the requirement and whether it can be checked by machine.
 evidence_verification_events :: Immutable record of a person verifying an evidence item, with notes.
 exit_pack_artifacts :: Files that make up an exit pack for an application, by type and storage location.
+export_proceeds :: The export proceeds expected for an export declaration, the amount received so far, the due date and the repatriation status.
 fi_sanctions_list_entries :: Synthetic sanctions list entries with normalised names and aliases used for screening.
 fi_sanctions_screenings :: Results of screening a name against the sanctions list, with the entries matched and the basis of the match.
 fi_str_reports :: Draft suspicious-transaction reports prepared for human review; nothing is filed with any authority.
 fmi_authorisation_applications :: Applications to operate a financial market infrastructure under the simulated authorisation process.
 fmi_designations :: Designations of a system as a financial market infrastructure.
+fmi_eft_conduct_attestations :: Attestations by participants that they follow the conduct rules for electronic funds transfers.
 fmi_penalty_notices :: Administrative penalty notices issued to a market participant, with the amount and the notice text; these are penalties, not straight-through processing.
 fmi_pfmi_self_assessments :: Self-assessments against the principles for financial market infrastructures, published only after human review.
 fmi_stp_attestations :: Attestations by participants about straight-through processing of payments.
+framework_adoptions :: The custodian register of which supervisor adopted which sections of which framework version, with any amendments and the date.
+framework_change_requests :: A written change proposed to the framework, with the proposing supervisor, the result of the brand-agnostic check and its status in change control.
+framework_change_review_events :: Immutable review of a framework change by a supervisor, naming the person, the instrument, the reason and the time of fresh authentication.
+framework_versions :: The custodian version register of the national sandbox framework, one row per dated version with a summary, document reference, hash and status.
 geo_units :: Geography of the national statistics simulation: regions and constituencies with census year and population, in a parent-child tree.
 gfin_share_records :: Records of sharing an application with a peer regulator through the global innovation network, with the memorandum that allows it.
 id_verification_checks :: Each lookup made while verifying an identity, with who asked and the status returned.
 id_verification_requests :: Requests to verify a person's identity document, holding a hash of the document number and the method used.
+idempotency_records :: Remembered responses for any request that carried an Idempotency-Key, so a retry returns the first result and never repeats the action.
 incident_timeline_events :: Immutable timeline of what happened during an incident, one note per entry with the person who wrote it.
 incidents :: Incident reports, including security incidents, with title, description and status.
+innovator_profile :: Structured legal-form and contact attributes for an INNOVATOR organisation, used for reporting and the application submit gate.
+innovator_profile_status_log :: Immutable status history for innovator profiles.
 institutions :: Simulated financial institutions the sandbox can model, with code, type and the pack that describes them.
 ips_confirmations :: Confirmations returned for an instant payment, including the confirmation-of-payee result.
 ips_payment_instructions :: Instant payment instructions on the simulated instant payment system, linked to the payment order and settlement.
@@ -93,6 +112,8 @@ namclear_settlement_cycles :: Clearing and settlement cycles of the simulated au
 namqr_payloads :: QR payment payloads generated in the national QR format, with the encoded text and amount.
 namqr_transactions :: Payments made by scanning a QR payload, linked to the debited account.
 namqr_trust_checks :: Trust checks run on a QR payload before payment, with the checks and their results.
+namqr_verified_address_entries :: Public keys against which signed NAMQR codes are checked: a merchant alias key registered by an acquirer, or a payment service provider key with no alias.
+namqr_verified_address_entry_status_log :: Immutable record of each status change of a verified address entry key, with the reason.
 niss_collateral_positions :: Collateral lodged by participants in the simulated real-time gross settlement system, at face value.
 niss_liquidity_draws :: Intraday liquidity drawn against collateral by a settlement account.
 niss_mrr_positions :: Minimum reserve requirement positions and the share eligible as intraday liquidity.
@@ -108,11 +129,16 @@ nps_roadmap_commitments :: Commitments inside a payment-system roadmap review, e
 nps_roadmap_reviews :: Periodic reviews of the national payment system roadmap, approved by a human before they stand.
 oauth_access_tokens :: Access and refresh tokens issued to a client under a consent.
 oauth_authorization_codes :: Short-lived authorisation codes exchanged for tokens, with the PKCE challenge and redirect address.
+oauth_client_keys :: Public keys a client registered to authenticate with signed assertions instead of a shared secret.
 oauth_clients :: Registered third-party client applications, with credentials, redirect addresses, grant types and status.
 oauth_pushed_authorization_requests :: Authorisation requests a client pushed to the server before redirecting the user.
+oauth_refresh_tokens :: Refresh tokens issued to clients, stored as hashes and grouped in families so that a replayed token revokes the whole family.
+oauth_signing_keys :: Keys the authorisation server signs ID tokens with; the private key is held encrypted by key management and the public key is published in the key set.
 org_export_artifacts :: Exports of an organisation's data, recorded with a content hash and who requested them.
 organization_members :: Membership of users in organisations, with the role each holds.
 organizations :: Tenant organisations: innovators, banks, regulators, vendors and the platform operator.
+payment_orders :: Payment orders created from accepted payment quotes, with consent, amount and status.
+payment_quotes :: Quotes for payments, with fee, policy version and creditor, made before an order is created.
 pii_attestations :: Results of scanning data for personal information before an export, with counts and a content hash.
 policy_definitions :: Versioned policy rule sets that the policy service evaluates.
 policy_evaluations :: Immutable record of each policy decision with the policy version, reason codes and the subject.
@@ -151,10 +177,19 @@ sessions :: Login sessions, holding only a hash of the session token.
 synthetic_cards :: Synthetic payment cards, holding a token hash rather than a card number.
 synthetic_parties :: Synthetic people and organisations used as test data, with a segment and an optional parent party.
 synthetic_programmes :: Named groups of synthetic parties, such as a grant programme.
+tax_accounts :: One tax type a synthetic taxpayer is registered for, such as value added tax or pay as you earn, with the status of that registration.
+tax_amnesty_enrolments :: Enrolment of an assessment in an amnesty programme window, recording the capital due and the penalty and interest written off once the capital is settled.
+tax_assessments :: The assessment raised on a filed return, split into capital, penalty and interest with the amount paid so far and the due date.
+tax_clearance_certificates :: A simulated tax clearance certificate issued to a taxpayer, with its number, validity and content hash, shareable through consent.
+tax_payments :: A payment or a reversal against an assessment, kept as separate rows so a reversal references the original, with the rail used, the payment order and an idempotency key.
+tax_refunds :: A refund claimed on a return, moving through verification to payment, with the transaction that paid it out.
+tax_returns :: A return for one period on one tax account, with the declared base, tax, deductions and net amount, the filing channel and any electronic signature evidence.
+taxpayers :: A synthetic taxpayer registered in the tax administration simulation, with its simulated reference, type, e-filer flag and optional identity verification; no real person or business is held.
 testing_agreements :: Agreements that set the limits of a sandbox test: consumers, values, volumes, reporting, capital safeguard and consent count.
 tokenisation_assets :: Assets issued in the tokenisation sandbox, with total supply.
 tokenisation_mint_requests :: Requests to mint more of a tokenised asset for a recipient.
 track_assignment_events :: Immutable record of a regulator assigning an application to a track, citing the instrument and the assigning user.
+trade_verification_events :: Immutable result of reconciling a declaration against bank payment data, recording expected and observed amounts, the variance and the result code.
 transactions :: Synthetic account transactions held by the bank simulator; money rows are never deleted and corrections are reversals.
 type_definition :: Configuration table of every fixed list in the platform, keyed by domain and code; adding a value is an insert.
 user_mfa_factors :: Multi-factor authentication factors of users, holding the encrypted secret and the lockout state.
@@ -164,36 +199,116 @@ usf_subsidy_disbursements :: Universal service fund subsidy payments to an opera
 usf_towers :: Network towers in the universal service simulation, with the population and radius they cover.
 vendor_register_entries :: Register of vendors and data processors, with purpose, data categories and contract reference.
 vendor_scorecards :: Scorecards of a vendor's listing in a workspace across performance, security, compliance and cost.
+workspace_dataset_state :: Per-workspace dataset seed fingerprint and reset counter, so each workspace resets to its own seed; written only by synthetic-data-service and read through its catalogue.
 workspace_reset_events :: Immutable record of a workspace being reset to its starting data, with who asked.
 workspace_usage_event :: Metered usage of a workspace, one row per quantity recorded.
 workspaces :: Isolated environments in which an innovator or vendor tests, with dataset bundle, endpoint and idle timeout.
-fmi_eft_conduct_attestations :: Attestations by participants that they follow the conduct rules for electronic funds transfers.
-payment_orders :: Payment orders created from accepted payment quotes, with consent, amount and status.
-payment_quotes :: Quotes for payments, with fee, policy version and creditor, made before an order is created.
-oauth_refresh_tokens :: Refresh tokens issued to clients, stored as hashes and grouped in families so that a replayed token revokes the whole family.
-oauth_client_keys :: Public keys a client registered to authenticate with signed assertions instead of a shared secret.
-oauth_signing_keys :: Keys the authorisation server signs ID tokens with; the private key is held encrypted by key management and the public key is published in the key set.
-consent_receipt_events :: Signed receipts issued to a customer for a consent they approved; immutable, a corrected receipt is a new row.
-namqr_verified_address_entries :: Public keys against which signed NAMQR codes are checked: a merchant alias key registered by an acquirer, or a payment service provider key with no alias.
-namqr_verified_address_entry_status_log :: Immutable record of each status change of a verified address entry key, with the reason.
-idempotency_records :: Remembered responses for any request that carried an Idempotency-Key, so a retry returns the first result and never repeats the action.
-taxpayers :: A synthetic taxpayer registered in the tax administration simulation, with its simulated reference, type, e-filer flag and optional identity verification; no real person or business is held.
-tax_accounts :: One tax type a synthetic taxpayer is registered for, such as value added tax or pay as you earn, with the status of that registration.
-tax_returns :: A return for one period on one tax account, with the declared base, tax, deductions and net amount, the filing channel and any electronic signature evidence.
-tax_assessments :: The assessment raised on a filed return, split into capital, penalty and interest with the amount paid so far and the due date.
-tax_payments :: A payment or a reversal against an assessment, kept as separate rows so a reversal references the original, with the rail used, the payment order and an idempotency key.
-tax_refunds :: A refund claimed on a return, moving through verification to payment, with the transaction that paid it out.
-tax_amnesty_enrolments :: Enrolment of an assessment in an amnesty programme window, recording the capital due and the penalty and interest written off once the capital is settled.
-tax_clearance_certificates :: A simulated tax clearance certificate issued to a taxpayer, with its number, validity and content hash, shareable through consent.
-customs_traders :: A synthetic trader with a simulated trader identification number who lodges customs declarations, and whether it is an approved exporter.
-customs_declarations :: A customs declaration identified by a Unique Consignment Reference, with regime, border post, declared value and status.
-customs_duties :: A duty or levy calculated on a declaration, with its type, rate and amount.
-customs_release_events :: Immutable record of each step a declaration passed through, used to compute the time taken to release goods.
-trade_verification_events :: Immutable result of reconciling a declaration against bank payment data, recording expected and observed amounts, the variance and the result code.
-export_proceeds :: The export proceeds expected for an export declaration, the amount received so far, the due date and the repatriation status.
-einvoice_submissions :: An electronic invoice submitted by a supplier for validation and real-time reporting to the revenue authority, with amounts, content hash and status.
-einvoice_validation_events :: Immutable result of one validation rule applied to an electronic invoice submission.
-framework_versions :: The custodian version register of the national sandbox framework, one row per dated version with a summary, document reference, hash and status.
-framework_adoptions :: The custodian register of which supervisor adopted which sections of which framework version, with any amendments and the date.
-framework_change_requests :: A written change proposed to the framework, with the proposing supervisor, the result of the brand-agnostic check and its status in change control.
-framework_change_review_events :: Immutable review of a framework change by a supervisor, naming the person, the instrument, the reason and the time of fresh authentication.
+synthetic_data_referential_checks :: Results of referential integrity checks run against a synthetic dataset, including status and diagnostic details.
+virtual_asset_events :: Immutable record of virtual asset lifecycle events for simulation and reconciliation.
+cbdc_token_lifecycle :: Immutable record of CBDC token lifecycle events such as mint, transfer, and redeem.
+cbdc_treasury_positions :: CBDC treasury positions tracking liquidity and reserves for simulation.
+cbdc_wallets :: CBDC wallets holding balances for individuals, merchants, and banks in simulation.
+compliance_tasks :: Compliance tasks assigned to an organisation, tracking due dates and completion.
+cross_border_evidence_records :: Evidence records exchanged between supervisors across jurisdictions.
+dashboard_metric_snapshots :: Point-in-time snapshots of market activity, risk assessment, and operational activity metrics.
+data_deletion_requests :: Requests to delete or anonymise data, with approval and execution tracking.
+marketplace_compliance_apps :: Third-party compliance applications listed in the marketplace.
+reglens_bias_audit_results :: Bias audit results for RegLens findings and models.
+reglens_quality_metrics :: Quality metrics captured during RegLens runs.
+regulatory_reports :: Regulatory reports submitted by an organisation to a regulator.
+reporting_templates :: Reusable reporting templates for regulatory submissions.
+retention_matrix :: Retention periods and legal basis for each operational table.
+synthetic_data_demographic_profiles :: Demographic profiles used to generate synthetic data.
+beta_program_applications :: Beta programme applications from innovators, with applicant name, email, organisation and review status.
+live_demo_requests :: Requests for a live demonstration session, with requester name, email, organisation, preferred date and scheduling status.
+health_access_log :: One row for every health information access attempt against a synthetic patient, with the requester, purpose, data categories and granted or denied outcome.
+health_allergies :: A synthetic patient's recorded allergies, with substance, reaction and severity.
+health_conditions :: A synthetic patient's recorded health conditions, with code, status and onset date.
+health_encounters :: A synthetic clinical encounter for a patient at a facility, with type and start and end times.
+health_medications :: A synthetic patient's recorded medications, with code, status and prescription date.
+health_observations :: A synthetic clinical observation for a patient, such as a vital sign or laboratory result, with code, value, unit and time.
+health_patient_status_log :: Immutable status history for synthetic patients.
+health_patients :: A synthetic patient in the health data simulation: reference, name, birth date and sex. Invented data, not a real patient.
+health_condition_status_log :: Immutable status history for a synthetic health condition.
+health_medication_status_log :: Immutable status history for a synthetic health medication.
+health_providers :: Synthetic health provider.
+health_provider_status_log :: Immutable status history for a synthetic health provider.
+health_facilities :: Synthetic health facility.
+health_facility_status_log :: Immutable status history for a synthetic health facility.
+health_practitioners :: Synthetic health practitioner.
+health_practitioner_status_log :: Immutable status history for a synthetic health practitioner.
+health_consent_records :: Synthetic patient consent record.
+health_consent_records_status_log :: Immutable status history for a synthetic consent record.
+health_break_glass_events :: Synthetic break-glass access event.
+health_code_systems :: Synthetic health code system.
+health_code_system_status_log :: Immutable status history for a synthetic code system.
+health_concept_codes :: Synthetic health concept code.
+health_concept_code_status_log :: Immutable status history for a synthetic concept code.
+health_fhir_resources :: Synthetic FHIR resource.
+health_fhir_resource_status_log :: Immutable status history for a synthetic FHIR resource.
+health_research_approvals :: Synthetic research approval.
+health_research_approval_status_log :: Immutable status history for a synthetic research approval.
+health_analytics_aggregates :: Synthetic health analytics aggregate.
+health_data_deletion_requests :: Synthetic data deletion request.
+health_data_deletion_request_status_log :: Immutable status history for a synthetic data deletion request.
+health_patient_matches :: Synthetic candidate patient match between two invented patients awaiting review.
+health_patient_merges :: Synthetic merge history linking a merged patient to its survivor.
+health_diagnostic_orders :: Synthetic diagnostic order for an invented patient, with test code, status and ordering time.
+health_diagnostic_order_status_log :: Immutable status history for a synthetic diagnostic order.
+health_specimens :: Synthetic specimen collected for a diagnostic order, with reference, status and collection time.
+health_specimen_status_log :: Immutable status history for a synthetic specimen.
+health_diagnostic_results :: Synthetic diagnostic result for an order, with code, value, unit and status.
+health_diagnostic_result_status_log :: Immutable status history for a synthetic diagnostic result.
+health_diagnostic_reports :: Synthetic diagnostic report for an order, with text and issue time.
+health_diagnostic_report_status_log :: Immutable status history for a synthetic diagnostic report.
+health_medication_dispenses :: Synthetic medication prescription and dispense record for an invented patient, with prescriber, quantity and status.
+health_medication_dispense_status_log :: Immutable status history for a synthetic medication dispense.
+health_referrals :: Synthetic referral between practitioners for an invented patient.
+health_referral_status_log :: Immutable status history for a synthetic referral.
+health_appointments :: Synthetic appointment for an invented patient with a practitioner at a facility.
+health_appointment_status_log :: Immutable status history for a synthetic appointment.
+health_medical_aid_schemes :: Synthetic medical aid scheme.
+health_medical_aid_members :: Synthetic medical aid membership for an invented patient.
+health_medical_aid_member_status_log :: Immutable status history for a synthetic medical aid member.
+health_coverage :: Synthetic benefit coverage for a medical aid member.
+health_coverage_status_log :: Immutable status history for synthetic coverage.
+health_claims :: Synthetic medical aid claim for an invented patient.
+health_claim_status_log :: Immutable status history for a synthetic claim.
+health_claim_items :: Line items on a synthetic medical aid claim.
+health_patient_delegations :: Synthetic delegation of patient access to a delegate.
+health_patient_delegation_status_log :: Immutable status history for a synthetic delegation.
+health_correction_requests :: Synthetic request to correct a health record.
+health_value_sets :: Synthetic value set for terminology.
+health_value_set_status_log :: Immutable status history for a synthetic value set.
+health_concept_maps :: Synthetic concept map between code systems.
+health_concept_map_entries :: Entries in a synthetic concept map.
+health_adapter_messages :: Synthetic adapter message received from an external system.
+health_adapter_message_status_log :: Immutable status history for a synthetic adapter message.
+health_care_plans :: Synthetic care plans for a patient, with title, description and lifecycle status; invented data, not a real care plan.
+health_care_plan_status_log :: Append-only status transitions for a synthetic care plan.
+health_goals :: Synthetic patient goals linked to a care plan, with target date and lifecycle status.
+health_goal_status_log :: Append-only status transitions for a synthetic goal.
+health_procedures :: Synthetic procedures performed or planned for a patient, with code and status.
+health_procedure_status_log :: Append-only status transitions for a synthetic procedure.
+health_documents :: Synthetic clinical documents with version and amendment lineage.
+health_document_status_log :: Append-only status transitions for a synthetic document.
+health_amendments :: Synthetic record amendment requests with target table and disposition.
+health_critical_results :: Synthetic critical-result events raised from a diagnostic result.
+health_critical_result_status_log :: Append-only status transitions for a synthetic critical result.
+health_imaging_studies :: Synthetic imaging studies with modality and DICOM reference.
+health_medication_interactions :: Synthetic medication interaction flags for a patient.
+health_telehealth_sessions :: Synthetic telehealth session metadata and lifecycle.
+health_telehealth_status_log :: Append-only status transitions for a synthetic telehealth session.
+health_care_tasks :: Synthetic care coordination tasks for a patient.
+health_authorisations :: Synthetic prior authorisation requests with decision and approved amount.
+health_authorisation_status_log :: Append-only status transitions for a synthetic authorisation.
+health_provider_affiliations :: Synthetic affiliations between a provider and a practitioner at a facility.
+health_provider_affiliation_status_log :: Append-only status transitions for a synthetic affiliation.
+health_practitioner_credentials :: Synthetic practitioner credentials with issue and expiry dates.
+health_amendment_status_log :: Append-only status transitions for a synthetic amendment request.
+health_care_task_status_log :: Append-only status transitions for a synthetic care task.
+health_concept_map_status_log :: Append-only status transitions for a synthetic concept map.
+health_correction_request_status_log :: Append-only status transitions for a synthetic correction request.
+health_imaging_study_status_log :: Append-only status transitions for a synthetic imaging study.
+health_medication_interaction_status_log :: Append-only status transitions for a synthetic medication interaction.
+health_practitioner_credential_status_log :: Append-only status transitions for a synthetic practitioner credential.

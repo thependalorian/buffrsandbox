@@ -1,0 +1,118 @@
+{
+  "service": "bank-simulator-service",
+  "routes": {
+    "GET /:institution/products": {
+      "status": 200,
+      "params": {
+        "institution": "BW"
+      }
+    },
+    "POST /:institution/accounts": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "institution": "BW"
+      },
+      "body": {
+        "customer_id": "{uuid1}",
+        "account_number_masked": "****9876",
+        "account_type": "CURRENT",
+        "currency_code": "NAD",
+        "balance": 1000
+      },
+      "capture": {
+        "acctId": "id"
+      }
+    },
+    "GET /:institution/accounts": {
+      "status": 200,
+      "params": {
+        "institution": "BW"
+      }
+    },
+    "GET /:institution/accounts/:accountId": {
+      "status": 200,
+      "params": {
+        "institution": "BW",
+        "accountId": "{acctId}"
+      }
+    },
+    "GET /:institution/accounts/:accountId/balances": {
+      "status": 200,
+      "params": {
+        "institution": "BW",
+        "accountId": "{acctId}"
+      }
+    },
+    "POST /:institution/accounts/:accountId/transactions": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "institution": "BW",
+        "accountId": "{acctId}"
+      },
+      "body": {
+        "merchant_name": "Contract merchant",
+        "amount": 10,
+        "direction": "DEBIT",
+        "description": "Contract run."
+      }
+    },
+    "GET /:institution/accounts/:accountId/transactions": {
+      "status": 200,
+      "params": {
+        "institution": "BW",
+        "accountId": "{acctId}"
+      }
+    },
+    "POST /:institution/payee-check": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "institution": "BW"
+      },
+      "body": {
+        "account_id": "{acctId}",
+        "payee_name": "Contract payee"
+      }
+    },
+    "POST /:institution/payments": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "institution": "BW"
+      },
+      "body": {
+        "account_id": "{acctId}",
+        "amount": 5,
+        "currency_code": "NAD",
+        "creditor_name": "Contract creditor",
+        "creditor_account": "****1111"
+      }
+    },
+    "GET /fault-scenarios": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /stats": {
+      "status": 200
+    },
+    "GET /telemetry": {
+      "status": 200
+    },
+    "GET /transactions": {
+      "status": 200
+    }
+  }
+}

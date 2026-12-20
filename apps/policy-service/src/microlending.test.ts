@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { evaluateMicrolending, type MicrolendingRules, type ProductTerms } from './microlending';
 
@@ -19,7 +20,7 @@ const RULES: MicrolendingRules = {
 const COMPLIANT: ProductTerms = {
   principal: 1000,
   term_days: 150,
-  finance_charges: { interest: 250, fees: 50 },
+  finance_charges: { interest: 250, fees: 50, other: 0 },
   penalty: { monthly_rate: 0.05, max_months: 1 },
   fee_when_no_transaction: false,
   early_settlement_method: 'PRO_RATA',
@@ -38,7 +39,7 @@ describe('microlending conduct checks', () => {
   });
 
   it('fails GN 571 at 30.01% within five months', () => {
-    expect(outcome({ ...COMPLIANT, finance_charges: { interest: 250, fees: 50.1 } }, 'FINANCE_CHARGE_CAP')).toBe('FAIL');
+    expect(outcome({ ...COMPLIANT, finance_charges: { interest: 250, fees: 50.1, other: 0 } }, 'FINANCE_CHARGE_CAP')).toBe('FAIL');
   });
 
   it('counts every fee toward the finance charge cap', () => {
@@ -46,10 +47,10 @@ describe('microlending conduct checks', () => {
   });
 
   it('uses the prime-rate test beyond five months and needs a prime rate', () => {
-    const long = { ...COMPLIANT, term_days: 365, finance_charges: { interest: 200 } };
+    const long = { ...COMPLIANT, term_days: 365, finance_charges: { interest: 200, fees: 0, other: 0 } };
     expect(outcome(long, 'FINANCE_CHARGE_CAP')).toBe('NOT_EVALUATED');
     expect(outcome({ ...long, prime_rate: 0.1125 }, 'FINANCE_CHARGE_CAP')).toBe('PASS');
-    expect(outcome({ ...long, finance_charges: { interest: 300 }, prime_rate: 0.1125 }, 'FINANCE_CHARGE_CAP')).toBe('FAIL');
+    expect(outcome({ ...long, finance_charges: { interest: 300, fees: 0, other: 0 }, prime_rate: 0.1125 }, 'FINANCE_CHARGE_CAP')).toBe('FAIL');
   });
 
   it('fails GN 263 for penalty interest over 3 months', () => {
@@ -76,10 +77,18 @@ describe('microlending conduct checks', () => {
   });
 
   it('marks loans above N$100,000 as outside the microlending definition', () => {
-    expect(outcome({ ...COMPLIANT, principal: 150000, finance_charges: { interest: 1 } }, 'LOAN_AMOUNT')).toBe('NOT_APPLICABLE');
+    expect(outcome({ ...COMPLIANT, principal: 150000, finance_charges: { interest: 1, fees: 0, other: 0 } }, 'LOAN_AMOUNT')).toBe('NOT_APPLICABLE');
   });
 
   it('returns REVIEW when inputs are missing', () => {
-    expect(evaluateMicrolending({ principal: 1000, term_days: 30, finance_charges: { interest: 10 } }, RULES).decision).toBe('REVIEW');
+    expect(evaluateMicrolending({ principal: 1000, term_days: 30, finance_charges: { interest: 10, fees: 0, other: 0 } }, RULES).decision).toBe('REVIEW');
+  });
+
+  it('refuses a missing or non-numeric finance charge instead of assuming 0', () => {
+    const { finance_charges: _omit, ...noCharges } = COMPLIANT;
+    expect(() => evaluateMicrolending(noCharges, RULES)).toThrow(BadRequestException);
+    expect(() => evaluateMicrolending({ ...COMPLIANT, finance_charges: { interest: 250, fees: 50 } }, RULES)).toThrow(/other is required/);
+    expect(() => evaluateMicrolending({ ...COMPLIANT, finance_charges: { interest: 250, fees: 'abc' as unknown as number, other: 0 } }, RULES)).toThrow(/fees must be/);
+    expect(() => evaluateMicrolending({ ...COMPLIANT, finance_charges: { interest: -1, fees: 0, other: 0 } }, RULES)).toThrow(/non-negative/);
   });
 });

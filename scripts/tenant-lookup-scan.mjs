@@ -3,16 +3,18 @@
 // signed-in caller reach another organisation's row by guessing its id.
 //   node scripts/tenant-lookup-scan.mjs            list findings, exit 1 if any are not in the allow-list
 //   node scripts/tenant-lookup-scan.mjs --count    print the count only
-// Allow-list: docs/security/tenant-lookup-allowlist.json  { "<file>|<table>|<first 60 chars of the statement>": "reason" }
+// Allow-list: docs/SECURITY.md §10 (```json tenant-lookup-allowlist ... ```)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const inv = JSON.parse(fs.readFileSync(path.join(root, "docs/audits/schema-inventory.json"), "utf8")).inventory;
+const inv = JSON.parse(fs.readFileSync(path.join(root, "db/audits/schema-inventory.json"), "utf8")).inventory;
 const tenant = new Set(inv.filter((t) => t.columns.some((c) => c.name === "org_id")).map((t) => t.table));
-const allowPath = path.join(root, "docs/security/tenant-lookup-allowlist.json");
-const allow = fs.existsSync(allowPath) ? JSON.parse(fs.readFileSync(allowPath, "utf8")) : {};
+const secMd = fs.readFileSync(path.join(root, "docs/SECURITY.md"), "utf8");
+const allowMatch = secMd.match(/```json tenant-lookup-allowlist\n([\s\S]*?)\n```/);
+if (!allowMatch) throw new Error("docs/SECURITY.md missing ```json tenant-lookup-allowlist fence (§10)");
+const allow = JSON.parse(allowMatch[1]);
 const files = fs.readdirSync(path.join(root, "apps")).flatMap((a) => {
   const d = path.join(root, "apps", a, "src");
   return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts")).map((f) => path.join("apps", a, "src", f)) : [];

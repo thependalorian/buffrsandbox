@@ -1,12 +1,22 @@
 node_modules
 dist
 .next
+.next-a11y
 .env
 .env.local
 *.log
 .DS_Store
 coverage
 .turbo
+__pycache__/
+*.pyc
+.vercel
+.env*
+apps/web/test-results/
+apps/web/WEB_SOURCE_DUMP.*
+.freebuff/
+.impeccable/
+apps/*/public/brand/fonts/
 
 # W19 notebook config rendered from the database (no database in CI, output is derived)
 k8s/generated/

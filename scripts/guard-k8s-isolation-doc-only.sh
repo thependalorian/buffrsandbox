@@ -7,7 +7,7 @@
 # mechanical check, not a live validation.
 #
 # It is referenced from `docs/IMPLEMENTATION_PLAN.md` and
-# `docs/W19_TO_DO.md`. The real implementation is the guard,
+# `docs/IMPLEMENTATION_PLAN.md` (W19). The real implementation is the guard,
 # `scripts/guard-k8s-isolation.mjs`. Until the guard validates the notebook
 # pod in the live cluster, this script stays as a doc-only doc check,
 # not a validation.

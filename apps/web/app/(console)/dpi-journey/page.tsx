@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useApi } from "../../../lib/api";
+import { RailStateTimeline } from "../../../components/domain";
 import { copy } from "../../../lib/copy";
 import {
   Button,
@@ -10,7 +11,6 @@ import {
   Field,
   PageHeader,
   Panel,
-  StatusBadge,
 } from "../../../components/ui";
 
 /**
@@ -30,6 +30,7 @@ export default function DpiJourneyPage() {
   const [fullName, setFullName] = useState("DPI Journey Applicant");
   const [docNumber, setDocNumber] = useState("DPI-DEMO-784512");
   const [granteeOrg, setGranteeOrg] = useState("a0000000-0000-4000-8000-000000000001");
+  const [purpose, setPurpose] = useState("");
 
   function push(step: string, ok: boolean, detail: string) {
     setLogs((prev) => [...prev, { step, ok, detail }]);
@@ -72,7 +73,7 @@ export default function DpiJourneyPage() {
         subject_ref: verification.id,
         grantee_org_id: granteeOrg,
         scope_code: "ID_VERIFICATION_RESULT",
-        purpose: "DPI journey demo share of e-KYC result",
+        purpose: purpose.trim(),
       }),
     });
     if (!consentReq.ok) {
@@ -127,7 +128,7 @@ export default function DpiJourneyPage() {
           applicant_name: "DPI Journey CSP",
           accreditation_class: "PROVIDER",
           product_or_service_name: "DPI journey",
-          purpose: "stitched DPI demo",
+          purpose: purpose.trim(),
         }),
       });
       if (apply.ok) {
@@ -204,21 +205,24 @@ export default function DpiJourneyPage() {
         <Field id="grantee" label="Grantee org id">
           <input id="grantee" value={granteeOrg} onChange={(e) => setGranteeOrg(e.target.value)} />
         </Field>
-        <Button onClick={runJourney} disabled={running}>
+        <Field
+          id="purpose"
+          label={copy.enteredReasons.purposeLabel}
+          hint={copy.enteredReasons.purposeHint}
+          required
+          error={purpose.length > 0 && !purpose.trim() ? copy.enteredReasons.purposeRequired : undefined}
+        >
+          <textarea id="purpose" value={purpose} onChange={(e) => setPurpose(e.target.value)} />
+        </Field>
+        <Button onClick={runJourney} disabled={running || !purpose.trim()}>
           {running ? "Running…" : "Run DPI journey"}
         </Button>
       </Panel>
       {logs.length > 0 ? (
         <Panel title="Steps">
-          <ul className="space-y-2">
-            {logs.map((l, i) => (
-              <li key={`${l.step}-${i}`} className="flex flex-wrap items-center gap-2">
-                <StatusBadge status={l.ok ? "VERIFIED" : "REJECTED"} />
-                <span className="font-medium">{l.step}</span>
-                <span className="text-sm opacity-80">{l.detail}</span>
-              </li>
-            ))}
-          </ul>
+          <RailStateTimeline
+            entries={logs.map((l, i) => ({ key: `${l.step}-${i}`, label: l.step, state: l.ok ? "VERIFIED" : "REJECTED", detail: l.detail }))}
+          />
         </Panel>
       ) : null}
       <Callout title="Related console pages" tone="ok">

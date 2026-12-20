@@ -4,8 +4,12 @@ import { MFA_REQUIRED_ROLES, stepUpViolation } from "./mfa.js";
 import { applyErrorStatus } from "./error-status.js";
 import { applyPagination } from "./pagination.js";
 import { isServiceCall } from "./service-token.js";
+import { presentedApiKey, verifyApiKey } from "./api-key-auth.js";
 export * from "./boot-guard.js";
+export * from "./api-key-auth.js";
+export * from "./third-party-routes.js";
 
+/** The fixed organisation id of the platform operator, whose own records (incidents, vendors, synthetic data) belong to it. */
 export const PLATFORM_OPERATOR_ORG_ID =
   "a0000000-0000-4000-8000-000000000001";
 
@@ -19,7 +23,9 @@ export type OrgType =
 export type TenantContext = {
   orgId: string;
   userId: string | null;
-  trustMode: "session" | "header" | "operator_fallback" | "service";
+  trustMode: "session" | "header" | "operator_fallback" | "service" | "api_key";
+  /** Set only when trustMode is "api_key": the key that authenticated the request. */
+  apiKeyId?: string;
   memberRole?: string | null;
   /** ISO time of the last MFA verification on this session; null when never verified. */
   mfaVerifiedAt?: string | null;
@@ -41,6 +47,10 @@ export async function resolveTenantContext(opts: {
   upstreamIdentity?: string;
   /** True when the request carries a valid service token (see isServiceCall). */
   serviceCall?: boolean;
+  /** An `x-api-key` credential. Used only when there is no Bearer session and no service call. */
+  apiKey?: string;
+  /** `x-workspace-id`: a workspace-scoped key passes only for its own workspace. */
+  workspaceId?: string;
 }): Promise<TenantContext | TenantError> {
   const allowHeader = headerTrustAllowed();
   const identity =
@@ -54,6 +64,14 @@ export async function resolveTenantContext(opts: {
   // organisation is the one the caller names (platform-level lookups name none).
   if (opts.serviceCall && !(auth && auth.startsWith("Bearer "))) {
     return { orgId: headerOrg || PLATFORM_OPERATOR_ORG_ID, userId: null, trustMode: "service" };
+  }
+
+  // A participant's application: an organisation, no user, no role. The key's organisation is the only one it can act in.
+  if (opts.apiKey && !(auth && auth.startsWith("Bearer "))) {
+    const k = await verifyApiKey({ apiKey: opts.apiKey, workspaceId: opts.workspaceId, upstreamIdentity: identity });
+    if ("error" in k) return { error: "unauthorized", detail: k.error };
+    if (headerOrg && headerOrg !== k.orgId) return { error: "org_not_in_key_scope", detail: "x-org-id must be the organisation the key belongs to" };
+    return { orgId: k.orgId, userId: null, trustMode: "api_key", apiKeyId: k.apiKeyId };
   }
 
   if (auth && auth.startsWith("Bearer ")) {
@@ -144,6 +162,7 @@ export async function resolveTenantContext(opts: {
   return { error: "unauthorized", detail: "bearer_required" };
 }
 
+/** Narrow a tenant resolution result to its error case. */
 export function isTenantError(
   v: TenantContext | TenantError,
 ): v is TenantError {
@@ -160,7 +179,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 /**
  * `openRoutes` lists routes that carry no platform session on purpose, such as the OAuth endpoints a third party calls with
  * its own client credentials. Each entry is "METHOD /path" (a trailing * matches any suffix). The handler must authenticate the
- * caller itself, and the route must be listed with a reason in docs/api/public-routes.json.
+ * caller itself, and the route must be listed with a reason in docs/API.md §8.
  */
 export function createTenantMiddleware(options: { openRoutes?: string[] } = {}) {
   const open = (options.openRoutes ?? []).map((r) => {
@@ -201,6 +220,8 @@ export function createTenantMiddleware(options: { openRoutes?: string[] } = {}) 
         authorization: auth || undefined,
         orgIdHeader: orgHdr || undefined,
         serviceCall: isServiceCall(req.headers),
+        apiKey: presentedApiKey(req.headers),
+        workspaceId: String(req.headers["x-workspace-id"] || "") || undefined,
       });
       if (isTenantError(ctx)) {
         res.status(401).json(ctx);
@@ -209,7 +230,10 @@ export function createTenantMiddleware(options: { openRoutes?: string[] } = {}) 
       req.headers["x-org-id"] = ctx.orgId;
       req.headers["x-auth-trust-mode"] = ctx.trustMode;
       if (ctx.userId) req.headers["x-user-id"] = ctx.userId;
-      else if (ctx.trustMode === "service") delete req.headers["x-user-id"];
+      else if (ctx.trustMode === "service" || ctx.trustMode === "api_key") delete req.headers["x-user-id"];
+      // The key id is attribution for audit. A client never supplies it.
+      if (ctx.trustMode === "api_key" && ctx.apiKeyId) req.headers["x-api-key-id"] = ctx.apiKeyId;
+      else delete req.headers["x-api-key-id"];
       // Role is a privilege claim, not a tenant-scoping value like x-org-id —
       // it must never pass through unverified. Only a real Bearer session
       // (trustMode === "session") ever produces a resolved role; outside that,
@@ -295,6 +319,7 @@ export function restrictedAccess(
   return { allowed: false, basis: "denied", detail: "bearer session required" };
 }
 
+/** True when the role must sign in with MFA (the roles in `MFA_REQUIRED_ROLES`). */
 export function mfaRequiredForRole(role: string): boolean {
   return MFA_REQUIRED_ROLES.includes(role);
 }
@@ -304,12 +329,16 @@ export * from "./api-key-policy.js";
 export * from "./request-context.js";
 
 export * from "./rate-limit.js";
+export * from "./login-throttle.js";
+export * from "./security-headers.js";
 
 export * from "./quota-policy.js";
 
 export * from "./break-glass-policy.js";
 
 export * from "./egress-policy.js";
+
+export * from "./workspace-app-auth.js";
 
 /**
  * Role gate for service routes. Returns null when the caller may proceed, or a 403 body.
@@ -329,7 +358,10 @@ export * from "./error-status.js";
 export * from "./pagination.js";
 export * from "./database-errors.js";
 export * from "./safe-fetch.js";
+export * from "./model-fetch.js";
 export * from "./mfa.js";
+export * from "./password.js";
+export * from "./connection-mode.js";
 
 /** Roles that may take regulator decisions (admit, review, issue, approve, publish). */
 export const DECISION_ROLES = ["REGULATOR", "PLATFORM_ADMIN"];

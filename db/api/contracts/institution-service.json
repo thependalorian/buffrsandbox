@@ -1,0 +1,24 @@
+{
+  "service": "institution-service",
+  "routes": {
+    "GET /": {
+      "status": 200,
+      "capture": {
+        "inst": "institutions.0.code"
+      }
+    },
+    "GET /:code": {
+      "status": 200,
+      "params": {
+        "code": "{inst}"
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /rails": {
+      "status": 200
+    }
+  }
+}

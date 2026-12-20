@@ -1,0 +1,133 @@
+{
+  "service": "compliance-task-service",
+  "routes": {
+    "POST /tasks": {
+      "status": 201,
+      "body": {
+        "title": "Contract compliance task",
+        "description": "Synthetic contract task.",
+        "taskTypeCode": "REGULATORY_REPORT",
+        "priorityCode": "HIGH"
+      },
+      "capture": {
+        "taskId": "id"
+      }
+    },
+    "GET /tasks": {
+      "status": 200
+    },
+    "GET /tasks/:id": {
+      "status": 200,
+      "params": {
+        "id": "{taskId}"
+      }
+    },
+    "POST /tasks/:id/status": {
+      "status": 201,
+      "params": {
+        "id": "{taskId}"
+      },
+      "body": {
+        "status": "IN_PROGRESS",
+        "reason": "contract run"
+      }
+    },
+    "GET /frameworks": {
+      "status": 200
+    },
+    "POST /frameworks": {
+      "status": 201,
+      "body": {
+        "code": "CONTRACT-FW-{uuid1}",
+        "label": "Contract framework"
+      },
+      "capture": {
+        "fwCode": "code"
+      }
+    },
+    "GET /requirements": {
+      "status": 200
+    },
+    "POST /requirements": {
+      "status": 201,
+      "body": {
+        "code": "CONTRACT-REQ-{uuid2}",
+        "label": "Contract requirement",
+        "frameworkCode": "{fwCode}"
+      },
+      "capture": {
+        "reqCode": "code"
+      }
+    },
+    "GET /gap-assessment": {
+      "status": 200
+    },
+    "POST /requirements/:code/tasks": {
+      "status": 201,
+      "params": {
+        "code": "{reqCode}"
+      },
+      "body": {
+        "title": "Contract requirement task",
+        "priorityCode": "MEDIUM"
+      }
+    },
+    "POST /assessments": {
+      "status": 201,
+      "body": {
+        "products": [
+          "PAYMENTS"
+        ],
+        "regulators": [
+          "BON",
+          "NAMFISA"
+        ]
+      }
+    },
+    "GET /template-statuses": {
+      "status": 200
+    },
+    "POST /templates": {
+      "status": 201,
+      "body": {
+        "templateCode": "CONTRACT-TPL-{uuid1}",
+        "name": "Contract template",
+        "reportTypeCode": "PAYMENT",
+        "body": {},
+        "version": 1
+      },
+      "capture": {
+        "templateId": "id"
+      }
+    },
+    "GET /templates": {
+      "status": 200
+    },
+    "GET /templates/:id": {
+      "status": 200,
+      "params": {
+        "id": "{templateId}"
+      }
+    },
+    "POST /templates/:id/status": {
+      "status": 201,
+      "params": {
+        "id": "{templateId}"
+      },
+      "body": {
+        "status": "ACTIVE",
+        "reason": "contract run"
+      }
+    },
+    "GET /task-types": {
+      "status": 200
+    },
+    "GET /task-priorities": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  }
+}

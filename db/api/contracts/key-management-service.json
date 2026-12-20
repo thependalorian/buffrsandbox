@@ -1,0 +1,100 @@
+{
+  "service": "key-management-service",
+  "routes": {
+    "POST /keys": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "purpose_code": "CONSENT_RECEIPT"
+      }
+    },
+    "POST /keys/ensure": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "purpose_code": "CONSENT_RECEIPT"
+      }
+    },
+    "POST /sign": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "purpose_code": "CONSENT_RECEIPT",
+        "message_b64": "Y29udHJhY3QgcnVu"
+      },
+      "capture": {
+        "sig": "signature"
+      }
+    },
+    "POST /verify": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "purpose_code": "CONSENT_RECEIPT",
+        "message_b64": "Y29udHJhY3QgcnVu",
+        "signature": "{sig}"
+      }
+    },
+    "POST /keys/ensure #data": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "purpose_code": "DATA_ENCRYPTION"
+      }
+    },
+    "POST /encrypt": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "purpose_code": "DATA_ENCRYPTION",
+        "plaintext_b64": "Y29udHJhY3QgcnVu"
+      },
+      "capture": {
+        "ct": "ciphertext"
+      }
+    },
+    "POST /decrypt": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "purpose_code": "DATA_ENCRYPTION",
+        "ciphertext": "{ct}"
+      }
+    },
+    "POST /keys/:purpose/rotate": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "purpose": "CONSENT_RECEIPT"
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /keys-due": {
+      "status": 200
+    },
+    "GET /keys": {
+      "status": 200
+    }
+  }
+}

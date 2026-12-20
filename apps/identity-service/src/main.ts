@@ -1,30 +1,19 @@
-import { corsOptions, enforceBootGuard, isServiceCall, serviceAuthHeaders, serviceFetch } from '@buffrsandbox/auth';
+import { corsOptions, enforceBootGuard, FailureThrottle, isServiceCall, serviceAuthHeaders, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { createLogger } from '@buffrsandbox/telemetry';
 import { NestFactory } from '@nestjs/core';
-import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, HttpException, HttpStatus, Module, NotFoundException, Post, Body, Param, Headers, Query, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
-import { randomUUID, randomBytes, scryptSync, createHash } from 'node:crypto';
+import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, HttpException, HttpStatus, Module, NotFoundException, Post, Put, Body, Param, Headers, Query, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
+import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
-import { headerTrustAllowed, requirePlatformAdmin, policyFromRows, resolveExpiry, rotationExpiry, checkScope, breakGlassPolicyFromRows, grantExpiry, grantActive, mayDecide, mfaRequiredForRole, MFA_REQUIRED_ROLES, parseMfaKey, generateTotpSecret, encryptSecret, decryptSecret, verifyTotp, stepUpSatisfied, DEFAULT_STEP_UP_MINUTES } from '@buffrsandbox/auth';
+import { headerTrustAllowed, requirePlatformAdmin, policyFromRows, renewalDue, resolveExpiry, rotationExpiry, checkScope, breakGlassPolicyFromRows, grantExpiry, grantActive, mayDecide, mfaRequiredForRole, MFA_REQUIRED_ROLES, parseMfaKey, generateTotpSecret, encryptSecret, decryptSecret, verifyTotp, stepUpSatisfied, DEFAULT_STEP_UP_MINUTES, hashPassword, verifyPassword } from '@buffrsandbox/auth';
 
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 const MIN_PASSWORD_LENGTH = 12;
+/** Failed sign-ins allowed per typed account name inside the window, then refused with 429 (standard AB-1, PW-3). Per instance, see the shortcut note in login-throttle.ts. */
+const loginThrottle = new FailureThrottle(Number(process.env.LOGIN_FAILURE_LIMIT ?? 10), Number(process.env.LOGIN_FAILURE_WINDOW_SECONDS ?? 900));
 
-// Same scrypt-based pattern already used for oauth_clients.client_secret_hash in
-// oidc-service — real auth against the permission model users.password_hash
-// already had (0002_organizations.sql), not a new credential design.
-function hashPassword(password: string): string {
-  const salt = randomBytes(16).toString('hex');
-  const hash = scryptSync(password, salt, 64).toString('hex');
-  return `${salt}:${hash}`;
-}
-
-function verifyPassword(password: string, stored: string): boolean {
-  const [salt, hash] = stored.split(':');
-  if (!salt || !hash) return false;
-  const candidate = scryptSync(password, salt, 64).toString('hex');
-  return candidate === hash;
-}
+/** Self-registrations allowed per source address per window, then refused with 429. Per instance, like the sign-in throttle. */
+const registrationThrottle = new FailureThrottle(Number(process.env.REGISTRATION_LIMIT ?? 20), Number(process.env.REGISTRATION_WINDOW_SECONDS ?? 3600));
 
 function sha256(input: string): string {
   return createHash('sha256').update(input).digest('hex');
@@ -50,7 +39,7 @@ type Caller = { userId: string; role: string; verified: boolean; mfaVerifiedAt: 
 type Pool = ReturnType<typeof getPool>;
 
 // Compared against when no user matches, so a missing account and a wrong password take the same time.
-const TIMING_DUMMY_HASH = hashPassword('timing-equaliser-not-a-credential');
+const TIMING_DUMMY_HASH: Promise<string> = hashPassword('timing-equaliser-not-a-credential');
 
 /** The caller, from a verified Bearer session when there is one. A session for a role that must use
  *  MFA counts only after MFA was verified, unless `allowMfaPending` (the MFA routes themselves).
@@ -208,7 +197,180 @@ class AppController {
        WHERE om.org_id = $1 AND om.deleted_at IS NULL`,
       [id],
     );
-    return { ...org.rows[0], members: members.rows };
+    const profile = await pool.query(
+      `SELECT id, org_id, legal_form, status, registration_number, registering_authority, country_code,
+              sector, stage, contact_name, contact_email, contact_phone, pep_flag, beneficial_owner_declared,
+              created_at, updated_at
+       FROM innovator_profile WHERE org_id = $1 AND deleted_at IS NULL`,
+      [id],
+    );
+    return { ...org.rows[0], members: members.rows, innovator_profile: profile.rows[0] ?? null };
+  }
+
+  /** Service-to-service: does the organisation hold an ACTIVE innovator profile? sandbox-lifecycle-service gates SUBMITTED on it (G-056). */
+  @Get('innovator-profiles/:orgId/active')
+  async innovatorProfileActive(@Param('orgId') orgId: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    if (!isServiceCall(headers)) throw new UnauthorizedException({ error: 'service_token_required' });
+    const { rowCount } = await getPool().query(`SELECT 1 FROM innovator_profile WHERE org_id = $1 AND status = 'ACTIVE' AND deleted_at IS NULL LIMIT 1`, [orgId]);
+    return { active: (rowCount ?? 0) > 0 };
+  }
+
+  /** Reporting (G-056): counts of active innovator profiles by legal form. Operator and supervisor read scope only. */
+  @Get('innovator-profiles/summary')
+  async innovatorProfileSummary(
+    @Headers('authorization') auth?: string,
+    @Headers('x-user-id') hUser?: string,
+    @Headers('x-member-role') hRole?: string,
+  ) {
+    const pool = getPool();
+    const who = await requireCaller(pool, auth, hUser, hRole);
+    if (!requirePlatformAdmin(who.role) && who.role !== 'REGULATOR') {
+      throw new ForbiddenException({ error: 'role_not_permitted', detail: 'PLATFORM_ADMIN or REGULATOR role required' });
+    }
+    const { rows } = await pool.query(
+      `SELECT td.code AS legal_form, td.label, COUNT(p.id)::int AS total,
+              COUNT(p.id) FILTER (WHERE p.status = 'ACTIVE')::int AS active
+       FROM type_definition td
+       LEFT JOIN innovator_profile p ON p.legal_form = td.code AND p.deleted_at IS NULL
+       WHERE td.domain = 'innovator_legal_form' AND td.active = true
+       GROUP BY td.code, td.label, td.sort_order ORDER BY td.sort_order`,
+    );
+    return { by_legal_form: rows, total: rows.reduce((n: number, r: { total: number }) => n + r.total, 0) };
+  }
+
+  /** Structured legal-form profile for an INNOVATOR organisation (G-056). */
+  @Get('orgs/:orgId/innovator-profile')
+  async getInnovatorProfile(
+    @Param('orgId') orgId: string,
+    @Headers('authorization') auth?: string,
+    @Headers('x-user-id') hUser?: string,
+    @Headers('x-member-role') hRole?: string,
+  ) {
+    const pool = getPool();
+    const who = await requireCaller(pool, auth, hUser, hRole);
+    if (!requirePlatformAdmin(who.role)) {
+      const member = await memberRoleIn(pool, orgId, who.userId);
+      if (!member) throw new ForbiddenException({ error: 'org_not_in_memberships' });
+    }
+    const { rows } = await pool.query(
+      `SELECT id, org_id, legal_form, status, registration_number, registering_authority, country_code,
+              sector, stage, contact_name, contact_email, contact_phone, pep_flag, beneficial_owner_declared,
+              created_at, updated_at
+       FROM innovator_profile WHERE org_id = $1 AND deleted_at IS NULL`,
+      [orgId],
+    );
+    if (rows.length === 0) throw new NotFoundException({ error: 'innovator_profile_not_found' });
+    return rows[0];
+  }
+
+  @Put('orgs/:orgId/innovator-profile')
+  async putInnovatorProfile(
+    @Param('orgId') orgId: string,
+    @Body() body: {
+      legal_form?: string;
+      registration_number?: string | null;
+      registering_authority?: string | null;
+      country_code?: string | null;
+      sector?: string | null;
+      stage?: string | null;
+      contact_name?: string | null;
+      contact_email?: string | null;
+      contact_phone?: string | null;
+      pep_flag?: boolean;
+      beneficial_owner_declared?: boolean;
+    },
+    @Headers('authorization') auth?: string,
+    @Headers('x-user-id') hUser?: string,
+    @Headers('x-member-role') hRole?: string,
+    @Headers('x-org-id') headerOrg?: string,
+  ) {
+    const pool = getPool();
+    const who = await requireCaller(pool, auth, hUser, hRole);
+    const isAdmin = requirePlatformAdmin(who.role);
+    if (!isAdmin) {
+      if (who.verified) {
+        const role = await memberRoleIn(pool, orgId, who.userId);
+        if (role !== 'OWNER') throw new ForbiddenException({ error: 'role_not_permitted', detail: 'OWNER member role required' });
+      } else {
+        const scoped = await orgScope(pool, who, headerOrg || orgId, true);
+        if (scoped !== orgId) throw new ForbiddenException({ error: 'org_not_in_memberships' });
+      }
+    }
+    const org = await pool.query(`SELECT org_id, org_type FROM organizations WHERE org_id = $1 AND deleted_at IS NULL`, [orgId]);
+    if (org.rowCount === 0) throw new NotFoundException({ error: 'org_not_found' });
+    if (org.rows[0].org_type !== 'INNOVATOR') {
+      throw new BadRequestException({ error: 'innovator_profile_only_for_innovator_org' });
+    }
+    if (!body?.legal_form?.trim()) throw new BadRequestException({ error: 'legal_form_required' });
+    const legalForm = body.legal_form.trim();
+    const validForm = await pool.query(
+      `SELECT 1 FROM type_definition WHERE domain = 'innovator_legal_form' AND code = $1 AND active = true`,
+      [legalForm],
+    );
+    if (validForm.rowCount === 0) throw new BadRequestException({ error: 'invalid_legal_form', code: legalForm });
+    if (legalForm === 'REGISTERED_COMPANY' && !body.registration_number?.trim()) {
+      throw new BadRequestException({ error: 'registration_number_required_for_registered_company' });
+    }
+    const country = body.country_code?.trim() ? body.country_code.trim().toUpperCase() : null;
+    if (country && !/^[A-Z]{2}$/.test(country)) {
+      throw new BadRequestException({ error: 'invalid_country_code' });
+    }
+    const status = 'ACTIVE';
+    const existing = await pool.query(
+      `SELECT id, status FROM innovator_profile WHERE org_id = $1 AND deleted_at IS NULL`,
+      [orgId],
+    );
+    const fields = [
+      legalForm,
+      body.registration_number?.trim() || null,
+      body.registering_authority?.trim() || null,
+      country,
+      body.sector?.trim() || null,
+      body.stage?.trim() || null,
+      body.contact_name?.trim() || null,
+      body.contact_email?.trim() || null,
+      body.contact_phone?.trim() || null,
+      body.pep_flag === true,
+      body.beneficial_owner_declared === true,
+    ];
+    let profileId: string;
+    let oldStatus: string | null = null;
+    if ((existing.rowCount ?? 0) > 0) {
+      profileId = existing.rows[0].id;
+      oldStatus = existing.rows[0].status;
+      await pool.query(
+        `UPDATE innovator_profile SET
+           legal_form = $2, status = $3, registration_number = $4, registering_authority = $5,
+           country_code = $6, sector = $7, stage = $8, contact_name = $9, contact_email = $10,
+           contact_phone = $11, pep_flag = $12, beneficial_owner_declared = $13, updated_at = now()
+         WHERE id = $1 AND org_id = $14 AND deleted_at IS NULL`,
+        [profileId, ...fields.slice(0, 1), status, ...fields.slice(1), orgId],
+      );
+    } else {
+      profileId = randomUUID();
+      await pool.query(
+        `INSERT INTO innovator_profile (
+           id, org_id, legal_form, status, registration_number, registering_authority, country_code,
+           sector, stage, contact_name, contact_email, contact_phone, pep_flag, beneficial_owner_declared
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+        [profileId, orgId, ...fields.slice(0, 1), status, ...fields.slice(1)],
+      );
+    }
+    if (oldStatus !== status) {
+      await pool.query(
+        `INSERT INTO innovator_profile_status_log (status_log_id, org_id, profile_id, old_status, new_status, reason, changed_by_user_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [randomUUID(), orgId, profileId, oldStatus, status, oldStatus ? 'updated' : 'created', who.userId],
+      );
+    }
+    const { rows } = await pool.query(
+      `SELECT id, org_id, legal_form, status, registration_number, registering_authority, country_code,
+              sector, stage, contact_name, contact_email, contact_phone, pep_flag, beneficial_owner_declared,
+              created_at, updated_at
+       FROM innovator_profile WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      [profileId, orgId],
+    );
+    return rows[0];
   }
 
   @Post('orgs')
@@ -491,8 +653,14 @@ class AppController {
     @Headers('authorization') auth?: string,
     @Headers('x-user-id') hUser?: string,
     @Headers('x-member-role') hRole?: string,
+    @Headers('x-forwarded-for') forwardedFor?: string,
   ) {
     const pool = getPool();
+    // Every attempt counts against the source address the console proxy forwards, so a flood of registrations is refused with 429.
+    const source = String(forwardedFor ?? 'unknown').split(',')[0]!.trim() || 'unknown';
+    const gate = registrationThrottle.check(source);
+    if (gate.blocked) throw new HttpException({ error: 'too_many_attempts', retry_after_seconds: gate.retryAfterSeconds }, HttpStatus.TOO_MANY_REQUESTS);
+    registrationThrottle.recordFailure(source);
     const email = String(body?.email ?? '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !String(body?.display_name ?? '').trim()) {
       throw new BadRequestException({ error: 'invalid_input', detail: 'a valid email and a display name are required' });
@@ -517,7 +685,7 @@ class AppController {
     await pool.query(
       `INSERT INTO users (id, email, display_name, role, password_hash)
        VALUES ($1, $2, $3, $4, $5)`,
-      [id, email, body.display_name.trim(), role, hashPassword(body.password)],
+      [id, email, body.display_name.trim(), role, await hashPassword(body.password)],
     );
     return { id, email, display_name: body.display_name.trim(), role };
   }
@@ -525,14 +693,28 @@ class AppController {
   @Post('sessions')
   async login(@Body() body: { email: string; password: string }) {
     const pool = getPool();
+    const account = String(body?.email ?? '').trim().toLowerCase();
+    const gate = loginThrottle.check(account);
+    if (gate.blocked) throw new HttpException({ error: 'too_many_attempts', retry_after_seconds: gate.retryAfterSeconds }, HttpStatus.TOO_MANY_REQUESTS);
     const user = await pool.query(
       `SELECT id, password_hash, role FROM users WHERE email = $1 AND deleted_at IS NULL`,
-      [String(body?.email ?? '').trim().toLowerCase()],
+      [account],
     );
     const row = user.rows[0];
-    const passwordOk = verifyPassword(String(body?.password ?? ''), row?.password_hash || TIMING_DUMMY_HASH);
-    if (!row || !row.password_hash || !passwordOk) {
+    const typed = String(body?.password ?? '');
+    const check = await verifyPassword(typed, row?.password_hash || (await TIMING_DUMMY_HASH));
+    if (!row || !row.password_hash || !check.ok) {
+      loginThrottle.recordFailure(account);
       throw new UnauthorizedException({ error: 'invalid_credentials' });
+    }
+    loginThrottle.recordSuccess(account);
+    // PW-1: a hash from the earlier scheme, or a weaker one, is rewritten as Argon2id now that the password is proven. A failed rewrite never blocks sign-in.
+    if (check.rehash) {
+      try {
+        await pool.query(`UPDATE users SET password_hash = $1, updated_at = now() WHERE id = $2`, [await hashPassword(typed), row.id]);
+      } catch (e) {
+        logger.warn('password rehash failed', { user_id: row.id, error: e instanceof Error ? e.message : String(e) });
+      }
     }
     const token = randomBytes(32).toString('base64url');
     const sessionId = randomUUID();
@@ -694,7 +876,8 @@ class AppController {
     const who = await requireCaller(pool, auth, hUser, hRole);
     const orgId = await orgScope(pool, who, headerOrg, false);
     const { rows } = await pool.query(
-      `SELECT id, label, key_prefix, status, last_used_at, expires_at, created_at, workspace_id, rotated_from_key_id
+      `SELECT id, label, key_prefix, status, last_used_at, expires_at, created_at, workspace_id, rotated_from_key_id,
+              CASE WHEN status IN ('ACTIVE', 'ROTATED') AND expires_at IS NOT NULL AND expires_at <= now() THEN 'EXPIRED' ELSE status END AS effective_status
        FROM api_keys WHERE org_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC`,
       [orgId],
     );
@@ -711,16 +894,96 @@ class AppController {
     if (current.rowCount === 0) {
       return { error: 'api_key_not_found' };
     }
-    if (current.rows[0].status !== 'ACTIVE') {
-      return { error: 'invalid_state', expected: 'ACTIVE', current: current.rows[0].status };
+    // A rotated key stays valid through its grace period, so a leaked one must be revocable before the grace ends.
+    if (!['ACTIVE', 'ROTATED'].includes(current.rows[0].status)) {
+      return { error: 'invalid_state', expected: 'ACTIVE or ROTATED', current: current.rows[0].status };
     }
     await pool.query(
       `INSERT INTO api_key_status_log (status_log_id, org_id, api_key_id, old_status, new_status, reason, changed_by_user_id)
-       VALUES ($1, $2, $3, 'ACTIVE', 'REVOKED', 'revoked', $4)`,
-      [randomUUID(), current.rows[0].org_id, id, userId || null],
+       VALUES ($1, $2, $3, $4, 'REVOKED', 'revoked', $5)`,
+      [randomUUID(), current.rows[0].org_id, id, current.rows[0].status, userId || null],
     );
     await pool.query(`UPDATE api_keys SET status = 'REVOKED', revoked_at = now() WHERE id = $1 AND org_id = $2`, [id, orgId]);
     return { id, status: 'REVOKED' };
+  }
+
+  /** Service-to-service (workspace-service): issues the API key a workspace container uses to call the gateway. The key is
+   *  scoped to that workspace and expires by the key policy. Issued at provision, revoked when the workspace is destroyed. */
+  @Post('internal/workspace-keys')
+  async issueWorkspaceKey(
+    @Body() body: { org_id?: string; workspace_id?: string; user_id?: string },
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
+  ) {
+    if (!isServiceCall(headers)) throw new UnauthorizedException({ error: 'service_token_required' });
+    if (!body?.org_id || !body.workspace_id) throw new BadRequestException({ error: 'org_id_and_workspace_id_required' });
+    const pool = getPool();
+    const found = await workspaceExistsInOrg(body.org_id, body.workspace_id);
+    if (found === null) throw new ServiceUnavailableException({ error: 'workspace_service_unavailable' });
+    if (!found) throw new NotFoundException({ error: 'workspace_not_found_in_org' });
+    const expiry = resolveExpiry(new Date(), undefined, await loadKeyPolicy(pool));
+    if ('error' in expiry) throw new BadRequestException({ error: expiry.error });
+    const { token, prefix, hash } = generateApiKey();
+    const id = randomUUID();
+    const userId = body.user_id && /^[0-9a-f-]{36}$/i.test(body.user_id) ? body.user_id : undefined;
+    await this.insertKey(pool, { id, org: body.org_id, label: `workspace ${body.workspace_id.slice(0, 8)}`, hash, prefix, userId, expiresAt: expiry.expiresAt, workspaceId: body.workspace_id, datasets: [], reason: 'issued for workspace compute' });
+    return { id, key_prefix: prefix, token, expires_at: expiry.expiresAt, workspace_id: body.workspace_id };
+  }
+
+  /** Service-to-service (workspace-service): extends the expiry of a live workspace key that is inside the renewal window (or lapsed),
+   *  keeping the same secret so the running containers need no restart. A revoked or rotated key is never renewed. */
+  @Post('internal/workspace-keys/renew')
+  async renewWorkspaceKeys(
+    @Body() body: { org_id?: string; workspace_id?: string },
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
+  ) {
+    if (!isServiceCall(headers)) throw new UnauthorizedException({ error: 'service_token_required' });
+    if (!body?.org_id || !body.workspace_id) throw new BadRequestException({ error: 'org_id_and_workspace_id_required' });
+    const pool = getPool();
+    const policy = await loadKeyPolicy(pool);
+    const now = new Date();
+    const { rows } = await pool.query(
+      `SELECT k.id, k.expires_at FROM api_keys k
+       WHERE k.org_id = $1 AND k.workspace_id = $2 AND k.status = 'ACTIVE' AND k.deleted_at IS NULL
+         AND EXISTS (SELECT 1 FROM organizations o WHERE o.org_id = k.org_id AND o.status = 'ACTIVE' AND o.deleted_at IS NULL)`,
+      [body.org_id, body.workspace_id],
+    );
+    let renewed = 0;
+    let expiresAt: Date | null = null;
+    for (const k of rows) {
+      const due = renewalDue(now, k.expires_at ? new Date(k.expires_at) : null, policy);
+      if (!due.due) continue;
+      await pool.query(
+        `INSERT INTO api_key_status_log (status_log_id, org_id, api_key_id, old_status, new_status, reason) VALUES ($1, $2, $3, 'ACTIVE', 'ACTIVE', $4)`,
+        [randomUUID(), body.org_id, k.id, `renewed to ${due.expiresAt.toISOString()}`],
+      );
+      await pool.query(`UPDATE api_keys SET expires_at = $3 WHERE id = $1 AND org_id = $2`, [k.id, body.org_id, due.expiresAt]);
+      renewed += 1;
+      expiresAt = due.expiresAt;
+    }
+    return { workspace_id: body.workspace_id, renewed, expires_at: expiresAt };
+  }
+
+  /** Service-to-service (workspace-service): revokes every live key of one workspace when the workspace is destroyed. */
+  @Post('internal/workspace-keys/revoke')
+  async revokeWorkspaceKeys(
+    @Body() body: { org_id?: string; workspace_id?: string },
+    @Headers() headers: Record<string, string | string[] | undefined> = {},
+  ) {
+    if (!isServiceCall(headers)) throw new UnauthorizedException({ error: 'service_token_required' });
+    if (!body?.org_id || !body.workspace_id) throw new BadRequestException({ error: 'org_id_and_workspace_id_required' });
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT id, status FROM api_keys WHERE org_id = $1 AND workspace_id = $2 AND status IN ('ACTIVE', 'ROTATED') AND deleted_at IS NULL`,
+      [body.org_id, body.workspace_id],
+    );
+    for (const k of rows) {
+      await pool.query(
+        `INSERT INTO api_key_status_log (status_log_id, org_id, api_key_id, old_status, new_status, reason) VALUES ($1, $2, $3, $4, 'REVOKED', 'workspace destroyed')`,
+        [randomUUID(), body.org_id, k.id, k.status],
+      );
+      await pool.query(`UPDATE api_keys SET status = 'REVOKED', revoked_at = now() WHERE id = $1 AND org_id = $2`, [k.id, body.org_id]);
+    }
+    return { workspace_id: body.workspace_id, revoked: rows.length };
   }
 
   /** Verifies a raw API key the same way sessions/verify verifies a session token —
@@ -739,7 +1002,8 @@ class AppController {
     const { rows } = await pool.query(
       `SELECT id, org_id, label, workspace_id FROM api_keys
        WHERE key_hash = $1 AND status IN ('ACTIVE', 'ROTATED') AND deleted_at IS NULL
-         AND (expires_at IS NULL OR expires_at > now())`,
+         AND (expires_at IS NULL OR expires_at > now())
+         AND EXISTS (SELECT 1 FROM organizations o WHERE o.org_id = api_keys.org_id AND o.status = 'ACTIVE' AND o.deleted_at IS NULL)`,
       [sha256(apiKey)],
     );
     if (rows.length === 0) {
@@ -775,6 +1039,7 @@ const logger = createLogger('identity-service');
 async function bootstrap() {
   enforceBootGuard('identity-service', ['MFA_ENCRYPTION_KEY']);
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  app.useGlobalFilters(new DatabaseErrorFilter()); // a malformed id is a 400, an unreachable upstream a 503, never an unhandled 500
   hardenService(app, 'identity-service');
   app.enableCors(corsOptions());
   const port = Number(process.env.PORT) || 3001;

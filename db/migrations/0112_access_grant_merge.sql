@@ -1,5 +1,5 @@
 -- 0112_access_grant_merge.sql
--- M3-5 (DEC-19): break-glass grants become access_grants (grant_type_code BREAK_GLASS). See docs/migrations/M3-5-access-grant-merge.md.
+-- M3-5 (DEC-19): break-glass grants become access_grants (grant_type_code BREAK_GLASS). See docs/DATABASE.md §15 (M3-5).
 -- Memberships stay in organization_members (decision D-11 is deferred). Non-destructive: rows copied with the same ids,
 -- old tables frozen (dropped in M5), one compatibility view. access_grants.expires_at becomes nullable: it is set on approval.
 -- Rollback: repoint identity-service, DROP VIEW break_glass_grant_compat, delete the copied rows, SET NOT NULL on expires_at when no REQUESTED row exists.

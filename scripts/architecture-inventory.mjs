@@ -1,4 +1,4 @@
-// Generates docs/audits/service-inventory.md and docs/audits/dependency-inventory.md from the
+// Generates db/audits/service-inventory.md and db/audits/dependency-inventory.md from the
 // workspace (apps/*, packages/*, route inventory, schema inventory). Read-only on the source tree.
 // Usage: node scripts/architecture-inventory.mjs
 import fs from "node:fs";
@@ -12,8 +12,8 @@ const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).
   e.name === "node_modules" || e.name === "dist" || e.name === ".next" ? []
     : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 
-const routes = JSON.parse(rd("docs/api/route-inventory.json")).routes;
-const tables = new Set(JSON.parse(rd("docs/audits/schema-inventory.json")).inventory.map((t) => t.table));
+const routes = JSON.parse(rd("db/api/route-inventory.json")).routes;
+const tables = new Set(JSON.parse(rd("db/audits/schema-inventory.json")).inventory.map((t) => t.table));
 const apps = fs.readdirSync(path.join(root, "apps")).filter((a) => exists(`apps/${a}/package.json`)).sort();
 const pkgs = fs.readdirSync(path.join(root, "packages")).sort();
 
@@ -54,7 +54,7 @@ const sv = [
   ...(readViolations.length ? readViolations.map((v) => `- ${v}`) : ["None."]), "",
   ...(multiWriter.length ? ["Multi-writer tables:", ...multiWriter.map(([t, v]) => `- ${t}: ${v.join(", ")}`)] : ["Multi-writer tables: none."]), "",
 ];
-fs.writeFileSync(path.join(root, "docs/audits/service-inventory.md"), sv.join("\n"));
+fs.writeFileSync(path.join(root, "db/audits/service-inventory.md"), sv.join("\n"));
 
 const dep = {};
 let unpinned = [];
@@ -78,5 +78,5 @@ const dp = [
   "## Pin violations", "", ...(unpinned.length ? unpinned.map((u) => `- ${u}`) : ["None."]), "",
   "## Version drift", "", ...(multi.length ? multi.map(([n, d]) => `- ${n}: ${[...d.versions].join(", ")}`) : ["None."]), "",
 ];
-fs.writeFileSync(path.join(root, "docs/audits/dependency-inventory.md"), dp.join("\n"));
+fs.writeFileSync(path.join(root, "db/audits/dependency-inventory.md"), dp.join("\n"));
 console.log(`services=${apps.length} readViolations=${readViolations.length} multiWriter=${multiWriter.length} unpinned=${unpinned.length} drift=${multi.length}`);

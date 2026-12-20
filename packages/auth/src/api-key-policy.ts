@@ -1,13 +1,15 @@
 // Pure rules for sandbox API keys. Policy numbers come from configuration rows
 // (type_definition, domain api_key_policy), never from this file.
 
-export type ApiKeyPolicy = { defaultExpiryDays: number; maxExpiryDays: number; rotationGraceHours: number };
+export type ApiKeyPolicy = { defaultExpiryDays: number; maxExpiryDays: number; rotationGraceHours: number; renewalWindowDays: number };
 
-export const FALLBACK_API_KEY_POLICY: ApiKeyPolicy = { defaultExpiryDays: 30, maxExpiryDays: 90, rotationGraceHours: 24 };
+/** The API key policy used when the configuration rows are missing: 30 days by default, 90 at most, a 24 hour rotation grace. */
+export const FALLBACK_API_KEY_POLICY: ApiKeyPolicy = { defaultExpiryDays: 30, maxExpiryDays: 90, rotationGraceHours: 24, renewalWindowDays: 7 };
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 
+/** Build the API key policy from its configuration rows. A missing or non-positive value falls back to the built-in default. */
 export function policyFromRows(rows: { code: string; metadata: { value?: number } }[]): ApiKeyPolicy {
   const v = (code: string, fallback: number) => {
     const n = rows.find((r) => r.code === code)?.metadata?.value;
@@ -17,6 +19,7 @@ export function policyFromRows(rows: { code: string; metadata: { value?: number 
     defaultExpiryDays: v("DEFAULT_EXPIRY_DAYS", FALLBACK_API_KEY_POLICY.defaultExpiryDays),
     maxExpiryDays: v("MAX_EXPIRY_DAYS", FALLBACK_API_KEY_POLICY.maxExpiryDays),
     rotationGraceHours: v("ROTATION_GRACE_HOURS", FALLBACK_API_KEY_POLICY.rotationGraceHours),
+    renewalWindowDays: v("RENEWAL_WINDOW_DAYS", FALLBACK_API_KEY_POLICY.renewalWindowDays),
   };
 }
 
@@ -42,4 +45,13 @@ export function checkScope(scope: KeyScope, req: { workspaceId?: string; dataset
   if (scope.workspaceId && req.workspaceId !== scope.workspaceId) return { ok: false, error: "key_scope_workspace_mismatch" };
   if (scope.datasets.length > 0 && req.dataset && !scope.datasets.includes(req.dataset)) return { ok: false, error: "key_scope_dataset_mismatch" };
   return { ok: true };
+}
+
+/**
+ * A workspace's key is renewed in place (same secret, later expiry) so the running containers keep working without a restart.
+ * It is due when it expires inside the renewal window, or has already lapsed. The new expiry is the policy default from now.
+ */
+export function renewalDue(now: Date, expiresAt: Date | null, p: ApiKeyPolicy): { due: false } | { due: true; expiresAt: Date } {
+  if (expiresAt && expiresAt.getTime() - now.getTime() > p.renewalWindowDays * DAY_MS) return { due: false };
+  return { due: true, expiresAt: new Date(now.getTime() + p.defaultExpiryDays * DAY_MS) };
 }

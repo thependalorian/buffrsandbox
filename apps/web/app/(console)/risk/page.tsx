@@ -13,11 +13,13 @@ import {
   KpiGrid,
   PageHeader,
   Panel,
+  StatusChangeModal,
   StatusBadge,
 } from "../../../components/ui";
+import { failureMessage } from "../../../components/domain";
 import { ResourceCardGrid } from "../../../components/layouts/ResourceCardGrid";
 
-// risk-service (docs/schema.md: risk_alerts, risk_cases) had no console route
+// risk-service (docs/DATABASE.md: risk_alerts, risk_cases) had no console route
 // until this page (docs/DESIGN_SYSTEM.md Section 3.5's orphaned-services
 // gap). Fraud/AML case queue -- a fleet of live, individually-actionable
 // cases, so this reuses the ResourceCardGrid pattern from /workspaces
@@ -77,6 +79,7 @@ export default function RiskPage() {
   const { fetchApi, role } = useApi();
   const [error, setError] = useState<string | null>(null);
   const [cases, setCases] = useState<RiskCase[]>([]);
+  const [pending, setPending] = useState<{ id: string; status: string } | null>(null);
   // Allowed next statuses come from risk-service config (GET /risk/case-statuses), not a local list.
   const [nextByStatus, setNextByStatus] = useState<Record<string, string[]>>({});
   const canSeeStr = STR_ROLES.includes(role);
@@ -94,7 +97,7 @@ export default function RiskPage() {
     if (!canSeeStr) return;
     const r = await fetchApi("/financial-intelligence/str-reports");
     if (!r.ok) {
-      setError(r.error || copy.gatewayDown);
+      setError(failureMessage(r));
       setReports([]);
       return;
     }
@@ -174,7 +177,7 @@ export default function RiskPage() {
   const load = useCallback(async () => {
     const r = await fetchApi("/risk/cases");
     if (!r.ok) {
-      setError(r.error || copy.gatewayDown);
+      setError(failureMessage(r));
       setCases([]);
       return;
     }
@@ -217,10 +220,10 @@ export default function RiskPage() {
     setWhy((prev) => ({ ...prev, [id]: data.source_alert || null }));
   }
 
-  async function transition(id: string, status: string) {
+  async function transition(id: string, status: string, reason: string) {
     const r = await fetchApi(`/risk/cases/${id}/transition`, {
       method: "POST",
-      body: JSON.stringify({ status, reason: "console action" }),
+      body: JSON.stringify({ status, reason }),
     });
     if (!r.ok) {
       setError(r.error || "Transition failed");
@@ -266,8 +269,9 @@ export default function RiskPage() {
                 why[c.id] ? (
                   <Callout title="Why this was flagged" tone="info">
                     Vector: {why[c.id]?.vector_code || "—"}. Risk score:{" "}
-                    {why[c.id]?.risk_score ?? "—"}. Rule hits:{" "}
-                    {(why[c.id]?.rule_hits || []).join(", ") || "none recorded"}.
+                    {why[c.id]?.risk_score ?? copy.workbench.ledger.notRecorded}. Rule hits:{" "}
+                    {(why[c.id]?.rule_hits || []).join(", ") || "none recorded"}.{" "}
+                    {copy.workbench.standIns.scoreNoTrackBody}
                   </Callout>
                 ) : (
                   <Callout title="Why this was flagged" tone="warn">
@@ -300,7 +304,7 @@ export default function RiskPage() {
                   <Button
                     key={status}
                     variant={status === "CLOSED" || status === "FALSE_POSITIVE" ? "danger" : "ghost"}
-                    onClick={() => transition(String(c.id), status)}
+                    onClick={() => setPending({ id: String(c.id), status })}
                   >
                     {status}
                   </Button>
@@ -368,6 +372,7 @@ export default function RiskPage() {
           </Callout>
         ) : null}
       </Panel>
+      <StatusChangeModal pending={pending} setPending={setPending} onConfirm={transition} />
     </>
   );
 }

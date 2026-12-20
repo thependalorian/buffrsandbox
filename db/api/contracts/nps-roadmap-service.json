@@ -1,0 +1,98 @@
+{
+  "service": "nps-roadmap-service",
+  "routes": {
+    "POST /reviews": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "period_label": "2026-H2",
+        "title": "Contract review",
+        "summary": "Contract run."
+      },
+      "capture": {
+        "revId": "id"
+      }
+    },
+    "GET /reviews/:id": {
+      "status": 200,
+      "params": {
+        "id": "{revId}"
+      }
+    },
+    "POST /reviews/:id/commitments": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{revId}"
+      },
+      "body": {
+        "theme_code": "USER_CENTRICITY",
+        "capability_kind_code": "INTEROPERABILITY",
+        "title": "Contract commitment",
+        "kpi_summary": "Contract run."
+      }
+    },
+    "POST /reviews/:id/commitments #RESILIENCE": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{revId}"
+      },
+      "body": {
+        "theme_code": "TRUST_RESILIENCE",
+        "capability_kind_code": "RESILIENCE",
+        "title": "Contract RESILIENCE",
+        "kpi_summary": "Contract run."
+      }
+    },
+    "POST /reviews/:id/commitments #INCLUSION": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{revId}"
+      },
+      "body": {
+        "theme_code": "TRUST_RESILIENCE",
+        "capability_kind_code": "INCLUSION",
+        "title": "Contract INCLUSION",
+        "kpi_summary": "Contract run."
+      }
+    },
+    "POST /reviews/:id/ready": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{revId}"
+      }
+    },
+    "POST /reviews/:id/hitl-approve": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{revId}"
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /reviews": {
+      "status": 200
+    },
+    "GET /themes": {
+      "status": 200
+    }
+  }
+}

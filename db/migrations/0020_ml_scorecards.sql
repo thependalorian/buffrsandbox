@@ -1,9 +1,9 @@
 -- 0020_ml_scorecards.sql
 -- Closes the gap flagged by the user directly: "explainability, robustness, privacy,
--- fairness" scorecard dimensions for the AI/ML sandbox track (docs/ai-ml-sandbox-reference.md).
+-- fairness" scorecard dimensions for the AI/ML sandbox track (docs/PRD.md § AI/ML sandbox reference).
 -- Honest about scope, same as ml-sandbox-service's session tracker itself: no model
 -- actually runs an automated fairness/robustness test here (no ML runtime is
--- provisioned in this sandbox, see docs/innovation-sandbox-extensions.md) — this is a real,
+-- provisioned in this sandbox, see docs/PRD.md § Innovation sandbox extensions) — this is a real,
 -- structured way for a reviewer (regulator/host bank) to record a scored assessment
 -- against a fintech's ML sandbox session, not an automated scoring engine.
 

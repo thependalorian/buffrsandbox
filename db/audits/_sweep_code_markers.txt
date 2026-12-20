@@ -1,0 +1,52 @@
+apps/atm-service/src/main.ts:9:* Simulated Namibian ATM/VTM/blockchain-ATM network -- sandbox stand-in only,
+apps/distributed-ledger-sandbox-service/src/main.ts:22:const genesisPayload = { type: 'GENESIS', network: 'besu-dev-stand-in' };
+apps/distributed-ledger-sandbox-service/src/main.ts:40:runtime: 'postgres-chain-stand-in',
+apps/distributed-ledger-sandbox-service/src/main.ts:41:note: 'Sandbox Besu-stand-in append-only chain — not a live mainnet node',
+apps/distributed-ledger-sandbox-service/src/main.ts:80:runtime: 'postgres-chain-stand-in',
+apps/web/app/(console)/page.tsx:82:desc: "Besu-stand-in append-only chain",
+apps/web/app/(console)/institutions/page.tsx:115:placeholder="e.g. FNB, NamPost, retail-bank"
+apps/web/app/(console)/apply/page.tsx:57:placeholder="e.g. account information personal finance pilot"
+apps/web/app/(console)/dlt/page.tsx:88:description="Postgres-backed Hyperledger Besu stand-in chain: genesis on provision, append blocks, inspect hash chain."
+apps/web/app/(console)/consents/page.tsx:209:placeholder="UUID from /digital-id"
+apps/web/app/(console)/tpp/page.tsx:556:placeholder="Leave blank to use creditor name from payment initiation"
+apps/web/app/(console)/lifecycle/page.tsx:328:// Demo submission: fills every required section with a placeholder so the flow runs end to
+apps/web/app/(console)/workspaces/page.tsx:38:// gives a real host:port endpoint_url; the pre-existing placeholder string
+apps/web/app/(console)/workspaces/page.tsx:85:// stays honestly not-yet-provisioned, per workspace-service's placeholder
+apps/web/app/(console)/workspaces/page.tsx:312:: "VDI, IDE, Notebook, and Console modes are shell-only until real per-workspace compute is provisioned (workspace-service's endpoint_url is
+apps/web/app/(console)/workspaces/page.tsx:379:<strong>credit-risk-basic</strong> is a structured notebook stand-in over
+apps/web/app/(console)/ml/page.tsx:21:// ml-sandbox-service is genuinely a notebook stand-in. Now it renders as
+apps/web/app/(console)/ml/page.tsx:165:<strong>credit-risk-basic</strong> is a structured notebook stand-in over a fixed labeled
+apps/web/app/(console)/ml/page.tsx:223:description="Structured notebook stand-in over ml-sandbox-service. Real cells, real backend calls -- not remote JupyterHub or arbitrary code
+apps/web/app/(console)/ml/page.tsx:231:per-cell execution count), scoped to what this stand-in actually
+apps/web/app/(console)/registry/page.tsx:132:<input key={`n-${s.id}`} aria-label="Resolution notes" value={notes[s.id] ?? ""} onChange={(e) => setNotes((n) => ({ ...n, [s.id]: e.target.
+apps/web/app/(console)/risk/page.tsx:360:<input id="screen-name" value={screenName} onChange={(e) => setScreenName(e.target.value)} placeholder="Sandbox Fixture Person Alpha" />
+apps/web/app/(console)/observation/page.tsx:565:placeholder="Policy question"
+apps/web/components/IdentityCardPreview.tsx:30:*  - No reproduction of Namibia's real coat of arms -- CoatOfArmsPlaceholder
+apps/web/components/IdentityCardPreview.tsx:127:function CoatOfArmsPlaceholder() {
+apps/web/components/IdentityCardPreview.tsx:195:function PortraitPlaceholder() {
+apps/web/components/IdentityCardPreview.tsx:197:<svg viewBox="0 0 64 76" className="idcard-portrait" role="img" aria-label="Photo placeholder, no real portrait">
+apps/web/components/IdentityCardPreview.tsx:313:<CoatOfArmsPlaceholder />
+apps/web/components/IdentityCardPreview.tsx:321:<PortraitPlaceholder />
+apps/web/components/ui.tsx:53:title={item.notAvailable ? `${item.label} mode is not yet available` : undefined}
+apps/web/components/ui.tsx:358:// still a placeholder string -- see docs/PRD.md). IDE/Notebook/Console render
+apps/web/components/ui.tsx:359:// an honest "not yet available" state until real per-workspace compute
+apps/web/components/ui.tsx:404:// false by construction for these four, never by a placeholder-string
+apps/web/components/ui.tsx:434:detail="Real per-workspace compute isn't provisioned in this sandbox yet (workspace-service's endpoint_url is a placeholder today). This mod
+apps/web/components/ui.tsx:459:// host:port, not the placeholder string — render it live instead of the
+apps/web/components/ui.tsx:508:detail="Real per-workspace VDI compute isn't provisioned in this sandbox yet (workspace-service's endpoint_url is a placeholder today). This
+apps/web/components/ui.tsx:657:// sandbox stand-in, not a general-purpose notebook server, and a full
+apps/web/components/ui.tsx:862:placeholder="/ais/accounts"
+apps/web/components/ui.tsx:971:placeholder="e.g. CI pipeline"
+apps/card-service/src/main.ts:67:note: 'Sandbox stand-in — not a scheme membership or BoN licence',
+apps/qr-service/src/main.ts:424:* Orchestration after trust-check PASSED (NAMQR Code Standards §4.3 steps 11–17 sandbox stand-in).
+apps/ml-sandbox-service/src/main.ts:14:// stand-in "test set" so a session run can report real supervised-evaluation metrics
+apps/ml-sandbox-service/src/main.ts:125:model_version: 'sandbox-mlflow-stand-in-v1',
+apps/ml-sandbox-service/src/main.ts:149:runtime: 'structured-notebook-stand-in',
+apps/ml-sandbox-service/src/main.ts:150:note: 'Sandbox Jupyter/MLflow-stand-in — structured scoring pipelines in Postgres',
+apps/ml-sandbox-service/src/main.ts:188:runtime: 'structured-notebook-stand-in',
+apps/customs-service/src/customs.test.ts:10:* Unique Consignment Reference. The bank is a local stand-in that serves the shape bank-simulator-service returns.
+apps/emoney-service/src/main.ts:69:note: 'Sandbox stand-in — not a BoN e-money issuer licence',
+apps/workspace-service/src/main.ts:229:// the failure and fall back to the placeholder endpoint, same shape as
+apps/marketing/app/open-banking/page.tsx:37:and instant payments through sandbox settlement and clearing stand-ins
+apps/marketing/app/open-banking/page.tsx:80:instant payment, and Southern African Development Community stand-ins.
+apps/infrastructure-service/src/main.ts:9:* subsidy disbursement, and coverage-gap analytics -- sandbox stand-in only,

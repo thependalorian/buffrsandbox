@@ -1,5 +1,5 @@
 import { startService } from '@buffrsandbox/service-kit';
-import { serviceAuthHeaders, serviceFetch } from '@buffrsandbox/auth';
+import { connectionStamp, resolveConnectionMode, serviceAuthHeaders, serviceFetch } from '@buffrsandbox/auth';
 import { recordAuditEvent } from '@buffrsandbox/audit';
 
 import {
@@ -496,7 +496,10 @@ class AppController {
     },
     @Headers('authorization') auth?: string, @Headers('x-client-cert') cert?: string,
     @Headers('x-simulate-regulatory-status') simulateHeader?: string,
+    @Headers('x-connection-mode') connectionMode?: string,
   ) {
+    const mode = resolveConnectionMode(connectionMode, 'bank-simulator');
+    if (!mode.ok) return { error: mode.error, detail: mode.detail, ...connectionStamp('bank-simulator') };
     const token = await introspect(auth, cert);
     if (!token.active) return { error: token.error || 'unauthorized' };
     if (!hasScope(token.scope, SCOPE_PIS)) {
@@ -837,11 +840,13 @@ class AppController {
         clearing,
         ips,
         diginam_evidence: diginamEvidence,
+        ...mode.stamp,
       };
     } catch (e: unknown) {
       return {
         error: 'upstream_unavailable',
         detail: e instanceof Error ? e.message : String(e),
+        ...connectionStamp('bank-simulator'),
       };
     }
   }
@@ -885,4 +890,10 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-startService(AppModule, { name: 'pis-service', port: 3023, requiredEnv: ['SANDBOX_SERVICE_TOKEN'] }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });
+startService(AppModule, {
+  name: 'pis-service',
+  port: 3023,
+  requiredEnv: ['SANDBOX_SERVICE_TOKEN'],
+  // OAuth resource server: third parties call with an access token, not a platform session (API.md §8).
+  openRoutes: ['POST /quotes', 'GET /quotes/*', 'POST /payments', 'GET /payments/*', 'GET /beneficiaries'],
+}).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

@@ -9,6 +9,9 @@
  * "day" in the Act means a business day (s1), so notice and cooling-off periods are business days.
  */
 
+import { BadRequestException } from '@nestjs/common';
+import { sum, toMinor } from '@buffrsandbox/money';
+
 export type MicrolendingRules = {
   loan_amount_max: number;
   term_max_months: number;
@@ -51,6 +54,30 @@ const nad = (x: number) => `N$${x.toLocaleString('en-US', { minimumFractionDigit
 const months = (n: number) => `${n} month${n === 1 ? '' : 's'}`;
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
+const CHARGE_KEYS = ['interest', 'fees', 'other'] as const;
+
+/** Every finance charge must be stated, even when it is zero. A missing or non-numeric charge is a 400, never an assumed 0. */
+function financeChargeTotal(fc: ProductTerms['finance_charges']): number {
+  const bad = (reason: string) => new BadRequestException({ error: 'finance_charges_invalid', message: reason });
+  if (!fc || typeof fc !== 'object') throw bad('finance_charges is required. State interest, fees and other, using 0 where none applies.');
+  const values = CHARGE_KEYS.map((k) => {
+    const v: unknown = fc[k];
+    if (v === undefined || v === null || v === '') throw bad(`finance_charges.${k} is required. State 0 where none applies.`);
+    if (!(typeof v === 'number' || typeof v === 'string')) throw bad(`finance_charges.${k} must be a number.`);
+    try {
+      if (toMinor(v) < 0n) throw new Error('negative');
+      return v;
+    } catch {
+      throw bad(`finance_charges.${k} must be a non-negative decimal amount with at most two places.`);
+    }
+  });
+  try {
+    return Number(sum(values));
+  } catch {
+    throw bad('finance_charges values must be decimal amounts with at most two places.');
+  }
+}
+
 export function evaluateMicrolending(terms: ProductTerms, rules: MicrolendingRules): {
   results: RuleResult[];
   decision: 'ALLOW' | 'DENY' | 'REVIEW';
@@ -59,8 +86,7 @@ export function evaluateMicrolending(terms: ProductTerms, rules: MicrolendingRul
   const results: RuleResult[] = [];
   const principal = terms.principal;
   const termDays = terms.term_days;
-  const fc = terms.finance_charges || {};
-  const financeTotal = (fc.interest || 0) + (fc.fees || 0) + (fc.other || 0);
+  const financeTotal = financeChargeTotal(terms.finance_charges);
 
   // Scope: loan amount and repayment period (Act s1 "microlending transaction").
   if (!isNum(principal) || principal <= 0) {

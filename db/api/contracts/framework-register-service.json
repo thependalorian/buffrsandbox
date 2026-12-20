@@ -1,0 +1,129 @@
+{
+  "service": "framework-register-service",
+  "routes": {
+    "POST /versions": {
+      "as": "custodian",
+      "status": [
+        200,
+        201
+      ],
+      "before": [
+        {
+          "sql": "SELECT (coalesce(max(version_number), 0) + 1)::text AS vn FROM framework_versions",
+          "capture": {
+            "vn": "vn"
+          }
+        }
+      ],
+      "body": {
+        "version_number": "{int:vn}",
+        "issued_on": "2026-11-04",
+        "summary": "Contract run version",
+        "document_ref": "national-sandbox-framework"
+      },
+      "capture": {
+        "verId": "id"
+      }
+    },
+    "POST /versions/:id/publish": {
+      "as": "custodian",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{verId}"
+      }
+    },
+    "POST /adoptions": {
+      "as": "supervisor",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "framework_version_id": "{verId}",
+        "sections_adopted": [
+          "1"
+        ],
+        "amendments": "None.",
+        "adopted_on": "2026-11-05"
+      }
+    },
+    "POST /change-requests": {
+      "as": "supervisor",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "title": "Contract change",
+        "description": "Contract run change request.",
+        "touches_regulator_codes": [
+          "BON"
+        ]
+      },
+      "capture": {
+        "crId": "id"
+      }
+    },
+    "POST /change-requests/:id/review": {
+      "as": "supervisor",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{crId}"
+      },
+      "body": {
+        "decision_code": "SUPPORT",
+        "instrument_ref": "Synthetic instrument 1",
+        "reason": "Reviewed for the contract run."
+      }
+    },
+    "POST /change-requests/:id/decision": {
+      "as": "custodian",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{crId}"
+      },
+      "body": {
+        "status": "APPROVED",
+        "reason": "Approve"
+      }
+    },
+    "GET /adoptions": {
+      "status": 200
+    },
+    "GET /change-requests": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /legal-basis": {
+      "status": 200
+    },
+    "GET /versions/current": {
+      "status": 200
+    },
+    "GET /versions": {
+      "status": 200
+    }
+  },
+  "actors": {
+    "custodian": {
+      "role": "CUSTODIAN_OFFICER",
+      "org": "a0000000-0000-4000-8000-000000000024"
+    },
+    "supervisor": {
+      "role": "REGULATOR",
+      "org": "a0000000-0000-4000-8000-000000000020"
+    }
+  }
+}

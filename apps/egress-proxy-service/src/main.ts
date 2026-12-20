@@ -3,18 +3,20 @@ import http from 'node:http';
 import net from 'node:net';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
-import { hostAllowed, parseTarget, workspaceFromProxyAuth } from '@buffrsandbox/auth';
+import { hostAllowed, parseTarget, proxyIdentity } from '@buffrsandbox/auth';
 import { createLogger } from '@buffrsandbox/telemetry';
 
 /**
  * Egress allow-list proxy for workspace traffic. A workspace sends its HTTP and HTTPS through this
- * proxy (user name = workspace id). Hosts outside the configured allow-list are refused, deny by
+ * proxy (user name = workspace id and org id, password = the egress secret derived from WORKSPACE_SECRET_KEY). Hosts outside the configured allow-list are refused, deny by
  * default, and every decision is written to egress_decision_log. This enforces for traffic which
- * honours the proxy. Blocking raw sockets needs a network-level control (see docs/security-setup.md).
+ * honours the proxy. Blocking raw sockets needs a network-level control (see docs/SECURITY.md).
  */
 const logger = createLogger('egress-proxy-service');
 const PORT = Number(process.env.PORT) || 3051;
 const POLICY_TTL_MS = 15_000;
+const SECRET_KEY = process.env.WORKSPACE_SECRET_KEY;
+if (!SECRET_KEY) logger.error('WORKSPACE_SECRET_KEY is not set: every workspace request is refused');
 let cache: { at: number; patterns: string[] } = { at: 0, patterns: [] };
 
 async function patterns(): Promise<string[]> {
@@ -25,13 +27,14 @@ async function patterns(): Promise<string[]> {
 }
 
 async function decide(auth: string | undefined, host: string, port: number): Promise<boolean> {
-  const workspaceId = workspaceFromProxyAuth(auth);
-  const allowed = !!workspaceId && hostAllowed(host, port, await patterns());
+  const who = proxyIdentity(auth, SECRET_KEY);
+  const allowed = !!who && hostAllowed(host, port, await patterns());
   // Fire and forget: a log failure never changes the decision.
   getPool()
     .query(
       `INSERT INTO egress_decision_log (id, org_id, workspace_id, target_host, target_port, decision) VALUES ($1, $2, $3, $4, $5, $6)`,
-      [randomUUID(), PLATFORM_OPERATOR_ORG_ID, workspaceId, host.slice(0, 255), port, allowed ? 'ALLOWED' : 'DENIED'],
+      // An unverified caller is logged against the platform operator with no workspace: it proved no tenant.
+      [randomUUID(), who?.orgId ?? PLATFORM_OPERATOR_ORG_ID, who?.workspaceId ?? null, host.slice(0, 255), port, allowed ? 'ALLOWED' : 'DENIED'],
     )
     .catch((e) => logger.error('egress log write failed', { error: e instanceof Error ? e.message : String(e) }));
   return allowed;

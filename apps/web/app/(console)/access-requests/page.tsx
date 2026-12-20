@@ -2,19 +2,29 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useApi } from "../../../lib/api";
-import { Button, DataTable, EmptyState, ErrorBanner, PageHeader, Panel, StatusBadge } from "../../../components/ui";
+import { copy } from "../../../lib/copy";
+import { Button, DataTable, EmptyState, ErrorBanner, PageHeader, Panel, Skeleton, StatusBadge } from "../../../components/ui";
+
+type Grant = { id: string; reason: string; status: string; expires_at?: string | null; created_at: string };
 
 // The tenant side of break-glass access. The platform operator asks, and an owner or admin of
 // this organisation decides. The server checks membership and role. Nothing opens without approval.
 export default function AccessRequestsPage() {
   const { fetchApi } = useApi();
+  const t = copy.consoleStates.accessRequests;
   const [error, setError] = useState<string | null>(null);
-  const [grants, setGrants] = useState<Array<{ id: string; reason: string; status: string; expires_at?: string | null; created_at: string }>>([]);
+  const [grants, setGrants] = useState<Grant[]>([]);
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
 
   const load = useCallback(async () => {
     const r = await fetchApi("/identity/break-glass");
-    const d = (r.data || {}) as { grants?: typeof grants };
+    if (!r.ok) {
+      setState("failed");
+      return;
+    }
+    const d = (r.data || {}) as { grants?: Grant[] };
     setGrants(Array.isArray(d.grants) ? d.grants : []);
+    setState("ready");
   }, [fetchApi]);
 
   useEffect(() => {
@@ -25,7 +35,7 @@ export default function AccessRequestsPage() {
     const r = await fetchApi(`/identity/break-glass/${id}/${decision}`, { method: "POST", body: JSON.stringify({}) });
     const d = (r.data || {}) as { error?: string };
     if (!r.ok || d.error) {
-      setError((d.error || r.error || "Could not record the decision").replace(/_/g, " "));
+      setError((d.error || r.error || t.decisionFailed).replace(/_/g, " "));
       return;
     }
     setError(null);
@@ -34,24 +44,26 @@ export default function AccessRequestsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Access requests"
-        description="The platform operator asks for access to your organisation's records here. Approve only what you expect. An approved request expires after eight hours, and you may withdraw it at any time."
-      />
+      <PageHeader title={t.title} description={t.description} />
       {error ? <ErrorBanner message={error} /> : null}
-      <Panel title="Requests for your organisation">
-        {grants.length === 0 ? (
-          <EmptyState title="No requests" detail="No one has asked for access to your records." />
+      <Panel title={t.panel}>
+        {state === "loading" ? (
+          <Skeleton />
+        ) : state === "failed" ? (
+          <ErrorBanner message={t.failed} />
+        ) : grants.length === 0 ? (
+          <EmptyState title={t.emptyTitle} detail={t.emptyDetail} />
         ) : (
           <DataTable
-            columns={["Reason", "Status", "Expires", ""]}
+            caption={t.caption}
+            columns={[...t.columns]}
             rows={grants.map((g) => [
               g.reason,
               <StatusBadge key={`s-${g.id}`} status={g.status} />,
-              g.expires_at || "not set",
+              g.expires_at || copy.consoleStates.notSet,
               g.status === "REQUESTED" ? (
-                <span key={`a-${g.id}`}>
-                  <Button onClick={() => decide(g.id, "approve")}>Approve</Button>{" "}
+                <span key={`a-${g.id}`} className="page-header-actions">
+                  <Button onClick={() => decide(g.id, "approve")}>Approve</Button>
                   <Button variant="danger" onClick={() => decide(g.id, "deny")}>
                     Deny
                   </Button>

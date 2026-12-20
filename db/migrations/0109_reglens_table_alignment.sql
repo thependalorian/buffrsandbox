@@ -1,5 +1,5 @@
 -- 0109_reglens_table_alignment.sql
--- M3-2 (DEC-19): the product prefix leaves the RegLens tables. See docs/migrations/M3-2-reglens-alignment.md.
+-- M3-2 (DEC-19): the product prefix leaves the RegLens tables. See docs/DATABASE.md §15 (M3-2).
 -- Non-destructive: tables are renamed (rows, indexes, foreign keys follow), the old names remain as views.
 -- Rollback: DROP VIEW the six old-name views; ALTER TABLE reglens_* RENAME TO buffr_reglens_*; delete the backfilled events.
 

@@ -1,5 +1,5 @@
 -- 0110_rail_participant_merge.sql
--- M3-3 (DEC-19, D-09): the four rail participant tables become rail_participants (rail_code). See docs/migrations/M3-3-rail-participant-merge.md.
+-- M3-3 (DEC-19, D-09): the four rail participant tables become rail_participants (rail_code). See docs/DATABASE.md §15 (M3-3).
 -- Non-destructive: rows are copied with the same ids, the old tables are frozen (dropped in M5), four compatibility views give the old shapes.
 -- Rollback: repoint namclear-service and niss-service, DROP VIEW the four views, DELETE FROM rail_participants WHERE id IN (the copied ids).
 

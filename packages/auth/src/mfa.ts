@@ -17,6 +17,7 @@ export const MFA_REQUIRED_ROLES = ["PLATFORM_ADMIN", "HOST_OPS", "REGULATOR"];
 
 const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
+/** Encode bytes as RFC 4648 base32 text, the form an authenticator app takes as a setup key. */
 export function base32Encode(buf: Buffer): string {
   let bits = 0;
   let value = 0;
@@ -33,6 +34,7 @@ export function base32Encode(buf: Buffer): string {
   return out;
 }
 
+/** Decode base32 text to bytes. Throws on a character outside the alphabet. */
 export function base32Decode(text: string): Buffer {
   let bits = 0;
   let value = 0;
@@ -50,13 +52,17 @@ export function base32Decode(text: string): Buffer {
   return Buffer.from(out);
 }
 
+/** A new random TOTP secret: 20 random bytes as base32. */
 export function generateTotpSecret(): string {
   return base32Encode(randomBytes(20));
 }
 
+/** Seconds one TOTP code stays valid (RFC 6238 default). */
 export const TOTP_PERIOD_SECONDS = 30;
+/** Digits in a TOTP code. */
 export const TOTP_DIGITS = 6;
 
+/** The TOTP time step for a moment in milliseconds: whole periods since the epoch. */
 export function totpStep(nowMs: number, periodSeconds = TOTP_PERIOD_SECONDS): number {
   return Math.floor(nowMs / 1000 / periodSeconds);
 }
@@ -99,6 +105,7 @@ export function parseMfaKey(raw: string | undefined): Buffer {
   return key;
 }
 
+/** Encrypt a TOTP secret with AES-256-GCM and a fresh nonce. Returns `nonce.tag.ciphertext` in base64. */
 export function encryptSecret(secret: string, key: Buffer): string {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
@@ -106,6 +113,7 @@ export function encryptSecret(secret: string, key: Buffer): string {
   return [iv, cipher.getAuthTag(), enc].map((b) => b.toString("base64")).join(".");
 }
 
+/** Decrypt a value made by `encryptSecret`. Throws when the key is wrong or the value was changed. */
 export function decryptSecret(stored: string, key: Buffer): string {
   const [iv, tag, enc] = stored.split(".").map((p) => Buffer.from(p, "base64"));
   const decipher = createDecipheriv("aes-256-gcm", key, iv);

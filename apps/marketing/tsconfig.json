@@ -21,13 +21,21 @@
       {
         "name": "next"
       }
-    ]
+    ],
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    }
   },
   "include": [
     "**/*.ts",
     "**/*.tsx",
+    ".next-lead/types/**/*.ts",
+    ".next-vf/types/**/*.ts",
+    ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next/types/**/*.ts"
+    ".next-lead3/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

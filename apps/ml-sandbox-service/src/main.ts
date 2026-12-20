@@ -16,7 +16,7 @@ const PORT = Number(process.env.PORT) || 3017;
 // single live input vector. This is the evaluation-stage gap closed against
 // "Data Science for Business" (Provost & Fawcett) chapters 5, 7, and 8: a model's
 // quality is judged on held-out labeled data, not on how it scores one unlabeled
-// instance — see docs/ai-ml-sandbox-reference.md "Source 3".
+// instance — see docs/PRD.md § AI/ML sandbox reference "Source 3".
 const CREDIT_RISK_CALIBRATION_SET: Array<{ features: number[]; label: 0 | 1 }> = [
   { features: [0.82, 0.75, 0.9, 0.68], label: 1 },
   { features: [0.71, 0.65, 0.6, 0.72], label: 1 },
@@ -85,7 +85,7 @@ function evaluateOnCalibrationSet(threshold: number) {
 }
 
 /**
- * Leakage check (docs/ai-ml-sandbox-reference.md §3.3): the credit-scoring notebook
+ * Leakage check (docs/PRD.md § AI/ML sandbox reference §3.3): the credit-scoring notebook
  * accepts optional `named_features` alongside the anonymous `features` array; any
  * named feature tagged `available_at_underwriting: false` in the `ml_feature_manifest`
  * type_definition domain (0060) is a leakage feature — a value only knowable after

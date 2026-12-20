@@ -12,6 +12,7 @@ import {
   FormRow,
   Modal,
   PageHeader,
+  PaymentState,
   StatusBadge,
   StepPanel,
   Steps,
@@ -253,7 +254,10 @@ export default function NamqrPage() {
         </Button>
         {txn ? (
           <div style={{ marginTop: "1rem" }}>
-            <StatusBadge status={String(txn.status || "UNKNOWN")} />
+            <PaymentState
+              label={String(txn.status || "UNKNOWN")}
+              explanation="NAMQR debit orchestration result for this sandbox payload."
+            />
             <CodeBlock value={txn} />
           </div>
         ) : null}

@@ -2,9 +2,8 @@ import { startService } from '@buffrsandbox/service-kit';
 
 import { Body, Controller, ForbiddenException, Get, Headers, Module, Param, Post, Query } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { DEFAULT_STEP_UP_MINUTES, roleViolation, stepUpViolation } from '@buffrsandbox/auth';
 import { recordAuditEvent } from '@buffrsandbox/audit';
-import { allowedNext, decisionGate, getPool } from '@buffrsandbox/db';
+import { allowedNext, decisionGate, getPool, roleStepUpGate } from '@buffrsandbox/db';
 
 /**
  * The framework register the national sandbox framework (section 1.2) gives its custodian: the authoritative text and a dated version
@@ -22,9 +21,7 @@ async function requireCustodian(headers: Headers_): Promise<string> {
   const { rows } = await getPool().query(`SELECT org_type FROM organizations WHERE org_id = $1 AND deleted_at IS NULL`, [org]);
   if (!headers['x-user-id'] || rows[0]?.org_type !== 'CUSTODIAN') throw new ForbiddenException('framework_register_writes_need_the_custodian');
   // The custodian's officers are not regulators, so the decision-role gate does not fit: the same step-up window applies to their own role.
-  const window = await getPool().query(`SELECT metadata->>'value' AS v FROM type_definition WHERE domain = 'mfa_policy' AND code = 'STEP_UP_WINDOW_MINUTES' AND active = true`);
-  const minutes = Number(window.rows[0]?.v);
-  const violation = roleViolation(headers, ['CUSTODIAN_OFFICER', 'PLATFORM_ADMIN']) ?? stepUpViolation(headers, Number.isFinite(minutes) ? minutes : DEFAULT_STEP_UP_MINUTES);
+  const violation = await roleStepUpGate(getPool(), headers, ['CUSTODIAN_OFFICER', 'PLATFORM_ADMIN']);
   if (violation) throw new ForbiddenException(violation);
   return org;
 }

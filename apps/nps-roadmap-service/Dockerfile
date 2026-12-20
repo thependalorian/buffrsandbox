@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:24.9.0-alpine
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -20,6 +20,5 @@ COPY packages packages
 COPY apps/nps-roadmap-service apps/nps-roadmap-service
 
 WORKDIR /app/apps/nps-roadmap-service
-RUN npx tsc -p tsconfig.json || true
 EXPOSE 3037
 CMD ["npx", "tsx", "src/main.ts"]

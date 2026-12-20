@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useApi } from "../../../lib/api";
+import { copy } from "../../../lib/copy";
+import { failureMessage, type LoadState } from "../../../components/domain";
 import {
   Button,
   Callout,
@@ -31,6 +33,7 @@ export default function NpsRoadmapPage() {
   const [error, setError] = useState<string | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [themes, setThemes] = useState<string[]>([]);
+  const [state, setState] = useState<LoadState>("loading");
   const [lastResult, setLastResult] = useState<Record<string, unknown> | null>(
     null,
   );
@@ -43,10 +46,13 @@ export default function NpsRoadmapPage() {
     ]);
     const rData = asRecord(r.data);
     const tData = asRecord(t.data);
-    if (!r.ok) {
-      setError(String(rData.error || r.error || "Failed to load reviews"));
+    const bad = [r, t].find((x) => !x.ok);
+    if (bad) {
+      setError(failureMessage(bad));
+      setState("failed");
       return;
     }
+    setState("ready");
     setReviews((rData.reviews as Review[]) || []);
     setThemes((tData.themes as string[]) || []);
   }, [fetchApi]);
@@ -105,20 +111,20 @@ export default function NpsRoadmapPage() {
       />
       {error ? <ErrorBanner message={error} /> : null}
 
-      <Callout title="Sandbox ritual only" tone="info">
+      <Callout title="Sandbox ritual, synthetic data" tone="info">
         Quarterly reviews are evidence artefacts. They are not a Bank of Namibia
         filing and never auto-licence a participant.
       </Callout>
 
       <KpiGrid
         items={[
-          { label: "Reviews", value: reviews.length, hint: "Quarterly rituals logged" },
+          { label: "Reviews", value: state === "ready" ? reviews.length : copy.workbench.states.notLoaded, hint: "Quarterly rituals logged" },
           {
             label: "Human-reviewed",
-            value: reviews.filter((r) => r.hitl_approved).length,
+            value: state === "ready" ? reviews.filter((r) => r.hitl_approved).length : copy.workbench.states.notLoaded,
             hint: "Of total reviews",
           },
-          { label: "Themes tracked", value: themes.length },
+          { label: "Themes tracked", value: state === "ready" ? themes.length : copy.workbench.states.notLoaded },
         ]}
       />
 
@@ -129,7 +135,7 @@ export default function NpsRoadmapPage() {
               <span className="badge badge-neutral">{t}</span>
             </li>
           ))}
-          {themes.length === 0 ? <li>No themes loaded yet.</li> : null}
+          {themes.length === 0 ? <li>{state === "loading" ? copy.workbench.states.loading : state === "failed" ? copy.workbench.states.unavailable : copy.workbench.states.empty}</li> : null}
         </ul>
       </Panel>
 
@@ -140,12 +146,13 @@ export default function NpsRoadmapPage() {
           </Button>
         </div>
         <table className="data-table">
+          <caption className="sr-only">Roadmap reviews</caption>
           <thead>
             <tr>
-              <th>Period</th>
-              <th>Title</th>
-              <th>Status</th>
-              <th>Human review</th>
+              <th scope="col">Period</th>
+              <th scope="col">Title</th>
+              <th scope="col">Status</th>
+              <th scope="col">Human review</th>
             </tr>
           </thead>
           <tbody>
@@ -154,14 +161,14 @@ export default function NpsRoadmapPage() {
                 <td>{row.period_label}</td>
                 <td>{row.title}</td>
                 <td>
-                  <StatusBadge status={row.status || "—"} />
+                  <StatusBadge status={row.status || "UNKNOWN"} />
                 </td>
                 <td>{row.hitl_approved ? "yes" : "no"}</td>
               </tr>
             ))}
             {reviews.length === 0 ? (
               <tr>
-                <td colSpan={4}>No reviews yet</td>
+                <td colSpan={4}>{state === "loading" ? copy.workbench.states.loading : state === "failed" ? copy.workbench.states.unavailable : copy.workbench.states.empty}</td>
               </tr>
             ) : null}
           </tbody>

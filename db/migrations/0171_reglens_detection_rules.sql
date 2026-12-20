@@ -1,0 +1,17 @@
+-- RegLens deterministic baseline detector (G-008): detection rules as configuration. A rule matches provisions whose text contains every keyword and fires when two or more instruments match. Adding a rule is an INSERT.
+-- Rollback: set active = false on the rows of domains reglens_detection_rule, reglens_risk_demo_pack and reglens_risk_demo_check. Config only.
+INSERT INTO type_definition (id, domain, code, label, sort_order, active, metadata) VALUES
+    ('1a1352dc-71e4-4b9b-9593-bcdf9820f92c', 'reglens_detection_rule', 'RECORD_RETENTION', 'Same record-keeping duty stated in more than one instrument', 1, true, '{"finding_type_code":"HORIZONTAL","keywords_all":["record","five"],"min_instruments":2}'::jsonb),
+    ('3e156204-3427-49ba-80cf-e73c832b4c0c', 'reglens_detection_rule', 'PENALTY_AMOUNT', 'Offence penalties stated in more than one instrument', 2, true, '{"finding_type_code":"HORIZONTAL","keywords_all":["fine not exceeding"],"min_instruments":2}'::jsonb),
+    ('46ce6a90-1015-47ac-a167-fd788638d623', 'reglens_detection_rule', 'RENEWAL_PERIOD', 'Renewal or review periods stated in more than one instrument', 3, true, '{"finding_type_code":"HORIZONTAL","keywords_all":["renew"],"min_instruments":2}'::jsonb);
+
+-- Risk-demo runner (national-simulation RISK-DEMO scenarios): which BIAN risk pack belongs to which institution, and the supervisory-reporting checks run against it. Config only.
+INSERT INTO type_definition (id, domain, code, label, sort_order, active, metadata) VALUES
+    ('0cb44287-614c-47cf-b001-f4385302234f', 'reglens_risk_demo_pack', 'BW', 'Risk pack folder for BW', 1, true, '{"ba_dir":"bank-windhoek","ba_file":"ba_finance_and_risk_management.md"}'::jsonb),
+    ('3180fa26-8bd7-4c7d-9013-e66390cac6aa', 'reglens_risk_demo_pack', 'FNB', 'Risk pack folder for FNB', 2, true, '{"ba_dir":"fnb-namibia","ba_file":"ba_finance_and_risk_management.md"}'::jsonb),
+    ('b0b80aac-f7d3-4f25-9be0-0aeb6223c324', 'reglens_risk_demo_pack', 'SB', 'Risk pack folder for SB', 3, true, '{"ba_dir":"standard-bank-namibia","ba_file":"ba_finance_and_risk_management.md"}'::jsonb),
+    ('930881cd-c5e6-4b4e-aefa-74f131283786', 'reglens_risk_demo_pack', 'NED', 'Risk pack folder for NED', 4, true, '{"ba_dir":"nedbank-namibia","ba_file":"ba_finance_and_risk_management.md"}'::jsonb),
+    ('c2ed3f2b-9f4a-4aae-9f48-27fcaf2e96c7', 'reglens_risk_demo_pack', 'NAMPOST', 'Risk pack folder for NAMPOST', 5, true, '{"ba_dir":"nampost","ba_file":"ba_finance_and_risk_management.md"}'::jsonb),
+    ('80624640-a101-4560-a887-3722dbad5e60', 'reglens_risk_demo_check', 'REGULATOR_INCIDENT_NOTIFICATION', 'The pack states when a cyber incident is notified to the Bank of Namibia', 1, true, '{"keywords_any":["within 24 hours","notify the bank of namibia","report to the bank of namibia","preliminary notification"],"citations":["PSD-12-11-13-15-cyber-reporting"]}'::jsonb),
+    ('e993f0fb-31e8-4716-9ba9-bb08bf131219', 'reglens_risk_demo_check', 'SUSPICIOUS_TRANSACTION_REPORTING', 'The pack states that suspicious transactions are reported to the Financial Intelligence Centre', 2, true, '{"keywords_any":["suspicious transaction","financial intelligence centre"],"citations":["FIA-REG-2015-r22-1-str-period"]}'::jsonb),
+    ('631a6b87-0bc3-4cb5-991b-dc3b35d00706', 'reglens_risk_demo_check', 'COMPLAINT_ACKNOWLEDGEMENT', 'The pack states that a complaint is acknowledged within a stated time', 3, true, '{"keywords_any":["acknowledge"],"citations":["PSD-1-16-3-complaint-ack"]}'::jsonb);

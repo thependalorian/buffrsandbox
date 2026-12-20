@@ -1,9 +1,10 @@
 "use client";
 
-import { ConsentScopeBadge } from "../../../components/domain";
+import { ConsentScopeBadge, failureMessage, LoadGate, type LoadState } from "../../../components/domain";
 import { useCallback, useEffect, useState } from "react";
 import { useApi } from "../../../lib/api";
 import { copy } from "../../../lib/copy";
+import { downloadCsv } from "../../../lib/csv";
 import { PLATFORM_OPERATOR_ORG_ID } from "../../../lib/platform";
 import {
   Button,
@@ -39,6 +40,7 @@ export default function ConsentsPage() {
   const { fetchApi, orgId } = useApi();
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<Consent[]>([]);
+  const [state, setState] = useState<LoadState>("loading");
   const [shares, setShares] = useState<ShareRow[]>([]);
   const [sharesFor, setSharesFor] = useState<string | null>(null);
 
@@ -51,13 +53,15 @@ export default function ConsentsPage() {
   const load = useCallback(async () => {
     const r = await fetchApi("/consents/consents");
     if (!r.ok) {
-      setError(r.error || copy.gatewayDown);
+      setError(failureMessage(r));
       setItems([]);
+      setState("failed");
       return;
     }
     setError(null);
     const data = r.data as { consents?: Consent[] };
     setItems(Array.isArray(data.consents) ? data.consents : []);
+    setState("ready");
   }, [fetchApi]);
 
   useEffect(() => {
@@ -132,24 +136,46 @@ export default function ConsentsPage() {
     setShares(((r.data as { shares?: ShareRow[] }).shares || []) as ShareRow[]);
   }
 
+  function exportCsv() {
+    downloadCsv(
+      `consents-${new Date().toISOString().slice(0, 10)}.csv`,
+      ["Subject", "Grantee org", "Scope", "Purpose", "Status", "Id"],
+      items.map((c) => [
+        c.subject_ref || "",
+        c.grantee_org_id || "",
+        c.scope_code || "",
+        c.purpose || "",
+        c.status || "",
+        c.id || "",
+      ]),
+    );
+  }
+
   return (
     <>
       <PageHeader
         title={copy.nav.consents}
-        description="General-purpose credential-sharing consent (identity documents, KYC profiles, tax certificates, land records) -- distinct from open banking's account-data-only consent on /tpp."
+        description="Credential-sharing consent for identity documents, KYC profiles, tax certificates and land records, all synthetic. It is separate from the account-data consent in open banking."
         actions={
-          <Button variant="ghost" onClick={load}>
-            Refresh
-          </Button>
+          <div className="page-header-actions">
+            <Button variant="ghost" onClick={load}>
+              Refresh
+            </Button>
+            <Button variant="ghost" onClick={exportCsv} disabled={items.length === 0}>
+              {copy.observationDeck.exportCsv}
+            </Button>
+          </div>
         }
       />
       {error ? <ErrorBanner message={error} /> : null}
-      <KpiGrid items={[{ label: "Consent requests", value: items.length }]} />
+      <LoadGate state={state} label={copy.workbench.states.loading}>
+        <KpiGrid items={[{ label: "Consent requests", value: items.length }]} />
+      </LoadGate>
       <Panel title="Request consent" description="POST /consents/consents">
-        <Field id="subject" label="Subject ref">
+        <Field id="subject" label="Subject ref" required hint="A synthetic reference, never a real person.">
           <input id="subject" value={subjectRef} onChange={(e) => setSubjectRef(e.target.value)} />
         </Field>
-        <Field id="grantee" label="Grantee org id">
+        <Field id="grantee" label="Grantee org id" required>
           <input id="grantee" value={granteeOrg} onChange={(e) => setGranteeOrg(e.target.value)} />
         </Field>
         <Field id="scope" label="Scope">
@@ -161,12 +187,14 @@ export default function ConsentsPage() {
             <option value="LAND_RECORD">{copy.scopes.LAND_RECORD}</option>
           </select>
         </Field>
-        <Field id="purpose" label="Purpose">
+        <Field id="purpose" label="Purpose" required hint="The reason shown in the audit trail.">
           <input id="purpose" value={purpose} onChange={(e) => setPurpose(e.target.value)} />
         </Field>
-        <Button onClick={createConsent}>Request</Button>
+        <Button onClick={createConsent} disabled={!subjectRef.trim() || !granteeOrg.trim() || !purpose.trim()}>Request</Button>
       </Panel>
+      <LoadGate state={state} label={copy.workbench.states.loading}>
       <DataTable
+        caption="Consent requests"
         columns={["Subject", "Grantee org", "Scope", "Purpose", "Status", ""]}
         rows={items.map((c) => [
           c.subject_ref || "—",
@@ -200,6 +228,7 @@ export default function ConsentsPage() {
           ),
         ])}
       />
+      </LoadGate>
       <Panel title="Share under GRANTED consent" description="For ID_VERIFICATION_RESULT, shared_resource_ref must be a VERIFIED digital-id request id">
         <Field id="ver-id" label="Digital-id verification id">
           <input
@@ -213,6 +242,7 @@ export default function ConsentsPage() {
       {sharesFor ? (
         <Panel title={`Audit: consent_data_shares for ${sharesFor}`}>
           <DataTable
+            caption="Shares recorded under this consent"
             columns={["Share id", "Type", "Ref", "Shared at"]}
             rows={shares.map((s) => [
               s.id || "—",

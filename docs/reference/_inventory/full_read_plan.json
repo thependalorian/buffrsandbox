@@ -1,0 +1,1378 @@
+[
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/Accreditation-Regulations-GN-953-2025.pdf.txt",
+    "lines": 2202,
+    "chunks": 5,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        2000
+      ],
+      [
+        2001,
+        2202
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/BoN-FinTech-Innovations-Regulatory-Framework-2022.txt",
+    "lines": 732,
+    "chunks": 2,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        732
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/CRAN-GN-401-2026-Accreditation-Regulations-Commencement.pdf.txt",
+    "lines": 35,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        35
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/Crowdfunding-Guidelines-12Dec-2025.pdf.txt",
+    "lines": 1087,
+    "chunks": 3,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1087
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/Electronic-Signature-Regulations-GN-335-2025.pdf.txt",
+    "lines": 579,
+    "chunks": 2,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        579
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/Electronic-Transactions-Act-4-of-2019-LAC-annotated.pdf.txt",
+    "lines": 2030,
+    "chunks": 5,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        2000
+      ],
+      [
+        2001,
+        2030
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/Electronic-Transactions-Act-4-of-2019.pdf.txt",
+    "lines": 2034,
+    "chunks": 5,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        2000
+      ],
+      [
+        2001,
+        2034
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/FIA-Regulations-2015.pdf.txt",
+    "lines": 3009,
+    "chunks": 7,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        2000
+      ],
+      [
+        2001,
+        2500
+      ],
+      [
+        2501,
+        3000
+      ],
+      [
+        3001,
+        3009
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/FINANCIAL-INTELLIGENCE-ACT-13-OF-2012.pdf.txt",
+    "lines": 2467,
+    "chunks": 5,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        2000
+      ],
+      [
+        2001,
+        2467
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/Financial-Institutions-and-Markets-Act-2021-Act-No.-2-of-2021.pdf.txt",
+    "lines": 18126,
+    "chunks": 37,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        2000
+      ],
+      [
+        2001,
+        2500
+      ],
+      [
+        2501,
+        3000
+      ],
+      [
+        3001,
+        3500
+      ],
+      [
+        3501,
+        4000
+      ],
+      [
+        4001,
+        4500
+      ],
+      [
+        4501,
+        5000
+      ],
+      [
+        5001,
+        5500
+      ],
+      [
+        5501,
+        6000
+      ],
+      [
+        6001,
+        6500
+      ],
+      [
+        6501,
+        7000
+      ],
+      [
+        7001,
+        7500
+      ],
+      [
+        7501,
+        8000
+      ],
+      [
+        8001,
+        8500
+      ],
+      [
+        8501,
+        9000
+      ],
+      [
+        9001,
+        9500
+      ],
+      [
+        9501,
+        10000
+      ],
+      [
+        10001,
+        10500
+      ],
+      [
+        10501,
+        11000
+      ],
+      [
+        11001,
+        11500
+      ],
+      [
+        11501,
+        12000
+      ],
+      [
+        12001,
+        12500
+      ],
+      [
+        12501,
+        13000
+      ],
+      [
+        13001,
+        13500
+      ],
+      [
+        13501,
+        14000
+      ],
+      [
+        14001,
+        14500
+      ],
+      [
+        14501,
+        15000
+      ],
+      [
+        15001,
+        15500
+      ],
+      [
+        15501,
+        16000
+      ],
+      [
+        16001,
+        16500
+      ],
+      [
+        16501,
+        17000
+      ],
+      [
+        17001,
+        17500
+      ],
+      [
+        17501,
+        18000
+      ],
+      [
+        18001,
+        18126
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/GN-182-2026-ETA-s20-Ch5-Commencement-GG-8949.pdf.txt",
+    "lines": 1989,
+    "chunks": 4,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        1989
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/Government-Gazette-Levy-Imposition.pdf.txt",
+    "lines": 392,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        392
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/NAMFISA-Regulatory-Sandbox-Cohort-2-Application-Form.docx.txt",
+    "lines": 1063,
+    "chunks": 3,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1063
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/NAMFISA-Regulatory-Sandbox-Guidance-Note-for-Microlending-Cohort.docx.txt",
+    "lines": 246,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        246
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/NPS-Legal-Framework.pdf.txt",
+    "lines": 294,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        294
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/NamRA-Annual-Report-2023-4.pdf.txt",
+    "lines": 5954,
+    "chunks": 12,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        2000
+      ],
+      [
+        2001,
+        2500
+      ],
+      [
+        2501,
+        3000
+      ],
+      [
+        3001,
+        3500
+      ],
+      [
+        3501,
+        4000
+      ],
+      [
+        4001,
+        4500
+      ],
+      [
+        4501,
+        5000
+      ],
+      [
+        5001,
+        5500
+      ],
+      [
+        5501,
+        5954
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/NamRA-Strategic-Plan-2021-2026.pdf.txt",
+    "lines": 1323,
+    "chunks": 3,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1323
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/National Root CA KI 14 Sep 2026.pdf.txt",
+    "lines": 103,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        103
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/PKI GOVERNANCE LZ 14 SEP 2026.pdf.txt",
+    "lines": 496,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        496
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/PSD-1-Licensing-2026.pdf.txt",
+    "lines": 1635,
+    "chunks": 4,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        1635
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/PSD-11-Interchange.pdf.txt",
+    "lines": 812,
+    "chunks": 2,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        812
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/PSD-12-Operational-Cybersecurity.pdf.txt",
+    "lines": 639,
+    "chunks": 2,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        639
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/PSD-13-FMI-Designation.pdf.txt",
+    "lines": 710,
+    "chunks": 2,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        710
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/PSD-3-E-Money.pdf.txt",
+    "lines": 781,
+    "chunks": 2,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        781
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/PSD-4-Card-Transactions.pdf.txt",
+    "lines": 469,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        469
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/PSD-6-PSO-Authorisation.pdf.txt",
+    "lines": 1302,
+    "chunks": 3,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1302
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/PSD-8-Administrative-Penalties.pdf.txt",
+    "lines": 1195,
+    "chunks": 3,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1195
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/PSMA-2023.pdf.txt",
+    "lines": 2584,
+    "chunks": 6,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        2000
+      ],
+      [
+        2001,
+        2500
+      ],
+      [
+        2501,
+        2584
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/Sandbox-Cohort-2_Process_CF_P2P_12Dec-2025.pdf.txt",
+    "lines": 657,
+    "chunks": 2,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        657
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/VAT-Act-2000.pdf.txt",
+    "lines": 6434,
+    "chunks": 13,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        2000
+      ],
+      [
+        2001,
+        2500
+      ],
+      [
+        2501,
+        3000
+      ],
+      [
+        3001,
+        3500
+      ],
+      [
+        3501,
+        4000
+      ],
+      [
+        4001,
+        4500
+      ],
+      [
+        4501,
+        5000
+      ],
+      [
+        5001,
+        5500
+      ],
+      [
+        5501,
+        6000
+      ],
+      [
+        6001,
+        6434
+      ]
+    ]
+  },
+  {
+    "label": "extract",
+    "path": "buffr-ai/buffrsandbox/docs/reference/sources/Virtual-Assets-Act.pdf.txt",
+    "lines": 3530,
+    "chunks": 8,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        2000
+      ],
+      [
+        2001,
+        2500
+      ],
+      [
+        2501,
+        3000
+      ],
+      [
+        3001,
+        3500
+      ],
+      [
+        3501,
+        3530
+      ]
+    ]
+  },
+  {
+    "label": "start_here",
+    "path": "sandbox-research/canon/README.md",
+    "lines": 11,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        11
+      ]
+    ]
+  },
+  {
+    "label": "start_here",
+    "path": "sandbox-research/canon/GLOBAL_SANDBOX_RESEARCH.md",
+    "lines": 3182,
+    "chunks": 7,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        2000
+      ],
+      [
+        2001,
+        2500
+      ],
+      [
+        2501,
+        3000
+      ],
+      [
+        3001,
+        3182
+      ]
+    ]
+  },
+  {
+    "label": "start_here",
+    "path": "sandbox-research/canon/SANDBOX_PRD_COMPLETE.md",
+    "lines": 9318,
+    "chunks": 19,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        2000
+      ],
+      [
+        2001,
+        2500
+      ],
+      [
+        2501,
+        3000
+      ],
+      [
+        3001,
+        3500
+      ],
+      [
+        3501,
+        4000
+      ],
+      [
+        4001,
+        4500
+      ],
+      [
+        4501,
+        5000
+      ],
+      [
+        5001,
+        5500
+      ],
+      [
+        5501,
+        6000
+      ],
+      [
+        6001,
+        6500
+      ],
+      [
+        6501,
+        7000
+      ],
+      [
+        7001,
+        7500
+      ],
+      [
+        7501,
+        8000
+      ],
+      [
+        8001,
+        8500
+      ],
+      [
+        8501,
+        9000
+      ],
+      [
+        9001,
+        9318
+      ]
+    ]
+  },
+  {
+    "label": "start_here",
+    "path": "sandbox-research/canon/NAMPOST_SANDBOX.md",
+    "lines": 9,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        9
+      ]
+    ]
+  },
+  {
+    "label": "start_here",
+    "path": "sandbox-research/canon/sandbox.md",
+    "lines": 29073,
+    "chunks": 59,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        2000
+      ],
+      [
+        2001,
+        2500
+      ],
+      [
+        2501,
+        3000
+      ],
+      [
+        3001,
+        3500
+      ],
+      [
+        3501,
+        4000
+      ],
+      [
+        4001,
+        4500
+      ],
+      [
+        4501,
+        5000
+      ],
+      [
+        5001,
+        5500
+      ],
+      [
+        5501,
+        6000
+      ],
+      [
+        6001,
+        6500
+      ],
+      [
+        6501,
+        7000
+      ],
+      [
+        7001,
+        7500
+      ],
+      [
+        7501,
+        8000
+      ],
+      [
+        8001,
+        8500
+      ],
+      [
+        8501,
+        9000
+      ],
+      [
+        9001,
+        9500
+      ],
+      [
+        9501,
+        10000
+      ],
+      [
+        10001,
+        10500
+      ],
+      [
+        10501,
+        11000
+      ],
+      [
+        11001,
+        11500
+      ],
+      [
+        11501,
+        12000
+      ],
+      [
+        12001,
+        12500
+      ],
+      [
+        12501,
+        13000
+      ],
+      [
+        13001,
+        13500
+      ],
+      [
+        13501,
+        14000
+      ],
+      [
+        14001,
+        14500
+      ],
+      [
+        14501,
+        15000
+      ],
+      [
+        15001,
+        15500
+      ],
+      [
+        15501,
+        16000
+      ],
+      [
+        16001,
+        16500
+      ],
+      [
+        16501,
+        17000
+      ],
+      [
+        17001,
+        17500
+      ],
+      [
+        17501,
+        18000
+      ],
+      [
+        18001,
+        18500
+      ],
+      [
+        18501,
+        19000
+      ],
+      [
+        19001,
+        19500
+      ],
+      [
+        19501,
+        20000
+      ],
+      [
+        20001,
+        20500
+      ],
+      [
+        20501,
+        21000
+      ],
+      [
+        21001,
+        21500
+      ],
+      [
+        21501,
+        22000
+      ],
+      [
+        22001,
+        22500
+      ],
+      [
+        22501,
+        23000
+      ],
+      [
+        23001,
+        23500
+      ],
+      [
+        23501,
+        24000
+      ],
+      [
+        24001,
+        24500
+      ],
+      [
+        24501,
+        25000
+      ],
+      [
+        25001,
+        25500
+      ],
+      [
+        25501,
+        26000
+      ],
+      [
+        26001,
+        26500
+      ],
+      [
+        26501,
+        27000
+      ],
+      [
+        27001,
+        27500
+      ],
+      [
+        27501,
+        28000
+      ],
+      [
+        28001,
+        28500
+      ],
+      [
+        28501,
+        29000
+      ],
+      [
+        29001,
+        29073
+      ]
+    ]
+  },
+  {
+    "label": "start_here",
+    "path": "sandbox-research/nayaone/README.md",
+    "lines": 33,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        33
+      ]
+    ]
+  },
+  {
+    "label": "start_here",
+    "path": "sandbox-research/nayaone/analysis/NAYAONE_ANALYSIS_FOR_NAMIBIA_SANDBOX.md",
+    "lines": 728,
+    "chunks": 2,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        728
+      ]
+    ]
+  },
+  {
+    "label": "start_here",
+    "path": "sandbox-research/nayaone/deepened/SYNTHESIS.md",
+    "lines": 39,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        39
+      ]
+    ]
+  },
+  {
+    "label": "start_here",
+    "path": "sandbox-research/nayaone/deepened/MANIFEST.md",
+    "lines": 92,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        92
+      ]
+    ]
+  },
+  {
+    "label": "start_here",
+    "path": "sandbox-research/refero/README.md",
+    "lines": 14,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        14
+      ]
+    ]
+  },
+  {
+    "label": "start_here",
+    "path": "sandbox-research/refero/REFERO_UI_UX_GUIDE.md",
+    "lines": 491,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        491
+      ]
+    ]
+  },
+  {
+    "label": "reglens",
+    "path": "buffr-ai/reglens/reglens/docs/bon_fintech_youth_programme_note.md",
+    "lines": 202,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        202
+      ]
+    ]
+  },
+  {
+    "label": "reglens",
+    "path": "buffr-ai/reglens/reglens/docs/concept_note.md",
+    "lines": 269,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        269
+      ]
+    ]
+  },
+  {
+    "label": "reglens",
+    "path": "buffr-ai/reglens/reglens/docs/national-sandbox-framework.md",
+    "lines": 1695,
+    "chunks": 4,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        1000
+      ],
+      [
+        1001,
+        1500
+      ],
+      [
+        1501,
+        1695
+      ]
+    ]
+  },
+  {
+    "label": "reglens",
+    "path": "buffr-ai/reglens/reglens/docs/quality_goals.md",
+    "lines": 306,
+    "chunks": 1,
+    "ranges": [
+      [
+        1,
+        306
+      ]
+    ]
+  },
+  {
+    "label": "reglens",
+    "path": "buffr-ai/reglens/reglens/docs/thesis.md",
+    "lines": 585,
+    "chunks": 2,
+    "ranges": [
+      [
+        1,
+        500
+      ],
+      [
+        501,
+        585
+      ]
+    ]
+  }
+]

@@ -1,5 +1,5 @@
 import { startService } from '@buffrsandbox/service-kit';
-import { serviceFetch } from '@buffrsandbox/auth';
+import { connectionStamp, resolveConnectionMode, serviceFetch } from '@buffrsandbox/auth';
 
 import { Controller, Get, Param, Headers, Query, Module } from '@nestjs/common';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
@@ -28,8 +28,11 @@ class AppController {
   @Get('accounts')
   async accounts(
     @Headers('authorization') auth?: string, @Headers('x-client-cert') cert?: string,
+    @Headers('x-connection-mode') connectionMode?: string,
     @Query('status') statusFilter?: string,
   ) {
+    const mode = resolveConnectionMode(connectionMode, 'bank-simulator');
+    if (!mode.ok) return { error: mode.error, detail: mode.detail };
     const token = await introspect(auth, cert);
     if (!token.active) return { error: token.error || 'unauthorized' };
     if (!hasScope(token.scope, SCOPE_AIS)) {
@@ -46,11 +49,12 @@ class AppController {
       } else if (statusFilter === 'closed') {
         accounts = accounts.filter((a) => String(a.status || '').toUpperCase() !== 'ACTIVE');
       }
-      return { institution: token.institution_code, accounts };
+      return { institution: token.institution_code, accounts, ...mode.stamp };
     } catch (e: unknown) {
       return {
         error: 'upstream_unavailable',
         detail: e instanceof Error ? e.message : String(e),
+        ...connectionStamp('bank-simulator'),
       };
     }
   }
@@ -107,4 +111,9 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-startService(AppModule, { name: 'ais-service', port: 3022 }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });
+startService(AppModule, {
+  name: 'ais-service',
+  port: 3022,
+  // OAuth resource server: third parties call with an access token, not a platform session (API.md §8).
+  openRoutes: ['GET /accounts', 'GET /accounts/*'],
+}).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

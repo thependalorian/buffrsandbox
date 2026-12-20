@@ -1,0 +1,66 @@
+{
+  "service": "ips-service",
+  "routes": {
+    "POST /payments": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "headers": {
+        "idempotency-key": "contract-ips-{uuid1}"
+      },
+      "body": {
+        "debtor_participant_code": "SB",
+        "creditor_participant_code": "FNB",
+        "amount": 125,
+        "currency_code": "NAD"
+      },
+      "capture": {
+        "ipsId": "id"
+      },
+      "expect": {
+        "status": "SETTLED"
+      }
+    },
+    "GET /payments/:id": {
+      "as": "operator",
+      "status": 200,
+      "params": {
+        "id": "{ipsId}"
+      }
+    },
+    "POST /payments/:id/confirm": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{ipsId}"
+      },
+      "before": [
+        {
+          "sql": "UPDATE ips_payment_instructions SET status = 'RECEIVED' WHERE id = $1",
+          "args": [
+            "{ipsId}"
+          ]
+        }
+      ]
+    },
+    "GET /compliance/summary": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  },
+  "actors": {
+    "operator": {
+      "role": "PLATFORM_ADMIN",
+      "org": "a0000000-0000-4000-8000-000000000001",
+      "member": "OWNER"
+    }
+  }
+}

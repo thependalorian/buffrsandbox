@@ -42,36 +42,23 @@ Visual treatment for every component below: `docs/design-system.md` Section 1.7
 (the dark, monospace, dev-tool register — a deliberate, scoped exception to
 console's light/border-forward chrome).
 
-A sandbox compute/workspace environment needs five distinct working modes,
-tab-switched within one shell using the existing `Tabs` primitive as the mode
-switcher — not five separate pages, not a generic panel. **Backend-dependency
-caveat**: `workspace-service`'s `endpoint_url` is always a self-referencing
-placeholder (`http://workspace-service:3010/${id}`, confirmed by reading the
-service's own source — never a real streamable/compute endpoint). No real
-per-workspace compute is provisioned anywhere in this stack yet. The shell is
-built and shipped regardless — it must render honestly against whatever
-compute state actually exists, never fake a working backend.
-
-**Tab order (decided, not arbitrary):** VDI first/default, then IDE, Notebook,
-Console, Playground. `docs/prd.md`'s opening line frames the whole platform as
-"NayaOne-style VDI + regulator Observation Deck + bank open banking sandbox" —
-VDI is the platform's primary sandbox metaphor, the other four are more
-granular, task-specific modes alongside it.
+A sandbox compute/workspace environment has four working modes (VDI · Code · Notebook · Playground),
+tab-switched on `/workspaces/[id]` with `?mode=`. Compute is real: `workspace-service` starts code-server (with
+ttyd) and JupyterLab per workspace on an internal Docker network, and READY follows the editor's healthcheck.
+Panes never frame a stored URL directly: they load a one-time ticket URL from `POST /workspaces/:id/app-session`
+(`useWorkspaceAppUrl` / `openAppInNewTab` in `apps/web/lib/workspace-apps.ts`) on the app's own host,
+`<workspace id>--<app>.<app domain>`, served by `workspace-ingress-service`. `hasRealCompute` (`container_id`
+plus `endpoint_url`) decides whether a pane is live; otherwise render `ComputeNotProvisioned`, never a fake.
 
 | Component | Job | Persona | What breaks if deleted |
 |---|---|---|---|
-| `WorkspaceShell` | Tab-switches between the five modes below inside one workspace; owns the persistent workspace-identity header (workspace id, status, expiry) | All workspace users | No consistent frame — each mode would reinvent its own header/chrome |
-| `VdiSessionPane` (VDI mode, default tab) | Streamed remote-desktop view of the sandbox's provisioned test environment inside a bordered device frame (title bar: session name + connection-state indicator + disconnect/fullscreen/restart controls) | Anyone evaluating the platform's core "full test environment" pitch — the founding product metaphor | The platform loses its primary sandbox metaphor. **UI-shell-only pending the backend VDI/compute dependency — never make it look functional.** |
-| `CodeEditorPane` (IDE mode) | File tree (left rail, illustrative static entries — `client.py`/`test_ais.py`/`README.md`, labeled as not backed by a real filesystem) + one open placeholder tab with the accent-stripe device + tabbed code editor (center, hand-tokenized illustrative Python calling this platform's real `GET /accounts` AIS endpoint via `--workspace-syntax-*` tokens) + gutter with line numbers and one illustrative error marker + a disabled "Run (preview)" action feeding a bottom output pane labeled "Preview only — not executed." Layout follows the converging pattern across mainstream Python IDEs (narrow fixed file tree, tab strip above editor, gutter carrying both line numbers and error markers, output docked full-width along the bottom) researched against https://www.netguru.com/blog/top-python-ides. | Fintech engineer integrating against reference APIs | No general-purpose code-editing mode |
-| `NotebookCellList` (Notebook mode) | Vertical stack of interleaved markdown + code cells inside a `.env-viewport` device-frame bezel with a kernel-status toolbar; each code cell shows a real Jupyter-style execution-count bracket (`[3]:`) and has its own run button and inline output directly beneath it | Anyone following an AIS/ML/DLT sandbox walkthrough — real usage: `/ml`'s credit-risk-basic pipeline | No guided, narrative-style walkthrough mode — the AIS/ML/DLT onboarding path loses its explainable step-by-step format |
-| `TerminalConsole` (Console mode) | Scoped REPL/terminal: single input line pinned to bottom, scrolling output history above, a visible connection/session-state indicator (this is a sandboxed backend session, not a local shell) | Engineers who want a raw scripted interaction | No lightweight scripted-interaction mode |
-| `ApiPlaygroundPanel` (Playground mode) | API request tester: request builder (method + URL + headers + body) on one side, response viewer (status, headers, body, timing) on the other — tests the platform's own AIS/PIS/CoF/CoP/NAMQR endpoints directly, wired live via `fetchApi` | Every persona evaluating the sandbox's actual APIs — the highest-value mode, already fully wired and live-verified | No fast way to test real sandbox endpoints without writing code first |
-
-**Build priority if time-constrained:** Playground first for real, live
-functionality (already done and live-verified — real 200 and 502 responses
-confirmed against `bank-simulator-service`). VDI/IDE/Notebook/Console modes
-ship as honest "not yet available" or clearly-labeled "preview" shell states
-until real compute exists.
+| `WorkspaceShell` | Tab-switches between the four modes inside one workspace; owns the persistent workspace-identity header (workspace id, status, idle clock) | All workspace users | No consistent frame — each mode would reinvent its own header/chrome |
+| `VdiSessionPane` (VDI mode) | Bordered device frame around the live code-server app (ticket URL), with a connection-state indicator | Anyone evaluating the "full test environment" pitch | The platform loses its primary sandbox metaphor |
+| Code mode (code-server iframe + ttyd iframe) | The real editor with the workspace's terminal beneath it, both through the ingress; `ComputeNotProvisioned` without compute | Fintech engineer integrating against reference APIs | No code-editing or shell mode |
+| `NotebookCellList` (Notebook stand-in) | Shown only when no JupyterLab container exists: the ml-sandbox `credit-risk-basic` pipeline as cells, never labelled JupyterLab | Anyone following the ML walkthrough without a notebook container | No honest fallback for the Notebook tab |
+| JupyterLab iframe (Notebook mode) | The workspace's own JupyterLab through the ingress when `notebook_container_id` is set | Data and ML users | No live notebook |
+| Open-in-new-tab buttons | Open the editor, terminal or notebook in a top-level tab with a fresh ticket; the reliable path over local http | All workspace users | Sessions break where browsers refuse the embedded cookie |
+| `ApiPlaygroundPanel` (Playground mode) | Request builder and response viewer against the platform's own endpoints, wired live via `fetchApi` | Every persona evaluating the sandbox's APIs | No fast way to test real sandbox endpoints without writing code first |
 
 ## 2.3 Components still missing (build these)
 | Component | Purpose | Blocks which goal |

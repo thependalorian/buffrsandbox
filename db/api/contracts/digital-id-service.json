@@ -1,0 +1,161 @@
+{
+  "service": "digital-id-service",
+  "routes": {
+    "POST /verifications": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "applicant_ref": "app-contract-{uuid4}",
+        "full_name": "Contract Person",
+        "document_type": "NAMIBIAN_E_ID",
+        "document_number": "NA100000001"
+      },
+      "capture": {
+        "verId": "id"
+      }
+    },
+    "GET /verifications/:id": {
+      "status": 200,
+      "params": {
+        "id": "{verId}"
+      }
+    },
+    "GET /verifications/:id/check": {
+      "status": 200,
+      "params": {
+        "id": "{verId}"
+      },
+      "headers": {
+        "x-requester-ref": "contract-run"
+      }
+    },
+    "POST /verifications/:id/registry-check": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{verId}"
+      },
+      "body": {
+        "national_id": "90010100777",
+        "region_code": "ER",
+        "constituency_code": "ER-ARANDIS",
+        "consent_id": "{consentId}"
+      }
+    },
+    "POST /verifications/:id/revoke": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{verId}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /verifications": {
+      "status": 200
+    }
+  },
+  "needs": [
+    "nprs-simulator-service",
+    "nsa-simulator-service",
+    "proof-of-life-service",
+    "consent-service",
+    "key-management-service"
+  ],
+  "env": {
+    "NPRS_ID_PEPPER": "test-pepper"
+  },
+  "setup": [
+    {
+      "sql": "INSERT INTO synthetic_parties (id, org_id, party_type_code, institution_code, external_ref, display_name) VALUES ($1, $2, 'PERSON', 'FNB', $3, 'Contract person')",
+      "args": [
+        "{uuid1}",
+        "{org}",
+        "{uuid2}"
+      ]
+    },
+    {
+      "service": "nprs-simulator-service",
+      "method": "POST",
+      "path": "/subjects",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "synthetic_party_id": "{uuid1}",
+        "national_id": "90010100777"
+      },
+      "capture": {
+        "subjId": "id"
+      }
+    },
+    {
+      "service": "nprs-simulator-service",
+      "method": "POST",
+      "path": "/match",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "national_id": "90010100777"
+      }
+    },
+    {
+      "service": "proof-of-life-service",
+      "method": "POST",
+      "path": "/checks",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "nprs_identity_record_id": "{subjId}",
+        "method_code": "MOBILE",
+        "template": "{uuid3}"
+      }
+    },
+    {
+      "service": "consent-service",
+      "method": "POST",
+      "path": "/consents",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "subject_ref": "subj-contract",
+        "grantee_org_id": "{org}",
+        "scope_code": "ID_VERIFICATION_RESULT",
+        "purpose": "Contract run"
+      },
+      "capture": {
+        "consentId": "id"
+      }
+    },
+    {
+      "service": "consent-service",
+      "method": "POST",
+      "path": "/consents/:id/grant",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{consentId}"
+      }
+    }
+  ]
+}

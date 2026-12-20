@@ -6,9 +6,13 @@ import { serviceFetch } from '@buffrsandbox/auth';
  * extensions under their own `sandbox:` prefix and never reuse a standard name.
  */
 export const SCOPE_AIS = 'banking:accounts.basic.read';
+/** Scope that allows initiating a payment. */
 export const SCOPE_PIS = 'banking:payments.write';
+/** Scope that allows reading the status of a payment. */
 export const SCOPE_PAYMENT_STATUS = 'banking:payments.read';
+/** Sandbox extension scope for confirmation of funds. */
 export const SCOPE_COF = 'sandbox:funds.confirm';
+/** Sandbox extension scope for confirmation of payee. */
 export const SCOPE_COP = 'sandbox:payee.verify';
 
 /** What oidc-service answers to GET /introspect for a customer's access token. */
@@ -25,6 +29,7 @@ export type TokenCtx = {
   error?: string;
 };
 
+/** True when a space-separated scope string contains the required scope. */
 export const hasScope = (scope: string | undefined, required: string): boolean => (scope || '').split(/\s+/).includes(required);
 
 /**

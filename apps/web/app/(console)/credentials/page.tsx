@@ -14,6 +14,8 @@ export default function CredentialsPage() {
   const { fetchApi } = useApi();
   const [error, setError] = useState<string | null>(null);
   const [apiKeys, setApiKeys] = useState<ApiKeyRow[]>([]);
+  const [keysState, setKeysState] = useState<"loading" | "ready" | "failed">("loading");
+  const t = copy.consoleStates.credentials;
   const [newLabel, setNewLabel] = useState("");
   const [creating, setCreating] = useState(false);
   const [revealedToken, setRevealedToken] = useState<{ label: string; token: string } | undefined>(undefined);
@@ -22,12 +24,13 @@ export default function CredentialsPage() {
     const r = await fetchApi("/identity/api-keys");
     if (!r.ok) {
       setError(r.error || copy.gatewayDown);
-      setApiKeys([]);
+      setKeysState("failed");
       return;
     }
     setError(null);
     const data = r.data as { api_keys?: ApiKeyRow[] };
     setApiKeys(Array.isArray(data.api_keys) ? data.api_keys : []);
+    setKeysState("ready");
   }, [fetchApi]);
 
   useEffect(() => {
@@ -83,13 +86,11 @@ export default function CredentialsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Credentials"
-        description="API keys for calling sandbox endpoints machine-to-machine, without a user session. Keys expire after 30 days by default. Rotating a key issues a replacement with the same scope and keeps the old key valid for a short grace period, so a caller switches over without downtime."
-      />
+      <PageHeader title={t.title} description={t.description} />
       {error ? <ErrorBanner message={error} /> : null}
       <CredentialsPanel
         apiKeys={apiKeys}
+        keysState={keysState}
         newLabel={newLabel}
         onNewLabelChange={setNewLabel}
         onCreate={createKey}

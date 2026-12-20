@@ -24,11 +24,25 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24.9.0
       - run: npm config set ignore-scripts true
       - run: npm ci
       - run: npm run ci:static
       - run: npx turbo run build
       - run: npx turbo run test --force --concurrency=3
       - run: npm run sweep:routes
+      - run: npm run sweep:input
       - run: npm run db:target:verify
+      - run: node scripts/guard-k8s-isolation.mjs
+
+  k8s-isolation:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.9.0
+      - run: node scripts/guard-k8s-isolation.mjs

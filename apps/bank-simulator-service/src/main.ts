@@ -69,6 +69,15 @@ export async function resolveRequestFaultScenario(headerValue?: string): Promise
   return { code: rows[0].code, http_status: meta.http_status || 500, message: meta.message || rows[0].code };
 }
 
+/** The catalogue a caller picks from: every active scenario with what it does, so a console never hardcodes the list. */
+export async function listFaultScenarios() {
+  const { rows } = await getPool().query(
+    `SELECT code, label, metadata->>'http_status' AS http_status, metadata->>'message' AS message, metadata->>'delay_ms' AS delay_ms
+     FROM type_definition WHERE domain = 'fault_scenario_code' AND active = true ORDER BY sort_order`,
+  );
+  return rows;
+}
+
 function matchPayeeName(
   submitted: string,
   holder: string,
@@ -200,6 +209,11 @@ export class AppController {
       [orgId || PLATFORM_OPERATOR_ORG_ID, SERVICE_NAME, limit],
     );
     return { service: SERVICE_NAME, traces: rows };
+  }
+
+  @Get('fault-scenarios')
+  async faultScenarios() {
+    return { scenarios: await listFaultScenarios() };
   }
 
   // Sole writer of bank_accounts/transactions — synthetic-data-service seeds through

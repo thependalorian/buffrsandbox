@@ -5,11 +5,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useApi } from "../../lib/api";
 import { copy, type PersonaId } from "../../lib/copy";
 import {
+  Callout,
   ErrorBanner,
   KpiGrid,
+  LiveStatus,
   PageHeader,
   Panel,
-  StatusBadge,
 } from "../../components/ui";
 import { StatusStrip } from "../../components/layouts/StatusStrip";
 import { FirstRun } from "../../components/FirstRun";
@@ -27,6 +28,13 @@ const TILES: Tile[] = [
     href: "/apply",
     label: "Apply",
     desc: "Start a sandbox application",
+    personas: ["INNOVATOR", "OPERATOR"],
+    priority: true,
+  },
+  {
+    href: "/innovator-profile",
+    label: "Innovator profile",
+    desc: "Legal form and contacts before submit",
     personas: ["INNOVATOR", "OPERATOR"],
     priority: true,
   },
@@ -272,6 +280,10 @@ export default function HomePage() {
         ]}
       />
 
+      <LiveStatus message={gatewayOk === null ? copy.consoleStates.home.gatewayChecking : gatewayOk ? copy.consoleStates.home.gatewayUp : copy.consoleStates.home.gatewayDown} />
+      <Callout title={copy.consoleStates.home.railHealthTitle} tone="info">
+        {copy.consoleStates.home.railHealthBody}
+      </Callout>
       <StatusStrip
         items={[
           { label: "Gateway", ok: gatewayOk },
@@ -292,7 +304,6 @@ export default function HomePage() {
               <span className="home-tile-index">{String(i + 1).padStart(2, "0")}</span>
               <strong>{t.label}</strong>
               <span>{t.desc}</span>
-              {gatewayOk ? <StatusBadge status="READY" /> : null}
             </Link>
           ))}
         </div>

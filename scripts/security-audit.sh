@@ -64,7 +64,7 @@ fi
 
 echo "== security-audit: Next.js RSC floor (Security_Setup.pdf) =="
 next_ver="$(node -p "require('./apps/web/package.json').dependencies.next" 2>/dev/null || echo unknown)"
-echo "      web/marketing next@${next_ver}"
+echo "      web next@${next_ver}"
 case "$next_ver" in
   15.5.*|15.[6-9].*|16.*)
     echo "ok: Next.js at or above RSC patch floor"

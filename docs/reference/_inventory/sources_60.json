@@ -1,0 +1,474 @@
+[
+  {
+    "name": "Accreditation-Regulations-GN-953-2025.pdf.txt",
+    "kind": "extract",
+    "bytes": 103958,
+    "sha256_12": "1587de003bba",
+    "pair": "extract-only",
+    "pack": "CRAN"
+  },
+  {
+    "name": "BoN-FinTech-Innovations-Regulatory-Framework-2022.txt",
+    "kind": "extract-standalone",
+    "bytes": 33960,
+    "sha256_12": "42fa32f92cc1",
+    "pair": "standalone",
+    "pack": "BON"
+  },
+  {
+    "name": "CRAN-GN-401-2026-Accreditation-Regulations-Commencement.pdf",
+    "kind": "binary",
+    "bytes": 128116,
+    "sha256_12": "fbf8b583f5d9",
+    "pair": "has-extract",
+    "pack": "CRAN"
+  },
+  {
+    "name": "CRAN-GN-401-2026-Accreditation-Regulations-Commencement.pdf.txt",
+    "kind": "extract",
+    "bytes": 1899,
+    "sha256_12": "d900e940a910",
+    "pair": "has-binary",
+    "pack": "CRAN"
+  },
+  {
+    "name": "Crowdfunding-Guidelines-12Dec-2025.pdf",
+    "kind": "binary",
+    "bytes": 424424,
+    "sha256_12": "932cd7371bbd",
+    "pair": "has-extract",
+    "pack": "NAMFISA"
+  },
+  {
+    "name": "Crowdfunding-Guidelines-12Dec-2025.pdf.txt",
+    "kind": "extract",
+    "bytes": 52539,
+    "sha256_12": "dc344bc53a83",
+    "pair": "has-binary",
+    "pack": "NAMFISA"
+  },
+  {
+    "name": "Electronic-Signature-Regulations-GN-335-2025.pdf.txt",
+    "kind": "extract",
+    "bytes": 25741,
+    "sha256_12": "a7394e3f851f",
+    "pair": "extract-only",
+    "pack": "ETA"
+  },
+  {
+    "name": "Electronic-Transactions-Act-4-of-2019-LAC-annotated.pdf.txt",
+    "kind": "extract",
+    "bytes": 92788,
+    "sha256_12": "515cbcab3c9c",
+    "pair": "extract-only",
+    "pack": "ETA"
+  },
+  {
+    "name": "Electronic-Transactions-Act-4-of-2019.pdf",
+    "kind": "binary",
+    "bytes": 525705,
+    "sha256_12": "f435d1d10238",
+    "pair": "has-extract",
+    "pack": "ETA"
+  },
+  {
+    "name": "Electronic-Transactions-Act-4-of-2019.pdf.txt",
+    "kind": "extract",
+    "bytes": 92827,
+    "sha256_12": "ca9ad32e90d1",
+    "pair": "has-binary",
+    "pack": "ETA"
+  },
+  {
+    "name": "FIA-Regulations-2015.pdf",
+    "kind": "binary",
+    "bytes": 2022744,
+    "sha256_12": "4ee4f352edb0",
+    "pair": "has-extract",
+    "pack": "FIA"
+  },
+  {
+    "name": "FIA-Regulations-2015.pdf.txt",
+    "kind": "extract",
+    "bytes": 143906,
+    "sha256_12": "6afe9b0b0a18",
+    "pair": "has-binary",
+    "pack": "FIA"
+  },
+  {
+    "name": "Financial-Institutions-and-Markets-Act-2021-Act-No.-2-of-2021.pdf",
+    "kind": "binary",
+    "bytes": 1836579,
+    "sha256_12": "56a6cb0c7cbc",
+    "pair": "has-extract",
+    "pack": "NAMFISA"
+  },
+  {
+    "name": "Financial-Institutions-and-Markets-Act-2021-Act-No.-2-of-2021.pdf.txt",
+    "kind": "extract",
+    "bytes": 997262,
+    "sha256_12": "6ee40c6195ff",
+    "pair": "has-binary",
+    "pack": "NAMFISA"
+  },
+  {
+    "name": "FINANCIAL-INTELLIGENCE-ACT-13-OF-2012.pdf",
+    "kind": "binary",
+    "bytes": 512500,
+    "sha256_12": "8ff4f7521b6a",
+    "pair": "has-extract",
+    "pack": "FIA"
+  },
+  {
+    "name": "FINANCIAL-INTELLIGENCE-ACT-13-OF-2012.pdf.txt",
+    "kind": "extract",
+    "bytes": 162136,
+    "sha256_12": "7fe396c808e8",
+    "pair": "has-binary",
+    "pack": "FIA"
+  },
+  {
+    "name": "GN-182-2026-ETA-s20-Ch5-Commencement-GG-8949.pdf.txt",
+    "kind": "extract",
+    "bytes": 118602,
+    "sha256_12": "c217c906d534",
+    "pair": "extract-only",
+    "pack": "ETA"
+  },
+  {
+    "name": "Government-Gazette-Levy-Imposition.pdf",
+    "kind": "binary",
+    "bytes": 244915,
+    "sha256_12": "9d86f17447cc",
+    "pair": "has-extract",
+    "pack": "NAMFISA"
+  },
+  {
+    "name": "Government-Gazette-Levy-Imposition.pdf.txt",
+    "kind": "extract",
+    "bytes": 32667,
+    "sha256_12": "1888e5b3083f",
+    "pair": "has-binary",
+    "pack": "NAMFISA"
+  },
+  {
+    "name": "NAMFISA-Regulatory-Sandbox-Cohort-2-Application-Form.docx",
+    "kind": "binary",
+    "bytes": 98223,
+    "sha256_12": "0a2bd8b655fe",
+    "pair": "has-extract",
+    "pack": "NAMFISA"
+  },
+  {
+    "name": "NAMFISA-Regulatory-Sandbox-Cohort-2-Application-Form.docx.txt",
+    "kind": "extract",
+    "bytes": 39834,
+    "sha256_12": "bc4bd192597a",
+    "pair": "has-binary",
+    "pack": "NAMFISA"
+  },
+  {
+    "name": "NAMFISA-Regulatory-Sandbox-Guidance-Note-for-Microlending-Cohort.docx",
+    "kind": "binary",
+    "bytes": 546776,
+    "sha256_12": "ba262369faea",
+    "pair": "has-extract",
+    "pack": "NAMFISA"
+  },
+  {
+    "name": "NAMFISA-Regulatory-Sandbox-Guidance-Note-for-Microlending-Cohort.docx.txt",
+    "kind": "extract",
+    "bytes": 25632,
+    "sha256_12": "5618a762644c",
+    "pair": "has-binary",
+    "pack": "NAMFISA"
+  },
+  {
+    "name": "Namibia-Financial-Institutions-Supervisory-Authority-Act-3-of-2021.pdf",
+    "kind": "binary",
+    "bytes": 570376,
+    "sha256_12": "7fecf9c869e4",
+    "pair": "binary-without-extract",
+    "pack": "NAMFISA"
+  },
+  {
+    "name": "Namibia_DPA-Bill.pdf",
+    "kind": "binary",
+    "bytes": 371580,
+    "sha256_12": "771c94f562c6",
+    "pair": "binary-without-extract",
+    "pack": "DPA"
+  },
+  {
+    "name": "NamRA-Annual-Report-2023-4.pdf",
+    "kind": "binary",
+    "bytes": 3752425,
+    "sha256_12": "00de573bd8b8",
+    "pair": "has-extract",
+    "pack": "NAMRA"
+  },
+  {
+    "name": "NamRA-Annual-Report-2023-4.pdf.txt",
+    "kind": "extract",
+    "bytes": 347051,
+    "sha256_12": "06567e84a550",
+    "pair": "has-binary",
+    "pack": "NAMRA"
+  },
+  {
+    "name": "NamRA-Strategic-Plan-2021-2026.pdf",
+    "kind": "binary",
+    "bytes": 3243949,
+    "sha256_12": "38c4eab06c68",
+    "pair": "has-extract",
+    "pack": "NAMRA"
+  },
+  {
+    "name": "NamRA-Strategic-Plan-2021-2026.pdf.txt",
+    "kind": "extract",
+    "bytes": 73760,
+    "sha256_12": "5b650406e046",
+    "pair": "has-binary",
+    "pack": "NAMRA"
+  },
+  {
+    "name": "National Root CA KI 14 Sep 2026.pdf",
+    "kind": "binary",
+    "bytes": 1740191,
+    "sha256_12": "a53e9d2db434",
+    "pair": "has-extract",
+    "pack": "CRAN"
+  },
+  {
+    "name": "National Root CA KI 14 Sep 2026.pdf.txt",
+    "kind": "extract",
+    "bytes": 4533,
+    "sha256_12": "530053e360ff",
+    "pair": "has-binary",
+    "pack": "CRAN"
+  },
+  {
+    "name": "NPS-Legal-Framework.pdf",
+    "kind": "binary",
+    "bytes": 136951,
+    "sha256_12": "0e7157654763",
+    "pair": "has-extract",
+    "pack": "BON"
+  },
+  {
+    "name": "NPS-Legal-Framework.pdf.txt",
+    "kind": "extract",
+    "bytes": 13920,
+    "sha256_12": "84f53b5a4fa5",
+    "pair": "has-binary",
+    "pack": "BON"
+  },
+  {
+    "name": "PKI GOVERNANCE LZ 14 SEP 2026.pdf",
+    "kind": "binary",
+    "bytes": 2848230,
+    "sha256_12": "f9f9d21a55dc",
+    "pair": "has-extract",
+    "pack": "CRAN"
+  },
+  {
+    "name": "PKI GOVERNANCE LZ 14 SEP 2026.pdf.txt",
+    "kind": "extract",
+    "bytes": 15986,
+    "sha256_12": "e5b2fbec79b0",
+    "pair": "has-binary",
+    "pack": "CRAN"
+  },
+  {
+    "name": "PSD-1-Licensing-2026.pdf",
+    "kind": "binary",
+    "bytes": 289583,
+    "sha256_12": "9485ac33b769",
+    "pair": "has-extract",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-1-Licensing-2026.pdf.txt",
+    "kind": "extract",
+    "bytes": 61214,
+    "sha256_12": "5c69293f9eda",
+    "pair": "has-binary",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-11-Interchange.pdf",
+    "kind": "binary",
+    "bytes": 275386,
+    "sha256_12": "c8b100c1820d",
+    "pair": "has-extract",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-11-Interchange.pdf.txt",
+    "kind": "extract",
+    "bytes": 20261,
+    "sha256_12": "a081c1cb044b",
+    "pair": "has-binary",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-12-Operational-Cybersecurity.pdf",
+    "kind": "binary",
+    "bytes": 229889,
+    "sha256_12": "1993285f0191",
+    "pair": "has-extract",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-12-Operational-Cybersecurity.pdf.txt",
+    "kind": "extract",
+    "bytes": 18955,
+    "sha256_12": "ef63b85a4cef",
+    "pair": "has-binary",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-13-FMI-Designation.pdf",
+    "kind": "binary",
+    "bytes": 667832,
+    "sha256_12": "b27d2550dc05",
+    "pair": "has-extract",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-13-FMI-Designation.pdf.txt",
+    "kind": "extract",
+    "bytes": 23684,
+    "sha256_12": "cd483f74d774",
+    "pair": "has-binary",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-3-E-Money.pdf",
+    "kind": "binary",
+    "bytes": 244363,
+    "sha256_12": "17dfae13c344",
+    "pair": "has-extract",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-3-E-Money.pdf.txt",
+    "kind": "extract",
+    "bytes": 28603,
+    "sha256_12": "feca247b69aa",
+    "pair": "has-binary",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-4-Card-Transactions.pdf",
+    "kind": "binary",
+    "bytes": 213909,
+    "sha256_12": "f82cb49c60b7",
+    "pair": "has-extract",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-4-Card-Transactions.pdf.txt",
+    "kind": "extract",
+    "bytes": 14139,
+    "sha256_12": "c94bb0758dec",
+    "pair": "has-binary",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-6-PSO-Authorisation.pdf",
+    "kind": "binary",
+    "bytes": 353288,
+    "sha256_12": "dcd01f19d773",
+    "pair": "has-extract",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-6-PSO-Authorisation.pdf.txt",
+    "kind": "extract",
+    "bytes": 49724,
+    "sha256_12": "6ecda601296a",
+    "pair": "has-binary",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-8-Administrative-Penalties.pdf",
+    "kind": "binary",
+    "bytes": 226409,
+    "sha256_12": "df974931516e",
+    "pair": "has-extract",
+    "pack": "BON"
+  },
+  {
+    "name": "PSD-8-Administrative-Penalties.pdf.txt",
+    "kind": "extract",
+    "bytes": 16881,
+    "sha256_12": "073446b3b5e3",
+    "pair": "has-binary",
+    "pack": "BON"
+  },
+  {
+    "name": "PSMA-2023.pdf",
+    "kind": "binary",
+    "bytes": 336456,
+    "sha256_12": "727e11f9489f",
+    "pair": "has-extract",
+    "pack": "BON"
+  },
+  {
+    "name": "PSMA-2023.pdf.txt",
+    "kind": "extract",
+    "bytes": 76743,
+    "sha256_12": "520535f893c1",
+    "pair": "has-binary",
+    "pack": "BON"
+  },
+  {
+    "name": "Sandbox-Cohort-2_Process_CF_P2P_12Dec-2025.pdf",
+    "kind": "binary",
+    "bytes": 525048,
+    "sha256_12": "946c1e071e10",
+    "pair": "has-extract",
+    "pack": "NAMFISA"
+  },
+  {
+    "name": "Sandbox-Cohort-2_Process_CF_P2P_12Dec-2025.pdf.txt",
+    "kind": "extract",
+    "bytes": 29787,
+    "sha256_12": "e5b32bd98767",
+    "pair": "has-binary",
+    "pack": "NAMFISA"
+  },
+  {
+    "name": "VAT-Act-2000.pdf",
+    "kind": "binary",
+    "bytes": 995795,
+    "sha256_12": "3bce82b75173",
+    "pair": "has-extract",
+    "pack": "NAMRA"
+  },
+  {
+    "name": "VAT-Act-2000.pdf.txt",
+    "kind": "extract",
+    "bytes": 362679,
+    "sha256_12": "3a3a8f161cd3",
+    "pair": "has-binary",
+    "pack": "NAMRA"
+  },
+  {
+    "name": "Virtual-Assets-Act.pdf",
+    "kind": "binary",
+    "bytes": 372474,
+    "sha256_12": "d76d2a9d6795",
+    "pair": "has-extract",
+    "pack": "BON"
+  },
+  {
+    "name": "Virtual-Assets-Act.pdf.txt",
+    "kind": "extract",
+    "bytes": 91821,
+    "sha256_12": "0822b9344e1f",
+    "pair": "has-binary",
+    "pack": "BON"
+  }
+]

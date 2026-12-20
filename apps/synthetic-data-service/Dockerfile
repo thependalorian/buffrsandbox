@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:24.9.0-alpine
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -20,6 +20,5 @@ COPY packages packages
 COPY apps/synthetic-data-service apps/synthetic-data-service
 
 WORKDIR /app/apps/synthetic-data-service
-RUN npx tsc -p tsconfig.json || true
 EXPOSE 3008
 CMD ["npx", "tsx", "src/main.ts"]

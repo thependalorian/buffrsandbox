@@ -4,6 +4,7 @@
  * and `has_more` so a client can follow the pages. Any other body passes through untouched.
  */
 export const DEFAULT_PAGE_LIMIT = 200;
+/** The largest page a list answer returns. */
 export const MAX_PAGE_LIMIT = 200;
 
 function intParam(raw: unknown, fallback: number, max: number): number {
@@ -12,6 +13,7 @@ function intParam(raw: unknown, fallback: number, max: number): number {
   return Math.min(n, max);
 }
 
+/** Slice a list body by `limit` and `offset` and add `total`, `limit`, `offset` and `has_more`. A body that is not a list passes through unchanged. */
 export function paginate(body: unknown, query: Record<string, unknown>): unknown {
   if (!body || typeof body !== "object" || Array.isArray(body)) return body;
   const record = body as Record<string, unknown>;

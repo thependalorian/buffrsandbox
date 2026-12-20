@@ -1,0 +1,67 @@
+{
+  "service": "ledger-service",
+  "routes": {
+    "POST /journals": {
+      "status": 201,
+      "body": {
+        "idempotency_key": "{uuid4}",
+        "postings": [
+          {
+            "ledger_account_id": "{cash}",
+            "direction": "DEBIT",
+            "amount": "1.00"
+          },
+          {
+            "ledger_account_id": "{cust}",
+            "direction": "CREDIT",
+            "amount": "1.00"
+          }
+        ]
+      },
+      "capture": {
+        "journalId": "id"
+      }
+    },
+    "GET /journals/:id": {
+      "status": 200,
+      "params": {
+        "id": "{journalId}"
+      }
+    },
+    "GET /accounts": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  },
+  "setup": [
+    {
+      "sql": "INSERT INTO ledger_accounts (id, org_id, account_code, display_name, account_type_code, currency_code, balance_available) VALUES ($1,$2,'1000.CASH','1000.CASH','ASSET','NAD',0)",
+      "args": [
+        "{uuid1}",
+        "{org}"
+      ],
+      "capture": {}
+    },
+    {
+      "sql": "INSERT INTO ledger_accounts (id, org_id, account_code, display_name, account_type_code, currency_code, balance_available) VALUES ($1,$2,'2000.CUSTOMER','2000.CUSTOMER','LIABILITY','NAD',0)",
+      "args": [
+        "{uuid2}",
+        "{org}"
+      ]
+    },
+    {
+      "sql": "SELECT $1::text AS cash, $2::text AS cust",
+      "args": [
+        "{uuid1}",
+        "{uuid2}"
+      ],
+      "capture": {
+        "cash": "cash",
+        "cust": "cust"
+      }
+    }
+  ]
+}

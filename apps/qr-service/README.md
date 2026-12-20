@@ -15,10 +15,10 @@ optional **Annex I RSA-SHA256 signatures** (`signed: true` on `POST /payloads`),
 `namqr_payloads`, runs B7 trust-checks (`POST /trust-checks`), and orchestrates payments
 (`POST /transactions` after PASSED trust-check; bank debit via `UPSTREAM_BANK` HTTP only).
 Regulatory corpus: `mba-agent/.../namibia_qr_code_standards.md` (NAMQR Code Standards). Full detail:
-`docs/innovation-sandbox-extensions.md`. Product console: `apps/web` `/namqr`. Gateway prefix `/namqr`.
+`docs/PRD.md § Innovation sandbox extensions`. Product console: `apps/web` `/namqr`. Gateway prefix `/namqr`.
 
 **Unbundle / decouple:** NAMQR remains a separate domain service — do not merge into
 PIS, Namclear, IPS, or `bank-simulator-service`. Instant payments use `/ips`; NAMQR is
-merchant QR presentment. Standing rule: `docs/service-boundaries.md`.
+merchant QR presentment. Standing rule: `docs/ARCHITECTURE.md`.
 
 **Not the live BoN national NAMQR operator** — sandbox integration path only.

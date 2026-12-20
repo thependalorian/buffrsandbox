@@ -1,9 +1,10 @@
 import { corsOptions, enforceBootGuard, serviceFetch, DatabaseErrorFilter } from '@buffrsandbox/auth';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { Controller, Get, Post, Body, Param, Headers, Module } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
+import { recordAuditEvent } from '@buffrsandbox/audit';
 import { createLogger, createTraceMiddleware } from '@buffrsandbox/telemetry';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 import { add, compare, fromMinor, isNegative, sub, toMinor } from '@buffrsandbox/money';
@@ -431,6 +432,176 @@ class AppController {
     );
     if (rows.length === 0) return { error: 'float_recon_not_found' };
     return rows[0];
+  }
+
+  @Post('cbdc/wallets')
+  async createCbdcWallet(@Body() body: { walletRef?: string; holderTypeCode?: string; currencyCode?: string }, @Headers('x-org-id') orgIdHdr?: string) {
+    const org = orgIdHdr || PLATFORM_OPERATOR_ORG_ID;
+    if (!body?.walletRef?.trim() || !body?.currencyCode?.trim()) return { error: 'wallet_ref_and_currency_required' };
+    const id = randomUUID();
+    await getPool().query(
+      `INSERT INTO cbdc_wallets (id, org_id, wallet_ref, holder_type_code, currency_code) VALUES ($1,$2,$3,$4,$5)`,
+      [id, org, body.walletRef.trim(), (body.holderTypeCode || 'INDIVIDUAL').trim().toUpperCase(), body.currencyCode.trim().toUpperCase()],
+    );
+    return { id, status: 'ACTIVE' };
+  }
+
+  @Get('cbdc/wallets')
+  async listCbdcWallets(@Headers('x-org-id') orgIdHdr?: string) {
+    const org = orgIdHdr || PLATFORM_OPERATOR_ORG_ID;
+    const { rows } = await getPool().query(`SELECT id, wallet_ref, holder_type_code, balance, currency_code, status, created_at FROM cbdc_wallets WHERE org_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC`, [org]);
+    return { wallets: rows };
+  }
+
+  @Post('cbdc/tokens')
+  async recordCbdcTokenEvent(@Body() body: { tokenRef?: string; walletId?: string; eventTypeCode?: string; amount?: number; currencyCode?: string; settlementModeCode?: string }, @Headers('x-org-id') orgIdHdr?: string) {
+    const org = orgIdHdr || PLATFORM_OPERATOR_ORG_ID;
+    if (!body?.tokenRef?.trim() || !body?.eventTypeCode?.trim() || !body?.currencyCode?.trim()) return { error: 'token_ref_event_type_and_currency_required' };
+    const eventType = body.eventTypeCode.trim().toUpperCase();
+    const amount = Number(body.amount ?? 0);
+    if (!Number.isFinite(amount) || amount < 0) return { error: 'invalid_amount' };
+    const currencyCode = body.currencyCode.trim().toUpperCase();
+    const settlementModeCode = (body.settlementModeCode || 'ONLINE').trim().toUpperCase();
+    const client = await getPool().connect();
+    try {
+      await client.query('BEGIN');
+      const id = randomUUID();
+      await client.query(
+        `INSERT INTO cbdc_token_lifecycle (id, org_id, token_ref, wallet_id, event_type_code, amount, currency_code, settlement_mode_code) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+        [id, org, body.tokenRef.trim(), body.walletId || null, eventType, amount, currencyCode, settlementModeCode],
+      );
+      if (body.walletId) {
+        const delta = eventType === 'MINT' ? amount : eventType === 'REDEEM' ? -amount : 0;
+        if (delta !== 0) {
+          await client.query(`UPDATE cbdc_wallets SET balance = balance + $1, updated_at = now() WHERE id = $2 AND org_id = $3 AND deleted_at IS NULL`, [delta, body.walletId, org]);
+        }
+      }
+      // Treasury position tracks minted supply minus redeemed supply.
+      if (eventType === 'MINT' || eventType === 'REDEEM') {
+        const treasuryDelta = eventType === 'MINT' ? amount : -amount;
+        await client.query(
+          `UPDATE cbdc_treasury_positions SET amount = amount + $1, updated_at = now() WHERE org_id = $2 AND currency_code = $3 AND status = 'OPEN' AND deleted_at IS NULL`,
+          [treasuryDelta, org, currencyCode],
+        );
+      }
+      await client.query('COMMIT');
+      await recordAuditEvent({ orgId: org, eventType: 'CBDC_TOKEN_EVENT_RECORDED', resourceType: 'cbdc_token_lifecycle', resourceId: id, payload: { event_type: eventType, amount, currency_code: currencyCode, wallet_id: body.walletId || null } });
+      return { id, status: 'RECORDED', event_type: eventType, settlement_mode: settlementModeCode };
+    } catch (e: unknown) {
+      await client.query('ROLLBACK');
+      return { error: 'token_event_failed', detail: e instanceof Error ? e.message : String(e) };
+    } finally {
+      client.release();
+    }
+  }
+
+  @Get('cbdc/tokens')
+  async listCbdcTokenEvents(@Query('walletId') walletId?: string, @Headers('x-org-id') orgIdHdr?: string) {
+    const org = orgIdHdr || PLATFORM_OPERATOR_ORG_ID;
+    const params: unknown[] = [org];
+    let sql = `SELECT id, token_ref, wallet_id, event_type_code, amount, currency_code, settlement_mode_code, status, created_at FROM cbdc_token_lifecycle WHERE org_id = $1 AND deleted_at IS NULL`;
+    if (walletId) {
+      params.push(walletId);
+      sql += ` AND wallet_id = $${params.length}`;
+    }
+    sql += ` ORDER BY created_at DESC`;
+    const { rows } = await getPool().query(sql, params);
+    return { token_events: rows };
+  }
+
+  @Post('cbdc/treasury-positions')
+  async createCbdcTreasuryPosition(@Body() body: { positionRef?: string; amount?: number; currencyCode?: string }, @Headers('x-org-id') orgIdHdr?: string) {
+    const org = orgIdHdr || PLATFORM_OPERATOR_ORG_ID;
+    if (!body?.positionRef?.trim() || !body?.currencyCode?.trim()) return { error: 'position_ref_and_currency_required' };
+    const id = randomUUID();
+    await getPool().query(
+      `INSERT INTO cbdc_treasury_positions (id, org_id, position_ref, amount, currency_code) VALUES ($1,$2,$3,$4,$5)`,
+      [id, org, body.positionRef.trim(), body.amount ?? 0, body.currencyCode.trim().toUpperCase()],
+    );
+    return { id, status: 'OPEN' };
+  }
+
+
+  @Post('cbdc/remittances')
+  async recordCbdcRemittance(@Body() body: { fromWalletId?: string; toWalletId?: string; amount?: number; currencyCode?: string; corridorCode?: string }, @Headers('x-org-id') orgIdHdr?: string) {
+    const org = orgIdHdr || PLATFORM_OPERATOR_ORG_ID;
+    if (!body?.fromWalletId?.trim() || !body?.toWalletId?.trim() || !body?.currencyCode?.trim()) return { error: 'from_wallet_to_wallet_and_currency_required' };
+    const amount = Number(body.amount ?? 0);
+    if (!Number.isFinite(amount) || amount <= 0) return { error: 'invalid_amount' };
+    const currencyCode = body.currencyCode.trim().toUpperCase();
+    const fromId = randomUUID();
+    const toId = randomUUID();
+    const client = await getPool().connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(`INSERT INTO cbdc_token_lifecycle (id, org_id, token_ref, wallet_id, event_type_code, amount, currency_code, settlement_mode_code) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`, [fromId, org, `REMITTANCE-OUT-${fromId.slice(0,8)}`, body.fromWalletId.trim(), 'CROSS_BORDER_REMITTANCE_OUT', amount, currencyCode, 'ONLINE']);
+      await client.query(`INSERT INTO cbdc_token_lifecycle (id, org_id, token_ref, wallet_id, event_type_code, amount, currency_code, settlement_mode_code) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`, [toId, org, `REMITTANCE-IN-${toId.slice(0,8)}`, body.toWalletId.trim(), 'CROSS_BORDER_REMITTANCE_IN', amount, currencyCode, 'ONLINE']);
+      await client.query(`UPDATE cbdc_wallets SET balance = balance - $1, updated_at = now() WHERE id = $2 AND org_id = $3 AND deleted_at IS NULL`, [amount, body.fromWalletId.trim(), org]);
+      await client.query(`UPDATE cbdc_wallets SET balance = balance + $1, updated_at = now() WHERE id = $2 AND org_id = $3 AND deleted_at IS NULL`, [amount, body.toWalletId.trim(), org]);
+      await client.query('COMMIT');
+      return { status: 'RECORDED', from_event: fromId, to_event: toId, corridor: body.corridorCode || 'UNSPECIFIED' };
+    } catch (e: unknown) {
+      await client.query('ROLLBACK');
+      return { error: 'remittance_failed', detail: e instanceof Error ? e.message : String(e) };
+    } finally {
+      client.release();
+    }
+  }
+
+
+  @Post('cbdc/offline-transactions')
+  async recordOfflineTransaction(@Body() body: { tokenRef?: string; walletId?: string; eventTypeCode?: string; amount?: number; currencyCode?: string }, @Headers('x-org-id') orgIdHdr?: string) {
+    const org = orgIdHdr || PLATFORM_OPERATOR_ORG_ID;
+    if (!body?.tokenRef?.trim() || !body?.eventTypeCode?.trim() || !body?.currencyCode?.trim()) return { error: 'token_ref_event_type_and_currency_required' };
+    const amount = Number(body.amount ?? 0);
+    if (!Number.isFinite(amount) || amount < 0) return { error: 'invalid_amount' };
+    const id = randomUUID();
+    await getPool().query(
+      `INSERT INTO cbdc_token_lifecycle (id, org_id, token_ref, wallet_id, event_type_code, amount, currency_code, settlement_mode_code) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+      [id, org, body.tokenRef.trim(), body.walletId?.trim() || null, body.eventTypeCode.trim().toUpperCase(), amount, body.currencyCode.trim().toUpperCase(), 'OFFLINE'],
+    );
+    return { id, status: 'QUEUED_OFFLINE', settlement_mode_code: 'OFFLINE' };
+  }
+
+  @Post('cbdc/liquidity-simulation')
+  liquiditySimulation(@Body() body: { positions?: { amount?: number }[] }) {
+    const total = (body?.positions || []).reduce((sum, p) => sum + Number(p.amount || 0), 0);
+    return { total_liquidity: total, gridlock_risk: total < 1000 ? 'HIGH' : 'LOW', scenarios: ['NORMAL', 'STRESS', 'GRIDLOCK'] };
+  }
+
+  @Post('cbdc/reserve-positions')
+  async createReservePosition(@Body() body: { positionRef?: string; amount?: number; currencyCode?: string }, @Headers('x-org-id') orgIdHdr?: string) {
+    const org = orgIdHdr || PLATFORM_OPERATOR_ORG_ID;
+    if (!body?.positionRef?.trim() || !body?.currencyCode?.trim()) return { error: 'position_ref_and_currency_required' };
+    const amount = Number(body.amount ?? 0);
+    if (!Number.isFinite(amount) || amount < 0) return { error: 'invalid_amount' };
+    const id = randomUUID();
+    await getPool().query(
+      `INSERT INTO cbdc_treasury_positions (id, org_id, position_ref, amount, currency_code) VALUES ($1,$2,$3,$4,$5)`,
+      [id, org, body.positionRef.trim(), amount, body.currencyCode.trim().toUpperCase()],
+    );
+    return { id, status: 'RECORDED' };
+  }
+
+  @Get('cbdc/innovation-kit')
+  innovationKit() {
+    return {
+      title: 'CBDC Innovation Kit',
+      steps: [
+        'Create retail and wholesale wallets.',
+        'Mint tokens into a treasury position.',
+        'Transfer tokens between wallets.',
+        'Run a cross-border remittance.',
+        'Review settlement mode and reconciliation.',
+      ],
+    };
+  }
+
+  @Get('cbdc/treasury-positions')
+  async listCbdcTreasuryPositions(@Headers('x-org-id') orgIdHdr?: string) {
+    const org = orgIdHdr || PLATFORM_OPERATOR_ORG_ID;
+    const { rows } = await getPool().query(`SELECT id, position_ref, amount, currency_code, status, created_at FROM cbdc_treasury_positions WHERE org_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC`, [org]);
+    return { treasury_positions: rows };
   }
 }
 

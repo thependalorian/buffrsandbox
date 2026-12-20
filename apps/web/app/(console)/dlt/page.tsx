@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useApi } from "../../../lib/api";
+import { copy } from "../../../lib/copy";
+import { RailStateTimeline } from "../../../components/domain";
 import {
   Button,
   Callout,
@@ -13,9 +15,16 @@ import {
   StepPanel,
   Steps,
 } from "../../../components/ui";
+import { CapabilityClassNote } from "../../../components/CapabilityClassNote";
 
 function asRecord(data: unknown): Record<string, unknown> {
   return data && typeof data === "object" ? (data as Record<string, unknown>) : {};
+}
+
+type Block = { block_number: number; previous_hash?: string | null; block_hash: string; created_at?: string };
+
+function blocksOf(chain: Record<string, unknown>): Block[] {
+  return Array.isArray(chain.blocks) ? (chain.blocks as Block[]) : [];
 }
 
 export default function DltPage() {
@@ -85,11 +94,12 @@ export default function DltPage() {
     <>
       <PageHeader
         title="Distributed ledger sandbox"
-        description="Postgres-backed Hyperledger Besu stand-in chain: genesis on provision, append blocks, inspect hash chain."
+        description="A Postgres-backed stand-in chain. A session starts at genesis, you append blocks and you inspect the hash chain."
       />
+      <CapabilityClassNote code="DLT_SANDBOX" />
       {error ? <ErrorBanner message={error} /> : null}
-      <Callout title="Sandbox only" tone="info">
-        Append-only ledger per session. Not a live Hyperledger Besu node or mainnet.
+      <Callout title={copy.workbench.standIns.dltTitle} tone="warn">
+        {copy.workbench.standIns.dltBody}
       </Callout>
       <Steps items={["Session", "Append block", "View chain"]} current={step} />
 
@@ -126,7 +136,15 @@ export default function DltPage() {
         </Button>
         {chain ? (
           <div style={{ marginTop: "1rem" }}>
-            <CodeBlock value={chain} />
+            <RailStateTimeline
+              entries={blocksOf(chain).map((b) => ({
+                key: String(b.block_number),
+                label: `Block ${b.block_number}`,
+                state: Number(b.block_number) === 0 ? "GENESIS" : "LINKED",
+                at: b.created_at,
+                detail: `${b.block_hash} follows ${b.previous_hash ?? "nothing"}`,
+              }))}
+            />
           </div>
         ) : null}
       </StepPanel>

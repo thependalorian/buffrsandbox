@@ -1,0 +1,36 @@
+{
+  "service": "cop-service",
+  "routes": {
+    "POST /verifications": {
+      "as": "none",
+      "status": [
+        200,
+        201
+      ],
+      "headers": {
+        "authorization": "Bearer {obToken}"
+      },
+      "body": {
+        "account_id": "{uuid1}",
+        "payee_name": "Contract payee"
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  },
+  "setup_include": [
+    "open-banking-token"
+  ],
+  "setup": [
+    {
+      "sql": "INSERT INTO bank_accounts (id, org_id, institution_code, customer_id, account_number_masked, currency_code, balance, status) VALUES ($1, $2, 'BW', $3, '****4321', 'NAD', 1000, 'ACTIVE')",
+      "args": [
+        "{uuid1}",
+        "a0000000-0000-4000-8000-000000000001",
+        "{uuid2}"
+      ]
+    }
+  ]
+}

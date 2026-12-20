@@ -1,12 +1,25 @@
 ---
 status: reference
 owner: Product owner
-last_reviewed: 2026-10-14
+last_reviewed: 2026-11-09
 supersedes:
 superseded_by: 
 ---
 
 # Institution service landscapes (Buffr Sandbox)
+
+**Agent skill (workflow, corpora, templates):**
+`.claude/skills/buffr-sandbox-bian-institutions/` — load when building or deepening
+landscapes / BA packs so structure and resource paths are not re-derived.
+
+**Corpus source of truth:** [CORPUS_SOURCE_OF_TRUTH.md](./CORPUS_SOURCE_OF_TRUTH.md) —
+sandbox `<slug>/bian/` + `<slug>/source_consumed/` are canon. Upstream LifeCompass /
+fin-agent-kg raw crawls are mining reservoirs only until covered here; deletion
+is gated and not automatic.
+
+**Ingest contract (format every consumed document meets, all five banks):** [INGEST_CONTRACT.md](./INGEST_CONTRACT.md), `npm run guard:institution-corpus`.
+
+**Build guide (BA → seed / simulator / scenarios, with the ingest matrix):** [CREATING_A_DIGITAL_BANK.md](./CREATING_A_DIGITAL_BANK.md).
 
 ## Honest answer
 
@@ -30,14 +43,16 @@ These landscapes are the **target map** (BIAN-aligned, NamPost-style) plus an ex
 
 ## Files
 
-| Institution | Code | Landscape |
-|---|---|---|
-| FNB Namibia | `FNB` | [FNB_NAMIBIA_SERVICE_LANDSCAPE.md](./FNB_NAMIBIA_SERVICE_LANDSCAPE.md) |
-| Standard Bank Namibia | `SB` | [STANDARD_BANK_NAMIBIA_SERVICE_LANDSCAPE.md](./STANDARD_BANK_NAMIBIA_SERVICE_LANDSCAPE.md) |
-| Bank Windhoek | `BW` | [BANK_WINDHOEK_SERVICE_LANDSCAPE.md](./BANK_WINDHOEK_SERVICE_LANDSCAPE.md) |
-| Nedbank Namibia | `NED` | [NEDBANK_NAMIBIA_SERVICE_LANDSCAPE.md](./NEDBANK_NAMIBIA_SERVICE_LANDSCAPE.md) |
-| NamPost (postal bank) | `NAMPOST` | [NAMPOST_SERVICE_LANDSCAPE.md](./NAMPOST_SERVICE_LANDSCAPE.md) |
-| Standards crosswalk | — | [STANDARDS_CROSSWALK.md](./STANDARDS_CROSSWALK.md) |
+| Institution | Code | Landscape | BIAN BA pack (nine-file) | Visual (SVG) |
+|---|---|---|---|---|
+| FNB Namibia | `FNB` | [FNB_NAMIBIA_SERVICE_LANDSCAPE.md](./FNB_NAMIBIA_SERVICE_LANDSCAPE.md) | [fnb-namibia/bian/](./fnb-namibia/bian/) | [figures/fnb-namibia-service-landscape.svg](./figures/fnb-namibia-service-landscape.svg) |
+| Standard Bank Namibia | `SB` | [STANDARD_BANK_NAMIBIA_SERVICE_LANDSCAPE.md](./STANDARD_BANK_NAMIBIA_SERVICE_LANDSCAPE.md) | [standard-bank-namibia/bian/](./standard-bank-namibia/bian/) | [figures/standard-bank-namibia-service-landscape.svg](./figures/standard-bank-namibia-service-landscape.svg) |
+| Bank Windhoek | `BW` | [BANK_WINDHOEK_SERVICE_LANDSCAPE.md](./BANK_WINDHOEK_SERVICE_LANDSCAPE.md) | [bank-windhoek/bian/](./bank-windhoek/bian/) + [source_consumed/](./bank-windhoek/source_consumed/) (sandbox canon; upstream mirrored) | [figures/bank-windhoek-service-landscape.svg](./figures/bank-windhoek-service-landscape.svg) |
+| Nedbank Namibia | `NED` | [NEDBANK_NAMIBIA_SERVICE_LANDSCAPE.md](./NEDBANK_NAMIBIA_SERVICE_LANDSCAPE.md) | [nedbank-namibia/bian/](./nedbank-namibia/bian/) | [figures/nedbank-namibia-service-landscape.svg](./figures/nedbank-namibia-service-landscape.svg) |
+| NamPost (postal bank) | `NAMPOST` | [NAMPOST_SERVICE_LANDSCAPE.md](./NAMPOST_SERVICE_LANDSCAPE.md) | [nampost/bian/](./nampost/bian/) | [figures/nampost-service-landscape.svg](./figures/nampost-service-landscape.svg) |
+| Standards crosswalk | — | [STANDARDS_CROSSWALK.md](./STANDARDS_CROSSWALK.md) | — | — |
+
+Each BA pack uses the Bank Windhoek filenames and must be **self-contained** (fee tables / channel how-tos embedded from crawls — not stub pointers). Completeness floors and spot-check: `python3 scripts/check_bian_pack_completeness.py` (skill `buffr-sandbox-bian-institutions`). BW is canon (DEC-25, word counts pinned in `scripts/data/bian-bw-word-counts.json`); rebuild others with `curate_self_contained_bian_packs.py` + `fixup_bian_pack_floors.py`. Figures: `gen_institution_landscape_svgs.py`.
 
 ## Real-world status (researched 2026-10-16)
 
@@ -64,7 +79,7 @@ Sources: Bank of Namibia Guidance Note on the Operationalisation of Open Banking
 
 ## Shared sandbox surfaces (all five)
 
-- `GET /bank/:institution/products` — live product mix from seed
+- `GET /bank/:institution/products` — product mix derived from the accounts that exist (the seed list defines 14 to 17 products per bank and the dev database holds them since the 2026-11-17 reseed)
 - `GET /bank/:institution/accounts` (+ balances, transactions)
 - `POST /bank/:institution/payments` — synthetic PIS ledger debit (On-us / EnCR / EnDo / INSTANT/NRTC)
 - Clearing/settlement: EnCR/EnDo → `/namclear` → `/niss`; INSTANT → `/ips` → `/niss` (see `docs/DESIGN_SYSTEM.md` Section 4b (NPS FMI Rail Representation Rules))
@@ -72,9 +87,15 @@ Sources: Bank of Namibia Guidance Note on the Operationalisation of Open Banking
 - Gateway `/ais` `/pis` `/cof` `/cop` `/ob` — Namibia OB v1.0 reference roles + sandbox CoP
 - Observation Deck — caps / activity, not CBS supervision
 
-Standing engineering rule for splits: `docs/service-boundaries.md` (unbundle / decouple).
+Standing engineering rule for splits: `docs/ARCHITECTURE.md` (unbundle / decouple).
 
 ## Product app
 
 Institution deep pages and `GET /bank/:code/products` should stay consistent with the
 seed lists in each landscape file.
+
+## Revenue authority (NamRA)
+
+Real-world facts used by the sandbox, from the NamRA Strategic Plan 2021 to 2026 and the Annual Report 2023/4 (`docs/reference/sources/`): NamRA began operating in April 2021 under the Namibia Revenue Agency Act 12 of 2017 and administers seven revenue laws (Customs and Excise 1998, Income Tax 1981, Export Levy 2016, Petroleum Taxation 1991, Stamp Duties 1993, Transfer Duties 1993, Value-Added Tax 2000). Systems named in the sources: ITAS (tax), ASYCUDAWorld (customs), the Unique Consignment Reference, and the planned National Single Window. The Trade Verification System was launched on 16 October 2023 with the Bank of Namibia. For 2023/4 the report states 954,966 registered taxpayers, 477,164 electronic filers and net revenue of N$77.0 billion, with value added tax at 15 percent. The sandbox simulates all of this with synthetic data and connects to none of it. E-invoicing is not mandatory as at 4 November 2026.
+
+Payment reference (added 2026-11-17): a bank copy of the ITAS Validation Rules found in the FNB crawl defines the 19 digit Taxpayer Reference Number used for tax payments (payment type, registration office, TIN, tax type, tax period). It uses the Inland Revenue Department names from before NamRA began and has not been checked against a current NamRA text, so the sandbox does not yet enforce it (gap G-045).

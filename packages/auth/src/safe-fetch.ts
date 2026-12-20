@@ -18,6 +18,7 @@ export class UnsafeUrlError extends Error {
   }
 }
 
+/** True when an IP address is publicly routable. Private, loopback, link-local, carrier-grade NAT, multicast and reserved ranges are not. */
 export function isPublicAddress(address: string): boolean {
   const v = isIP(address);
   if (v === 4) {
@@ -55,6 +56,7 @@ async function assertSafe(raw: string, env: Record<string, string | undefined>):
   return url;
 }
 
+/** GET a URL as text with the SSRF guard: the address must be public (after each redirect, at most three), the response is capped at `maxBytes` and the call times out. */
 export async function safeFetchText(
   raw: string,
   opts: { maxBytes?: number; timeoutMs?: number; env?: Record<string, string | undefined> } = {},

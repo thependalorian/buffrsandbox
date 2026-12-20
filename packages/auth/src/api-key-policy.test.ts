@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkScope, FALLBACK_API_KEY_POLICY as P, policyFromRows, resolveExpiry, rotationExpiry } from "./api-key-policy.js";
+import { checkScope, FALLBACK_API_KEY_POLICY as P, policyFromRows, renewalDue, resolveExpiry, rotationExpiry } from "./api-key-policy.js";
 
 const NOW = new Date("2026-10-13T08:00:00Z");
 
@@ -41,6 +41,21 @@ describe("checkScope", () => {
 describe("policyFromRows", () => {
   it("reads configuration and falls back on bad rows", () => {
     expect(policyFromRows([{ code: "DEFAULT_EXPIRY_DAYS", metadata: { value: 14 } }, { code: "MAX_EXPIRY_DAYS", metadata: {} }]))
-      .toEqual({ defaultExpiryDays: 14, maxExpiryDays: 90, rotationGraceHours: 24 });
+      .toEqual({ defaultExpiryDays: 14, maxExpiryDays: 90, rotationGraceHours: 24, renewalWindowDays: 7 });
+  });
+});
+
+describe("renewalDue", () => {
+  const now = new Date("2026-12-16T00:00:00Z");
+  const inDays = (d: number) => new Date(now.getTime() + d * 86_400_000);
+  it("waits while the key has more than the window left", () => {
+    expect(renewalDue(now, inDays(20), P)).toEqual({ due: false });
+  });
+  it("renews inside the window, and a lapsed key, to the default expiry from now", () => {
+    expect(renewalDue(now, inDays(3), P)).toEqual({ due: true, expiresAt: inDays(30) });
+    expect(renewalDue(now, inDays(-2), P)).toEqual({ due: true, expiresAt: inDays(30) });
+  });
+  it("renews a key with no expiry to a dated one", () => {
+    expect(renewalDue(now, null, P)).toEqual({ due: true, expiresAt: inDays(30) });
   });
 });

@@ -34,7 +34,7 @@ fi
 
 echo "== never-auto-licence: evidence APPROVED must not imply licence =="
 # Soft check: evidence_pack APPROVED should note HITL / never licence in nearby docs or metadata
-if ! rg -q "never auto-licen" docs/DESIGN_SYSTEM.md docs/PRD.md docs/service-boundaries.md; then
+if ! rg -q "never auto-licen" docs/DESIGN_SYSTEM.md docs/PRD.md docs/ARCHITECTURE.md; then
   echo "FAIL: docs lost never-auto-licence posture"
   fail=1
 else

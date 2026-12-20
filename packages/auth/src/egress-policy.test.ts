@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hostAllowed, parseTarget, workspaceFromProxyAuth } from "./egress-policy.js";
+import { hostAllowed, parseTarget, proxyIdentity, proxyUser, workspaceSecret } from "./egress-policy.js";
 
 describe("hostAllowed", () => {
   const rules = ["gateway", "*.sandbox.example", "api.example:8443"];
@@ -25,11 +25,27 @@ describe("parseTarget", () => {
   });
 });
 
-describe("workspaceFromProxyAuth", () => {
-  it("takes the workspace id from the user name", () => {
-    const id = "77777777-7777-4777-8777-777777777777";
-    expect(workspaceFromProxyAuth("Basic " + Buffer.from(`${id}:x`).toString("base64"))).toBe(id);
-    expect(workspaceFromProxyAuth("Basic " + Buffer.from("someone:x").toString("base64"))).toBeNull();
-    expect(workspaceFromProxyAuth(undefined)).toBeNull();
+describe("proxyIdentity", () => {
+  const ws = "77777777-7777-4777-8777-777777777777";
+  const org = "11111111-1111-4111-8111-111111111111";
+  const key = "k".repeat(32);
+  const basic = (user: string, pass: string) => "Basic " + Buffer.from(`${user}:${pass}`).toString("base64");
+
+  it("accepts the derived egress secret and returns workspace and org", () => {
+    expect(proxyIdentity(basic(proxyUser(ws, org), workspaceSecret(key, ws, org, "egress")), key)).toEqual({ workspaceId: ws, orgId: org });
+  });
+
+  it("refuses a spoofed workspace, a wrong password, a missing key and a malformed user", () => {
+    const other = "88888888-8888-4888-8888-888888888888";
+    expect(proxyIdentity(basic(proxyUser(other, org), workspaceSecret(key, ws, org, "egress")), key)).toBeNull();
+    expect(proxyIdentity(basic(proxyUser(ws, org), "sandbox"), key)).toBeNull();
+    expect(proxyIdentity(basic(proxyUser(ws, org), workspaceSecret(key, ws, org, "egress")), undefined)).toBeNull();
+    expect(proxyIdentity(basic(ws, workspaceSecret(key, ws, org, "egress")), key)).toBeNull();
+    expect(proxyIdentity(undefined, key)).toBeNull();
+  });
+
+  it("derives a different secret per purpose and per workspace", () => {
+    expect(workspaceSecret(key, ws, org, "ide")).not.toBe(workspaceSecret(key, ws, org, "notebook"));
+    expect(workspaceSecret(key, ws, org, "ide")).not.toBe(workspaceSecret(key, "88888888-8888-4888-8888-888888888888", org, "ide"));
   });
 });

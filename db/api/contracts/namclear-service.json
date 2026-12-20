@@ -1,0 +1,81 @@
+{
+  "service": "namclear-service",
+  "routes": {
+    "GET /cycles": {
+      "status": 200,
+      "capture": {
+        "cycleId": "cycles.0.id"
+      }
+    },
+    "POST /instructions": {
+      "status": [
+        200,
+        201
+      ],
+      "headers": {
+        "idempotency-key": "contract-nc-{uuid1}"
+      },
+      "body": {
+        "debtor_participant_code": "SB",
+        "creditor_participant_code": "FNB",
+        "amount": "75.00",
+        "currency_code": "NAD"
+      }
+    },
+    "POST /batches/run": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "stream_code": "EnCr"
+      },
+      "capture": {
+        "batchId": "batch_id"
+      }
+    },
+    "GET /batches/:id": {
+      "status": 200,
+      "params": {
+        "id": "{batchId}"
+      }
+    },
+    "GET /net-positions": {
+      "status": 200,
+      "query": {
+        "batch_id": "{batchId}"
+      }
+    },
+    "POST /cycles/:id/close": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{cycleId}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "GET /cycles/current": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /participants": {
+      "status": 200
+    }
+  },
+  "setup": [
+    {
+      "sql": "INSERT INTO namclear_settlement_cycles (id, org_id, weekday_code, label, cut_off_at, status) VALUES ($1, $2, 'MONDAY', 'Contract cycle', now() + interval '1 hour', 'OPEN')",
+      "args": [
+        "{uuid2}",
+        "{org}"
+      ]
+    }
+  ]
+}

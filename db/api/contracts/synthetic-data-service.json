@@ -1,0 +1,97 @@
+{
+  "service": "synthetic-data-service",
+  "routes": {
+    "GET /catalog": {
+      "status": 200,
+      "capture": {
+        "slug": "datasets.0.slug"
+      }
+    },
+    "GET /catalog/:slug": {
+      "status": 200,
+      "params": {
+        "slug": "{slug}"
+      }
+    },
+    "POST /pii-attestation/run": {
+      "status": [
+        200,
+        201
+      ]
+    },
+    "POST /workspace-datasets/:workspaceId/reset": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "workspaceId": "{wsId}"
+      }
+    },
+    "POST /workspace-datasets/:workspaceId/dispose": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "workspaceId": "{wsId}"
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /merchants": {
+      "status": 200
+    },
+    "GET /pii-attestation/latest": {
+      "status": 200
+    },
+    "GET /calibration": {
+      "status": 200
+    },
+    "DELETE /subjects/party/:id": {
+      "status": 200,
+      "params": {
+        "id": "{partyId}"
+      },
+      "expect": {
+        "deleted": true
+      },
+      "before": [
+        {
+          "sql": "INSERT INTO synthetic_parties (id, org_id, party_type_code, institution_code, external_ref, display_name) VALUES ($1::uuid, $2::uuid, 'INDIVIDUAL', 'BW', 'contract-party-' || $3::text, 'Contract Party') RETURNING id::text AS id",
+          "args": [
+            "{uuid1}",
+            "{org}",
+            "{uuid1}"
+          ],
+          "capture": {
+            "partyId": "id"
+          }
+        }
+      ]
+    }
+  },
+  "needs": [
+    "bank-simulator-service",
+    "workspace-service"
+  ],
+  "setup": [
+    {
+      "service": "workspace-service",
+      "method": "POST",
+      "path": "/",
+      "status": [
+        200,
+        201
+      ],
+      "body": {},
+      "capture": {
+        "wsId": "id"
+      }
+    }
+  ]
+}

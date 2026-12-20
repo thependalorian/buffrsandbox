@@ -60,6 +60,22 @@ describe('national simulation', () => {
     expect((await pool.query(`SELECT count(*)::int AS n FROM ips_payment_instructions WHERE org_id = $1`, [bankOrg])).rows[0].n).toBe(1);
   });
 
+  // One executed case per remaining institution: SB, NED and NAMPOST each send as debtor through ips-service and replay on the same key.
+  for (const [debtor, creditor] of [['SB', 'FNB'], ['NED', 'BW'], ['NAMPOST', 'SB']] as const) {
+    it(`${debtor} sends an instant payment to ${creditor} through the rails and replays on the same key`, async () => {
+      const org = await fx.org(`${debtor.toLowerCase()}-bank`);
+      const sender = await fx.user(`${debtor.toLowerCase()}-teller`, 'INNOVATOR_USER', org);
+      await fx.login(sender);
+      const key = randomUUID();
+      const call = () => stack.call('ips-service', 'POST', '/payments', { ...as(sender, org), headers: { 'x-org-id': org, 'idempotency-key': key }, body: { debtor_participant_code: debtor, creditor_participant_code: creditor, amount: 125, currency_code: 'NAD' } });
+      const first = await call();
+      expect(first.status).toBe(201);
+      expect((await call()).json.id).toBe(first.json.id);
+      const rows = await pool.query(`SELECT debtor_participant_code AS d, creditor_participant_code AS c FROM ips_payment_instructions WHERE org_id = $1`, [org]);
+      expect(rows.rows).toEqual([{ d: debtor, c: creditor }]);
+    });
+  }
+
   let taxpayerId = '';
   it('a taxpayer files, is assessed and pays, and the payment settles before the balance moves', async () => {
     const tax = (u: TestUser, method: string, path: string, body?: unknown) => stack.call('tax-administration-service', method, path, { ...as(u, revenueOrg), body });

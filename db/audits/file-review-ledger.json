@@ -1,0 +1,167 @@
+{
+  "ledger_started": "2026-11-10",
+  "head": "9805823",
+  "note": "Entries are files actually read in the recorded line ranges. A file absent here has not been reviewed. Re-review after a content change (sha256_16 changes).",
+  "entries": [
+    {
+      "path": "apps/web/lib/api.tsx",
+      "sha256_16": "9d1fbf99e621ab17",
+      "lines_read": "1-end",
+      "responsibility": "Console API client, session state, MFA step-up retry, demo flag",
+      "classification": "implemented and verified (HTTP live test 7/7; browser not run)",
+      "finding": "",
+      "gap": "G-071",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "apps/web/lib/session-server.ts",
+      "sha256_16": "e027ac4deeb286ba",
+      "lines_read": "1-end",
+      "responsibility": "Server helpers for the console session cookie and gateway proxy",
+      "classification": "implemented and verified (17 unit tests, mutation proof for the path check)",
+      "finding": "Gateway rate limit keys on client address; the proxy hid every browser behind one address. Fixed by forwardedClientHeader (off by default, opt in behind an edge)",
+      "gap": "",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "apps/web/app/api/session/route.ts",
+      "sha256_16": "96a48c4d47f39f41",
+      "lines_read": "1-end",
+      "responsibility": "Sign-in, session read and sign-out routes",
+      "classification": "implemented and verified (live test)",
+      "finding": "",
+      "gap": "",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "apps/web/app/api/gateway/[...path]/route.ts",
+      "sha256_16": "58aeb1c229e4dfe6",
+      "lines_read": "1-end",
+      "responsibility": "Authenticated proxy to the gateway",
+      "classification": "implemented and verified (live test)",
+      "finding": "Accepts any method; relies on the gateway and services for authorisation by design",
+      "gap": "",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "apps/web/lib/csv.ts",
+      "sha256_16": "003b878b85354d2f",
+      "lines_read": "1-end",
+      "responsibility": "CSV export with formula neutralisation, filename sanitising and row cap",
+      "classification": "implemented and verified (unit tests, mutation proof)",
+      "finding": "",
+      "gap": "",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "apps/web/components/AuthGate.tsx",
+      "sha256_16": "157623498c0040ae",
+      "lines_read": "1-end",
+      "responsibility": "Sign-in, MFA and step-up screens",
+      "classification": "implemented, unverified in a browser",
+      "finding": "Not exercised in a browser; keyboard and screen reader paths unchecked",
+      "gap": "G-071",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "apps/identity-service/src/main.ts",
+      "sha256_16": "d61cee67cb26b682",
+      "lines_read": "416-450, 597-650, 690-760, 931-945",
+      "responsibility": "Me, MFA enrol and verify, session create and revoke",
+      "classification": "implemented and tested (auth-flows.test.ts); partly read",
+      "finding": "Login had no per-account attempt counting; fixed 2026-11-10 with FailureThrottle (10 failures in 15 minutes, 429, tests 3 of 3 with mutation proof). Passwords use scrypt (PW-1 asks for Argon2id with rehash on sign-in, not built). Registration still has no rate limit",
+      "gap": "G-073",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "apps/api-gateway/src/main.ts",
+      "sha256_16": "2e8598e29002f326",
+      "lines_read": "150-246, 278-285",
+      "responsibility": "Session verification, header trust handling, proxy, rate limiter wiring",
+      "classification": "implemented and tested; partly read",
+      "finding": "verifiedSession internals (lines before 150) not read. Rate limit key is req.ip, so GATEWAY_TRUST_PROXY_HOPS must be set behind a proxy",
+      "gap": "G-073",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "packages/auth/src/mfa.ts",
+      "sha256_16": "b30ee84ac7aeb839",
+      "lines_read": "130-147",
+      "responsibility": "Step-up window check",
+      "classification": "implemented and tested; partly read",
+      "finding": "",
+      "gap": "",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "packages/auth/src/rate-limit.ts",
+      "sha256_16": "8066c03216029b45",
+      "lines_read": "60-90",
+      "responsibility": "Rate limit middleware keyed on req.ip",
+      "classification": "implemented and tested; partly read",
+      "finding": "Per-instance memory only (documented in SECURITY section 2)",
+      "gap": "",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "packages/auth/src/login-throttle.ts",
+      "sha256_16": "39ec9a27e4466731",
+      "lines_read": "1-end",
+      "responsibility": "Failed sign-in counter per account name",
+      "classification": "implemented and verified (unit and live service tests, mutation proof)",
+      "finding": "In-process, per instance; upgrade to a shared store when the identity service has several instances",
+      "gap": "G-073",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "apps/governance-service/src/main.ts",
+      "sha256_16": "e8009788de449692",
+      "lines_read": "1-end (written this pass)",
+      "responsibility": "Incident and vendor register routes",
+      "classification": "implemented and verified (18 tests, 3 mutation proofs)",
+      "finding": "Data requests, disposition and tombstones are owned and not yet routed",
+      "gap": "G-073",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "apps/governance-service/src/rules.ts",
+      "sha256_16": "3ef41d0846ea6b8d",
+      "lines_read": "1-end (written this pass)",
+      "responsibility": "Notification clocks, closing rule, review dates, step-up list",
+      "classification": "implemented and verified (7 unit tests)",
+      "finding": "",
+      "gap": "",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "apps/synthetic-data-service/src/workspace-datasets.ts",
+      "sha256_16": "847a6be076e4f1c4",
+      "lines_read": "1-end (written this pass)",
+      "responsibility": "Workspace dataset reset and disposal (moved from workspace-service)",
+      "classification": "implemented and verified (workspace-service dataset-reset tests)",
+      "finding": "Fixed a lookup by id alone: the fingerprint update now also filters by organisation",
+      "gap": "",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "packages/db/src/decision-gate.ts",
+      "sha256_16": "9e18c9075f8ee8ea",
+      "lines_read": "1-end (written this pass)",
+      "responsibility": "Shared step-up window and role gate",
+      "classification": "implemented and verified",
+      "finding": "The same query was copied in framework-register-service; now shared",
+      "gap": "",
+      "date": "2026-11-10"
+    },
+    {
+      "path": "db/migrations/0226_governance_records_config.sql",
+      "sha256_16": "fde2fe5e26b6c472",
+      "lines_read": "1-end (written this pass)",
+      "responsibility": "Governance configuration, legal basis and first vendor rows",
+      "classification": "applied to the dev database; rehearsed in a rolled-back transaction first",
+      "finding": "",
+      "gap": "",
+      "date": "2026-11-10"
+    }
+  ]
+}

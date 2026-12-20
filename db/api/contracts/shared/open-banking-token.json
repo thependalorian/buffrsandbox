@@ -1,0 +1,88 @@
+{
+  "needs": [
+    "oidc-service",
+    "consent-service",
+    "regulatory-status-service",
+    "key-management-service",
+    "bank-simulator-service"
+  ],
+  "env": {
+    "OIDC_ISSUER": "http://oidc.test"
+  },
+  "setup": [
+    {
+      "service": "oidc-service",
+      "method": "POST",
+      "path": "/par",
+      "as": "none",
+      "status": 201,
+      "headers": {
+        "authorization": "{demo_client_basic}"
+      },
+      "body": {
+        "redirect_uri": "http://localhost:3000/callback",
+        "code_challenge": "{pkce_challenge}",
+        "scope": "openid banking:accounts.basic.read banking:payments.write sandbox:funds.confirm sandbox:payee.verify",
+        "state": "s1",
+        "nonce": "n-1"
+      },
+      "capture": {
+        "obRequestUri": "request_uri"
+      }
+    },
+    {
+      "service": "oidc-service",
+      "method": "GET",
+      "path": "/authorize",
+      "as": "none",
+      "status": 200,
+      "query": {
+        "request_uri": "{obRequestUri}",
+        "institution_code": "BW"
+      },
+      "capture": {
+        "obConsentId": "consent_id"
+      }
+    },
+    {
+      "service": "oidc-service",
+      "method": "POST",
+      "path": "/consents/:id/authorize",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{obConsentId}"
+      },
+      "body": {
+        "sca": {
+          "method": "SIMULATED_PUSH",
+          "approve": true
+        }
+      },
+      "capture": {
+        "obCode": "code"
+      }
+    },
+    {
+      "service": "oidc-service",
+      "method": "POST",
+      "path": "/token",
+      "as": "none",
+      "status": 200,
+      "headers": {
+        "authorization": "{demo_client_basic}"
+      },
+      "body": {
+        "grant_type": "authorization_code",
+        "code": "{obCode}",
+        "code_verifier": "{pkce_verifier}",
+        "redirect_uri": "http://localhost:3000/callback"
+      },
+      "capture": {
+        "obToken": "access_token"
+      }
+    }
+  ]
+}

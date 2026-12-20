@@ -1,11 +1,19 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { statusTone, type StatusTone } from "../lib/status-tone";
+import { getAllowedWorkspaceUrl } from "../lib/workspace-origins";
+import Link from "next/link";
+import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
+import { copy } from "../lib/copy";
+import { safeReturnPath } from "../lib/safe-return";
+import { responseHasFaultSignal } from "../lib/workspace-compute";
 
 export function PageHeader({
+  eyebrow,
   title,
   description,
   actions,
   tabs,
 }: {
+  eyebrow?: string;
   title: string;
   description?: string;
   actions?: ReactNode;
@@ -15,6 +23,7 @@ export function PageHeader({
     <header className="page-header">
       <div className="page-header-top">
         <div>
+          {eyebrow ? <p className="page-eyebrow">{eyebrow}</p> : null}
           <h1>{title}</h1>
           {description ? <p>{description}</p> : null}
         </div>
@@ -32,14 +41,25 @@ export function Tabs({
 }: {
   // `notAvailable` renders a small dot next to the label so a user isn't
   // surprised only after clicking in (docs/DESIGN_SYSTEM.md Section 6
-  // reconciliation) -- used by WorkspaceShell's VDI/IDE/Notebook/Console
-  // tabs, never by Playground since it's real.
+  // reconciliation) -- used by WorkspaceShell's VDI/Code/Notebook tabs,
+  // never by Playground since it's real.
   items: Array<{ id: string; label: string; notAvailable?: boolean }>;
   value: string;
   onChange: (id: string) => void;
 }) {
+  // Roving tabindex: one tab stop for the list, arrow keys move between tabs (WAI-ARIA tabs pattern).
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const tabs = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
+    if (at < 0) return;
+    const to = e.key === "ArrowRight" ? (at + 1) % tabs.length : e.key === "ArrowLeft" ? (at - 1 + tabs.length) % tabs.length : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    tabs[to].focus();
+    onChange(items[to].id);
+  }
   return (
-    <div className="tabs" role="tablist">
+    <div className="tabs" role="tablist" onKeyDown={onKeyDown}>
       {items.map((item) => {
         const selected = item.id === value;
         return (
@@ -48,6 +68,7 @@ export function Tabs({
             type="button"
             role="tab"
             aria-selected={selected}
+            tabIndex={selected ? 0 : -1}
             className={selected ? "tab active" : "tab"}
             onClick={() => onChange(item.id)}
             title={item.notAvailable ? `${item.label} mode is not yet available` : undefined}
@@ -60,6 +81,9 @@ export function Tabs({
     </div>
   );
 }
+
+// The panel title names any table inside it (visually hidden caption) unless the table passes its own.
+const PanelTitleContext = createContext<string | undefined>(undefined);
 
 export function Panel({
   title,
@@ -83,31 +107,15 @@ export function Panel({
           {actions ? <div className="panel-actions">{actions}</div> : null}
         </div>
       ) : null}
-      <div className="panel-body">{children}</div>
+      <PanelTitleContext.Provider value={title}>
+        <div className="panel-body">{children}</div>
+      </PanelTitleContext.Provider>
     </section>
   );
 }
 
-export type StatusTone = "ok" | "warn" | "bad" | "neutral";
-
-// Shared with ResourceCardGrid's status-accent border, so a card's tone and
-// its own StatusBadge never drift apart by using two separate regexes.
-export function statusTone(status: string): StatusTone {
-  if (
-    /ACTIVE|AUTHORIZED|READY|APPROVED|ISSUED|POSTED|OPEN|SUCCESS|PASSED|OK|GENERATED/i.test(
-      status,
-    )
-  ) {
-    return "ok";
-  }
-  if (/PENDING|DRAFT|PROVISIONING|AWAITING|UNDER_REVIEW|TESTING/i.test(status)) {
-    return "warn";
-  }
-  if (/REVOKED|REJECTED|CLOSED|FAILED|ERROR|SUSPEND|STALE/i.test(status)) {
-    return "bad";
-  }
-  return "neutral";
-}
+export type { StatusTone };
+export { statusTone };
 
 export function StatusBadge({ status }: { status: string }) {
   return <span className={`badge badge-${statusTone(status)}`}>{status}</span>;
@@ -125,7 +133,7 @@ export function Callout({
   return (
     <aside className={`callout callout-${tone}`} role="note">
       <strong className="callout-title">{title}</strong>
-      {children ? <p>{children}</p> : null}
+      {children ? <div className="callout-body">{children}</div> : null}
     </aside>
   );
 }
@@ -147,11 +155,11 @@ export function StepPanel({
   if (index < current) {
     return (
       <div className="step-panel-done">
-        <span className="badge badge-ok">Done</span>
+        <span className="badge badge-ok">{copy.primitives.stepDone}</span>
         <span className="step-panel-done-title">{title}</span>
         {onEdit ? (
           <button type="button" className="step-panel-done-edit" onClick={onEdit}>
-            Change
+            {copy.primitives.stepChange}
           </button>
         ) : null}
       </div>
@@ -183,19 +191,53 @@ export function Steps({
   );
 }
 
+/**
+ * Labelled control. `hint` and `error` render below the control (ids `${id}-hint`, `${id}-error`);
+ * a single element child receives `aria-describedby`, `aria-invalid` and `required` automatically.
+ * `required` also adds a text marker, never colour alone.
+ */
+function describe(child: ReactNode, id: string, hint?: string, error?: string, required?: boolean): ReactNode {
+  const ids = [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ");
+  if (Children.count(child) !== 1 || !isValidElement(child) || (!ids && !error && !required)) return child;
+  return cloneElement(child as ReactElement<Record<string, unknown>>, {
+    "aria-describedby": ids || undefined,
+    "aria-invalid": error ? true : undefined,
+    required: required || undefined,
+  });
+}
+
 export function Field({
   id,
   label,
+  hint,
+  error,
+  required,
   children,
 }: {
   id: string;
   label: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      {children}
+    <div className={error ? "field field-invalid" : "field"}>
+      <label htmlFor={id}>
+        {label}
+        {required ? <span className="field-required"> ({copy.primitives.required})</span> : null}
+      </label>
+      {describe(children, id, hint, error, required)}
+      {hint ? (
+        <p id={`${id}-hint`} className="field-hint">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={`${id}-error`} className="field-error">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -233,20 +275,132 @@ export function Modal({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  // Focus moves into the dialog on open, Escape closes it, Tab stays inside it, and focus returns to the trigger on close.
+  useEffect(() => {
+    if (!open) return;
+    const trigger = document.activeElement as HTMLElement | null;
+    const panel = panelRef.current;
+    const focusable = () =>
+      Array.from(panel?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? []);
+    (focusable().find((el) => el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA") ?? focusable()[0] ?? panel)?.focus();
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeRef.current();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      trigger?.focus?.();
+    };
+  }, [open]);
   if (!open) return null;
   return (
     <div className="modal-root" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <button type="button" className="modal-backdrop" aria-label="Close" onClick={onClose} />
-      <div className="modal-panel">
+      <button type="button" className="modal-backdrop" aria-label={copy.primitives.close} onClick={onClose} tabIndex={-1} />
+      <div className="modal-panel" ref={panelRef} tabIndex={-1}>
         <div className="panel-header">
           <h2 id="modal-title">{title}</h2>
           <Button variant="ghost" onClick={onClose}>
-            Close
+            {copy.primitives.close}
           </Button>
         </div>
         <div className="panel-body">{children}</div>
       </div>
     </div>
+  );
+}
+
+export function ReasonModal({
+  open,
+  title,
+  confirmLabel,
+  onClose,
+  onConfirm,
+  children,
+}: {
+  open: boolean;
+  title: string;
+  children?: ReactNode;
+  confirmLabel: string;
+  onClose: () => void;
+  onConfirm: (reason: string) => void;
+}) {
+  const [reason, setReason] = useState("");
+  const [touched, setTouched] = useState(false);
+  const valid = reason.trim().length > 0;
+  function close() {
+    setReason("");
+    setTouched(false);
+    onClose();
+  }
+  function confirm() {
+    setTouched(true);
+    if (!valid) return;
+    const text = reason.trim();
+    setReason("");
+    setTouched(false);
+    onConfirm(text);
+  }
+  const r = copy.primitives.reason;
+  return (
+    <Modal open={open} title={title} onClose={close}>
+      {children}
+      <Field id="reason-modal-text" label={r.label} hint={r.hint} required error={touched && !valid ? r.required : undefined}>
+        <textarea id="reason-modal-text" value={reason} onChange={(e) => setReason(e.target.value)} />
+      </Field>
+      <div className="page-header-actions">
+        <Button variant="ghost" onClick={close}>
+          {r.cancel}
+        </Button>
+        <Button onClick={confirm} disabled={!valid}>
+          {confirmLabel}
+        </Button>
+      </div>
+    </Modal>
+  );
+}
+
+export type PendingChange = { id: string; status: string };
+
+/** Collects the reason for a status change on one record, then hands id, status and reason back. */
+export function StatusChangeModal({
+  pending,
+  setPending,
+  onConfirm,
+}: {
+  pending: PendingChange | null;
+  setPending: (next: PendingChange | null) => void;
+  onConfirm: (id: string, status: string, reason: string) => void;
+}) {
+  return (
+    <ReasonModal
+      open={pending !== null}
+      title={copy.primitives.reason.statusTitle}
+      confirmLabel={copy.primitives.reason.statusConfirm}
+      onClose={() => setPending(null)}
+      onConfirm={(reason) => {
+        setPending(null);
+        if (pending) onConfirm(pending.id, pending.status, reason);
+      }}
+    />
   );
 }
 
@@ -260,8 +414,46 @@ export function EmptyState({
   return (
     <div className="empty-state">
       <strong>{title}</strong>
-      {detail ? <p>{detail}</p> : null}
+      <p>{detail ?? copy.emptyGenericNext}</p>
     </div>
+  );
+}
+
+/** Labelled return to a stable parent. Never uses window.history.back(); validates the path. */
+export function ReturnLink({
+  href,
+  label,
+  fallback = "/",
+}: {
+  href: string;
+  label: string;
+  fallback?: string;
+}) {
+  const path = safeReturnPath(href, fallback);
+  return (
+    <p className="return-link">
+      <Link href={path}>{label}</Link>
+    </p>
+  );
+}
+
+export function LoadingState({ label }: { label: string }) {
+  return (
+    <div className="loading-state" role="status" aria-live="polite">
+      <span>
+        <span className="loading-dot" aria-hidden="true" />
+        {label}
+      </span>
+    </div>
+  );
+}
+
+/** One polite live region for status messages (saved, switched, ready). Always mounted, so changes are announced. */
+export function LiveStatus({ message }: { message: string }) {
+  return (
+    <p className="sr-only" role="status" aria-live="polite">
+      {message}
+    </p>
   );
 }
 
@@ -273,23 +465,46 @@ export function ErrorBanner({ message }: { message: string }) {
   );
 }
 
+
+/** Keeps accepted / cleared / settled visually distinct when the caller supplies them. */
+export function PaymentState({
+  label,
+  explanation,
+}: {
+  label: string;
+  explanation?: string;
+}) {
+  return (
+    <div className="payment-state">
+      <StatusBadge status={label} />
+      {explanation ? <p>{explanation}</p> : null}
+      <p className="muted">
+        Sandbox simulation. An accepted payment is not necessarily settled.
+      </p>
+    </div>
+  );
+}
+
 export function Button({
   children,
   onClick,
   type = "button",
   variant = "primary",
   disabled,
+  block = false,
 }: {
   children: ReactNode;
   onClick?: () => void;
   type?: "button" | "submit";
   variant?: "primary" | "ghost" | "danger";
   disabled?: boolean;
+  /** Full width of its container, for the single action of a form card. */
+  block?: boolean;
 }) {
   return (
     <button
       type={type}
-      className={`btn btn-${variant}`}
+      className={`btn btn-${variant}${block ? " btn-block" : ""}`}
       onClick={onClick}
       disabled={disabled}
     >
@@ -303,23 +518,38 @@ export type DataTableColumn = string | { label: string; hint?: string };
 export function DataTable({
   columns,
   rows,
+  caption,
+  emptyTitle,
+  emptyDetail,
 }: {
   columns: DataTableColumn[];
   rows: Array<Array<ReactNode>>;
+  caption?: string;
+  emptyTitle?: string;
+  emptyDetail?: string;
 }) {
+  const panelTitle = useContext(PanelTitleContext);
   if (rows.length === 0) {
-    return <EmptyState title="No rows" />;
+    return (
+      <EmptyState
+        title={emptyTitle ?? copy.primitives.tableEmpty}
+        detail={emptyDetail ?? copy.primitives.tableEmptyDetail}
+      />
+    );
   }
+  const name =
+    caption ?? panelTitle ?? columns.map((c) => (typeof c === "string" ? c : c.label)).join(", ");
   return (
     <div className="table-wrap">
       <table className="data-table">
+        <caption className="sr-only">{name}</caption>
         <thead>
           <tr>
             {columns.map((c) => {
               const label = typeof c === "string" ? c : c.label;
               const hint = typeof c === "string" ? undefined : c.hint;
               return (
-                <th key={label} title={hint}>
+                <th key={label} scope="col" title={hint}>
                   {label}
                 </th>
               );
@@ -351,87 +581,14 @@ export type KpiItem = {
 };
 
 // --- Workspace compute shell (docs/DESIGN_SYSTEM.md Section 2.2a) ---
-// Four tab-switched modes inside one workspace: IDE, Notebook, Console,
-// Playground. Playground is the priority build -- it tests real, already-
-// shipped sandbox endpoints (AIS/PIS/CoF/CoP/NAMQR) without depending on the
-// unresolved workspace-service compute-provisioning gap (endpoint_url is
-// still a placeholder string -- see docs/PRD.md). IDE/Notebook/Console render
-// an honest "not yet available" state until real per-workspace compute
-// exists; they are not faked as working.
+// The shell and mode rail live in components/workspace-shell.tsx. This file keeps the
+// shared panes: honest not-provisioned state, VDI, notebook cells, API playground.
 
-export type WorkspaceMode = "vdi" | "ide" | "notebook" | "console" | "playground";
-
-// Idle-timeout display, not a real expiry -- workspaces has no `expires_at`
-// column (db/migrations/0061_identity_workspace_lifecycle_hardening.sql
-// only added `idle_timeout_minutes` + `last_active_at`; a workspace is
-// auto-ABANDONED once now() - last_active_at exceeds the timeout, see
-// workspace-service's sweep). Rendered as "idle in Xm" / "idle Xm ago" rather
-// than a fabricated expiry date.
-function idleTimeoutLabel(lastActiveAt: string, idleTimeoutMinutes: number): string {
-  const last = new Date(lastActiveAt).getTime();
-  if (Number.isNaN(last)) return "";
-  const deadline = last + idleTimeoutMinutes * 60_000;
-  const minutesLeft = Math.round((deadline - Date.now()) / 60_000);
-  if (minutesLeft > 0) return `idle timeout in ${minutesLeft}m`;
-  return `idle timeout ${Math.abs(minutesLeft)}m ago`;
-}
-
-export function WorkspaceShell({
-  workspaceId,
-  status,
-  mode,
-  onModeChange,
-  children,
-  idleTimeoutMinutes,
-  lastActiveAt,
-}: {
-  workspaceId: string;
-  status: string;
-  mode: WorkspaceMode;
-  onModeChange: (mode: WorkspaceMode) => void;
-  children: ReactNode;
-  idleTimeoutMinutes?: number;
-  lastActiveAt?: string;
-}) {
-  // Tab order is a deliberate decision (docs/DESIGN_SYSTEM.md Section 2.2a):
-  // VDI first/default -- docs/PRD.md frames the whole platform as "NayaOne-
-  // style VDI + regulator Observation Deck + bank open banking sandbox," so
-  // the full provisioned test environment is the primary sandbox metaphor,
-  // not an afterthought alongside the four more granular, task-specific modes.
-  // `notAvailable` on the first four: no real per-workspace compute exists
-  // yet (workspace-service has no provisioning logic behind endpoint_url --
-  // see Section 6's reconciliation), so `available` is currently always
-  // false by construction for these four, never by a placeholder-string
-  // check. Playground never gets the dot -- it's real today.
-  const tabs: Array<{ id: WorkspaceMode; label: string; notAvailable?: boolean }> = [
-    { id: "vdi", label: "VDI", notAvailable: true },
-    { id: "ide", label: "IDE", notAvailable: true },
-    { id: "notebook", label: "Notebook", notAvailable: true },
-    { id: "console", label: "Console", notAvailable: true },
-    { id: "playground", label: "Playground" },
-  ];
-  return (
-    <div className="workspace-shell">
-      <div className="workspace-shell-header">
-        <div>
-          <span className="workspace-shell-id">{workspaceId}</span>
-          <StatusBadge status={status} />
-          {idleTimeoutMinutes != null && lastActiveAt ? (
-            <span className="workspace-shell-idle">{idleTimeoutLabel(lastActiveAt, idleTimeoutMinutes)}</span>
-          ) : null}
-        </div>
-        <Tabs items={tabs} value={mode} onChange={(id) => onModeChange(id as WorkspaceMode)} />
-      </div>
-      <div className="workspace-shell-body">{children}</div>
-    </div>
-  );
-}
-
-function ComputeNotProvisioned({ mode }: { mode: string }) {
+export function ComputeNotProvisioned({ mode }: { mode: string }) {
   return (
     <EmptyState
-      title={`${mode} mode is not available yet`}
-      detail="Real per-workspace compute isn't provisioned in this sandbox yet (workspace-service's endpoint_url is a placeholder today). This mode's shell is built and ready to wire up once that backend exists. It never simulates a live environment."
+      title={copy.primitives.workspace.modeUnavailableTitle.replace("{mode}", mode)}
+      detail={copy.primitives.workspace.modeUnavailableDetail}
     />
   );
 }
@@ -489,135 +646,37 @@ export function VdiSessionPane({
         </div>
       </div>
       <div className="vdi-session-stream">
-        {connectionState === "connected" && endpointUrl ? (
-          <iframe
-            src={endpointUrl}
-            title={`${sessionName} code-server session`}
-            className="vdi-session-iframe"
-            style={{ width: "100%", height: "100%", border: 0 }}
-          />
-        ) : connectionState === "connected" ? null : (
-          <EmptyState
-            title={
-              connectionState === "provisioning"
-                ? "Provisioning session…"
-                : connectionState === "ended"
-                  ? "Session ended"
-                  : "Not connected"
-            }
-            detail="Real per-workspace VDI compute isn't provisioned in this sandbox yet (workspace-service's endpoint_url is a placeholder today). This pane is built and ready to stream a real session once that backend exists."
-          />
-        )}
-      </div>
-    </div>
-  );
-}
-
-// IDE file tree + code sample below are illustrative only -- they represent
-// what a fintech's real integration code against this sandbox might look
-// like, not files that exist on any real filesystem (no per-workspace
-// compute is provisioned yet -- docs/PRD.md). The layout itself is grounded
-// in the converging pattern across mainstream Python IDEs/editors (PyCharm,
-// VS Code, Spyder, Atom, Sublime -- see the survey at
-// https://www.netguru.com/blog/top-python-ides): a narrow fixed-width file
-// tree on the left, a horizontal open-file tab strip above the editor, a
-// persistent run control, a left-edge gutter for line numbers and inline
-// error markers, and an output panel docked along the full width of the
-// bottom rather than the side. Reproducing that shape (not any single IDE's
-// full feature set) is what makes this read as a real code editor rather
-// than a generic three-pane layout.
-const CODE_EDITOR_FILES = ["client.py", "test_ais.py", "README.md"];
-
-// One realistic, illustrative snippet calling this platform's own AIS
-// endpoint (apps/ais-service's real `GET /accounts` route, reached through
-// the gateway at /ais/accounts -- docs/DESIGN_SYSTEM.md Section 3.5). Each
-// line is tokenized by hand against the four fixed syntax-role tokens
-// (Section 1.7) -- no syntax-highlighting library is introduced for one
-// static illustrative sample.
-const CODE_EDITOR_SAMPLE: Array<{ error?: boolean; tokens: Array<{ text: string; tok?: "keyword" | "string" | "comment" | "function" }> }> = [
-  { tokens: [{ text: "# client.py (illustrative sandbox integration, not a real file)", tok: "comment" }] },
-  { tokens: [{ text: "import", tok: "keyword" }, { text: " requests" }] },
-  { tokens: [{ text: "" }] },
-  { tokens: [{ text: "BASE_URL = ", tok: undefined }, { text: '"https://api.sandbox.buffr.ai/ais"', tok: "string" }] },
-  { tokens: [{ text: "" }] },
-  { tokens: [{ text: "def", tok: "keyword" }, { text: " " }, { text: "get_accounts", tok: "function" }, { text: "(token: str) -> dict:" }] },
-  {
-    tokens: [{ text: "    response = requests." }, { text: "get", tok: "function" }, { text: "(" }],
-  },
-  { tokens: [{ text: '        f"{BASE_URL}/accounts",', tok: "string" }] },
-  {
-    error: true,
-    tokens: [{ text: '        headers={"Authorization": ' }, { text: 'f"Bearer {token}"', tok: "string" }, { text: "}," }],
-  },
-  { tokens: [{ text: "    )" }] },
-  { tokens: [{ text: "    " }, { text: "return", tok: "keyword" }, { text: " response.json()" }] },
-];
-
-export function CodeEditorPane({ ready = false }: { ready?: boolean }) {
-  if (!ready) return <ComputeNotProvisioned mode="IDE" />;
-  return (
-    <div className="code-editor-pane">
-      <div className="code-editor-filetree" aria-label="Files">
-        <div className="code-editor-filetree-header">FILES</div>
-        <ul className="code-editor-filetree-list">
-          {CODE_EDITOR_FILES.map((file, i) => (
-            <li key={file} className={i === 0 ? "code-editor-file active" : "code-editor-file"}>
-              {file}
-            </li>
-          ))}
-        </ul>
-        <p className="code-editor-filetree-note">
-          Illustrative structure. No files exist on a real filesystem yet.
-        </p>
-      </div>
-      <div className="code-editor-main">
-        <div className="code-editor-tabs" role="tablist" aria-label="Open files">
-          <span className="code-editor-tab active" role="tab" aria-selected="true">
-            <span className="code-editor-tab-dot" aria-hidden="true" />
-            {CODE_EDITOR_FILES[0]}
-          </span>
-          <Button variant="ghost" disabled>
-            Run (preview)
-          </Button>
-        </div>
-        <div className="code-editor-editor">
-          <div className="code-editor-gutter" aria-hidden="true">
-            {CODE_EDITOR_SAMPLE.map((line, i) => (
-              <span
-                key={i}
-                className={line.error ? "code-editor-gutter-line error" : "code-editor-gutter-line"}
-                title={line.error ? "Illustrative error marker, not a live lint result" : undefined}
-              >
-                {i + 1}
-              </span>
-            ))}
-          </div>
-          <pre className="code-editor-code">
-            {CODE_EDITOR_SAMPLE.map((line, i) => (
-              <span key={i} style={{ display: "block" }}>
-                {line.tokens.map((t, j) =>
-                  t.tok ? (
-                    <span key={j} className={`tok-${t.tok}`}>
-                      {t.text}
-                    </span>
-                  ) : (
-                    <span key={j}>{t.text}</span>
-                  ),
-                )}
-              </span>
-            ))}
-          </pre>
-        </div>
-        <div className="code-editor-output" aria-label="Run output">
-          <div className="code-editor-output-header">
-            <span>OUTPUT</span>
-            <span>Preview only, not executed</span>
-          </div>
-          <pre className="code-editor-output-body">
-            $ python client.py{"\n"}
-            {'{"institution": "FIRST_BANK", "accounts": [...]}'}
-          </pre>
-        </div>
+        {(() => {
+          const safeUrl =
+            connectionState === "connected" ? getAllowedWorkspaceUrl(endpointUrl) : null;
+          if (safeUrl) {
+            return (
+              <iframe
+                src={safeUrl}
+                title={`${sessionName} code-server session`}
+                className="vdi-session-iframe"
+                style={{ width: "100%", height: "100%", border: 0 }}
+              />
+            );
+          }
+          if (connectionState === "connected") return null;
+          return (
+            <EmptyState
+              title={
+                connectionState === "provisioning"
+                  ? "Provisioning session…"
+                  : connectionState === "ended"
+                    ? "Session ended"
+                    : "Not connected"
+              }
+              detail={
+                connectionState === "provisioning"
+                  ? "workspace-service is starting a code-server container, or fell back after a Docker failure (endpoint_url then points at workspace-service itself with no container_id)."
+                  : "No live VDI stream for this workspace. Provision succeeds only when WORKSPACE_COMPUTE_ENABLED is on and Docker can start codercom/code-server; otherwise the pane stays disconnected."
+              }
+            />
+          );
+        })()}
       </div>
     </div>
   );
@@ -718,45 +777,6 @@ export function NotebookCellList({
   );
 }
 
-export function TerminalConsole({
-  history,
-  connected = false,
-  onSubmit,
-}: {
-  history: string[];
-  connected?: boolean;
-  onSubmit?: (line: string) => void;
-}) {
-  return (
-    <div className="terminal-console">
-      <div className="terminal-console-status">
-        <span className={`badge badge-${connected ? "ok" : "neutral"}`}>
-          {connected ? "Sandbox session connected" : "Sandbox session not connected"}
-        </span>
-      </div>
-      <div className="terminal-console-history">
-        {history.map((line, i) => (
-          <div key={i} className="terminal-console-line">
-            {line}
-          </div>
-        ))}
-      </div>
-      <form
-        className="terminal-console-input"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const input = e.currentTarget.elements.namedItem("line") as HTMLInputElement;
-          if (input?.value && onSubmit) onSubmit(input.value);
-          if (input) input.value = "";
-        }}
-      >
-        <span className="terminal-console-prompt">$</span>
-        <input name="line" type="text" disabled={!connected} autoComplete="off" />
-      </form>
-    </div>
-  );
-}
-
 export type ApiPlaygroundResponse = {
   status: number;
   timeMs: number;
@@ -798,6 +818,8 @@ export function ApiPlaygroundPanel({
   onSend,
   response,
   sending = false,
+  onLoadFaultPreset,
+  faultPresetBusy = false,
 }: {
   method: string;
   url: string;
@@ -810,6 +832,9 @@ export function ApiPlaygroundPanel({
   onSend: () => void;
   response?: ApiPlaygroundResponse;
   sending?: boolean;
+  /** Fills method/URL for the first bank account that carries error_behavior. */
+  onLoadFaultPreset?: () => void;
+  faultPresetBusy?: boolean;
 }) {
   // In-memory last-5-requests strip -- no backend persistence needed
   // (docs/DESIGN_SYSTEM.md Section 6 reconciliation). Recorded once per
@@ -821,6 +846,8 @@ export function ApiPlaygroundPanel({
     lastRecordedResponse.current = response;
     setHistory((prev) => [{ method, url, status: response.status, timeMs: response.timeMs }, ...prev].slice(0, 5));
   }, [response, method, url]);
+
+  const faultSignal = response ? responseHasFaultSignal(response.body) : false;
 
   return (
     <div className="api-playground">
@@ -864,6 +891,11 @@ export function ApiPlaygroundPanel({
           <Button onClick={onSend} disabled={sending}>
             {sending ? "Sending…" : "Send"}
           </Button>
+          {onLoadFaultPreset ? (
+            <Button variant="ghost" onClick={onLoadFaultPreset} disabled={faultPresetBusy}>
+              {faultPresetBusy ? copy.primitives.workspace.faultPresetLoading : copy.primitives.workspace.faultPresetLabel}
+            </Button>
+          ) : null}
         </div>
         <Field id="playground-endpoint-group" label="Quick-pick a sandboxed endpoint group">
           <select
@@ -902,6 +934,11 @@ export function ApiPlaygroundPanel({
       <div className="api-playground-response">
         {response ? (
           <>
+            {faultSignal ? (
+              <Callout title={copy.primitives.workspace.faultSignalTitle} tone="warn">
+                {copy.primitives.workspace.faultSignalDetail}
+              </Callout>
+            ) : null}
             <div className="api-playground-response-meta">
               <StatusBadge status={response.status < 400 ? "OK" : "FAILED"} />
               <span>{response.status}</span>
@@ -929,6 +966,7 @@ export type ApiKeyRow = {
   label: string;
   key_prefix: string;
   status: string;
+  effective_status?: string;
   last_used_at?: string | null;
   expires_at?: string | null;
   created_at?: string;
@@ -937,6 +975,7 @@ export type ApiKeyRow = {
 
 export function CredentialsPanel({
   apiKeys,
+  keysState = "ready",
   newLabel,
   onNewLabelChange,
   onCreate,
@@ -947,6 +986,7 @@ export function CredentialsPanel({
   onDismissReveal,
 }: {
   apiKeys: ApiKeyRow[];
+  keysState?: "loading" | "ready" | "failed";
   newLabel: string;
   onNewLabelChange: (v: string) => void;
   onCreate: () => void;
@@ -962,7 +1002,7 @@ export function CredentialsPanel({
         title="Create API key"
         description="M2M credential for calling sandbox endpoints without a user session. The raw key is shown once, immediately after creation. Store it then, it is never shown again."
       >
-        <Field id="credentials-new-label" label="Label">
+        <Field id="credentials-new-label" label="Label" hint={copy.consoleStates.credentials.labelHint}>
           <input
             id="credentials-new-label"
             type="text"
@@ -977,18 +1017,22 @@ export function CredentialsPanel({
       </Panel>
 
       <Panel title="Active keys">
-        {apiKeys.length === 0 ? (
+        {keysState === "loading" ? (
+          <Skeleton />
+        ) : keysState === "failed" ? (
+          <ErrorBanner message={copy.consoleStates.credentials.failed} />
+        ) : apiKeys.length === 0 ? (
           <EmptyState title="No API keys yet" detail="Create one above to call sandbox endpoints machine-to-machine." />
         ) : (
           <DataTable
-            columns={["Label", "Prefix", "Scope", "Status", "Last used", "Expires", ""]}
+            columns={["Label", "Prefix", "Scope", "Status", "Last used", "Expires", "Actions"]}
             rows={apiKeys.map((k) => [
               k.label,
               <code key="prefix">{k.key_prefix}…</code>,
               k.workspace_id ? "One workspace" : "Organisation",
-              <StatusBadge key="status" status={k.status} />,
-              k.last_used_at || "never",
-              k.expires_at || "no expiry",
+              <StatusBadge key="status" status={k.effective_status ?? k.status} />,
+              k.last_used_at || copy.consoleStates.never,
+              k.expires_at || copy.consoleStates.noExpiry,
               k.status === "ACTIVE" ? (
                 <span key="actions">
                   <Button onClick={() => onRotate(k.id)}>Rotate</Button>{" "}
@@ -1002,13 +1046,13 @@ export function CredentialsPanel({
         )}
       </Panel>
 
-      <Modal open={!!revealedToken} title="Store this key now" onClose={onDismissReveal}>
+      <Modal open={!!revealedToken} title={copy.primitives.keyStoredTitle} onClose={onDismissReveal}>
         <p>
           The raw key for <strong>{revealedToken?.label}</strong> is shown once and cannot be
           retrieved again after you close this dialog.
         </p>
         <pre className="credentials-token-reveal">{revealedToken?.token}</pre>
-        <Button onClick={onDismissReveal}>I&apos;ve stored it</Button>
+        <Button onClick={onDismissReveal}>{copy.primitives.keyStoredConfirm}</Button>
       </Modal>
     </div>
   );

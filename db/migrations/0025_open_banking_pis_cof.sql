@@ -1,6 +1,6 @@
 -- 0025_open_banking_pis_cof.sql
 -- Unbundles PIS / CoF operational artefacts from the consent/oauth pack in 0006.
--- Ownership after the open-banking service split (docs/service-boundaries.md):
+-- Ownership after the open-banking service split (docs/ARCHITECTURE.md §7):
 --   open-banking-service → oauth_*, open_banking_consents* (auth / consent only)
 --   ais-service          → no tables (proxies bank-simulator after token introspect)
 --   pis-service          → ob_payment_order_list, ob_payment_order_status_log

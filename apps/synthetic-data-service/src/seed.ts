@@ -1,6 +1,37 @@
 import { randomUUID } from 'node:crypto';
 import { serviceFetch } from '@buffrsandbox/auth';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
+import { logNormalAmount, intradayWeight, privacyBudget } from './calibration';
+
+type RuntimeCalibration = { epsilon: number; delta: number; manifestCount: number };
+
+let runtimeCalibration: RuntimeCalibration | null = null;
+
+/** Load the synthetic_calibration manifest from the database at runtime (G-085).
+ *  Falls back to the in-code privacyBudget() defaults when the manifest is absent
+ *  (e.g. migration 0234 not applied), so seeding never hard-fails on calibration. */
+async function loadSyntheticCalibration(pool: { query: (sql: string, params?: unknown[]) => Promise<{ rows: { code: string; metadata: Record<string, unknown> }[] }> }): Promise<RuntimeCalibration> {
+  try {
+    const { rows } = await pool.query(
+      `SELECT code, metadata FROM type_definition WHERE domain = 'synthetic_calibration' AND active = true`,
+    );
+    const epsRow = rows.find((r) => r.code === 'PRIVACY_BUDGET_EPSILON');
+    const deltaRow = rows.find((r) => r.code === 'PRIVACY_BUDGET_DELTA');
+    const epsilon = Number(epsRow?.metadata?.value ?? epsRow?.metadata?.privacy_budget_epsilon ?? 2.0);
+    const delta = Number(deltaRow?.metadata?.value ?? 1e-6);
+    const cal: RuntimeCalibration = {
+      epsilon: Number.isFinite(epsilon) ? epsilon : 2.0,
+      delta: Number.isFinite(delta) ? delta : 1e-6,
+      manifestCount: rows.length,
+    };
+    runtimeCalibration = cal;
+    return cal;
+  } catch {
+    const cal: RuntimeCalibration = { epsilon: 2.0, delta: 1e-6, manifestCount: 0 };
+    runtimeCalibration = cal;
+    return cal;
+  }
+}
 
 type BankProduct = { name: string; category: string };
 
@@ -11,7 +42,7 @@ type BankProduct = { name: string; category: string };
  * credit licence, and inventing products it doesn't actually offer would defeat the
  * point of "realistic" synthetic data.
  */
-const INSTITUTIONS: { code: string; products: BankProduct[] }[] = [
+export const INSTITUTIONS: { code: string; products: BankProduct[] }[] = [
   {
     code: 'FNB',
     products: [
@@ -68,7 +99,7 @@ const INSTITUTIONS: { code: string; products: BankProduct[] }[] = [
       { name: 'Personal Loan', category: 'PERSONAL_LOAN' },
       { name: 'Home Loan', category: 'HOME_LOAN' },
       { name: 'Vehicle and Asset Finance', category: 'VEHICLE_FINANCE' },
-      { name: 'Customer Foreign Currency Account', category: 'FOREX' },
+      { name: 'Foreign Currency Account', category: 'FOREX' },
       { name: 'Business Current Account', category: 'BUSINESS' },
       { name: 'Vibe Account', category: 'YOUTH_STUDENT' },
       { name: 'Solo Account', category: 'YOUTH_STUDENT' },
@@ -100,7 +131,7 @@ const INSTITUTIONS: { code: string; products: BankProduct[] }[] = [
       { name: 'Call Account', category: 'SAVINGS' },
       { name: 'SmartSaver', category: 'SAVINGS' },
       { name: 'Fixed Deposit', category: 'FIXED_DEPOSIT' },
-      { name: 'Social Grant Disbursement Account', category: 'G2P_DISBURSEMENT' },
+      { name: 'Social Grant Disbursement', category: 'G2P_DISBURSEMENT' },
     ],
   },
 ];
@@ -169,9 +200,31 @@ const SCENARIO_PERSONAS: { segment: string; profile: string; category: string; b
 ];
 
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
+const UPSTREAM_ATM = process.env.UPSTREAM_ATM || 'http://127.0.0.1:3044';
+const UPSTREAM_QR = process.env.UPSTREAM_QR || 'http://127.0.0.1:3014';
+const UPSTREAM_DISPUTE = process.env.UPSTREAM_DISPUTE || 'http://127.0.0.1:3032';
+const UPSTREAM_CARD = process.env.UPSTREAM_CARD || 'http://127.0.0.1:3034';
+const UPSTREAM_RISK = process.env.UPSTREAM_RISK || 'http://127.0.0.1:3031';
+const UPSTREAM_NAMCLEAR = process.env.UPSTREAM_NAMCLEAR || 'http://127.0.0.1:3026';
+const UPSTREAM_VIRTUAL_ASSETS = process.env.UPSTREAM_VIRTUAL_ASSETS || 'http://127.0.0.1:3063';
+
+/** Mulberry32: a small seeded generator so a reseed produces the same balances and amounts every time (G-079). */
+export function seededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const SEED_VALUE = Number(process.env.SYNTHETIC_SEED || 20261110);
+let random = seededRandom(SEED_VALUE);
 
 function randInt(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+  return Math.floor(random() * (max - min + 1)) + min;
 }
 
 function pick<T>(arr: T[]): T {
@@ -182,7 +235,7 @@ function pick<T>(arr: T[]): T {
  * bank_accounts/transactions are bank-simulator-service's tables — synthetic-data-service
  * seeds them over HTTP rather than writing directly, matching the HTTP-only
  * cross-service pattern used everywhere else in this codebase (see
- * docs/service-boundaries.md). synthetic_parties/merchants stay direct-SQL below since
+ * docs/ARCHITECTURE.md). synthetic_parties/merchants stay direct-SQL below since
  * this service is their sole owner.
  */
 async function createAccount(
@@ -202,7 +255,11 @@ async function createAccount(
     headers: { 'content-type': 'application/json', 'x-org-id': PLATFORM_OPERATOR_ORG_ID },
     body: JSON.stringify(body),
   });
-  return r.json() as Promise<{ id: string }>;
+  // A failed call must stop the seed: carrying on with an undefined id leaves a half-seeded dataset that the non-empty guard never retries.
+  if (!r.ok) throw new Error(`seed: bank-simulator refused account for ${institution}: HTTP ${r.status}`);
+  const created = (await r.json()) as { id?: string };
+  if (!created.id) throw new Error(`seed: bank-simulator returned no account id for ${institution}`);
+  return { id: created.id };
 }
 
 async function createTransaction(
@@ -213,15 +270,21 @@ async function createTransaction(
     merchant_name?: string;
     amount: number;
     direction: string;
+    status?: string;
     description?: string;
     booked_at?: string;
+    metadata?: Record<string, unknown>;
   },
-): Promise<void> {
-  await serviceFetch(`${UPSTREAM_BANK}/${institution}/accounts/${accountId}/transactions`, {
+): Promise<string> {
+  const r = await serviceFetch(`${UPSTREAM_BANK}/${institution}/accounts/${accountId}/transactions`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-org-id': PLATFORM_OPERATOR_ORG_ID },
     body: JSON.stringify(body),
   });
+  if (!r.ok) throw new Error(`seed: bank-simulator refused a transaction for ${institution}: HTTP ${r.status}`);
+  const created = (await r.json()) as { id?: string };
+  if (!created.id) throw new Error(`seed: bank-simulator returned no transaction id for ${institution}`);
+  return created.id;
 }
 
 /**
@@ -243,6 +306,182 @@ async function waitForBank(maxAttempts = 30, delayMs = 2000): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, delayMs));
   }
   throw new Error(`bank-simulator-service not reachable at ${UPSTREAM_BANK} after ${maxAttempts} attempts`);
+}
+
+async function waitForAtm(maxAttempts = 30, delayMs = 2000): Promise<void> {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const r = await serviceFetch(`${UPSTREAM_ATM}/health`);
+      if (r.ok) return;
+    } catch {
+      // not up yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+  throw new Error(`atm-service not reachable at ${UPSTREAM_ATM} after ${maxAttempts} attempts`);
+}
+
+export async function createAtmScenario(): Promise<void> {
+  await waitForAtm();
+  const termRes = await serviceFetch(`${UPSTREAM_ATM}/terminals`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-org-id': PLATFORM_OPERATOR_ORG_ID },
+    body: JSON.stringify({ terminal_code: 'ATM-SYN-001', atm_type: 'STANDARD', operator_name: 'Buffr Sandbox', region: 'Windhoek', supports_cash: true, supports_crypto: false }),
+  });
+  if (!termRes.ok) throw new Error(`seed: atm-service refused terminal: HTTP ${termRes.status}`);
+  const terminal = (await termRes.json()) as { id?: string };
+  if (!terminal.id) throw new Error('seed: atm-service returned no terminal id');
+  const txRes = await serviceFetch(`${UPSTREAM_ATM}/transactions`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-org-id': PLATFORM_OPERATOR_ORG_ID },
+    body: JSON.stringify({ terminal_id: terminal.id, transaction_type: 'CASH_WITHDRAWAL', amount: 500, currency_code: 'NAD' }),
+  });
+  if (!txRes.ok) throw new Error(`seed: atm-service refused transaction: HTTP ${txRes.status}`);
+}
+
+async function waitForQr(maxAttempts = 30, delayMs = 2000): Promise<void> {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const r = await serviceFetch(`${UPSTREAM_QR}/health`);
+      if (r.ok) return;
+    } catch {
+      // not up yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+  throw new Error(`qr-service not reachable at ${UPSTREAM_QR} after ${maxAttempts} attempts`);
+}
+
+export async function createQrScenario(): Promise<void> {
+  await waitForQr();
+  const res = await serviceFetch(`${UPSTREAM_QR}/payloads`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-org-id': PLATFORM_OPERATOR_ORG_ID },
+    body: JSON.stringify({ amount: '100.00', currency_code: 'NAD', payee_name: 'Buffr Sandbox Merchant', payee_city: 'Windhoek' }),
+  });
+  if (!res.ok) throw new Error(`seed: qr-service refused payload: HTTP ${res.status}`);
+}
+
+async function waitForDispute(maxAttempts = 30, delayMs = 2000): Promise<void> {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const r = await serviceFetch(`${UPSTREAM_DISPUTE}/health`);
+      if (r.ok) return;
+    } catch {
+      // not up yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+  throw new Error(`dispute-service not reachable at ${UPSTREAM_DISPUTE} after ${maxAttempts} attempts`);
+}
+
+export async function createDisputeScenario(): Promise<void> {
+  await waitForDispute();
+  const res = await serviceFetch(`${UPSTREAM_DISPUTE}/cases`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-org-id': PLATFORM_OPERATOR_ORG_ID },
+    body: JSON.stringify({ dispute_type_code: 'REFUND', reason_code: 'OTHER', amount: 100, currency_code: 'NAD' }),
+  });
+  if (!res.ok) throw new Error(`seed: dispute-service refused case: HTTP ${res.status}`);
+}
+
+async function waitForCard(maxAttempts = 30, delayMs = 2000): Promise<void> {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const r = await serviceFetch(`${UPSTREAM_CARD}/health`);
+      if (r.ok) return;
+    } catch {
+      // not up yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+  throw new Error(`card-service not reachable at ${UPSTREAM_CARD} after ${maxAttempts} attempts`);
+}
+
+export async function createCardScenario(): Promise<void> {
+  await waitForCard();
+  const res = await serviceFetch(`${UPSTREAM_CARD}/authorizations`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-org-id': PLATFORM_OPERATOR_ORG_ID },
+    body: JSON.stringify({ amount: 100, currency_code: 'NAD', token_ref: 'tok-syn-001', presentment_code: 'CNP' }),
+  });
+  if (!res.ok) throw new Error(`seed: card-service refused authorization: HTTP ${res.status}`);
+}
+
+async function waitForRisk(maxAttempts = 30, delayMs = 2000): Promise<void> {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const r = await serviceFetch(`${UPSTREAM_RISK}/health`);
+      if (r.ok) return;
+    } catch {
+      // not up yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+  throw new Error(`risk-service not reachable at ${UPSTREAM_RISK} after ${maxAttempts} attempts`);
+}
+
+export async function createRiskScenario(): Promise<void> {
+  await waitForRisk();
+  const res = await serviceFetch(`${UPSTREAM_RISK}/alerts`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-org-id': PLATFORM_OPERATOR_ORG_ID },
+    body: JSON.stringify({ case_type_code: 'FRAUD', risk_score: 0.4, action_code: 'MONITOR' }),
+  });
+  if (!res.ok) throw new Error(`seed: risk-service refused alert: HTTP ${res.status}`);
+}
+
+async function waitForNamclear(maxAttempts = 30, delayMs = 2000): Promise<void> {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const r = await serviceFetch(`${UPSTREAM_NAMCLEAR}/health`);
+      if (r.ok) return;
+    } catch {
+      // not up yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+  throw new Error(`namclear-service not reachable at ${UPSTREAM_NAMCLEAR} after ${maxAttempts} attempts`);
+}
+
+export async function createNamclearScenario(): Promise<void> {
+  await waitForNamclear();
+  const pres = await serviceFetch(`${UPSTREAM_NAMCLEAR}/participants`, {
+    headers: { 'x-org-id': PLATFORM_OPERATOR_ORG_ID },
+  });
+  if (!pres.ok) throw new Error(`seed: namclear-service refused participants: HTTP ${pres.status}`);
+  const pjson = (await pres.json()) as { participants?: { participant_code: string }[] };
+  const codes = (pjson.participants || []).map((p) => p.participant_code);
+  if (codes.length < 2) throw new Error('seed: namclear-service has fewer than 2 participants');
+  const res = await serviceFetch(`${UPSTREAM_NAMCLEAR}/instructions`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-org-id': PLATFORM_OPERATOR_ORG_ID },
+    body: JSON.stringify({ debtor_participant_code: codes[0], creditor_participant_code: codes[1], amount: 100, currency_code: 'NAD', stream_code: 'EnCr' }),
+  });
+  if (!res.ok) throw new Error(`seed: namclear-service refused instruction: HTTP ${res.status}`);
+}
+
+async function waitForVirtualAssets(maxAttempts = 30, delayMs = 2000): Promise<void> {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const r = await serviceFetch(`${UPSTREAM_VIRTUAL_ASSETS}/health`);
+      if (r.ok) return;
+    } catch {
+      // not up yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+  throw new Error(`virtual-asset-compliance-service not reachable at ${UPSTREAM_VIRTUAL_ASSETS} after ${maxAttempts} attempts`);
+}
+
+export async function createVirtualAssetScenario(): Promise<void> {
+  await waitForVirtualAssets();
+  const res = await serviceFetch(`${UPSTREAM_VIRTUAL_ASSETS}/virtual-assets/EXCHANGE/events`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-org-id': PLATFORM_OPERATOR_ORG_ID },
+    body: JSON.stringify({ eventType: 'TRADE_EXECUTED', data: { instrument: 'BTC', amount: 0.5, currency: 'NAD' } }),
+  });
+  if (!res.ok) throw new Error(`seed: virtual-asset-compliance-service refused event: HTTP ${res.status}`);
 }
 
 async function seedCustomerAccount(
@@ -282,13 +521,39 @@ async function seedCustomerAccount(
   return { id: accountId, institution: institutionCode };
 }
 
-export async function seedIfEmpty(): Promise<{ seeded: boolean }> {
+async function seedAll(): Promise<{ seeded: boolean }> {
   const pool = getPool();
-  const existing = await pool.query('SELECT count(*)::int AS n FROM synthetic_parties');
+  // Live platform bank parties only: soft-deleted rows, other organisations' workspace datasets and the crowdfunding parties (CFP2P, own seeder) must not block a reseed.
+  const existing = await pool.query(
+    `SELECT count(*)::int AS n FROM synthetic_parties WHERE deleted_at IS NULL AND org_id = $1 AND institution_code <> 'CFP2P'`,
+    [PLATFORM_OPERATOR_ORG_ID],
+  );
   if (existing.rows[0].n > 0) {
     return { seeded: false };
   }
+  random = seededRandom(SEED_VALUE);
+  await loadSyntheticCalibration(pool);
   await waitForBank();
+  await seedBankData();
+  return { seeded: true };
+}
+
+/** Wraps the seed so a failure soft-deletes what this run inserted: a half-seeded dataset must not make the non-empty guard skip every later boot (G-077). */
+export async function seedIfEmpty(): Promise<{ seeded: boolean }> {
+  const startedAt = new Date();
+  try {
+    return await seedAll();
+  } catch (err) {
+    const pool = getPool();
+    for (const table of ['synthetic_parties', 'merchants', 'bank_accounts']) {
+      await pool.query(`UPDATE ${table} SET deleted_at = now() WHERE org_id = $1 AND deleted_at IS NULL AND created_at >= $2`, [PLATFORM_OPERATOR_ORG_ID, startedAt]);
+    }
+    throw err;
+  }
+}
+
+async function seedBankData(): Promise<void> {
+  const pool = getPool();
 
   const merchantIds: string[] = [];
   for (const merchant of MERCHANTS) {
@@ -382,32 +647,101 @@ export async function seedIfEmpty(): Promise<{ seeded: boolean }> {
       accounts.push(acc);
 
       await createTransaction(institution.code, acc.id, {
-        amount: randInt(5000, 50000),
+        amount: Math.round(logNormalAmount(12000, 4000, random) * 100) / 100,
         direction: 'CREDIT',
         description: 'Salary',
         booked_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+        metadata: { dpi_checks: { identityVerified: true, consentGranted: true, signaturePresent: true }, rail: 'IPS' },
       });
 
       customerSeq++;
     }
+
+    // Edge-case rows (G-079): a pending debit, and a posted debit with its reversal as a new row (ledger rows are never edited).
+    const edgeAccount = accounts.filter((a) => a.institution === institution.code).slice(-1)[0];
+    const edgeAt = Date.now() - 2 * 24 * 60 * 60 * 1000;
+    await createTransaction(institution.code, edgeAccount.id, {
+      amount: 250,
+      direction: 'DEBIT',
+      status: 'PENDING',
+      description: 'Card authorisation awaiting settlement',
+      booked_at: new Date(edgeAt).toISOString(),
+    });
+    const original = await createTransaction(institution.code, edgeAccount.id, {
+      amount: 1200,
+      direction: 'DEBIT',
+      description: 'Merchant payment later reversed',
+      booked_at: new Date(edgeAt).toISOString(),
+    });
+    await createTransaction(institution.code, edgeAccount.id, {
+      amount: 1200,
+      direction: 'CREDIT',
+      status: 'REVERSED',
+      description: 'Reversal of merchant payment',
+      booked_at: new Date(edgeAt + 60 * 60 * 1000).toISOString(),
+      metadata: { reverses_transaction_id: original },
+    });
   }
 
+  // G-079 scenario row: one ATM transaction (terminal + cash withdrawal).
+  await createAtmScenario();
+  // G-079 scenario row: one NAMQR payload.
+  await createQrScenario();
+  // G-079 scenario row: one dispute case.
+  await createDisputeScenario();
+  // G-079 scenario row: one card authorization.
+  await createCardScenario();
+  // G-079 scenario row: one risk alert.
+  await createRiskScenario();
+  // G-079 scenario row: one NamClear clearing instruction.
+  await createNamclearScenario();
+  // Virtual asset compliance scenario row.
+  await createVirtualAssetScenario();
+
+  // Calibrated transaction log: amounts follow a log-normal distribution anchored to
+  // the NSA spending band (NAMIBIA_ANCHORS), booking times follow the intraday weight
+  // curve, and each row carries the DPI checks that gated it (identity, consent,
+  // signature) per DEC-30/DigiNam. Rail choice mirrors the inclusion survey split.
+  const budget = runtimeCalibration ?? { epsilon: privacyBudget().epsilon, delta: privacyBudget().delta, manifestCount: 0 };
   for (let i = 0; i < RANDOM_TRANSACTIONS; i++) {
     const account = pick(accounts);
     const merchantIndex = randInt(0, MERCHANTS.length - 1);
     const merchant = MERCHANTS[merchantIndex];
     const [min, max] = TXN_AMOUNT_RANGES[merchant.category];
-    const amount = randInt(min, max);
-    const hoursAgo = randInt(1, 24 * 60);
+    const amount = logNormalAmount((min + max) / 2, (max - min) / 4, random);
+    const clamped = Math.min(max, Math.max(min, amount));
+    // Intraday hour sampled by weight.
+    const hourWeights = Array.from({ length: 24 }, (_, h) => intradayWeight(h));
+    const totalW = hourWeights.reduce((a, b) => a + b, 0);
+    let accW = random() * totalW;
+    let hour = 0;
+    for (let h = 0; h < 24; h++) {
+      accW -= hourWeights[h];
+      if (accW <= 0) { hour = h; break; }
+    }
+    const bookedAt = new Date();
+    bookedAt.setHours(hour, randInt(0, 59), randInt(0, 59), 0);
+    if (bookedAt.getTime() > Date.now()) bookedAt.setDate(bookedAt.getDate() - 1);
+    // DPI gating: deterministic per-transaction checks; only emit when all pass.
+    const identityVerified = random() < 0.92;
+    const consentGranted = random() < 0.95;
+    const signaturePresent = random() < 0.88;
+    if (!(identityVerified && consentGranted && signaturePresent)) continue;
+    const rail = (['CASH', 'MOBILE_MONEY', 'CARD', 'IPS'] as const)[randInt(0, 3)];
     await createTransaction(account.institution, account.id, {
       merchant_id: merchantIds[merchantIndex],
       merchant_name: merchant.name,
-      amount,
+      amount: clamped,
       direction: 'DEBIT',
       description: `${merchant.name} purchase`,
-      booked_at: new Date(Date.now() - hoursAgo * 60 * 60 * 1000).toISOString(),
+      booked_at: bookedAt.toISOString(),
+      metadata: {
+        dpi_checks: { identityVerified, consentGranted, signaturePresent },
+        rail,
+        privacy_budget: budget,
+        calibration_source: 'NSA 2023 PHC / BoN Annual Report 2024',
+      },
     });
   }
 
-  return { seeded: true };
 }

@@ -1,6 +1,6 @@
 -- 0011_phase5_extensions.sql — NAMQR / GFIN / DLT / ML (grandfathered catch-all filename)
 -- GRANDFATHERED catch-all file. New domains must use domain-first filenames (0045_*,
--- not phase5_* / *extensions*). Virtual split map in docs/innovation-sandbox-extensions.md:
+-- not phase5_* / *extensions*). Virtual split map in docs/PRD.md § Innovation sandbox extensions:
 --   namqr_payloads          → namibia-qr-service
 --   gfin_share_records      → regulator-workflow-service (planned API)
 --   dlt_sandbox_sessions*   → distributed-ledger-sandbox-service

@@ -1,0 +1,116 @@
+{
+  "service": "nprs-simulator-service",
+  "routes": {
+    "POST /subjects": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "synthetic_party_id": "{uuid1}",
+        "national_id": "90010100001"
+      },
+      "capture": {
+        "subjId": "id"
+      }
+    },
+    "GET /subjects/:id": {
+      "status": 200,
+      "params": {
+        "id": "{subjId}"
+      }
+    },
+    "POST /match": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "national_id": "90010100001"
+      }
+    },
+    "POST /subjects/:id/death-signal": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{subjId}"
+      },
+      "body": {
+        "source_code": "NPR_GATEWAY",
+        "note": "Contract run."
+      }
+    },
+    "POST /subjects/:id/death-signal/confirm": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{subjId}"
+      },
+      "body": {
+        "notes": "Contract run."
+      }
+    },
+    "GET /subjects/:id/events": {
+      "status": 200,
+      "params": {
+        "id": "{subjId}"
+      }
+    },
+    "POST /subjects #second": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "synthetic_party_id": "{uuid2}",
+        "national_id": "90010100002"
+      },
+      "capture": {
+        "subjId2": "id"
+      }
+    },
+    "POST /subjects/:id/death-signal #second": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{subjId2}"
+      },
+      "body": {
+        "source_code": "CITIZEN_REPORT",
+        "note": "Contract run."
+      }
+    },
+    "POST /subjects/:id/death-signal/dispute": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{subjId2}"
+      },
+      "body": {
+        "notes": "Contract run."
+      }
+    },
+    "POST /maintenance/mark-stale": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ]
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /subjects": {
+      "status": 200
+    }
+  }
+}

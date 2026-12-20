@@ -1,0 +1,67 @@
+{
+  "service": "regulatory-reporting-service",
+  "routes": {
+    "GET /report-types": {
+      "status": 200
+    },
+    "POST /reports/:reportType": {
+      "status": 201,
+      "params": {
+        "reportType": "PAYMENT"
+      },
+      "body": {
+        "reportRef": "CONTRACT-REF-{uuid1}",
+        "reportingPeriodStart": "2030-01-01",
+        "reportingPeriodEnd": "2030-01-31",
+        "payload": {
+          "contract": true
+        }
+      },
+      "capture": {
+        "reportId": "id"
+      }
+    },
+    "GET /reports": {
+      "status": 200
+    },
+    "GET /reports/:id": {
+      "status": 200,
+      "params": {
+        "id": "{reportId}"
+      }
+    },
+    "POST /reports/:id/status": {
+      "status": 201,
+      "params": {
+        "id": "{reportId}"
+      },
+      "body": {
+        "status": "ACCEPTED",
+        "reason": "contract run"
+      }
+    },
+    "POST /reports/:reportType/batch": {
+      "status": 201,
+      "params": {
+        "reportType": "REMITTANCE"
+      },
+      "body": {
+        "batchId": "CONTRACT-BATCH-{uuid3}",
+        "reports": [
+          {
+            "reportRef": "CONTRACT-BATCH-REF-{uuid1}",
+            "reportingPeriodStart": "2030-01-01",
+            "reportingPeriodEnd": "2030-01-31",
+            "payload": {
+              "contract": true
+            }
+          }
+        ]
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  }
+}

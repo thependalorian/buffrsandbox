@@ -1,0 +1,78 @@
+{
+  "service": "risk-service",
+  "routes": {
+    "POST /alerts": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "case_type_code": "AML",
+        "vector_code": "OTHER",
+        "risk_score": 0.9,
+        "create_case": true
+      },
+      "capture": {
+        "caseId": "case_id"
+      }
+    },
+    "GET /cases/:id": {
+      "as": "operator",
+      "status": 200,
+      "params": {
+        "id": "{caseId}"
+      }
+    },
+    "POST /cases/:id/transition": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{caseId}"
+      },
+      "body": {
+        "status": "ESCALATED",
+        "reason": "Contract run."
+      }
+    },
+    "POST /cases/:id/str-draft": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{caseId}"
+      },
+      "body": {
+        "ground_codes": [
+          "OTHER"
+        ],
+        "narrative": "Contract run narrative."
+      }
+    },
+    "GET /case-statuses": {
+      "status": 200
+    },
+    "GET /cases": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  },
+  "needs": [
+    "financial-intelligence-service"
+  ],
+  "actors": {
+    "operator": {
+      "role": "PLATFORM_ADMIN",
+      "org": "a0000000-0000-4000-8000-000000000001",
+      "member": "OWNER"
+    }
+  }
+}

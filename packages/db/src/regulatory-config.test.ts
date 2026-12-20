@@ -15,6 +15,9 @@ describe("regulatory configuration", () => {
     expect((await rows("fintech_programme_outcome")).map((r) => r.code)).toEqual(["DESIGNATION", "EXEMPTION", "LETTER_OF_NO_OBJECTION", "DENY_ACCESS", "NEW_OR_AMENDED_REGULATION"]);
     const policy = Object.fromEntries((await rows("fintech_framework_policy")).map((r) => [r.code, r.metadata.value]));
     expect(policy).toMatchObject({ REAPPLY_AFTER_MONTHS: 6, SANDBOX_MIN_MONTHS: 6, SANDBOX_MAX_MONTHS: 18, ADMISSION_FEE_NAD: 0, AML_CFT_RELAXABLE: 0 });
+    // 2026 revision (migration 0200): three analytical stages replace the four 2022 stages, and the Bank assigns the programme.
+    expect((await rows("fintech_framework_stage")).map((r) => r.code)).toEqual(["PRE_ASSESSMENT", "ASSESSMENT", "ASSESSMENT_OUTCOME"]);
+    expect(policy).toMatchObject({ PRE_ASSESSMENT_WEEKS: 2, ASSESSMENT_MONTHS: 2, SANDBOX_EXTENSION_MONTHS: 6, FRAMEWORK_REVIEW_YEARS: 3, PROGRAMME_ASSIGNED_BY_BANK: 1 });
     for (const d of ["fintech_programme", "fintech_framework_stage", "fintech_risk_consideration", "fintech_programme_outcome", "fintech_framework_policy"]) {
       for (const r of await rows(d)) expect(String(r.metadata.source)).toContain("FinTech Innovations Regulatory Framework");
     }

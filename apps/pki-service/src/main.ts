@@ -81,7 +81,7 @@ class AppController {
 
   @Get('health')
   health() {
-    return { status: 'ok', service: SERVICE_NAME, port: 3041 };
+    return { status: 'ok', service: SERVICE_NAME, port: 3041, simulation: true, root_ca: 'CRAN National Root CA (simulation only)' };
   }
 
   @Post('accreditations')

@@ -1,0 +1,112 @@
+{
+  "entries": [
+    {
+      "file": "apps/web/lib/copy.ts",
+      "starts": "Taxpayers, returns, assessments and the compliance indicators",
+      "reason": "Names the tax compliance indicators of the NamRA strategic plan beside its targets. It says nothing about the platform's own compliance.",
+      "citation": "docs/reference/NAMRA.md (NamRA strategic plan), docs/PRD.md revenue section, read 2026-11-10"
+    },
+    {
+      "file": "apps/web/lib/copy.ts",
+      "starts": "Compliance",
+      "reason": "Label of one reviewer-scored dimension of a vendor scorecard (performance, security, compliance, cost). A person types the score; nothing is computed or certified.",
+      "citation": "docs/PRD.md marketplace section; apps/web/components/domain.tsx ScoreMeter"
+    },
+    {
+      "file": "docs/_about-bundle.json",
+      "starts": "What we took from them shapes Buffr Sandbox. From the FCA:",
+      "reason": "Describes the HKMA sandbox design the research studied: a bank-sponsored path where the licensed partner carries infrastructure. It describes HKMA, not Buffr.",
+      "citation": "docs/PRD.md research appendix, global sandboxes table"
+    },
+    {
+      "file": "apps/marketing/lib/copy/pages.ts",
+      "starts": "What we took from them shapes Buffr Sandbox. From the FCA:",
+      "reason": "Describes the HKMA sandbox design the research studied: a bank-sponsored path where the licensed partner carries infrastructure. It describes HKMA, not Buffr.",
+      "citation": "docs/PRD.md research appendix, global sandboxes table"
+    },
+    {
+      "file": "apps/web/app/(console)/marketplace/page.tsx",
+      "starts": "compliance",
+      "reason": "A TypeScript property name in the type of the vendor scorecard dimensions, not displayed text.",
+      "citation": "apps/web/app/(console)/marketplace/page.tsx SCORE_FIELDS"
+    },
+    {
+      "file": "apps/marketing/lib/copy/pages.ts",
+      "starts": "EMTECH provides central bank sandbox, compliance and digital cash software.",
+      "reason": "Describes the comparison vendor EMTECH and its product scope, not a certification or compliance status of Buffr Sandbox.",
+      "citation": "docs/EMTECH_COMPARISON_AUDIT.md section 1 (EMTECH product and capability inventory), reviewed 2026-12-19"
+    },
+    {
+      "file": "apps/marketing/lib/copy/pages.ts",
+      "starts": "Reference platform for central bank sandboxes, compliance and digital cash.",
+      "reason": "Describes the comparison vendor EMTECH and its product scope, not a certification or compliance status of Buffr Sandbox.",
+      "citation": "docs/EMTECH_COMPARISON_AUDIT.md section 1 (EMTECH product and capability inventory), reviewed 2026-12-19"
+    },
+    {
+      "file": "apps/web/app/(console)/compliance-tasks/page.tsx",
+      "starts": "/compliance-tasks/",
+      "reason": "Console route paths to the compliance-task and reporting-template screens; a path, not a compliance claim.",
+      "citation": "docs/ARCHITECTURE.md service inventory (compliance-task-service), page source"
+    },
+    {
+      "file": "apps/web/app/(console)/compliance-tasks/page.tsx",
+      "starts": "Compliance tasks",
+      "reason": "Screen title and description naming the compliance-task records from compliance-task-service; names a domain, not a compliance status.",
+      "citation": "docs/ARCHITECTURE.md service inventory (compliance-task-service), page source"
+    },
+    {
+      "file": "apps/web/app/(console)/marketplace-compliance-apps/page.tsx",
+      "starts": "/marketplace/compliance-apps",
+      "reason": "Console route path to the marketplace compliance-apps screen; a path, not a compliance claim.",
+      "citation": "docs/ARCHITECTURE.md service inventory (marketplace-service), page source"
+    },
+    {
+      "file": "apps/web/app/(console)/marketplace-compliance-apps/page.tsx",
+      "starts": "Marketplace compliance apps",
+      "reason": "Screen title naming the third-party compliance applications listed by marketplace-service; names the domain, not a compliance status.",
+      "citation": "docs/ARCHITECTURE.md service inventory (marketplace-service), page source"
+    },
+    {
+      "file": "apps/web/app/(console)/marketplace-compliance-apps/page.tsx",
+      "starts": "Compliance apps",
+      "reason": "Table caption and empty-state label naming the listed compliance applications; names the domain, not a compliance status.",
+      "citation": "docs/ARCHITECTURE.md service inventory (marketplace-service), page source"
+    },
+    {
+      "file": "apps/web/app/developers/page.tsx",
+      "starts": "virtual-asset-compliance-service",
+      "reason": "Service name in the developers service list; an identifier, not a compliance claim.",
+      "citation": "docs/ARCHITECTURE.md service inventory, page source"
+    },
+    {
+      "file": "apps/web/app/developers/page.tsx",
+      "starts": "Virtual asset compliance events",
+      "reason": "Service description in the developers service list naming its domain; not a compliance status.",
+      "citation": "docs/ARCHITECTURE.md service inventory, page source"
+    },
+    {
+      "file": "apps/web/app/developers/page.tsx",
+      "starts": "/compliance-tasks",
+      "reason": "Gateway prefix in the developers service list; a path, not a compliance claim.",
+      "citation": "docs/ARCHITECTURE.md service inventory, page source"
+    },
+    {
+      "file": "apps/web/app/developers/page.tsx",
+      "starts": "compliance-task-service",
+      "reason": "Service name in the developers service list; an identifier, not a compliance claim.",
+      "citation": "docs/ARCHITECTURE.md service inventory, page source"
+    },
+    {
+      "file": "apps/web/app/developers/page.tsx",
+      "starts": "Compliance tasks and reporting templates",
+      "reason": "Service description in the developers service list naming its domain; not a compliance status.",
+      "citation": "docs/ARCHITECTURE.md service inventory, page source"
+    },
+    {
+      "file": "apps/web/app/developers/page.tsx",
+      "starts": "Marketplace and compliance apps",
+      "reason": "Service description in the developers service list naming its domain; not a compliance status.",
+      "citation": "docs/ARCHITECTURE.md service inventory, page source"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "service": "card-service",
+  "routes": {
+    "POST /authorizations": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "amount": 25,
+        "currency_code": "NAD",
+        "token_ref": "tok-contract-{uuid1}",
+        "merchant_ref": "merchant-1"
+      },
+      "capture": {
+        "authId": "id"
+      },
+      "headers": {
+        "idempotency-key": "contract-auth-{uuid1}"
+      }
+    },
+    "GET /authorizations/:id": {
+      "status": 200,
+      "params": {
+        "id": "{authId}"
+      }
+    },
+    "POST /authorizations #challenge": {
+      "status": [
+        200,
+        201
+      ],
+      "headers": {
+        "idempotency-key": "contract-auth-{uuid3}"
+      },
+      "body": {
+        "amount": 50,
+        "currency_code": "NAD",
+        "token_ref": "tok-contract-{uuid3}",
+        "merchant_ref": "merchant-1",
+        "presentment_code": "CNP",
+        "risk_score": 0.9
+      },
+      "capture": {
+        "authId3": "id"
+      }
+    },
+    "POST /authorizations/:id/approve": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{authId3}"
+      },
+      "body": {
+        "challenge_passed": true
+      }
+    },
+    "POST /authorizations/:id/capture": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{authId}"
+      }
+    },
+    "POST /authorizations #reverse": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "amount": 10,
+        "currency_code": "NAD",
+        "token_ref": "tok-contract-{uuid2}",
+        "merchant_ref": "merchant-1"
+      },
+      "capture": {
+        "authId2": "id"
+      },
+      "headers": {
+        "idempotency-key": "contract-auth-{uuid2}"
+      }
+    },
+    "POST /authorizations/:id/reverse": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{authId2}"
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  }
+}

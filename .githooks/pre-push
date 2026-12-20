@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Block pushes that carry untrusted-workload YAML changes unless the
+# K8s isolation guard passes.
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+k8s_files="$(git diff --cached --name-only --diff-filter=ACMR -- "k8s/" || true)"
+
+if [[ -z "$k8s_files" ]]; then
+  exit 0
+fi
+
+echo "$k8s_files" | rg -q '\.yaml$' || exit 0
+
+node "$HOOK_DIR/../scripts/guard-k8s-isolation.mjs"

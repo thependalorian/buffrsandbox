@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useApi } from "../../../lib/api";
+import { copy } from "../../../lib/copy";
 import {
   Button,
   Callout,
   ErrorBanner,
   PageHeader,
   Panel,
+  ReasonModal,
   StatusBadge,
   Tabs,
 } from "../../../components/ui";
@@ -41,8 +43,10 @@ function asRecord(data: unknown): Record<string, unknown> {
 
 export default function NpsPage() {
   const { fetchApi } = useApi();
+  const [closeId, setCloseId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [deck, setDeck] = useState<Record<string, unknown> | null>(null);
+  const [deckState, setDeckState] = useState<"loading" | "ready" | "failed">("loading");
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [cycles, setCycles] = useState<Cycle[]>([]);
   const [rtgsAmount, setRtgsAmount] = useState("1000.00");
@@ -58,10 +62,12 @@ export default function NpsPage() {
     const r = await fetchApi("/observation/deck/nps");
     const data = asRecord(r.data);
     if (!r.ok) {
-      setError(String(data.error || r.error || "Failed to load National Payment System deck"));
+      setError(r.status === 403 ? copy.workbench.states.noPermission : String(data.error || r.error || "Failed to load National Payment System deck"));
+      setDeckState("failed");
       return;
     }
     setDeck(data);
+    setDeckState("ready");
     const acct = data.settlement_accounts as Account[] | { accounts?: Account[] };
     setAccounts(Array.isArray(acct) ? acct : acct?.accounts || []);
     setCycles((data.ach_cycles as Cycle[]) || []);
@@ -144,11 +150,11 @@ export default function NpsPage() {
     await refresh();
   }
 
-  async function closeCycle(id: string) {
+  async function closeCycle(id: string, reason: string) {
     setBusy(`cycle-${id}`);
     const r = await fetchApi(`/namclear/cycles/${id}/close`, {
       method: "POST",
-      body: JSON.stringify({ reason: "operator_close" }),
+      body: JSON.stringify({ reason }),
     });
     const data = asRecord(r.data);
     setLastResult({ path: "CYCLE_CLOSE", ...data });
@@ -231,18 +237,31 @@ export default function NpsPage() {
 
   return (
     <>
+      <ReasonModal
+        open={closeId !== null}
+        title={copy.enteredReasons.closeCycleTitle}
+        confirmLabel={copy.enteredReasons.closeCycleConfirm}
+        onClose={() => setCloseId(null)}
+        onConfirm={(reason) => {
+          const id = closeId;
+          setCloseId(null);
+          if (id) void closeCycle(id, reason);
+        }}
+      />
       <PageHeader
         title="National Payment System console"
-        description="Sandbox financial market infrastructure: Namclear, IPS, NISS, SADC-RTGS, card, e-money, channels, National Payment System 2030, economics. Not live Bank of Namibia."
+        description="Simulated financial market infrastructure on synthetic data: Namclear, IPS, NISS, SADC-RTGS, card, e-money, channels, National Payment System 2030 and economics. It is not the live Bank of Namibia system."
         actions={
           <Button variant="ghost" onClick={() => void refresh()}>
             Refresh
           </Button>
         }
       />
+      <Callout title={copy.workbench.rails.simulationTitle}>{copy.workbench.rails.simulationBody}</Callout>
+      <Callout title={copy.workbench.rails.statesTitle}>{copy.workbench.rails.statesBody}</Callout>
       {error ? <ErrorBanner message={error} /> : null}
 
-      <Panel title="Service health" description="HTTP fan-out via Observation Deck">
+      <Panel title="Service health" description={copy.workbench.rails.healthBody}>
         <div className="kpi-grid">
           {[
             "namclear",
@@ -256,12 +275,13 @@ export default function NpsPage() {
             "economics",
           ].map((key) => {
             const s = services[key];
+            const known = deckState === "ready" && s !== undefined;
             const ok = s?.status === "ok";
             return (
               <div key={key} className="kpi">
                 <div className="kpi-label">{key}</div>
                 <div className="kpi-value">
-                  <StatusBadge status={ok ? "OK" : "DOWN"} />
+                  <StatusBadge status={known ? (ok ? "OK" : "DOWN") : "UNKNOWN"} />
                 </div>
               </div>
             );
@@ -274,24 +294,25 @@ export default function NpsPage() {
         description="Bank of Namibia settlement account balances. Sandbox NUMERIC NAD"
       >
         <table className="data-table">
+          <caption className="sr-only">Settlement account balances</caption>
           <thead>
             <tr>
-              <th>Participant</th>
-              <th>Balance</th>
-              <th>CCY</th>
+              <th scope="col">Participant</th>
+              <th scope="col">Balance</th>
+              <th scope="col">CCY</th>
             </tr>
           </thead>
           <tbody>
             {accounts.map((a, i) => (
               <tr key={`${a.participant_code}-${i}`}>
                 <td>{a.participant_code}</td>
-                <td>{String(a.balance ?? "—")}</td>
-                <td>{a.currency_code || "NAD"}</td>
+                <td>{a.balance === undefined || a.balance === null ? copy.workbench.ledger.notRecorded : String(a.balance)}</td>
+                <td>{a.currency_code || copy.workbench.ledger.notRecorded}</td>
               </tr>
             ))}
             {accounts.length === 0 ? (
               <tr>
-                <td colSpan={3}>No settlement accounts loaded yet.</td>
+                <td colSpan={3}>{deckState === "loading" ? copy.workbench.states.loading : deckState === "failed" ? copy.workbench.states.unavailable : copy.workbench.states.empty}</td>
               </tr>
             ) : null}
           </tbody>
@@ -313,7 +334,7 @@ export default function NpsPage() {
               {c.status === "OPEN" ? (
                 <Button
                   variant="ghost"
-                  onClick={() => void closeCycle(c.id)}
+                  onClick={() => setCloseId(c.id)}
                   disabled={busy === `cycle-${c.id}`}
                 >
                   {busy === `cycle-${c.id}` ? "Closing…" : "Close"}

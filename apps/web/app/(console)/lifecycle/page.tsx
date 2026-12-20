@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useApi } from "../../../lib/api";
 import { copy } from "../../../lib/copy";
 import { downloadCsv } from "../../../lib/csv";
@@ -11,12 +11,26 @@ import {
   DataTable,
   EmptyState,
   ErrorBanner,
+  Field,
   KpiGrid,
+  Modal,
   PageHeader,
   Panel,
+  ReasonModal,
+  ReturnLink,
   Skeleton,
   StatusBadge,
 } from "../../../components/ui";
+import {
+  EvidenceCard,
+  ExitEvidencePanel,
+  type ExitPack,
+  type RecordedDecision,
+  RegulatorDecisionPanel,
+  type SupervisorPosition,
+  WorkspaceStatusCard,
+  type WorkspaceForCard,
+} from "../../../components/domain";
 import { PipelineBoard } from "../../../components/layouts/PipelineBoard";
 
 type AppRow = {
@@ -49,30 +63,52 @@ const LIFECYCLE_STAGES = [
 ];
 
 export default function LifecyclePage() {
-  const { fetchApi } = useApi();
+  return (
+    <Suspense fallback={null}>
+      <LifecyclePageInner />
+    </Suspense>
+  );
+}
+
+function LifecyclePageInner() {
+  const { fetchApi, role } = useApi();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [apps, setApps] = useState<AppRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string>("");
   const [nextStatus, setNextStatus] = useState("SUBMITTED");
   const [rejectionReasons, setRejectionReasons] = useState<Array<{ code: string; label: string }>>([]);
-  type Position = { regulator_code: string; regulator_name: string; review_status: string; latest_reason?: string | null };
-  const [positions, setPositions] = useState<{ list: Position[]; disagreement: boolean }>({ list: [], disagreement: false });
+  const [positions, setPositions] = useState<{ list: SupervisorPosition[]; disagreement: boolean }>({ list: [], disagreement: false });
+  const [decisions, setDecisions] = useState<RecordedDecision[]>([]);
+  const [appWorkspaces, setAppWorkspaces] = useState<WorkspaceForCard[]>([]);
   const [rejectCode, setRejectCode] = useState("");
   const [rejectText, setRejectText] = useState("");
+  const [changeReason, setChangeReason] = useState("");
+  const [infoModal, setInfoModal] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [regulatorCode, setRegulatorCode] = useState("BON");
   const [railCode, setRailCode] = useState("AIS");
+  const [decisionInstrument, setDecisionInstrument] = useState("");
+  const [decisionReason, setDecisionReason] = useState("");
+  const [decisionCode, setDecisionCode] = useState("LETTER_OF_NO_OBJECTION");
   const [detail, setDetail] = useState<Record<string, unknown> | null>(null);
   const [activity, setActivity] = useState<unknown>(null);
-  const [exitPack, setExitPack] = useState<unknown>(null);
+  const [exitPack, setExitPack] = useState<ExitPack | null>(null);
+  const [exitError, setExitError] = useState<string | null>(null);
   const [evidencePacks, setEvidencePacks] = useState<
     Array<{ id?: string; title?: string; status?: string; capability_code?: string }>
   >([]);
   const [loading, setLoading] = useState(true);
+  const [appsFailed, setAppsFailed] = useState(false);
+  const [eligDraft, setEligDraft] = useState<{ rubric: Rubric; scores: Record<string, string>; touched: boolean } | null>(null);
+  const [rejectTouched, setRejectTouched] = useState(false);
+  const [reportTouched, setReportTouched] = useState(false);
+  const cs = copy.consoleStates.lifecycle;
   const [requirements, setRequirements] = useState<Requirement[]>([]);
   const [reports, setReports] = useState<ProgressReport[]>([]);
   const [reportSections, setReportSections] = useState<ReportSection[]>([]);
+  const [reportDraft, setReportDraft] = useState<{ id: string; sections: Record<string, string>; complaints: string } | null>(null);
   const [onwardPaths, setOnwardPaths] = useState<OnwardPath[]>([]);
   const [onwardPath, setOnwardPath] = useState("PILOT");
   const [rubrics, setRubrics] = useState<Rubric[]>([]);
@@ -95,10 +131,12 @@ export default function LifecyclePage() {
     setLoading(false);
     if (!appsR.ok) {
       setError(appsR.error || copy.gatewayDown);
+      setAppsFailed(true);
       setApps([]);
       return;
     }
     setError(null);
+    setAppsFailed(false);
     const data = appsR.data as { applications?: AppRow[] };
     setApps(Array.isArray(data.applications) ? data.applications : []);
     if (evidR.ok) {
@@ -117,17 +155,32 @@ export default function LifecyclePage() {
     });
   }, [load, fetchApi]);
 
+  useEffect(() => {
+    const deep = searchParams.get("id");
+    if (!deep || loading) return;
+    if (selected === deep) return;
+    // List is org-scoped; an assigned regulator may not see the app there. Detail enforces access.
+    void loadDetail(deep);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- deep-link once per id; selected guard prevents loops
+  }, [searchParams, loading, selected]);
+
   async function loadDetail(id: string) {
     setSelected(id);
-    const [app, act, pack, reqs, reps, pos] = await Promise.all([
+    const [app, act, pack, reqs, reps, pos, dec, ws] = await Promise.all([
       fetchApi(`/lifecycle/applications/${id}`),
       fetchApi(`/lifecycle/applications/${id}/activity-summary`),
       fetchApi(`/lifecycle/applications/${id}/exit-pack`),
       fetchApi(`/lifecycle/applications/${id}/requirements`),
       fetchApi(`/lifecycle/applications/${id}/progress-reports`),
       fetchApi(`/lifecycle/applications/${id}/supervisor-positions`),
+      fetchApi(`/lifecycle/applications/${id}/regulator-decisions`),
+      fetchApi(`/workspaces?application_id=${encodeURIComponent(id)}`),
     ]);
-    const posData = (pos.ok ? pos.data : {}) as { positions?: Position[]; disagreement?: boolean };
+    const decData = (dec.ok ? dec.data : {}) as { decisions?: RecordedDecision[] };
+    setDecisions(Array.isArray(decData.decisions) ? decData.decisions : []);
+    const wsData = (ws.ok ? ws.data : {}) as { workspaces?: WorkspaceForCard[] };
+    setAppWorkspaces(Array.isArray(wsData.workspaces) ? wsData.workspaces : []);
+    const posData = (pos.ok ? pos.data : {}) as { positions?: SupervisorPosition[]; disagreement?: boolean };
     setPositions({ list: Array.isArray(posData.positions) ? posData.positions : [], disagreement: !!posData.disagreement });
     const reqData = (reqs.ok ? reqs.data : {}) as { requirements?: Requirement[] };
     setRequirements(Array.isArray(reqData.requirements) ? reqData.requirements : []);
@@ -136,17 +189,24 @@ export default function LifecyclePage() {
     setReportSections(Array.isArray(repData.required_sections) ? repData.required_sections : []);
     setDetail(app.ok ? (app.data as Record<string, unknown>) : null);
     setActivity(act.ok ? act.data : null);
-    setExitPack(pack.ok ? pack.data : null);
+    setExitPack(pack.ok ? (pack.data as ExitPack) : null);
+    setExitError(pack.ok ? null : pack.error || copy.primitives.exit.failed);
   }
 
   async function transition() {
     if (!selected) return;
+    if (nextStatus === "REJECTED") {
+      setRejectTouched(true);
+      if (!rejectCode || !rejectText.trim()) return;
+    } else if (!changeReason.trim()) {
+      return;
+    }
     const r = await fetchApi(`/lifecycle/applications/${selected}/transition`, {
       method: "POST",
       body: JSON.stringify(
         nextStatus === "REJECTED"
           ? { status: nextStatus, reason_code: rejectCode, reason: rejectText }
-          : { status: nextStatus, reason: "demo UI" },
+          : { status: nextStatus, reason: changeReason.trim() },
       ),
     });
     const tr = (r.data || {}) as { error?: string; missing?: Array<{ label: string }> };
@@ -154,22 +214,25 @@ export default function LifecyclePage() {
       setError(
         tr.error === "application_requirements_incomplete"
           ? `${copy.lifecycle.requirementsBlocked} Missing: ${(tr.missing || []).map((m) => m.label).join("; ")}.`
-          : tr.error
-            ? tr.error.replace(/_/g, " ")
-            : r.error || "Transition failed",
+          : tr.error === "innovator_profile_required"
+            ? copy.lifecycle.profileRequired
+            : tr.error
+              ? tr.error.replace(/_/g, " ")
+              : r.error || "Transition failed",
       );
       return;
     }
+    setChangeReason("");
     setMessage(`Transitioned ${selected} → ${nextStatus}`);
     load();
     loadDetail(selected);
   }
 
-  async function requestInfo() {
+  async function requestInfo(note: string) {
     if (!selected) return;
     const r = await fetchApi(`/lifecycle/applications/${selected}/request-info`, {
       method: "POST",
-      body: JSON.stringify({ note: "More information required before review can continue" }),
+      body: JSON.stringify({ note }),
     });
     if (!r.ok) {
       setError(r.error || "Request info failed");
@@ -267,20 +330,66 @@ export default function LifecyclePage() {
     loadDetail(selected);
   }
 
-  // Previously sent dimension names and a 0-1 scale the rubric never used, and read fields the
-  // API never returned, so every check showed NOT ELIGIBLE. Now scores the rubric's own
-  // dimensions (0-100) and reads passed / weighted_score.
-  async function eligibility() {
+  async function recordRegulatorDecision() {
+    if (!selected) return;
+    const fromPositions = positions.list.find((p) => p.regulator_code === "BON")?.regulator_id
+      ?? positions.list[0]?.regulator_id;
+    const fromDetail = ((detail?.regulators as Array<{ regulator_id?: string; code?: string }> | undefined) || [])
+      .find((r) => r.code === "BON")?.regulator_id
+      ?? ((detail?.regulators as Array<{ regulator_id?: string }> | undefined) || [])[0]?.regulator_id;
+    const regulatorId = fromPositions || fromDetail;
+    if (!regulatorId) {
+      setError("No assigned supervisor on this application");
+      return;
+    }
+    if (!decisionInstrument.trim() || !decisionReason.trim()) {
+      setError("Instrument reference and reason are required");
+      return;
+    }
+    const r = await fetchApi(`/lifecycle/applications/${selected}/regulator-decisions`, {
+      method: "POST",
+      body: JSON.stringify({
+        regulator_id: regulatorId,
+        decision_type_code: "PROGRAMME_OUTCOME",
+        decision_code: decisionCode,
+        instrument_ref: decisionInstrument.trim(),
+        reason: decisionReason.trim(),
+      }),
+    });
+    if (!r.ok) {
+      setError(r.error || "Decision was not recorded");
+      return;
+    }
+    setMessage("Supervisor decision recorded. This is not a licence.");
+    setDecisionInstrument("");
+    setDecisionReason("");
+    loadDetail(selected);
+  }
+
+  // The reviewer enters every dimension score. Nothing is pre-filled and the result never assigns a track.
+  function openEligibility() {
     if (!selected) return;
     const regulators = ((detail?.regulators as Array<{ code?: string }>) || []).map((x) => x.code);
     const rubric =
       rubrics.find((rb) => rb.regulator_code && regulators.includes(rb.regulator_code)) ||
       rubrics.find((rb) => !rb.regulator_code);
     if (!rubric) {
-      setError("No eligibility rubric configured.");
+      setError(cs.eligibilityNoRubric);
       return;
     }
-    const scores = Object.fromEntries(Object.keys(rubric.weights).map((d) => [d, 70]));
+    setEligDraft({ rubric, scores: Object.fromEntries(Object.keys(rubric.weights).map((d) => [d, ""])), touched: false });
+  }
+
+  const scoreValid = (v: string) => v.trim() !== "" && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 100;
+
+  async function eligibility() {
+    if (!selected || !eligDraft) return;
+    const { rubric, scores: raw } = eligDraft;
+    if (!Object.values(raw).every(scoreValid)) {
+      setEligDraft({ ...eligDraft, touched: true });
+      return;
+    }
+    const scores = Object.fromEntries(Object.entries(raw).map(([d, v]) => [d, Number(v)]));
     const qs = rubric.regulator_code ? `?regulator_code=${rubric.regulator_code}` : "";
     const r = await fetchApi(`/lifecycle/applications/${selected}/eligibility-check${qs}`, {
       method: "POST",
@@ -291,6 +400,7 @@ export default function LifecyclePage() {
       setError(result.error ? result.error.replace(/_/g, " ") : r.error || "Eligibility check failed");
       return;
     }
+    setEligDraft(null);
     setMessage(
       `${result.rubric_name}: ${result.passed ? "meets" : "below"} the pass mark (score ${result.weighted_score}). ${copy.lifecycle.eligibilityNote}`,
     );
@@ -324,19 +434,25 @@ export default function LifecyclePage() {
     loadDetail(selected);
   }
 
-  async function submitReport(id: string) {
-    // Demo submission: fills every required section with a placeholder so the flow runs end to
-    // end. A real participant writes each section.
-    const sections = Object.fromEntries(reportSections.filter((x) => x.required).map((x) => [x.code, "Demo entry"]));
+  async function submitReport() {
+    if (!reportDraft) return;
+    const { id, sections, complaints } = reportDraft;
+    const blank = reportSections.filter((x) => x.required && !sections[x.code]?.trim());
+    if (blank.length > 0) {
+      setReportTouched(true);
+      setError(`${copy.lifecycle.reportBlank} ${blank.map((x) => x.label).join(", ")}`);
+      return;
+    }
     const r = await fetchApi(`/lifecycle/progress-reports/${id}/submit`, {
       method: "POST",
-      body: JSON.stringify({ sections, complaints_count: 0 }),
+      body: JSON.stringify({ sections, complaints_count: Number(complaints) || 0 }),
     });
     const d = (r.data || {}) as { error?: string };
     if (!r.ok || d.error) {
       setError(d.error ? d.error.replace(/_/g, " ") : r.error || "Submit failed");
       return;
     }
+    setReportDraft(null);
     if (selected) loadDetail(selected);
   }
 
@@ -388,6 +504,56 @@ export default function LifecyclePage() {
 
   return (
     <>
+      <ReturnLink href="/apply" label={copy.consoleStates.apply.returnLabel} fallback="/apply" />
+      <ReasonModal
+        open={infoModal}
+        title={copy.primitives.reason.infoTitle}
+        confirmLabel={copy.primitives.reason.infoConfirm}
+        onClose={() => setInfoModal(false)}
+        onConfirm={(note) => {
+          setInfoModal(false);
+          void requestInfo(note);
+        }}
+      />
+      <Modal open={eligDraft !== null} title={cs.eligibilityTitle} onClose={() => setEligDraft(null)}>
+        {eligDraft ? (
+          <>
+            <p className="panel-desc">{cs.eligibilityHelp}</p>
+            {Object.keys(eligDraft.rubric.weights).map((d) => (
+              <Field key={d} id={`el-${d}`} label={d.replace(/_/g, " ")} required error={eligDraft.touched && !scoreValid(eligDraft.scores[d] ?? "") ? cs.eligibilityScoreRequired : undefined}>
+                <input id={`el-${d}`} type="number" min={0} max={100} value={eligDraft.scores[d] ?? ""} onChange={(e) => setEligDraft({ ...eligDraft, scores: { ...eligDraft.scores, [d]: e.target.value } })} />
+              </Field>
+            ))}
+            <Button onClick={eligibility}>{cs.eligibilityRun}</Button>
+          </>
+        ) : null}
+      </Modal>
+      <Modal open={reportDraft !== null} title={copy.lifecycle.reportModalTitle} onClose={() => setReportDraft(null)}>
+        {reportDraft ? (
+          <>
+            <p className="panel-desc">{copy.lifecycle.reportModalHelp}</p>
+            {reportSections.map((x) => (
+              <Field
+                key={x.code}
+                id={`rs-${x.code}`}
+                label={`${x.label}${x.required ? "" : ` (${copy.lifecycle.optional})`}`}
+                required={x.required}
+                error={reportTouched && x.required && !reportDraft.sections[x.code]?.trim() ? cs.sectionRequired : undefined}
+              >
+                <textarea
+                  id={`rs-${x.code}`}
+                  value={reportDraft.sections[x.code] ?? ""}
+                  onChange={(e) => setReportDraft({ ...reportDraft, sections: { ...reportDraft.sections, [x.code]: e.target.value } })}
+                />
+              </Field>
+            ))}
+            <Field id="rs-complaints" label={copy.lifecycle.complaintsLabel} error={reportDraft.complaints !== "" && !/^\d+$/.test(reportDraft.complaints) ? cs.complaintsInvalid : undefined}>
+              <input id="rs-complaints" type="number" min={0} value={reportDraft.complaints} onChange={(e) => setReportDraft({ ...reportDraft, complaints: e.target.value })} />
+            </Field>
+            <Button onClick={submitReport}>{copy.lifecycle.reportSubmit}</Button>
+          </>
+        ) : null}
+      </Modal>
       <PageHeader
         title="Lifecycle"
         description="Sandbox applications through exit packs. Dual Bank of Namibia and NAMFISA review; Communications Regulatory Authority when rails apply."
@@ -398,7 +564,12 @@ export default function LifecyclePage() {
         }
       />
       {error ? <ErrorBanner message={error} /> : null}
-      {message ? <p className="muted">{message}</p> : null}
+      {error === copy.lifecycle.profileRequired ? (
+        <Button variant="ghost" onClick={() => router.push("/innovator-profile")}>
+          {copy.innovatorProfile.openProfile}
+        </Button>
+      ) : null}
+      {message ? <p className="muted" role="status">{message}</p> : null}
 
       {loading ? (
         <Panel title="Loading lifecycle queue">
@@ -411,21 +582,12 @@ export default function LifecyclePage() {
       <>
       <KpiGrid
         items={[
-          {
-            label: "Applications",
-            value: apps.length,
-            hint: "Lifecycle queue",
-          },
-          {
-            label: "In testing",
-            value: apps.filter((a) => /TEST/i.test(a.status || "")).length,
-            hint: "Active governed tests",
-          },
-          {
-            label: "Selected",
-            value: selected ? "1" : "0",
-            hint: "Action target",
-          },
+          ...(appsFailed
+            ? []
+            : [
+                { label: cs.measureApplications, value: apps.length, hint: cs.measureApplicationsHint },
+                { label: cs.measureTesting, value: apps.filter((a) => /TEST/i.test(a.status || "")).length, hint: cs.measureTestingHint },
+              ]),
         ]}
       />
 
@@ -439,7 +601,9 @@ export default function LifecyclePage() {
         title="Applications"
         description="Click a card to act on it below. Open an application under Apply to add one."
       >
-        {apps.length === 0 ? (
+        {appsFailed ? (
+          <ErrorBanner message={cs.loadFailed} />
+        ) : apps.length === 0 ? (
           <EmptyState
             title="No applications"
             detail="Create one under Apply, then refresh."
@@ -516,8 +680,7 @@ export default function LifecyclePage() {
                   </div>
                   {nextStatus === "REJECTED" ? (
                     <>
-                      <div className="field">
-                        <label htmlFor="rejectCode">Reason for refusal</label>
+                      <Field id="rejectCode" label="Reason for refusal" required error={rejectTouched && !rejectCode ? cs.rejectReasonRequired : undefined}>
                         <select id="rejectCode" value={rejectCode} onChange={(e) => setRejectCode(e.target.value)}>
                           <option value="">Choose a reason</option>
                           {rejectionReasons.map((r) => (
@@ -526,16 +689,19 @@ export default function LifecyclePage() {
                             </option>
                           ))}
                         </select>
-                      </div>
-                      <div className="field">
-                        <label htmlFor="rejectText">Written reasons for the applicant</label>
+                      </Field>
+                      <Field id="rejectText" label="Written reasons for the applicant" required error={rejectTouched && !rejectText.trim() ? cs.rejectTextRequired : undefined}>
                         <textarea id="rejectText" value={rejectText} onChange={(e) => setRejectText(e.target.value)} />
-                      </div>
+                      </Field>
                     </>
-                  ) : null}
+                  ) : (
+                    <Field id="changeReason" label={copy.primitives.reason.label} hint={copy.primitives.reason.hint} required>
+                      <textarea id="changeReason" value={changeReason} onChange={(e) => setChangeReason(e.target.value)} />
+                    </Field>
+                  )}
                 </div>
                 <div className="page-header-actions">
-                  <Button onClick={transition}>Transition status</Button>
+                  <Button onClick={transition} disabled={nextStatus !== "REJECTED" && !changeReason.trim()}>Transition status</Button>
                   <select
                     aria-label={copy.lifecycle.exitPathLabel}
                     value={onwardPath}
@@ -550,7 +716,7 @@ export default function LifecyclePage() {
                   <Button variant="ghost" onClick={exitCert}>
                     Issue exit certificate
                   </Button>
-                  <Button variant="ghost" onClick={eligibility}>
+                  <Button variant="ghost" onClick={openEligibility}>
                     Eligibility check
                   </Button>
                   <Button variant="ghost" onClick={testingAgreement}>
@@ -564,7 +730,7 @@ export default function LifecyclePage() {
                       Mark info received
                     </Button>
                   ) : (
-                    <Button variant="ghost" onClick={requestInfo}>
+                    <Button variant="ghost" onClick={() => setInfoModal(true)}>
                       Request more info
                     </Button>
                   )}
@@ -603,24 +769,40 @@ export default function LifecyclePage() {
                 </div>
               </Panel>
 
-              {positions.list.length > 1 ? (
-                <Panel
-                  title="Supervisor positions"
-                  description="Each supervisor decides independently. The platform computes no combined verdict and names no lead supervisor."
-                >
-                  {positions.disagreement ? (
-                    <Callout title="Different positions" tone="warn">The assigned supervisors hold different positions. Each decision stands on its own.</Callout>
-                  ) : null}
-                  <DataTable
-                    columns={["Supervisor", "Position", "Latest recorded reason"]}
-                    rows={positions.list.map((p) => [
-                      p.regulator_name || p.regulator_code,
-                      <StatusBadge key={`pos-${p.regulator_code}`} status={p.review_status} />,
-                      p.latest_reason || "none recorded",
-                    ])}
-                  />
-                </Panel>
-              ) : null}
+              <Panel title={copy.primitives.decision.title} description={copy.primitives.decision.help}>
+                <RegulatorDecisionPanel positions={positions.list} decisions={decisions} disagreement={positions.disagreement} />
+                {role === "REGULATOR" ? (
+                  <div className="form-row cols-2" style={{ marginTop: "1rem" }}>
+                    <Field id="dec-code" label="Decision">
+                      <select id="dec-code" value={decisionCode} onChange={(e) => setDecisionCode(e.target.value)}>
+                        <option value="LETTER_OF_NO_OBJECTION">Letter of no objection</option>
+                        <option value="EXEMPTION">Exemption</option>
+                        <option value="DENY_ACCESS">Deny access</option>
+                      </select>
+                    </Field>
+                    <Field id="dec-instrument" label="Instrument reference">
+                      <input id="dec-instrument" value={decisionInstrument} onChange={(e) => setDecisionInstrument(e.target.value)} />
+                    </Field>
+                    <Field id="dec-reason" label="Reason">
+                      <input id="dec-reason" value={decisionReason} onChange={(e) => setDecisionReason(e.target.value)} />
+                    </Field>
+                    <div className="page-header-actions">
+                      <Button onClick={recordRegulatorDecision}>Record decision</Button>
+                    </div>
+                  </div>
+                ) : null}
+              </Panel>
+              <Panel title="Workspaces" description="Workspaces provisioned for this application.">
+                {appWorkspaces.length === 0 ? (
+                  <EmptyState title={copy.primitives.workspace.empty} detail={copy.primitives.workspace.emptyDetail} />
+                ) : (
+                  <div className="resource-card-grid">
+                    {appWorkspaces.map((w) => (
+                      <WorkspaceStatusCard key={w.id} workspace={w} />
+                    ))}
+                  </div>
+                )}
+              </Panel>
               <Panel title={copy.lifecycle.requirementsTitle} description={copy.lifecycle.requirementsHelp}>
                 {requirements.length === 0 ? (
                   <EmptyState title="No checklist" detail={copy.lifecycle.requirementsEmpty} />
@@ -685,8 +867,8 @@ export default function LifecyclePage() {
                       <StatusBadge key={`r-${rp.id}`} status={rp.status} />,
                       <span key={`ra-${rp.id}`} className="page-header-actions">
                         {["DUE", "LATE", "RETURNED"].includes(rp.status) ? (
-                          <Button variant="ghost" onClick={() => submitReport(rp.id)}>
-                            Submit (demo sections)
+                          <Button variant="ghost" onClick={() => setReportDraft({ id: rp.id, sections: {}, complaints: "0" })}>
+                            {copy.lifecycle.reportSubmit}
                           </Button>
                         ) : null}
                         {rp.status === "SUBMITTED" ? (
@@ -714,9 +896,13 @@ export default function LifecyclePage() {
                     generic "pending" status.
                   </Callout>
                 ) : null}
-                <pre className="muted" style={{ whiteSpace: "pre-wrap", fontSize: "0.8rem" }}>
-                  {JSON.stringify({ detail, activity, exit_pack: exitPack }, null, 2)}
-                </pre>
+                <details>
+                  <summary>{cs.detailSummary}</summary>
+                  <pre className="muted">{JSON.stringify({ detail, activity }, null, 2)}</pre>
+                </details>
+              </Panel>
+              <Panel title="Exit pack" description="Everything a human reviewer needs to decide on exit.">
+                <ExitEvidencePanel pack={exitPack} error={exitError} />
               </Panel>
             </>
           )}
@@ -750,15 +936,19 @@ export default function LifecyclePage() {
         {evidencePacks.length === 0 ? (
           <EmptyState title="No evidence packs" detail="Create a DRAFT pack for financial market infrastructure release gate." />
         ) : (
-          <DataTable
-            columns={["ID", "Title", "Capability", "Status"]}
-            rows={evidencePacks.map((p) => [
-              p.id || "—",
-              p.title || "—",
-              p.capability_code || "—",
-              <StatusBadge key={p.id} status={p.status || "UNKNOWN"} />,
-            ])}
-          />
+          <div className="resource-card-grid">
+            {evidencePacks.map((p) => (
+              <EvidenceCard
+                key={p.id}
+                title={p.title || p.id || "—"}
+                status={p.status || "UNKNOWN"}
+                fields={[
+                  { label: copy.primitives.evidence.reference, value: p.id || "—" },
+                  { label: copy.primitives.evidence.capability, value: p.capability_code || "—" },
+                ]}
+              />
+            ))}
+          </div>
         )}
       </Panel>
       </>

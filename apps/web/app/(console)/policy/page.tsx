@@ -12,8 +12,9 @@ import {
   PageHeader,
   Panel,
 } from "../../../components/ui";
+import { failureMessage, LoadGate, type LoadState } from "../../../components/domain";
 
-// policy-service (docs/schema.md: policy_definitions, policy_evaluations) had
+// policy-service (docs/DATABASE.md: policy_definitions, policy_evaluations) had
 // no console route until this page. Table+action shape: the definitions
 // catalogue is reference data (table), with one real action -- run a test
 // evaluation against it, same "at least one primary action" rule as any
@@ -72,6 +73,7 @@ export default function PolicyPage() {
   const { fetchApi } = useApi();
   const [error, setError] = useState<string | null>(null);
   const [definitions, setDefinitions] = useState<PolicyDefinition[]>([]);
+  const [state, setState] = useState<LoadState>("loading");
   const [subjectRef, setSubjectRef] = useState("sandbox-subject-001");
   const [amount, setAmount] = useState("1000");
   const [result, setResult] = useState<EvalResult | null>(null);
@@ -91,7 +93,8 @@ export default function PolicyPage() {
         subject_ref: "console-microlending-check",
         principal: num(terms.principal),
         term_days: num(terms.termDays),
-        finance_charges: { interest: num(terms.interest) ?? 0, fees: num(terms.fees) ?? 0 },
+        // The form collects interest and all other fees, so the separate other charge is stated as 0 here, not assumed by the service.
+        finance_charges: { interest: num(terms.interest), fees: num(terms.fees), other: 0 },
         penalty: { monthly_rate: num(terms.penaltyRate), max_months: num(terms.penaltyMonths) },
         fee_when_no_transaction: terms.feeWithoutLoan,
         early_settlement_method: terms.earlySettlement,
@@ -102,7 +105,8 @@ export default function PolicyPage() {
     });
     setMlRunning(false);
     if (!r.ok) {
-      setError(r.error || "Microlending check failed");
+      const detail = (r.data as { message?: unknown } | null)?.message;
+      setError(typeof detail === "string" && detail ? detail : r.error || "Microlending check failed");
       setMlResult(null);
       return;
     }
@@ -119,13 +123,15 @@ export default function PolicyPage() {
   const load = useCallback(async () => {
     const r = await fetchApi("/policy/definitions");
     if (!r.ok) {
-      setError(r.error || copy.gatewayDown);
+      setError(failureMessage(r));
       setDefinitions([]);
+      setState("failed");
       return;
     }
     setError(null);
     const data = r.data as { definitions?: PolicyDefinition[] };
     setDefinitions(Array.isArray(data.definitions) ? data.definitions : []);
+    setState("ready");
   }, [fetchApi]);
 
   useEffect(() => {
@@ -146,9 +152,11 @@ export default function PolicyPage() {
 
   return (
     <>
-      <PageHeader title={copy.nav.policy} description="Policy-as-code definitions and evaluations. PIS soft-calls this before presenting a quote." />
+      <PageHeader title={copy.nav.policy} description="Policy-as-code definitions and evaluations. The payment initiation service consults it before it presents a quote. Test results here are synthetic and are not regulatory rulings." />
       {error ? <ErrorBanner message={error} /> : null}
+      <LoadGate state={state} label={copy.workbench.states.loading}>
       <DataTable
+        caption="Policy definitions"
         columns={["Policy", "Version", "Family", "Status"]}
         rows={definitions.map((d) => [
           d.policy_name || "—",
@@ -157,7 +165,8 @@ export default function PolicyPage() {
           d.status || "—",
         ])}
       />
-      <Panel title="Run test evaluation" description="policy-service /evaluations">
+      </LoadGate>
+      <Panel title="Run test evaluation" description="Runs one policy evaluation on synthetic input. The decision is a test result, not a regulatory ruling.">
         <Field id="subject-ref" label="Subject ref">
           <input id="subject-ref" value={subjectRef} onChange={(e) => setSubjectRef(e.target.value)} />
         </Field>
@@ -173,16 +182,16 @@ export default function PolicyPage() {
       </Panel>
       <Panel title={copy.microlending.title} description={copy.microlending.help}>
         <div className="form-row cols-2">
-          <Field id="ml-principal" label="Loan amount (NAD)">
+          <Field id="ml-principal" label="Loan amount (NAD)" required>
             <input id="ml-principal" inputMode="decimal" value={terms.principal} onChange={(e) => setTerm("principal")(e.target.value)} />
           </Field>
-          <Field id="ml-term" label="Days until final repayment">
+          <Field id="ml-term" label="Days until final repayment" required>
             <input id="ml-term" inputMode="numeric" value={terms.termDays} onChange={(e) => setTerm("termDays")(e.target.value)} />
           </Field>
-          <Field id="ml-interest" label="Interest (NAD)">
+          <Field id="ml-interest" label="Interest (NAD)" required hint="Enter 0 when none. A blank is never read as zero.">
             <input id="ml-interest" inputMode="decimal" value={terms.interest} onChange={(e) => setTerm("interest")(e.target.value)} />
           </Field>
-          <Field id="ml-fees" label="All other fees the borrower pays (NAD)">
+          <Field id="ml-fees" label="All other fees the borrower pays (NAD)" required hint="Enter 0 when none. A blank is never read as zero.">
             <input id="ml-fees" inputMode="decimal" value={terms.fees} onChange={(e) => setTerm("fees")(e.target.value)} />
           </Field>
           <Field id="ml-penalty-rate" label="Penalty interest per month (0.05 = 5%)">
@@ -212,7 +221,7 @@ export default function PolicyPage() {
           <input type="checkbox" checked={terms.feeWithoutLoan} onChange={(e) => setTerm("feeWithoutLoan")(e.target.checked)} />
           Charges a fee in a month or case with no loan (application fee, membership fee with no spend)
         </label>
-        <Button onClick={runMicrolendingCheck} disabled={mlRunning}>
+        <Button onClick={runMicrolendingCheck} disabled={mlRunning || terms.interest.trim() === "" || terms.fees.trim() === ""}>
           {mlRunning ? "Checking…" : "Run check"}
         </Button>
         {mlResult ? (
@@ -228,6 +237,7 @@ export default function PolicyPage() {
                   : "Every rule passed on the terms entered."}
             </Callout>
             <DataTable
+              caption="Microlending rule results"
               columns={["Rule", "Outcome", "Citation", "Why"]}
               rows={(mlResult.results || []).map((r) => [
                 RULE_LABELS[r.rule] || r.rule,

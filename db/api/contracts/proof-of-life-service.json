@@ -1,0 +1,74 @@
+{
+  "service": "proof-of-life-service",
+  "routes": {
+    "POST /checks": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "nprs_identity_record_id": "{subjId}",
+        "method_code": "MOBILE",
+        "template": "{uuid3}"
+      }
+    },
+    "GET /subjects/:id/life-status": {
+      "status": 200,
+      "params": {
+        "id": "{subjId}"
+      }
+    },
+    "GET /subjects/:id/payment-clearance": {
+      "status": 200,
+      "params": {
+        "id": "{subjId}"
+      }
+    },
+    "POST /maintenance/expire-overdue": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ]
+    },
+    "GET /checks": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  },
+  "needs": [
+    "nprs-simulator-service"
+  ],
+  "env": {
+    "NPRS_ID_PEPPER": "test-pepper"
+  },
+  "setup": [
+    {
+      "sql": "INSERT INTO synthetic_parties (id, org_id, party_type_code, institution_code, external_ref, display_name) VALUES ($1, $2, 'PERSON', 'FNB', $3, 'Contract person')",
+      "args": [
+        "{uuid1}",
+        "{org}",
+        "{uuid2}"
+      ]
+    },
+    {
+      "service": "nprs-simulator-service",
+      "method": "POST",
+      "path": "/subjects",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "synthetic_party_id": "{uuid1}",
+        "national_id": "90010100888"
+      },
+      "capture": {
+        "subjId": "id"
+      }
+    }
+  ]
+}

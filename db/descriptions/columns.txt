@@ -708,3 +708,21 @@ einvoice_submissions.supplier_taxpayer_id :: Taxpayer who issued the invoice; ow
 tax_payments.payment_kind_code :: Whether the row is a payment or a reversal; a reversal references the original in reverses_payment_id
 tax_payments.status :: Current status of the payment: initiated, accepted by the bank but not settled, settled or failed
 framework_change_requests.touches_regulator_codes :: Codes of the supervisors the change touches; each must review it before the custodian can approve
+bipa_entities.registration_number :: Invented registration number in a sandbox draft format that is unconfirmed against BIPA guidance
+bipa_entities.entity_type_code :: Kind of entity, from the type_definition domain bipa_entity_type
+bipa_entities.registered_address :: Invented address; no real location is meant
+bipa_entities.annual_return_status_code :: Whether the annual return is filed, due or overdue, from the type_definition domain bipa_annual_return_status
+bipa_entities.sandbox_format_note :: Reminder that the number format and field list are a sandbox draft, unconfirmed against BIPA guidance
+bipa_entity_status_log.bipa_entity_id :: Synthetic company whose status changed
+bipa_entity_members.bipa_entity_id :: Synthetic company the person belongs to
+bipa_entity_members.person_name :: Invented name of the person
+bipa_entity_members.role_code :: Role held, from the type_definition domain bipa_member_role
+bipa_entity_members.share_percent :: Percentage of the entity held, as a rate with four decimals; null for a director with no holding
+bipa_entity_members.is_pep_flag :: True when the invented person is flagged as politically exposed, to rehearse enhanced due diligence
+bipa_entity_members.appointed_on :: Date the person took the role
+bipa_lookup_log.bipa_entity_id :: Synthetic company found by the check; null when the number was not found
+bipa_lookup_log.requested_registration_number :: Registration number the caller asked about
+bipa_lookup_log.claimed_name :: Company name the caller claimed for that number
+bipa_lookup_log.result_code :: Outcome of the check, from the type_definition domain bipa_check_result
+bipa_lookup_log.reasons :: Reason codes behind the outcome, from the type_definition domain bipa_check_reason
+bipa_lookup_log.requested_by_user_id :: User who made the check; null for a service call

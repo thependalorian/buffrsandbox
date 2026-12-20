@@ -1,0 +1,118 @@
+{
+  "service": "esignature-service",
+  "routes": {
+    "POST /signatures": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "signer_name": "Contract Signer",
+        "document_reference": "DOC-{uuid1}",
+        "signature_level": "ADVANCED",
+        "certificate_serial": "{certSerial}"
+      },
+      "capture": {
+        "sigId": "id"
+      }
+    },
+    "GET /signatures/:id": {
+      "status": 200,
+      "params": {
+        "id": "{sigId}"
+      }
+    },
+    "POST /signatures/:id/verify": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{sigId}"
+      }
+    },
+    "GET /signatures/:id/verifications": {
+      "status": 200,
+      "params": {
+        "id": "{sigId}"
+      }
+    },
+    "GET /signatures/:id/evidence-check": {
+      "status": 200,
+      "params": {
+        "id": "{sigId}"
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /signatures": {
+      "status": 200
+    }
+  },
+  "needs": [
+    "pki-service",
+    "certificate-service"
+  ],
+  "actors": {
+    "applicant": {
+      "role": "INNOVATOR_USER",
+      "mfa": false
+    },
+    "officer": {
+      "role": "REGULATOR",
+      "org": "a0000000-0000-4000-8000-000000000022"
+    }
+  },
+  "setup": [
+    {
+      "service": "pki-service",
+      "method": "POST",
+      "path": "/accreditations",
+      "as": "applicant",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "applicant_name": "Acme",
+        "accreditation_class": "SERVICE",
+        "product_or_service_name": "Sign",
+        "purpose": "Contract run."
+      },
+      "capture": {
+        "accId": "id"
+      }
+    },
+    {
+      "service": "pki-service",
+      "method": "POST",
+      "path": "/accreditations/:id/accredit",
+      "as": "officer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{accId}"
+      }
+    },
+    {
+      "service": "certificate-service",
+      "method": "POST",
+      "path": "/certificates",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "subject_name": "Contract signer",
+        "csp_accreditation_id": "{accId}"
+      },
+      "capture": {
+        "certSerial": "serial_number"
+      }
+    }
+  ]
+}

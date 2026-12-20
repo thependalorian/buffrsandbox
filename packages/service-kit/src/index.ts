@@ -11,6 +11,12 @@ export type ServiceOptions = {
   port: number;
   /** Environment variables the boot guard refuses to start without. */
   requiredEnv?: string[];
+  /**
+   * Routes that carry no platform session on purpose (for example open-banking
+   * resource servers that authenticate with an OAuth access token). Each entry
+   * is "METHOD /path"; list them in docs/API.md §8.
+   */
+  openRoutes?: string[];
 };
 
 /**
@@ -22,7 +28,7 @@ export async function startService(appModule: new () => unknown, o: ServiceOptio
   const app = await NestFactory.create(appModule, { logger: ["error", "warn", "log"] });
   hardenService(app, o.name);
   app.enableCors(corsOptions());
-  app.use(createTenantMiddleware());
+  app.use(createTenantMiddleware({ openRoutes: o.openRoutes ?? [] }));
   app.useGlobalFilters(new DatabaseErrorFilter());
   app.use(createTraceMiddleware(o.name));
   const port = Number(process.env.PORT) || o.port;

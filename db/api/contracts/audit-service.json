@@ -1,0 +1,27 @@
+{
+  "service": "audit-service",
+  "routes": {
+    "POST /events": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "event_type": "contract.run",
+        "resource_type": "contract",
+        "resource_id": "{uuid1}",
+        "payload": {
+          "n": 1
+        }
+      }
+    },
+    "GET /events": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  }
+}

@@ -2,7 +2,7 @@
 # Secondary entrypoint for the k8s isolation guard.
 #
 # This script is mentioned in `docs/IMPLEMENTATION_PLAN.md` and
-# `docs/W19_TO_DO.md` as `k8s-isolation-check.sh`. It delegates to
+# `docs/IMPLEMENTATION_PLAN.md` (W19) as `k8s-isolation-check.sh`. It delegates to
 # `scripts/guard-k8s-isolation.mjs`, which is the actual ratchet.
 #
 # The guard runs in CI (`.github/workflows/ci.yml`) and in the `pre-push`

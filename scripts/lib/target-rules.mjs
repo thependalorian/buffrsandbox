@@ -36,7 +36,7 @@ export function mapTable(t) {
 // Target tables for a mapped row (split rows list several).
 export const targetNames = (m) => m.target.split(";").map((x) => x.trim());
 
-// Domains (database-domains.md numbering). First match wins.
+// Domains (docs/DATABASE.md numbering). First match wins.
 const domainRules = [
   // Tables that exist only in the target (db/target/schema.sql); precise names so no current table changes domain.
   [/^track_assignment_events$/, "6 Track assignment records"],
@@ -54,12 +54,14 @@ const domainRules = [
   [/^ais_access_events$/, "24 AIS records"],
   [/^geo_units$/, "46 NSA geography and census"],
   [/^nprs_/, "45 NPRS simulation"],
+  [/^bipa_/, "Beyond the 69: company registry simulation (BIPA)"],
+  [/^health_/, "Beyond the 69: health data simulation"],
   [/^proof_of_life_/, "44 Proof-of-life simulation"],
   [/^rail_participants$/, "31-34 NPS rail participants"],
   [/^access_grant(s|_status_log)$/, "2 Users, sessions and access grants"],
   [/^regulator_status_log$/, "3 Regulators and supervisor tenants"],
   [/^testing_agreement_status_log$/, "9 Testing agreements"],
-  [/^(organizations?|organization_)/, "1 Tenancy and organisations"],
+  [/^(organizations?|organization_|innovator_profile)/, "1 Tenancy and organisations"],
   [/^(users|sessions|api_key|user_mfa|break_glass)/, "2 Users, sessions and access grants"],
   [/^regulators|^regulator_(mou|directive)|^committee_/, "3 Regulators and supervisor tenants"],
   [/^application_regulator/, "5 Application-regulator assignments"],
@@ -74,7 +76,7 @@ const domainRules = [
   [/^bank_/, "17 Synthetic accounts"],
   [/^transaction|^transactions/, "18 Synthetic transactions"],
   [/^merchants/, "19 Synthetic merchants"],
-  [/^rail_products/, "20 Synthetic programmes and rail products"],
+  [/^rail_product/, "20 Synthetic programmes and rail products"],
   [/^consent_|^open_banking_consent/, "21 Consent records"],
   [/^oauth_clients|^oauth_client_/, "22 Open banking clients"],
   [/^oauth_|^api_request/, "23 OAuth and OIDC requests"],
@@ -89,7 +91,7 @@ const domainRules = [
   [/^id_verification/, "43 DPI identity simulation"], [/^digital_cert|^certificate_/, "48 Certificate simulation"],
   [/^csp_/, "47 DigiNam PKI simulation"], [/^electronic_sig/, "49 Electronic signature simulation"],
   [/^buffr_reglens_(instruments|provisions)/, "50 RegLens corpus"], [/^buffr_reglens/, "51 RegLens findings"],
-  [/^marketplace_/, "54 Marketplace listings"], [/^listing_|^evaluation_/, "55 Vendor evaluations"], [/^vendor_scorecards/, "56 Vendor scorecards"],
+  [/^marketplace_/, "54 Marketplace listings"], [/^listing_|^evaluation_/, "55 Vendor evaluations"], [/^vendor_scorecard/, "56 Vendor scorecards"],
   [/^ml_|^dlt_|^tokenisation_|^gfin_/, "Beyond the 69: innovation sandboxes"],
   [/^workspace_usage/, "58 Workspace usage"], [/^workspace/, "57 Workspace lifecycle"], [/^egress_/, "59 Workspace egress decisions"],
   [/^managed_key/, "60 Key management"], [/^notification/, "61 Notifications"], [/^audit_/, "62 Audit events"],
@@ -103,11 +105,22 @@ const domainRules = [
   [/^einvoice_/, "Beyond the 69: e-invoicing simulation"],
   [/^framework_/, "Beyond the 69: framework register"],
   [/^type_definition|^schema_migrations/, "69 Configuration domains"],
+  [/^cbdc_/, "Beyond the 69: digital cash and CBDC"],
+  [/^compliance_task|^reporting_templates|^regulatory_report/, "Beyond the 69: compliance and regulatory reporting"],
+  [/^cross_border_evidence/, "Beyond the 69: cross-border evidence"],
+  [/^dashboard_metric/, "Beyond the 69: supervisor dashboards"],
+  [/^data_deletion/, "Beyond the 69: data deletion"],
+  [/^marketplace_compliance_apps/, "Beyond the 69: marketplace compliance apps"],
+  [/^reglens_(quality|bias)/, "Beyond the 69: RegLens quality"],
+  [/^retention_matrix/, "Beyond the 69: data retention"],
+  [/^synthetic_data_/, "Beyond the 69: synthetic data"],
+  [/^virtual_asset_/, "Beyond the 69: virtual assets"],
+  [/^beta_program_|^live_demo_/, "Beyond the 69: content hub and beta adoption"],
 ];
 export const domainOf = (t) => (domainRules.find(([re]) => re.test(t)) || [0, "UNASSIGNED"])[1];
 
 const configTables = new Set(["type_definition", "eligibility_rubric_configs", "sandbox_process_parameters", "marketplace_fee_schedule",
-  "economics_fee_standards", "rail_products", "fi_sanctions_list_entries", "schema_migrations", "regulatory_status_fixtures"]);
+  "economics_fee_standards", "rail_products", "fi_sanctions_list_entries", "schema_migrations", "regulatory_status_fixtures", "reporting_templates"]);
 const ledgerTables = new Set(["ledger_journals", "ledger_postings", "ledger_accounts", "transactions", "namqr_transactions", "emoney_movements", "niss_settlement_entries"]);
 
 const isLog = (t) => /_status_log$/.test(t);
@@ -138,7 +151,7 @@ export function tenancyOf(t, cols) {
 }
 
 export function loadInventory() {
-  return JSON.parse(fs.readFileSync(path.join(root, "docs/audits/schema-inventory.json"), "utf8")).inventory;
+  return JSON.parse(fs.readFileSync(path.join(root, "db/audits/schema-inventory.json"), "utf8")).inventory;
 }
 
 export function overlayDefs() {
@@ -169,21 +182,104 @@ export function ownerOf(t, owner) {
   const base = t.replace(/_status_log$/, "");
   const cand = [t, base, base + "s", base.replace(/y$/, "ies"), base.replace(/s$/, "")];
   for (const c of cand) if (owner[c]) return [...owner[c]].join(", ");
-  return "no writer found by scan";
+  return declaredOwner[base] ?? "no writer found by scan";
 }
+
+// Owner decision G-027 (2026-11-09): tables with no INSERT or UPDATE hit in the scan are written through helpers, dynamic SQL
+// or seed scripts, or their service is not built yet. Each is assigned to its owning service by the table-prefix map
+// (docs/DESIGN_SYSTEM.md section 0b); "(not built)" marks a table whose writer does not exist yet. Keyed by the table
+// name without a _status_log suffix. A scan hit always wins over this map.
+const declaredOwner = {
+  ais_access_events: "ais-service",
+  api_request_traces: "api-gateway",
+  audit_chain_anchor_events: "audit-service (not built)",
+  capability_register_entries: "regulator-workflow-service (read route; entries change by additive migration)",
+  capability_register_entry: "regulator-workflow-service (read route; entries change by additive migration)",
+  vendor_register_entries: "governance-service",
+  data_request: "governance-service",
+  data_requests: "governance-service",
+  deletion_tombstone_events: "governance-service",
+  disposition_task: "governance-service",
+  disposition_tasks: "governance-service",
+  workspace_reset_events: "workspace-service (not built)",
+  decision_override_events: "regulator-workflow-service (not built)",
+  eligibility_snapshot_events: "sandbox-lifecycle-service (not built)",
+  evidence_item: "sandbox-lifecycle-service (not built)",
+  evidence_items: "sandbox-lifecycle-service (not built)",
+  evidence_requirements: "sandbox-lifecycle-service (not built)",
+  evidence_verification_events: "sandbox-lifecycle-service (not built)",
+  economics_fee_standards: "economics-service",
+  economics_licence_obligation: "economics-service",
+  economics_licence_obligations: "economics-service",
+  eligibility_rubric_configs: "sandbox-lifecycle-service",
+  fi_sanctions_list_entries: "financial-intelligence-service",
+  fmi_designation: "regulator-workflow-service",
+  fmi_designations: "regulator-workflow-service",
+  geo_units: "nsa-simulator-service",
+  idempotency_records: "packages/db (shared; every service through the idempotency interceptor)",
+  incident: "governance-service",
+  incidents: "governance-service",
+  incident_timeline_events: "governance-service",
+  institution: "institution-service",
+  institutions: "institution-service",
+  marketplace_fee_schedule: "marketplace-service",
+  niss_collateral_positions: "niss-service",
+  niss_mrr_positions: "niss-service",
+  organization_members: "identity-service",
+  policy_definition: "policy-service",
+  policy_definitions: "policy-service",
+  rail_participants: "namclear-service, niss-service",
+  rail_products: "sandbox-lifecycle-service",
+  reglens_corpus_chunks: "reglens-service (not built)",
+  reglens_finding_citation_events: "reglens-service (not built)",
+  reglens_instruments: "reglens-service",
+  reglens_provisions: "reglens-service",
+  regulator_mou: "regulator-workflow-service",
+  regulator: "sandbox-lifecycle-service",
+  regulators: "sandbox-lifecycle-service",
+  sandbox_process_parameters: "sandbox-lifecycle-service",
+  schema_migrations: "packages/db (migrate.ts)",
+  synthetic_card: "synthetic-data-service (not built)",
+  synthetic_cards: "synthetic-data-service (not built)",
+  synthetic_programmes: "synthetic-data-service (not built)",
+  usf_coverage_gaps: "infrastructure-service",
+  vendor_register_entry: "governance-service",
+  health_patients: "health-data-service",
+  health_patient: "health-data-service",
+  health_encounters: "health-data-service",
+  health_encounter: "health-data-service",
+  health_observations: "health-data-service",
+  health_observation: "health-data-service",
+  health_conditions: "health-data-service",
+  health_condition: "health-data-service",
+  health_medications: "health-data-service",
+  health_medication: "health-data-service",
+  health_allergies: "health-data-service",
+  health_allergy: "health-data-service",
+  health_access_log: "health-data-service",
+  health_consent: "health-data-service",
+  health_break_glass: "health-data-service",
+  health_code_system: "health-data-service",
+  health_concept_code: "health-data-service",
+  health_fhir_resource: "health-data-service",
+  health_research_approval: "health-data-service",
+  health_analytics_aggregate: "health-data-service",
+  health_data_deletion_request: "health-data-service",
+  health_providers: "health-provider-service",
+  health_provider: "health-provider-service",
+  health_facilities: "health-provider-service",
+  health_facility: "health-provider-service",
+  health_practitioners: "health-provider-service",
+  health_practitioner: "health-provider-service",
+};
 
 export const allowedActions = ["keep", "rename", "split", "merge", "deprecate", "drop later", "exempt"];
 
-// Stateful tables without a status log companion, each registered in docs/schema-conformance-exceptions.md.
+// Stateful tables without a status log companion, each registered in docs/DATABASE.md.
 export const logExempt = {
   consent_requests: "consent_status_log (frozen by M3-1; log moved to consent_records)",
-  fmi_penalty_notices: "none (NO_TRANSITIONS, registered; log added with the first transition)",
-  namqr_payloads: "none (NO_TRANSITIONS, registered)",
-  vendor_scorecards: "none (NO_TRANSITIONS, registered)",
-  niss_settlement_queue: "none (NO_TRANSITIONS, registered)",
   listing_conformance_results: "none (result row, registered)",
   listing_openapi_validations: "none (result row, registered)",
-  ml_notebook_runs: "none (result row, registered)",
   regulators: "regulator_status_log (new in schema.sql, M1)",
 };
 

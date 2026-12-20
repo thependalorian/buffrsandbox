@@ -1,0 +1,132 @@
+{
+  "service": "economics-service",
+  "routes": {
+    "POST /fee-checks": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "service_code": "ATM_BALANCE_OWN",
+        "observed_fee": 1,
+        "amount_context": 0,
+        "persist": true
+      }
+    },
+    "POST /observations": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "service_code": "ATM_BALANCE_OWN",
+        "observed_fee": 1,
+        "amount_context": 0
+      }
+    },
+    "POST /levy-calculations": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "levy_code": "MICROLENDER",
+        "financial_year_start": "2026-01-01",
+        "financial_year": "2026",
+        "licence_number": "ML-0042",
+        "first_half_base": "400000",
+        "year_base": "1000000",
+        "audited_base": "1100000",
+        "first_paid": "4120.00",
+        "second_paid": "6180.00",
+        "final_paid_date": "2027-07-25"
+      }
+    },
+    "POST /wallet-limit-checks": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "tier_code": "INDIVIDUAL_FULL_KYC",
+        "daily_volume": 20000,
+        "monthly_volume": 50000,
+        "balance": 50000
+      }
+    },
+    "POST /capital-snapshots": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "psp_category": "THIRD_PARTY_PAYMENT_PROVIDER",
+        "capital_held": 900000
+      }
+    },
+    "POST /conformance-runs": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "period_label": "2026-Q4",
+        "summary": "Contract run."
+      }
+    },
+    "GET /licence-obligations": {
+      "as": "operator",
+      "status": 200,
+      "before": [
+        {
+          "sql": "INSERT INTO economics_licence_obligations (id, org_id, obligation_code, display_name, fee_amount, currency_code, due_at, status) VALUES ($1, $2, 'CONTRACT_RUN', 'Contract obligation', 100, 'NAD', now() + interval '3 days', 'PENDING')",
+          "args": [
+            "{uuid1}",
+            "a0000000-0000-4000-8000-000000000001"
+          ]
+        }
+      ],
+      "capture": {
+        "obId": "obligations.0.id"
+      }
+    },
+    "POST /licence-obligations/:id/alert-if-due": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{obId}"
+      }
+    },
+    "GET /alerts": {
+      "status": 200
+    },
+    "GET /conformance-runs": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /levies": {
+      "status": 200
+    },
+    "GET /observations": {
+      "status": 200
+    },
+    "GET /standards": {
+      "status": 200
+    }
+  },
+  "actors": {
+    "operator": {
+      "role": "PLATFORM_ADMIN",
+      "org": "a0000000-0000-4000-8000-000000000001",
+      "member": "OWNER"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Buffr Sandbox API", "version": "1.0.0" },
+  "paths": {
+    "/health": { "get": { "summary": "Gateway health" } },
+    "/identity/sessions": { "post": { "summary": "Create session" } },
+    "/governance/beta-applications": { "post": { "summary": "Submit beta application" } },
+    "/governance/demo-requests": { "post": { "summary": "Request live demo" } },
+    "/emoney/cbdc/wallets": { "get": { "summary": "List CBDC wallets" }, "post": { "summary": "Create CBDC wallet" } },
+    "/compliance-tasks/gap-assessment": { "get": { "summary": "Compliance gap assessment" } }
+  }
+}

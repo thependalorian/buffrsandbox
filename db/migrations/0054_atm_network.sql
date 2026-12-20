@@ -1,7 +1,7 @@
 -- 0054_atm_network.sql
 -- Simulated Namibian ATM/VTM/blockchain-ATM network. Owned by atm-service.
 -- Sandbox stand-in only -- not a live NamPost/bank ATM network, no real cash
--- movement, no third-party crypto rail (see docs/innovation-sandbox-extensions.md).
+-- movement, no third-party crypto rail (see docs/PRD.md § Innovation sandbox extensions).
 
 INSERT INTO type_definition (id, domain, code, label, sort_order, active) VALUES
     ('bfff0006-0054-4000-8000-000000000001', 'atm_type', 'NAMPOST_ATM', 'NamPost ATM', 1, true),

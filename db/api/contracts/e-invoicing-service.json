@@ -1,0 +1,45 @@
+{
+  "service": "e-invoicing-service",
+  "routes": {
+    "POST /submissions": {
+      "status": 201,
+      "body": {
+        "supplier_taxpayer_id": "{uuid3}",
+        "supplier_address": "1 Synthetic Street, Windhoek",
+        "buyer_name": "Synthetic Buyer",
+        "buyer_address": "2 Synthetic Road, Walvis Bay",
+        "invoice_number": "INV-CONTRACT-1",
+        "issued_at": "2026-03-10T09:00:00Z",
+        "description": "Synthetic goods",
+        "quantity": 2,
+        "net_amount": "1000.00",
+        "vat_amount": "150.00",
+        "total_amount": "1150.00"
+      },
+      "capture": {
+        "subId": "id"
+      }
+    },
+    "GET /submissions/:id": {
+      "status": 200,
+      "params": {
+        "id": "{subId}"
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /submissions": {
+      "status": 200
+    },
+    "GET /vat-summary": {
+      "status": 200,
+      "query": {
+        "supplier_taxpayer_id": "{uuid3}",
+        "from": "2026-03-01",
+        "to": "2026-03-31"
+      }
+    }
+  }
+}

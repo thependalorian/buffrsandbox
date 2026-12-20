@@ -3,6 +3,7 @@ import 'reflect-metadata';
 import { createLogger } from '@buffrsandbox/telemetry';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Param, Headers, Module, ForbiddenException } from '@nestjs/common';
+import { averageDays, countByState } from './analytics-honesty.js';
 
 const UPSTREAM_LIFECYCLE = process.env.UPSTREAM_LIFECYCLE || 'http://127.0.0.1:3006';
 const UPSTREAM_BANK = process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005';
@@ -19,6 +20,8 @@ const UPSTREAM_NPS_ROADMAP = process.env.UPSTREAM_NPS_ROADMAP || 'http://127.0.0
 const UPSTREAM_ECONOMICS = process.env.UPSTREAM_ECONOMICS || 'http://127.0.0.1:3038';
 const UPSTREAM_REGULATORS = process.env.UPSTREAM_REGULATORS || 'http://127.0.0.1:3003';
 const UPSTREAM_NOTIFICATIONS = process.env.UPSTREAM_NOTIFICATIONS || 'http://127.0.0.1:3013';
+const UPSTREAM_RISK = process.env.UPSTREAM_RISK || 'http://127.0.0.1:3031';
+const UPSTREAM_FINANCIAL_INTELLIGENCE = process.env.UPSTREAM_FINANCIAL_INTELLIGENCE || 'http://127.0.0.1:3049';
 
 /** G59 — push the case officer the moment a cap breach is actually observed,
  *  instead of leaving cap-breach detection pull-only. Best-effort. */
@@ -188,21 +191,17 @@ class AppController {
       application_created_at: string;
     }> = certResp.certificates || [];
 
-    const byStatus: Record<string, number> = {};
+    const byStatus = countByState(certificates);
     const byOnwardPath: Record<string, number> = {};
-    const timeToExitDays: number[] = [];
     for (const c of certificates) {
-      byStatus[c.status] = (byStatus[c.status] || 0) + 1;
       if (c.onward_path) byOnwardPath[c.onward_path] = (byOnwardPath[c.onward_path] || 0) + 1;
-      if (c.status === 'ISSUED' && c.issued_at && c.application_created_at) {
-        const days = (new Date(c.issued_at).getTime() - new Date(c.application_created_at).getTime()) / 86_400_000;
-        if (Number.isFinite(days) && days >= 0) timeToExitDays.push(days);
-      }
     }
-    const avgTimeToExitDays =
-      timeToExitDays.length > 0
-        ? Math.round((timeToExitDays.reduce((a, b) => a + b, 0) / timeToExitDays.length) * 10) / 10
-        : null;
+    const avgTimeToExitDays = averageDays(
+      certificates.map((c) => ({
+        start: c.status === 'ISSUED' ? c.application_created_at : null,
+        end: c.status === 'ISSUED' ? c.issued_at : null,
+      })),
+    );
 
     return {
       org_id: orgId || null,
@@ -212,7 +211,83 @@ class AppController {
         by_onward_path: byOnwardPath,
         avg_time_to_exit_days: avgTimeToExitDays,
       },
+      missing_measure_policy: 'Absent dates yield null, never zero',
       note: 'Regulator-gated cross-cohort view. Sandbox exit evidence, never a licensing signal.',
+    };
+  }
+
+  /** Market activity dashboard: fan-out to bank, IPS, NAMCLEAR and marketplace. HTTP only. */
+  @Get('deck/market-activity')
+  async deckMarketActivity(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    requireDeckRole(headers);
+    const [bank, ips, namclear, marketplace] = await Promise.all([
+      fetchJson(`${UPSTREAM_BANK}/stats`, orgId),
+      fetchJson(`${UPSTREAM_IPS}/compliance/summary`, orgId),
+      fetchJson(`${UPSTREAM_NAMCLEAR}/cycles`, orgId),
+      fetchJson(`${UPSTREAM_MARKETPLACE}/telemetry?limit=5`, orgId),
+    ]);
+    return {
+      org_id: orgId || null,
+      market_activity: {
+        bank,
+        ips_compliance: ips,
+        ach_cycles: (namclear.cycles || namclear) ?? [],
+        marketplace_summary: marketplace.summary || [],
+      },
+      note: 'Sandbox aggregates. Not live market data.',
+    };
+  }
+
+  /** Risk assessment dashboard: fan-out to risk and financial intelligence services. HTTP only. */
+  @Get('deck/risk-assessment')
+  async deckRiskAssessment(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    requireDeckRole(headers);
+    const [cases, caseStatuses, screenings, strReports] = await Promise.all([
+      fetchJson(`${UPSTREAM_RISK}/cases`, orgId),
+      fetchJson(`${UPSTREAM_RISK}/case-statuses`, orgId),
+      fetchJson(`${UPSTREAM_FINANCIAL_INTELLIGENCE}/screenings`, orgId),
+      fetchJson(`${UPSTREAM_FINANCIAL_INTELLIGENCE}/str-reports`, orgId),
+    ]);
+    return {
+      org_id: orgId || null,
+      risk_assessment: {
+        cases: cases.cases || cases,
+        case_statuses: caseStatuses,
+        sanctions_screenings: screenings.screenings || screenings,
+        str_reports: strReports.str_reports || strReports,
+      },
+      note: 'Sandbox risk view. No filing with the FIC occurs.',
+    };
+  }
+
+  /** Operational activity dashboard: health fan-out across core services. HTTP only. */
+  @Get('deck/operational-activity')
+  async deckOperationalActivity(@Headers('x-org-id') orgId?: string, @Headers() headers: Record<string, string | string[] | undefined> = {}) {
+    requireDeckRole(headers);
+    const targets = [
+      'identity', 'bank', 'ledger', 'risk', 'synthetic', 'workspaces', 'lifecycle', 'audit', 'notifications',
+    ];
+    const results = await Promise.all(
+      targets.map(async (name) => {
+        const urlMap: Record<string, string> = {
+          identity: process.env.UPSTREAM_IDENTITY || 'http://127.0.0.1:3001',
+          bank: process.env.UPSTREAM_BANK || 'http://127.0.0.1:3005',
+          ledger: process.env.UPSTREAM_LEDGER || 'http://127.0.0.1:3030',
+          risk: process.env.UPSTREAM_RISK || 'http://127.0.0.1:3031',
+          synthetic: process.env.UPSTREAM_SYNTHETIC || 'http://127.0.0.1:3008',
+          workspaces: process.env.UPSTREAM_WORKSPACES || 'http://127.0.0.1:3010',
+          lifecycle: process.env.UPSTREAM_LIFECYCLE || 'http://127.0.0.1:3006',
+          audit: process.env.UPSTREAM_AUDIT || 'http://127.0.0.1:3012',
+          notifications: process.env.UPSTREAM_NOTIFICATIONS || 'http://127.0.0.1:3013',
+        };
+        const h = await fetchJson(`${urlMap[name]}/health`, orgId);
+        return { service: name, health: h };
+      }),
+    );
+    return {
+      org_id: orgId || null,
+      operational_activity: results,
+      note: 'Sandbox service health fan-out. Not production SLA data.',
     };
   }
 

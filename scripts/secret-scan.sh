@@ -22,7 +22,7 @@ echo "== worktree (tracked and untracked, ignore rules applied) =="
 n=0
 while IFS= read -r f; do
   [ -f "$f" ] || continue
-  case "$f" in *.pdf|*.png|*.jpg|*.jpeg|*.ico|*.docx|package-lock.json|docs/audits/schema-inventory.json) continue;; esac
+  case "$f" in *.pdf|*.png|*.jpg|*.jpeg|*.ico|*.docx|package-lock.json|db/audits/schema-inventory.json) continue;; esac
   hits="$(grep -aEoH -e "$re" "$f" 2>/dev/null | grep -Ev "$ALLOW" | wc -l | tr -d ' ')"
   if [ "$hits" != "0" ]; then echo "  $f: $hits"; n=$((n+hits)); fi
 done < <(git ls-files --cached --others --exclude-standard)
@@ -35,5 +35,5 @@ for f in .env .env.local; do
   [ -f "$f" ] && { git check-ignore -q "$f" && echo "  $f present, gitignored" || { echo "  $f present, NOT ignored"; fail=1; }; }
 done
 echo "tracked env files: $(git ls-files | grep -Ec '(^|/)\.env($|\.local$)')"
-node scripts/entropy-scan.mjs || fail=1
+node scripts/entropy-scan.test.mjs && node scripts/entropy-scan.mjs || fail=1
 exit $fail

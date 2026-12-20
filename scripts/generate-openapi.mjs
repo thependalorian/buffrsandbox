@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generates docs/api/openapi/<service>.json (OpenAPI 3.1) from the Nest controllers (gap G-003).
+ * Generates db/api/openapi/<service>.json (OpenAPI 3.1) from the Nest controllers (gap G-003).
  * Path, query and header parameters come from the handler decorators; request bodies come from the inline
  * TypeScript type of @Body(); responses come from the auth posture and the error codes the handler returns.
  *
@@ -13,9 +13,9 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const APPS = join(ROOT, "apps");
-const OUT = join(ROOT, "docs/api/openapi");
+const OUT = join(ROOT, "db/api/openapi");
 const METHODS = ["Get", "Post", "Put", "Patch", "Delete"];
-const inventory = JSON.parse(readFileSync(join(ROOT, "docs/api/route-inventory.json"), "utf8")).routes;
+const inventory = JSON.parse(readFileSync(join(ROOT, "db/api/route-inventory.json"), "utf8")).routes;
 const authOf = new Map(inventory.map((r) => [`${r.service} ${r.method} ${r.path}`, r.auth]));
 
 const joinPath = (prefix, path) => "/" + [prefix, path].map((s) => s.replace(/^\/+|\/+$/g, "")).filter(Boolean).join("/");
@@ -123,7 +123,7 @@ for (const service of services) {
   const text = JSON.stringify(doc, null, 2) + "\n";
   const file = join(OUT, `${service}.json`);
   if (process.argv.includes("--check")) {
-    if (!existsSync(file) || readFileSync(file, "utf8") !== text) { stale++; console.error(`stale: docs/api/openapi/${service}.json`); }
+    if (!existsSync(file) || readFileSync(file, "utf8") !== text) { stale++; console.error(`stale: db/api/openapi/${service}.json`); }
   } else writeFileSync(file, text);
 }
 if (process.argv.includes("--check")) { console.log(stale ? `FAIL: ${stale} stale contracts` : `ok: ${total} operations match the source`); process.exit(stale ? 1 : 0); }

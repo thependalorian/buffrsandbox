@@ -1,7 +1,7 @@
 -- 0006_open_banking.sql (Phase 1 — V045 shapes)
 -- Consent / oauth tables owned by open-banking-service.
 -- PIS/CoF operational ownership unbundled 2026-08-28: see 0025_open_banking_pis_cof.sql
--- and docs/service-boundaries.md (ais-service / pis-service / cof-service).
+-- and docs/ARCHITECTURE.md §7 (ais-service / pis-service / cof-service).
 
 INSERT INTO type_definition (id, domain, code, label, sort_order, active, metadata) VALUES
     ('b0000001-000f-4000-8000-000000000001', 'tpp_status', 'PENDING', 'Pending', 1, true, '{}'::jsonb),

@@ -1,0 +1,568 @@
+{
+  "service": "sandbox-lifecycle-service",
+  "routes": {
+    "POST /applications": {
+      "as": "applicant",
+      "status": 201,
+      "body": {
+        "title": "Contract run application",
+        "cohort_code": "CF_P2P",
+        "category_code": "CROWDFUNDING_PLATFORM_OPERATOR"
+      },
+      "capture": {
+        "appId": "id"
+      }
+    },
+    "GET /applications/:id": {
+      "as": "applicant",
+      "status": 200,
+      "params": {
+        "id": "{appId}"
+      }
+    },
+    "POST /applications/:id/regulators": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      },
+      "body": {
+        "regulator_code": "BON"
+      },
+      "before": []
+    },
+    "POST /applications/:id/regulators #NAMFISA": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      },
+      "body": {
+        "regulator_code": "NAMFISA"
+      }
+    },
+    "GET /applications/:id/requirements": {
+      "as": "applicant",
+      "status": 200,
+      "params": {
+        "id": "{appId}"
+      },
+      "capture": {
+        "reqCode": "requirements.0.code"
+      }
+    },
+    "POST /applications/:id/requirements": {
+      "as": "applicant",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      },
+      "body": {
+        "requirement_code": "{reqCode}",
+        "note": "Contract run evidence."
+      },
+      "capture": {
+        "itemId": "id"
+      }
+    },
+    "POST /application-items/:itemId/review": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "itemId": "{itemId}"
+      },
+      "body": {
+        "status": "ACCEPTED",
+        "reason": "Contract run."
+      }
+    },
+    "GET /applications/:id/supervisor-positions": {
+      "as": "bon",
+      "status": 200,
+      "params": {
+        "id": "{appId}"
+      }
+    },
+    "POST /applications/:id/rail-products": {
+      "as": "applicant",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      },
+      "body": {
+        "rail_code": "AIS"
+      }
+    },
+    "POST /applications/:id/activity": {
+      "as": "applicant",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      },
+      "body": {
+        "activity_type": "NOTE",
+        "summary": "Contract run",
+        "metrics": {}
+      }
+    },
+    "GET /applications/:id/activity-summary": {
+      "as": "applicant",
+      "status": 200,
+      "params": {
+        "id": "{appId}"
+      }
+    },
+    "POST /applications/:id/eligibility-check": {
+      "as": "applicant",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      },
+      "query": {
+        "regulator_code": "NAMFISA"
+      },
+      "body": {
+        "scores": {
+          "p1_innovation": 80,
+          "p2_readiness": 80,
+          "p3_consumer_protection": 80,
+          "p4_governance": 80,
+          "p5_financial_soundness": 80,
+          "p6_regulatory_insight": 80
+        }
+      }
+    },
+    "POST /applications/:id/track-assignment": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      },
+      "body": {
+        "regulator_id": "{regId}",
+        "track_code": "NOTIFICATION",
+        "instrument_ref": "BoN/FT/2026/01",
+        "reason": "low risk notification"
+      },
+      "before": [
+        {
+          "sql": "SELECT id::text AS rid FROM regulators WHERE code = 'BON' AND org_id = $1",
+          "args": [
+            "a0000000-0000-4000-8000-000000000001"
+          ],
+          "capture": {
+            "regId": "rid"
+          }
+        }
+      ]
+    },
+    "POST /applications/:id/regulator-decisions": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      },
+      "body": {
+        "regulator_id": "{regId}",
+        "decision_type_code": "PROGRAMME_OUTCOME",
+        "decision_code": "LETTER_OF_NO_OBJECTION",
+        "instrument_ref": "BoN/FT/2026/02",
+        "reason": "conditions met"
+      }
+    },
+    "GET /applications/:id/regulator-decisions": {
+      "as": "applicant",
+      "status": 200,
+      "params": {
+        "id": "{appId}"
+      }
+    },
+    "POST /applications/:id/regulators/:regulatorId/review": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}",
+        "regulatorId": "{regId}"
+      },
+      "body": {
+        "review_status": "IN_REVIEW",
+        "reason": "Contract run."
+      }
+    },
+    "POST /applications/:id/request-info": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      },
+      "body": {
+        "note": "Contract run request."
+      }
+    },
+    "POST /applications/:id/info-received": {
+      "as": "applicant",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      }
+    },
+    "POST /applications/:id/assign-case-officer": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      },
+      "body": {
+        "user_id": "{user}"
+      }
+    },
+    "GET /case-officers/:userId/caseload": {
+      "status": 200,
+      "params": {
+        "userId": "{user}"
+      }
+    },
+    "POST /applications/:id/testing-agreement": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      },
+      "before": [
+        {
+          "sql": "UPDATE sandbox_applications SET status = 'AGREEMENT' WHERE id = $1",
+          "args": [
+            "{appId}"
+          ]
+        }
+      ],
+      "body": {
+        "consumer_cap": 100,
+        "max_txn_value": 1000,
+        "starts_at": "2026-12-01",
+        "ends_at": "2027-06-01",
+        "regulator_code": "NAMFISA",
+        "total_value_cap": 100000,
+        "txn_volume_cap": 1000,
+        "report_frequency_days": 30
+      }
+    },
+    "POST /applications/:id/progress-reports": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      },
+      "before": [
+        {
+          "sql": "UPDATE sandbox_applications SET status = 'TESTING' WHERE id = $1",
+          "args": [
+            "{appId}"
+          ]
+        }
+      ],
+      "body": {
+        "report_type_code": "PERIODIC",
+        "due_at": "2026-12-31T00:00:00Z",
+        "regulator_code": "NAMFISA"
+      },
+      "capture": {
+        "reportId": "id"
+      }
+    },
+    "GET /applications/:id/progress-reports": {
+      "as": "applicant",
+      "status": 200,
+      "params": {
+        "id": "{appId}"
+      }
+    },
+    "POST /progress-reports/:reportId/submit": {
+      "as": "applicant",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "reportId": "{reportId}"
+      },
+      "body": {
+        "sections": {
+          "KPI_PROGRESS": "Contract run.",
+          "MILESTONES_STATISTICS": "Contract run.",
+          "COMPLAINTS_MISCONDUCT": "Contract run.",
+          "PROPOSED_CHANGES": "Contract run.",
+          "EMERGING_RISKS": "Contract run.",
+          "RISKS_MATERIALISED": "Contract run.",
+          "MITIGATION_APPLIED": "Contract run.",
+          "CHALLENGES": "Contract run.",
+          "RESOLUTIONS": "Contract run."
+        },
+        "kpi_results": [],
+        "complaints_count": 0
+      }
+    },
+    "POST /progress-reports/:reportId/review": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "reportId": "{reportId}"
+      },
+      "body": {
+        "status": "ACCEPTED",
+        "reviewer_note": "Contract run."
+      }
+    },
+    "POST /applications/:id/exit-certificate": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      },
+      "before": [
+        {
+          "sql": "UPDATE sandbox_applications SET status = 'REPORTING' WHERE id = $1",
+          "args": [
+            "{appId}"
+          ]
+        }
+      ],
+      "body": {
+        "onward_path": "PILOT",
+        "evidence": {}
+      },
+      "capture": {
+        "certId": "id"
+      }
+    },
+    "POST /exit-certificates/:id/issue": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{certId}"
+      }
+    },
+    "POST /exit-certificates/:id/revoke": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{certId}"
+      },
+      "body": {
+        "reason": "Contract run revocation."
+      }
+    },
+    "POST /applications/:id/exit-certificate #reject": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{appId}"
+      },
+      "body": {
+        "onward_path": "REJECT",
+        "evidence": {}
+      },
+      "capture": {
+        "certId2": "id"
+      }
+    },
+    "POST /exit-certificates/:id/reject": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{certId2}"
+      },
+      "body": {
+        "reject_reason_code": "OTHER",
+        "reject_notes": "Contract run."
+      }
+    },
+    "GET /applications/:id/exit-pack": {
+      "as": "applicant",
+      "status": 200,
+      "params": {
+        "id": "{appId}"
+      }
+    },
+    "POST /evidence-packs": {
+      "as": "applicant",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "title": "Contract run pack",
+        "capability_code": "PIS",
+        "application_id": "{appId}",
+        "items": [
+          {
+            "kind_code": "CONTROL",
+            "title": "Control",
+            "body": "Contract run."
+          }
+        ]
+      },
+      "capture": {
+        "packId": "id"
+      }
+    },
+    "GET /evidence-packs/:id": {
+      "as": "applicant",
+      "status": 200,
+      "params": {
+        "id": "{packId}"
+      }
+    },
+    "POST /evidence-packs/:id/ready": {
+      "as": "admin",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{packId}"
+      }
+    },
+    "POST /evidence-packs/:id/hitl-approve": {
+      "as": "admin",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{packId}"
+      }
+    },
+    "GET /application-rejection-reasons": {
+      "status": 200
+    },
+    "GET /applications": {
+      "status": 200
+    },
+    "GET /cohort-kpis": {
+      "status": 200
+    },
+    "GET /eligibility-rubrics": {
+      "status": 200
+    },
+    "GET /evidence-packs": {
+      "status": 200
+    },
+    "GET /exit-certificates": {
+      "status": 200
+    },
+    "GET /exit-onward-paths": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /regulatory-programmes": {
+      "status": 200
+    },
+    "POST /applications #withdraw": {
+      "as": "applicant",
+      "status": 201,
+      "body": {
+        "title": "Contract run withdrawn application"
+      },
+      "capture": {
+        "app2": "id"
+      }
+    },
+    "POST /applications/:id/transition": {
+      "as": "applicant",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{app2}"
+      },
+      "body": {
+        "status": "WITHDRAWN",
+        "reason": "Contract run."
+      }
+    }
+  },
+  "actors": {
+    "applicant": {
+      "role": "INNOVATOR_USER",
+      "mfa": false
+    },
+    "bon": {
+      "role": "REGULATOR",
+      "org": "a0000000-0000-4000-8000-000000000020"
+    },
+    "operator": {
+      "role": "PLATFORM_ADMIN",
+      "org": "a0000000-0000-4000-8000-000000000001",
+      "member": "OWNER"
+    }
+  },
+  "setup": []
+}

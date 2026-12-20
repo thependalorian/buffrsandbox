@@ -1,0 +1,314 @@
+{
+  "service": "regulator-workflow-service",
+  "routes": {
+    "POST /directives": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "before": [
+        {
+          "sql": "SELECT id::text AS rid FROM regulators WHERE code = 'BON' AND org_id = $1",
+          "args": [
+            "a0000000-0000-4000-8000-000000000001"
+          ],
+          "capture": {
+            "regId": "rid"
+          }
+        }
+      ],
+      "body": {
+        "regulator_id": "{regId}",
+        "action": "Contract run action",
+        "body": "Contract run directive.",
+        "due_at": "2027-01-31T00:00:00Z"
+      },
+      "capture": {
+        "dirId": "id"
+      }
+    },
+    "POST /directives/:id/acknowledge": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{dirId}"
+      }
+    },
+    "POST /directives/:id/close": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{dirId}"
+      }
+    },
+    "POST /fmi/authorisations": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "applicant_name": "Contract applicant",
+        "system_code": "NISS",
+        "metadata": {}
+      },
+      "capture": {
+        "authId": "id"
+      }
+    },
+    "POST /fmi/authorisations/:id/submit": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{authId}"
+      }
+    },
+    "POST /fmi/authorisations/:id/review": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{authId}"
+      }
+    },
+    "POST /fmi/authorisations/:id/sandbox-approve": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{authId}"
+      }
+    },
+    "POST /fmi/eft-attestations": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "participant_code": "SB",
+        "metadata": {}
+      }
+    },
+    "POST /fmi/stp-attestations": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "participant_code": "SB",
+        "metadata": {}
+      }
+    },
+    "POST /fmi/penalties": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "subject_name": "Contract subject",
+        "body": "Contract run penalty.",
+        "amount": 100,
+        "currency_code": "NAD",
+        "metadata": {}
+      }
+    },
+    "POST /fmi/pfmi-assessments": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "system_code": "NISS",
+        "title": "Contract assessment",
+        "metadata": {}
+      }
+    },
+    "POST /gfin/shares": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "peer_jurisdiction": "ZA",
+        "partner_regulator_code": "SARB",
+        "mou_reference": "Contract run",
+        "metadata": {}
+      },
+      "capture": {
+        "shareId": "id"
+      }
+    },
+    "POST /gfin/shares/:id/share": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{shareId}"
+      }
+    },
+    "POST /meetings": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "title": "Contract meeting",
+        "scheduled_at": "2027-01-15T09:00:00Z"
+      },
+      "capture": {
+        "meetId": "id"
+      }
+    },
+    "POST /meetings/:id/cancel": {
+      "as": "bon",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{meetId}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "GET /mous": {
+      "status": 200,
+      "capture": {
+        "mouId": "mous.0.id"
+      },
+      "as": "operator"
+    },
+    "GET /mous/:id": {
+      "status": 200,
+      "params": {
+        "id": "{mouId}"
+      },
+      "as": "operator"
+    },
+    "GET /mous/:id/implementation": {
+      "status": 200,
+      "params": {
+        "id": "{mouId}"
+      },
+      "as": "operator"
+    },
+    "POST /mou-commitments/:commitmentId/status": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "commitmentId": "{commitmentId}"
+      },
+      "body": {
+        "status": "IN_PROGRESS",
+        "reason": "Contract run.",
+        "evidence_reference": "contract"
+      },
+      "before": [
+        {
+          "sql": "SELECT id::text AS cid FROM regulator_mou_commitments WHERE deleted_at IS NULL ORDER BY created_at LIMIT 1",
+          "capture": {
+            "commitmentId": "cid"
+          }
+        }
+      ]
+    },
+    "GET /capability-register": {
+      "status": 200
+    },
+    "GET /directives": {
+      "status": 200
+    },
+    "GET /fmi/authorisations": {
+      "status": 200
+    },
+    "GET /fmi/compliance-summary": {
+      "status": 200
+    },
+    "GET /fmi/designations": {
+      "status": 200
+    },
+    "GET /fmi/penalties": {
+      "status": 200
+    },
+    "GET /fmi/pfmi-assessments": {
+      "status": 200
+    },
+    "GET /": {
+      "status": 200
+    },
+    "GET /gfin/shares": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /meetings": {
+      "status": 200
+    },
+    "POST /cross-border-evidence": {
+      "status": 201,
+      "body": {
+        "sourceRegulatorCode": "BON",
+        "targetJurisdiction": "ZA",
+        "evidenceTypeCode": "DOCUMENT",
+        "payload": {
+          "contract": true
+        }
+      },
+      "capture": {
+        "cbeId": "id"
+      }
+    },
+    "GET /cross-border-evidence": {
+      "status": 200
+    },
+    "POST /cross-border-evidence/:id/status": {
+      "status": 201,
+      "params": {
+        "id": "{cbeId}"
+      },
+      "body": {
+        "status": "VERIFIED",
+        "reason": "contract run"
+      }
+    }
+  },
+  "actors": {
+    "bon": {
+      "role": "REGULATOR",
+      "org": "a0000000-0000-4000-8000-000000000020"
+    },
+    "operator": {
+      "role": "PLATFORM_ADMIN",
+      "org": "a0000000-0000-4000-8000-000000000001",
+      "member": "OWNER"
+    }
+  }
+}

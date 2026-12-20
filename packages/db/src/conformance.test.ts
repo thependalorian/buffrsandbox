@@ -6,7 +6,7 @@ import { getPool } from "./pool.js";
  * Ratchet over the schema conformance views (migration 0088). Every `conformance_*` view
  * must have a baseline in baseline.json. A count above its baseline is a new
  * violation. A count below it means the baseline must be lowered, so progress is locked in.
- * Each non-zero baseline maps to gap G-005 in docs/gaps/gap-register.md.
+ * Each non-zero baseline maps to gap G-005 in docs/GAPS.md.
  */
 const baseline: Record<string, number> = JSON.parse(
   readFileSync(new URL("../../../db/conformance/baseline.json", import.meta.url), "utf8"),

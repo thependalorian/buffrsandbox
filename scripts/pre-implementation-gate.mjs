@@ -28,11 +28,11 @@ for (const [name, args] of [
   record(name, r.status === 0, r.status === 0 ? "" : (r.stdout + r.stderr).split("\n").filter(Boolean).slice(-6).join(" | "));
 }
 
-const decisions = read("docs/DECISIONS.md");
+const decisions = read("docs/PRD.md");
 const dec17 = decisions.split("\n").find((l) => l.startsWith("| DEC-17 |")) || "";
 record("DEC-17 (Database owner delegation) is recorded and Decided", /Decided/.test(dec17), dec17 ? "" : "DEC-17 missing", strict);
 
-const pack = read("docs/signoff/database-owner-pack.md");
+const pack = read("docs/DATABASE.md");
 const rows = [...pack.matchAll(/^\| (\d+) \|[^\n]*\| (APPROVED_WITH_CONDITION|APPROVED|REJECTED|DEFERRED)[^|]*\|$/gm)];
 const answered = new Set(rows.map((m) => Number(m[1])));
 const missing = Array.from({ length: 15 }, (_, i) => i + 1).filter((n) => !answered.has(n));
@@ -40,7 +40,9 @@ record("all 15 sign-off questions are answered", missing.length === 0, missing.l
 const bad = rows.filter((m) => ["REJECTED", "DEFERRED"].includes(m[2])).map((m) => m[1]);
 record("no sign-off question is REJECTED or DEFERRED", bad.length === 0, bad.join(", "), strict);
 
-const reg = read("docs/gaps/gap-register.md").split("\n").filter((l) => /^\| G-\d+ /.test(l));
+const gapsDoc = read("docs/GAPS.md");
+const regSection = gapsDoc.split("\n## Audit archive")[0] || gapsDoc;
+const reg = regSection.split("\n").filter((l) => /^\| G-\d+ /.test(l));
 const status = (id) => (reg.find((l) => l.startsWith(`| ${id} `)) || "").match(/\| (OPEN|IN_PROGRESS|BLOCKED_OWNER|BLOCKED_EXTERNAL|CLOSED_VERIFIED) \|/)?.[1];
 const blocking = reg.filter((l) => /\| BLOCKED_OWNER \|/.test(l) && /Blocks: migration/.test(l)).map((l) => l.split("|")[1].trim());
 record("no BLOCKED_OWNER gap blocks migration", blocking.length === 0, blocking.join(", "), strict);

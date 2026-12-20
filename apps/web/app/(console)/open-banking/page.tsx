@@ -3,14 +3,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { useApi } from "../../../lib/api";
 import { copy } from "../../../lib/copy";
+import { failureMessage, type LoadState } from "../../../components/domain";
 import {
   Button,
   DataTable,
   EmptyState,
   ErrorBanner,
+  Callout,
   Field,
+  LoadingState,
   PageHeader,
   Panel,
+  ReasonModal,
   StatusBadge,
   Tabs,
 } from "../../../components/ui";
@@ -27,8 +31,11 @@ const when = (v?: string | null) => (v ? new Date(v).toLocaleString("en-NA") : "
 export default function OpenBankingPage() {
   const { fetchApi, apiBase, orgId, userId, role } = useApi();
   const [tab, setTab] = useState<Tab>("consents");
+  const [revokeId, setRevokeId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [loadState, setLoadState] = useState<Record<Tab, LoadState>>({ consents: "loading", clients: "loading", discovery: "loading" });
+  const mark = (t: Tab, s: LoadState) => setLoadState((p) => ({ ...p, [t]: s }));
   const [consents, setConsents] = useState<Consent[]>([]);
   const [clients, setClients] = useState<ClientRow[]>([]);
   const [verified, setVerified] = useState<Record<string, Verification>>({});
@@ -42,21 +49,34 @@ export default function OpenBankingPage() {
 
   const loadConsents = useCallback(async () => {
     const r = await fetchApi("/consents/ob-consents");
-    if (!r.ok) return setError(r.error || copy.gatewayDown);
+    if (!r.ok) {
+      mark("consents", "failed");
+      return setError(failureMessage(r));
+    }
     setConsents(((r.data as { consents?: Consent[] })?.consents) ?? []);
+    mark("consents", "ready");
   }, [fetchApi]);
 
   const loadClients = useCallback(async () => {
     const r = await fetchApi("/ob/clients");
-    if (!r.ok) return setError(r.error || copy.gatewayDown);
+    if (!r.ok) {
+      mark("clients", "failed");
+      return setError(failureMessage(r));
+    }
     setClients(((r.data as { clients?: ClientRow[] })?.clients) ?? []);
+    mark("clients", "ready");
   }, [fetchApi]);
 
   const loadDiscovery = useCallback(async () => {
     const [d, k] = await Promise.all([fetchApi("/ob/.well-known/openid-configuration"), fetchApi("/ob/jwks.json")]);
-    if (!d.ok) return setError(d.error || copy.gatewayDown);
+    const bad = [d, k].find((x) => !x.ok);
+    if (bad) {
+      mark("discovery", "failed");
+      return setError(failureMessage(bad));
+    }
     setDiscovery(d.data as Record<string, unknown>);
     setKeys(((k.data as { keys?: Array<Record<string, unknown>> })?.keys) ?? []);
+    mark("discovery", "ready");
   }, [fetchApi]);
 
   useEffect(() => {
@@ -66,9 +86,9 @@ export default function OpenBankingPage() {
     if (tab === "discovery") void loadDiscovery();
   }, [tab, loadConsents, loadClients, loadDiscovery]);
 
-  async function revoke(id: string) {
+  async function revoke(id: string, reason: string) {
     setError(null);
-    const r = await fetchApi(`/consents/ob-consents/${id}/revoke`, { method: "POST", body: JSON.stringify({ reason: "Revoked from the console" }) });
+    const r = await fetchApi(`/consents/ob-consents/${id}/revoke`, { method: "POST", body: JSON.stringify({ reason }) });
     if (!r.ok) return setError(r.error || "Revoke failed");
     setNote("Access revoked. Every token that third party held has ended.");
     await loadConsents();
@@ -110,7 +130,19 @@ export default function OpenBankingPage() {
 
   return (
     <>
+      <ReasonModal
+        open={revokeId !== null}
+        title={copy.enteredReasons.revokeTitle}
+        confirmLabel={copy.enteredReasons.revokeConfirm}
+        onClose={() => setRevokeId(null)}
+        onConfirm={(reason) => {
+          const id = revokeId;
+          setRevokeId(null);
+          if (id) void revoke(id, reason);
+        }}
+      />
       <PageHeader title={copy.nav.openBanking} description="Approve, review and revoke third party access to bank accounts, and manage the clients that ask for it." />
+      <Callout title={copy.workbench.rails.simulationTitle}>{copy.workbench.rails.simulationBody}</Callout>
       {error ? <ErrorBanner message={error} /> : null}
       {note ? <p className="muted">{note}</p> : null}
       <Tabs
@@ -121,10 +153,13 @@ export default function OpenBankingPage() {
 
       {tab === "consents" ? (
         <Panel title={copy.openBanking.consentsTitle} description={copy.openBanking.consentsHelp}>
-          {consents.length === 0 ? (
+          {loadState.consents === "loading" ? <LoadingState label={copy.workbench.states.loading} /> : null}
+          {loadState.consents === "ready" && consents.length === 0 ? (
             <EmptyState title={copy.openBanking.consentsEmpty} />
-          ) : (
+          ) : null}
+          {loadState.consents === "ready" && consents.length > 0 ? (
             <DataTable
+              caption="Open banking consents"
               columns={["Bank", "Permissions", "Approved with", "Ends", "Status", "Receipt", "Action"]}
               rows={consents.map((c) => [
                 c.institution_code,
@@ -137,10 +172,10 @@ export default function OpenBankingPage() {
                   <Button variant="ghost" onClick={() => verify(c.id)}>Verify</Button>
                   {verified[c.id] ? <StatusBadge status={verified[c.id].valid ? "VERIFIED" : "ALTERED"} /> : null}
                 </span>,
-                c.status === "AUTHORIZED" ? <Button key={`x-${c.id}`} variant="ghost" onClick={() => revoke(c.id)}>Revoke</Button> : "-",
+                c.status === "AUTHORIZED" ? <Button key={`x-${c.id}`} variant="ghost" onClick={() => setRevokeId(c.id)}>Revoke</Button> : "-",
               ])}
             />
-          )}
+          ) : null}
           <p className="muted">{copy.openBanking.receiptHelp}</p>
         </Panel>
       ) : null}
@@ -148,18 +183,21 @@ export default function OpenBankingPage() {
       {tab === "clients" ? (
         <>
           <Panel title={copy.openBanking.clientsTitle} description={copy.openBanking.clientsHelp}>
-            {clients.length === 0 ? (
+            {loadState.clients === "loading" ? <LoadingState label={copy.workbench.states.loading} /> : null}
+            {loadState.clients === "ready" && clients.length === 0 ? (
               <EmptyState title={copy.openBanking.clientsEmpty} />
-            ) : (
+            ) : null}
+            {loadState.clients === "ready" && clients.length > 0 ? (
               <DataTable
+                caption="Registered clients"
                 columns={["Name", "Client id", "Authentication", "Keys", "Status"]}
                 rows={clients.map((c) => [c.tpp_name, c.client_id, c.token_endpoint_auth_method, String(c.active_keys), <StatusBadge key={c.client_id} status={c.status} />])}
               />
-            )}
+            ) : null}
           </Panel>
           <Panel title={copy.openBanking.registerTitle} description={copy.openBanking.registerHelp}>
-            <Field label="Client name" id="cn"><input id="cn" value={name} onChange={(e) => setName(e.target.value)} /></Field>
-            <Field label="Redirect address" id="ru"><input id="ru" value={redirect} onChange={(e) => setRedirect(e.target.value)} /></Field>
+            <Field label="Client name" id="cn" required hint="The name a bank customer sees when approving access."><input id="cn" value={name} onChange={(e) => setName(e.target.value)} /></Field>
+            <Field label="Redirect address" id="ru" required hint="An https address the client returns to after approval."><input id="ru" value={redirect} onChange={(e) => setRedirect(e.target.value)} /></Field>
             <div className="field">
               <label htmlFor="am">Authentication</label>
               <select id="am" value={method} onChange={(e) => setMethod(e.target.value)}>
@@ -186,12 +224,13 @@ export default function OpenBankingPage() {
         <Panel title={copy.openBanking.discoveryTitle} description={copy.openBanking.discoveryHelp}>
           {discovery ? (
             <DataTable
+              caption="Issuer settings"
               columns={["Setting", "Value"]}
               rows={Object.entries(discovery).map(([k, v]) => [k, Array.isArray(v) ? v.join(", ") : String(v)])}
             />
-          ) : <EmptyState title="Loading" />}
+          ) : loadState.discovery === "failed" ? null : <LoadingState label={copy.workbench.states.loading} />}
           <h3>Signing keys</h3>
-          <DataTable columns={["kid", "Algorithm", "Type"]} rows={keys.map((k) => [String(k.kid), String(k.alg), String(k.kty)])} />
+          {loadState.discovery === "ready" ? <DataTable caption="Signing keys" columns={["kid", "Algorithm", "Type"]} rows={keys.map((k) => [String(k.kid), String(k.alg), String(k.kty)])} /> : null}
         </Panel>
       ) : null}
     </>

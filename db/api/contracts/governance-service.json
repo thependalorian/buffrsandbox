@@ -1,0 +1,372 @@
+{
+  "service": "governance-service",
+  "routes": {
+    "POST /incidents": {
+      "status": 201,
+      "body": {
+        "incident_type_code": "INTRUSION_ATTEMPT",
+        "severity_code": "MEDIUM",
+        "title": "Repeated failed sign-ins",
+        "description": "Synthetic contract-test incident."
+      },
+      "capture": {
+        "incidentId": "id"
+      }
+    },
+    "GET /incidents/:id": {
+      "status": 200,
+      "params": {
+        "id": "{incidentId}"
+      }
+    },
+    "POST /incidents/:id/events": {
+      "status": 201,
+      "params": {
+        "id": "{incidentId}"
+      },
+      "body": {
+        "event_type_code": "NOTE",
+        "note": "Contract-test note."
+      }
+    },
+    "POST /incidents/:id/transition": {
+      "status": 201,
+      "params": {
+        "id": "{incidentId}"
+      },
+      "body": {
+        "status": "CONTAINED",
+        "reason": "account locked"
+      }
+    },
+    "POST /vendors": {
+      "status": 201,
+      "body": {
+        "vendor_kind_code": "PROCESSOR",
+        "name": "Contract processor",
+        "purpose": "Synthetic vendor for the contract run.",
+        "data_categories": [
+          "synthetic test data"
+        ],
+        "review_due_at": "2027-02-10"
+      },
+      "capture": {
+        "vendorId": "id"
+      }
+    },
+    "GET /vendors/:id": {
+      "status": 200,
+      "params": {
+        "id": "{vendorId}"
+      }
+    },
+    "POST /vendors/:id/transition": {
+      "status": 201,
+      "params": {
+        "id": "{vendorId}"
+      },
+      "body": {
+        "status": "APPROVED",
+        "reason": "agreement signed"
+      }
+    },
+    "POST /vendors/:id/review": {
+      "status": 201,
+      "params": {
+        "id": "{vendorId}"
+      },
+      "body": {
+        "review_due_at": "2027-03-01",
+        "note": "Agreement and assurance report checked."
+      }
+    },
+    "POST /data-requests": {
+      "status": 201,
+      "body": {
+        "request_type_code": "DELETION",
+        "subject_ref": "Synthetic Person <person@test.invalid>"
+      },
+      "capture": {
+        "requestId": "id"
+      }
+    },
+    "GET /data-requests/:id": {
+      "status": 200,
+      "params": {
+        "id": "{requestId}"
+      }
+    },
+    "POST /data-requests/:id/transition": {
+      "status": 201,
+      "params": {
+        "id": "{requestId}"
+      },
+      "body": {
+        "status": "IN_PROGRESS",
+        "reason": "identity checked"
+      }
+    },
+    "POST /disposition-tasks": {
+      "status": 201,
+      "body": {
+        "subject_type_code": "EVIDENCE_PACK",
+        "subject_id": "{nil}",
+        "disposition_code": "RETAIN"
+      },
+      "capture": {
+        "taskId": "id"
+      }
+    },
+    "GET /disposition-tasks/:id": {
+      "status": 200,
+      "params": {
+        "id": "{taskId}"
+      }
+    },
+    "POST /disposition-tasks/:id/transition": {
+      "status": 201,
+      "params": {
+        "id": "{taskId}"
+      },
+      "body": {
+        "status": "COMPLETED",
+        "reason": "Kept for the period the supervisor set; recorded by the platform lead."
+      }
+    },
+    "GET /data-requests": {
+      "status": 200
+    },
+    "GET /disposition-tasks": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /incidents": {
+      "status": 200
+    },
+    "GET /tombstones": {
+      "status": 200
+    },
+    "GET /vendors": {
+      "status": 200
+    },
+    "GET /deletion-actions": {
+      "status": 200
+    },
+    "GET /assurance-evidence": {
+      "status": 200
+    },
+    "POST /assurance-evidence": {
+      "status": 201,
+      "body": {
+        "pathway": "REGULATORY_ASSURANCE",
+        "scope": "sandbox",
+        "evidenceType": "independent_report",
+        "reference": "CONTRACT-{uuid1}"
+      }
+    },
+    "GET /assurance-status": {
+      "status": 200
+    },
+    "POST /beta-applications": {
+      "status": 201,
+      "body": {
+        "applicantName": "Contract Applicant",
+        "applicantEmail": "applicant@test.invalid",
+        "organisationName": "Contract Org"
+      },
+      "capture": {
+        "betaId": "id"
+      }
+    },
+    "GET /beta-applications": {
+      "status": 200
+    },
+    "POST /beta-applications/:id/status": {
+      "status": 201,
+      "params": {
+        "id": "{betaId}"
+      },
+      "body": {
+        "status": "UNDER_REVIEW",
+        "reason": "contract review"
+      }
+    },
+    "GET /calibration-data": {
+      "status": 200
+    },
+    "POST /calibration-data": {
+      "status": 201,
+      "body": {
+        "dataset": "CONTRACT-{uuid1}",
+        "approved": true,
+        "notes": "contract run"
+      }
+    },
+    "GET /content-hub/:code": {
+      "status": 200,
+      "params": {
+        "code": "CASE_STUDY"
+      }
+    },
+    "GET /content-hub": {
+      "status": 200
+    },
+    "GET /cran-policy": {
+      "status": 200
+    },
+    "POST /cran-policy": {
+      "status": 201,
+      "body": {
+        "version": "2026.1",
+        "status": "MONITORING",
+        "notes": "contract run"
+      }
+    },
+    "GET /cross-border-evidence": {
+      "status": 200
+    },
+    "POST /cross-border-evidence": {
+      "status": 201,
+      "body": {
+        "workflowRef": "CONTRACT-{uuid1}",
+        "fromRegulator": "BON",
+        "toRegulator": "CRAN",
+        "evidence": "synthetic evidence"
+      }
+    },
+    "POST /demo-requests": {
+      "status": 201,
+      "body": {
+        "requesterName": "Contract Requester",
+        "requesterEmail": "requester@test.invalid",
+        "organisationName": "Contract Org",
+        "preferredDate": "2027-02-01"
+      },
+      "capture": {
+        "demoId": "id"
+      }
+    },
+    "GET /demo-requests": {
+      "status": 200
+    },
+    "POST /demo-requests/:id/status": {
+      "status": 201,
+      "params": {
+        "id": "{demoId}"
+      },
+      "body": {
+        "status": "SCHEDULED",
+        "reason": "contract run"
+      }
+    },
+    "GET /gap-resolutions": {
+      "status": 200
+    },
+    "POST /gap-resolutions": {
+      "status": 201,
+      "body": {
+        "gapCode": "G-{uuid1}",
+        "resolution": "contract run"
+      }
+    },
+    "GET /governance-outcomes": {
+      "status": 200
+    },
+    "GET /journey-tests": {
+      "status": 200
+    },
+    "POST /journey-tests": {
+      "status": 201,
+      "body": {
+        "journey": "CONTRACT-{uuid1}",
+        "status": "PASSED",
+        "notes": "contract run"
+      }
+    },
+    "GET /pilot-acceptance": {
+      "status": 200
+    },
+    "POST /pilot-acceptance": {
+      "status": 201,
+      "body": {
+        "criteria": "Contract acceptance criteria",
+        "approved": true,
+        "notes": "contract run"
+      }
+    },
+    "GET /responsible-ai/principles": {
+      "status": 200
+    },
+    "GET /storage-locations": {
+      "status": 200
+    },
+    "POST /storage-locations": {
+      "status": 201,
+      "body": {
+        "serviceCode": "CONTRACT-{uuid1}",
+        "locationCode": "Windhoek",
+        "countryCode": "NA",
+        "provider": "Synthetic Cloud"
+      }
+    },
+    "GET /storage-verification": {
+      "status": 200
+    },
+    "GET /supervisor-confirmation": {
+      "status": 200
+    },
+    "POST /supervisor-confirmation": {
+      "status": 201,
+      "body": {
+        "supervisorCode": "BON-{uuid1}",
+        "confirmed": true,
+        "notes": "contract run"
+      }
+    },
+    "GET /supervisor-onboarding": {
+      "status": 200
+    },
+    "POST /supervisor-onboarding": {
+      "status": 201,
+      "body": {
+        "supervisorCode": "BON-{uuid1}",
+        "institution": "Bank of Namibia",
+        "role": "supervisor"
+      }
+    },
+    "GET /tax-legal-sources": {
+      "status": 200
+    },
+    "POST /tax-legal-sources": {
+      "status": 201,
+      "body": {
+        "source": "Contract Tax Act",
+        "reference": "Synthetic reference"
+      }
+    },
+    "GET /trust-claims": {
+      "status": 200
+    },
+    "POST /trust-claims": {
+      "status": 201,
+      "body": {
+        "claim": "Contract trust claim",
+        "evidence": "synthetic evidence"
+      }
+    },
+    "GET /workspace-capacity": {
+      "status": 200
+    },
+    "POST /workspace-capacity": {
+      "status": 201,
+      "body": {
+        "cohortSize": 5,
+        "workspaceCount": 2,
+        "notes": "contract run"
+      }
+    }
+  }
+}

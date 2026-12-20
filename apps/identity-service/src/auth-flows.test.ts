@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createConnection } from 'node:net';
-import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, scryptSync } from 'node:crypto';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
@@ -339,6 +339,65 @@ describe('identity-service route classification (G-021)', () => {
     expect(foreign.json.error).toBe('api_key_not_found');
     const revoked = await call('identity-service', 'POST', `/api-keys/${made.json.id}/revoke`, { token: owner.token });
     expect(revoked.json.status).toBe('REVOKED');
+  });
+
+  it('key lifecycle: rotation keeps the old key for a grace period, a leaked rotated key is revocable, an expired key shows as expired, a suspended organisation loses its keys', async () => {
+    const mk = await call('identity-service', 'POST', '/api-keys', { token: owner.token, body: { label: `life-${runId}` } });
+    const verify = (k: string) => call('identity-service', 'GET', '/api-keys/verify', { headers: { 'x-api-key': k } });
+    expect((await verify(mk.json.token)).json.api_key_id).toBe(mk.json.id);
+    const rot = await call('identity-service', 'POST', `/api-keys/${mk.json.id}/rotate`, { token: owner.token });
+    expect(rot.json.rotated_from).toBe(mk.json.id);
+    expect((await verify(mk.json.token)).json.api_key_id).toBe(mk.json.id); // grace period
+    expect((await verify(rot.json.token)).json.api_key_id).toBe(rot.json.id);
+    const rev = await call('identity-service', 'POST', `/api-keys/${mk.json.id}/revoke`, { token: owner.token });
+    expect(rev.json.status).toBe('REVOKED');
+    expect((await verify(mk.json.token)).json.error).toBe('invalid_or_revoked_api_key');
+    expect((await call('identity-service', 'POST', `/api-keys/${mk.json.id}/revoke`, { token: owner.token })).json.error).toBe('invalid_state');
+    await pool.query(`UPDATE api_keys SET expires_at = now() - interval '1 minute' WHERE id = $1`, [rot.json.id]);
+    expect((await verify(rot.json.token)).json.error).toBe('invalid_or_revoked_api_key');
+    const listed = await call('identity-service', 'GET', '/api-keys', { token: owner.token });
+    expect(listed.json.api_keys.find((k: { id: string }) => k.id === rot.json.id).effective_status).toBe('EXPIRED');
+    const live = await call('identity-service', 'POST', '/api-keys', { token: owner.token, body: { label: `susp-${runId}` } });
+    expect((await verify(live.json.token)).json.api_key_id).toBe(live.json.id);
+    await pool.query(`UPDATE organizations SET status = 'SUSPENDED' WHERE org_id = $1`, [ownOrg]);
+    try { expect((await verify(live.json.token)).json.error).toBe('invalid_or_revoked_api_key'); }
+    finally { await pool.query(`UPDATE organizations SET status = 'ACTIVE' WHERE org_id = $1`, [ownOrg]); }
+  });
+
+  it('workspace key renewal extends a near-expiry key in place, and never revives a revoked or rotated one', async () => {
+    const ws = randomUUID();
+    const svc = { 'x-service-token': SERVICE_TOKEN };
+    const renew = () => call('identity-service', 'POST', '/internal/workspace-keys/renew', { headers: svc, body: { org_id: ownOrg, workspace_id: ws } });
+    const insert = async (status: string, expiresInDays: number) => {
+      const id = randomUUID();
+      const token = `bs_${randomBytes(24).toString('base64url')}`;
+      await pool.query(
+        `INSERT INTO api_keys (id, org_id, label, key_hash, key_prefix, status, expires_at, workspace_id) VALUES ($1, $2, $3, $4, $5, $6, now() + make_interval(days => $7::int), $8)`,
+        [id, ownOrg, `renew-${runId}`, createHash('sha256').update(token).digest('hex'), token.slice(0, 10), status, expiresInDays, ws],
+      );
+      return { id, token };
+    };
+    expect((await call('identity-service', 'POST', '/internal/workspace-keys/renew', { body: { org_id: ownOrg, workspace_id: ws } })).status).toBe(401);
+    const far = await insert('ACTIVE', 25);
+    expect((await renew()).json.renewed).toBe(0); // more than the window left
+    await pool.query(`UPDATE api_keys SET expires_at = now() + interval '3 days' WHERE id = $1`, [far.id]);
+    const r = await renew();
+    expect(r.json.renewed).toBe(1);
+    const after = (await pool.query(`SELECT expires_at > now() + interval '29 days' AS ok FROM api_keys WHERE id = $1`, [far.id])).rows[0];
+    expect(after.ok).toBe(true);
+    const verify = (k: string) => call('identity-service', 'GET', '/api-keys/verify', { headers: { 'x-api-key': k, 'x-workspace-id': ws } });
+    expect((await verify(far.token)).json.api_key_id).toBe(far.id); // same secret still works
+    await pool.query(`UPDATE api_keys SET expires_at = now() - interval '1 day' WHERE id = $1`, [far.id]);
+    expect((await verify(far.token)).json.error).toBe('invalid_or_revoked_api_key');
+    expect((await renew()).json.renewed).toBe(1); // a lapsed key of a live workspace is renewed
+    expect((await verify(far.token)).json.api_key_id).toBe(far.id);
+    const dead = await insert('REVOKED', 1);
+    const rotated = await insert('ROTATED', 1);
+    await pool.query(`UPDATE api_keys SET status = 'REVOKED' WHERE id = $1`, [far.id]);
+    expect((await renew()).json.renewed).toBe(0);
+    for (const k of [dead, rotated]) expect((await pool.query(`SELECT expires_at < now() + interval '2 days' AS soon FROM api_keys WHERE id = $1`, [k.id])).rows[0].soon).toBe(true);
+    const log = await pool.query(`SELECT reason FROM api_key_status_log WHERE api_key_id = $1 AND reason LIKE 'renewed to%'`, [far.id]);
+    expect(log.rowCount).toBe(2);
   });
 
   it('break-glass grants are listed only to organisation administrators', async () => {

@@ -1,0 +1,103 @@
+{
+  "service": "niss-service",
+  "routes": {
+    "POST /liquidity/simulate": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {}
+    },
+    "POST /liquidity/draw": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "participant_code": "SB",
+        "facility_code": "INTRADAY_LIQUIDITY",
+        "amount": "1000.00",
+        "currency_code": "NAD"
+      }
+    },
+    "POST /settlements/rtgs": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "debtor_participant_code": "SB",
+        "creditor_participant_code": "FNB",
+        "amount": 100,
+        "currency_code": "NAD"
+      },
+      "capture": {
+        "settleId": "id"
+      },
+      "headers": {
+        "idempotency-key": "contract-rtgs-{uuid1}"
+      }
+    },
+    "GET /settlements/:id": {
+      "as": "operator",
+      "status": 200,
+      "params": {
+        "id": "{settleId}"
+      }
+    },
+    "POST /settlements/from-clearing": {
+      "as": "operator",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "batch_id": "{uuid2}",
+        "positions": [
+          {
+            "debtor_participant_code": "SB",
+            "creditor_participant_code": "FNB",
+            "net_amount": "50.00"
+          }
+        ]
+      },
+      "headers": {
+        "idempotency-key": "contract-clearing-{uuid2}"
+      }
+    },
+    "GET /accounts": {
+      "status": 200
+    },
+    "GET /collateral": {
+      "status": 200
+    },
+    "GET /compliance/summary": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /liquidity/scenario": {
+      "status": 200
+    },
+    "GET /mrr": {
+      "status": 200
+    },
+    "GET /participants": {
+      "status": 200
+    },
+    "GET /queue": {
+      "status": 200
+    }
+  },
+  "actors": {
+    "operator": {
+      "role": "PLATFORM_ADMIN",
+      "org": "a0000000-0000-4000-8000-000000000001",
+      "member": "OWNER"
+    }
+  }
+}

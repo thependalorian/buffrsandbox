@@ -1,0 +1,31 @@
+{
+  "service": "notification-service",
+  "routes": {
+    "GET /templates": {
+      "status": 200,
+      "capture": {
+        "tpl": "templates.0.code"
+      }
+    },
+    "POST /send": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "channel": "EMAIL",
+        "template": "{tpl}",
+        "to": "synthetic@test.invalid",
+        "subject": "Contract run",
+        "payload": {}
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /notifications": {
+      "status": 200
+    }
+  }
+}

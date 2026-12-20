@@ -10,12 +10,12 @@ superseded_by:
 
 Greenfield TypeScript microservices platform on **sandbox.buffr.ai**.
 
-**Documentation canon:** start with [`docs/AGENTS.md`](docs/AGENTS.md) (rules for contributors and AI agents). The canonical set is `docs/PRD.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API.md`, `UX_FLOWS.md`, `DESIGN_SYSTEM.md`, `SECURITY.md`, `CODE_STYLE.md`, `TESTING.md`, `OPERATIONS.md`, `GOVERNANCE.md`, `IMPLEMENTATION_PLAN.md`, `DECISIONS.md`, `GAPS.md` and `SOURCES.md`. Everything else under `docs/` is generated, audit, reference or history.
+**Documentation canon:** start with [`docs/AGENTS.md`](docs/AGENTS.md) (rules for contributors and AI agents). The canonical set is `docs/PRD.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API.md`, `APP_FLOW.md`, `DESIGN_SYSTEM.md` (UI + code style), `SECURITY.md`, `TESTING.md`, `IMPLEMENTATION_PLAN.md`, `GAPS.md` and `SOURCES.md` (operations, governance and decisions live in `PRD.md`). Everything else under `docs/` is generated, audit, reference or history.
 
 
 ## Platform canon (self-contained)
 
-**What it is:** Shared **digital sandbox infrastructure** — synthetic Namibian bank data,
+**What it is:** Shared **digital sandbox** infrastructure (not a regulatory sandbox — supervisors keep that process) — synthetic Namibian bank data,
 reference open banking (**AIS / PISP / CoF / CoP**, OAuth2 + PKCE; unbundled `/ob` `/ais`
 `/pis` `/cof` `/cop` services), sandbox NPS FMI (**Namclear / NISS / IPS / SADC-RTGS**;
 `/namclear` `/niss` `/ips` `/sadc-rtgs`), masterclass rails (**card / emoney / channel /
@@ -50,7 +50,7 @@ only — not a separate customer product.
 
 Deeper write-ups: [`docs/PRD.md`](docs/PRD.md) (including the SupTech and RegTech section),
 [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) §4a for the regulator and tenancy model,
-[`docs/marketing.md`](docs/marketing.md).
+[`docs/APP_FLOW.md §9`](docs/APP_FLOW.md §9).
 
 - **Wiebe schema first** — [`docs/DATABASE.md`](docs/DATABASE.md)
 - **Unbundle / decouple** — Distinct domains = separate services + HTTP boundaries +
@@ -65,14 +65,14 @@ Deeper write-ups: [`docs/PRD.md`](docs/PRD.md) (including the SupTech and RegTec
   with human review, simulated submission only. Smoke: `scripts/namfisa-suptech-smoke.sh`.
 - **Institution landscapes** — BIAN-aligned maps + sandbox fidelity per bank:
   [`docs/institutions/`](docs/institutions/) (not full CBS behaviour)
-- **Brand** — [`brand/logo-buffr-sandbox.png`](brand/logo-buffr-sandbox.png) (canonical; JPEG archived)
+- **Brand** — [`brand/buffr-wordmark.png`](brand/buffr-wordmark.png) plus the product name as live text (`brand/README.md`)
 - **Stack** — NestJS 11 microservices (Express 5), Next.js apps, Neon/Postgres, Redis, Docker Compose, PostgREST for `data.*`
-- **Frontend** — marketing `:3101`, product app `:3100`. Route map: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) §3.5.
+- **Frontend** — marketing `:3101` (`MarketingSite` routes under `/`, `/sandbox/*`, `/for/*`, `/apply`, …), product app `:3100`. Route map: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) §3.5.
   Product shell: shared primitives in [`apps/web/components/ui.tsx`](apps/web/components/ui.tsx)
   (PageHeader, Panel, Callout, Steps, Field, FormRow, CodeBlock, Modal, …); tokens in
   [`brand/tokens.css`](brand/tokens.css). Key routes: `/data` (catalog + `/bank/transactions`),
   `/namqr`, `/dlt`, `/ml`, `/tokenisation`, `/economics`, `/nps-roadmap`, `/nps`, `/tpp`.
-  Innovation sandbox canon: `docs/innovation-sandbox-extensions.md`.
+  Innovation sandbox canon: `docs/PRD.md § Innovation sandbox extensions`.
 
 ## Quick start
 
@@ -120,8 +120,8 @@ production every service refuses to start with header trust on, a wildcard or em
 no `DATABASE_URL`, a `DATABASE_URL` without `sslmode=require`, or a missing required secret. Services
 that write audit events share `SANDBOX_SERVICE_TOKEN`. See `.env.example`.
 
-Remediation tracking: `docs/gaps/gap-register.md`, `docs/requirement-check-map.md`, `docs/owners.md`,
-`docs/schema-conformance-exceptions.md`, `docs/design/component-register.md`, `docs/api/openapi-coverage.md`.
+Remediation tracking: `docs/GAPS.md`, `docs/TESTING.md (requirement map)`, `docs/PRD.md § Governance 19`,
+`docs/DATABASE.md`, `docs/DESIGN_SYSTEM.md §2.4`, `db/api/openapi-coverage.md`.
 
 AIS env var: `BUFFR_AIS_URL` (never `BUFFR_SANDBOX_URL` from buffr-connect).
 
@@ -129,4 +129,4 @@ AIS env var: `BUFFR_AIS_URL` (never `BUFFR_SANDBOX_URL` from buffr-connect).
 
 ## Legal basis
 
-Everything on the platform is an electronic message, record or movement, so the Electronic Transactions Act 4 of 2019 applies to every service. Each state-changing request is recorded (actor, organisation, route, time, content hash) before the service acts, and refused when the record cannot be written. `npm run guard:legal-basis` enforces it for every service. See `docs/ARCHITECTURE.md` section 11.
+Everything on the platform is an electronic message, record or movement, so the Electronic Transactions Act 4 of 2019 applies to every service. Each state-changing request is recorded (actor, organisation, route, time, content hash) before the service acts, and refused when the record cannot be written. `npm run guard:legal-basis` enforces it for every service. See `docs/ARCHITECTURE.md` section 10.

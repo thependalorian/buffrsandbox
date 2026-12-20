@@ -10,10 +10,17 @@
     "build": "turbo run build",
     "dev": "turbo run dev --parallel",
     "migrate": "npm run migrate -w @buffrsandbox/db",
+    "tree": "node scripts/tree.mjs",
+    "guard:route-matrix": "node scripts/console-route-matrix.mjs --check",
+    "guard:writing": "node scripts/copy-lint.mjs",
+    "guard:docstrings": "node scripts/docstring-lint.mjs",
+    "guard:claims": "node scripts/claims-lint.mjs",
+    "drill:docker": "bash scripts/docker/backup-restore-drill.sh",
     "migrate:check": "npm run migrate:check -w @buffrsandbox/db",
     "smoke": "bash scripts/smoke.sh",
     "smoke:service-auth": "bash scripts/service-auth-smoke.sh",
     "sweep:routes": "node scripts/route-auth-sweep.mjs",
+    "sweep:input": "node scripts/route-auth-sweep.mjs --input",
     "schema:audit": "bash scripts/schema-audit.sh",
     "guard:licence": "bash scripts/never-auto-licence-audit.sh",
     "guard:nampost": "bash scripts/nampost-boundary-guard.sh",
@@ -21,12 +28,12 @@
     "guard:security": "bash scripts/security-audit.sh",
     "guard:copy": "bash scripts/copy-snake-case-guard.sh",
     "guard:hardening": "node scripts/service-hardening-guard.mjs",
-    "ci:static": "bash scripts/schema-audit.sh && bash scripts/never-auto-licence-audit.sh && bash scripts/nampost-boundary-guard.sh && bash scripts/naming-unbundle-audit.sh && bash scripts/security-audit.sh && bash scripts/copy-snake-case-guard.sh && npm run migrate:check && npm run guard:openapi-coverage && npm run guard:tenant-lookup && npm run guard:secrets && npm run db:table-map:check && npm run guard:descriptions && npm run docs:check && npm run duplication && npm run deadcode && node scripts/service-hardening-guard.mjs && npm run guard:logging && npm run guard:legal-basis && npm run guard:a11y",
+    "ci:static": "bash scripts/schema-audit.sh && bash scripts/never-auto-licence-audit.sh && bash scripts/nampost-boundary-guard.sh && bash scripts/naming-unbundle-audit.sh && bash scripts/security-audit.sh && bash scripts/copy-snake-case-guard.sh && npm run migrate:check && npm run guard:openapi-coverage && npm run guard:tenant-lookup && npm run guard:secrets && npm run db:table-map:check && npm run guard:descriptions && npm run docs:check && npm run duplication && npm run deadcode && node scripts/service-hardening-guard.mjs && npm run guard:logging && npm run guard:legal-basis && npm run guard:simulator-readiness && npm run reglens:corpus:check && npm run guard:a11y && npm run guard:contrast && npm run guard:workspace-compute && npm run guard:institution-corpus && npm run guard:graph-fidelity && npm run guard:route-matrix && npm run guard:route-contracts && npm run guard:writing && npm run guard:docstrings && npm run guard:claims",
     "duplication": "node scripts/duplication-guard.test.mjs && jscpd --threshold 0",
     "deadcode": "node scripts/deadcode-check.mjs",
     "guard:openapi-coverage": "node scripts/route-inventory.mjs --check && node scripts/generate-openapi.mjs --check",
     "guard:tenant-lookup": "node scripts/tenant-lookup-scan.mjs && node scripts/service-call-scan.mjs",
-    "guard:entropy": "node scripts/entropy-scan.mjs",
+    "guard:entropy": "node scripts/entropy-scan.test.mjs && node scripts/entropy-scan.mjs",
     "guard:secrets": "bash scripts/secret-scan.sh",
     "db:inventory": "node scripts/schema-inventory.mjs",
     "guard:descriptions": "node scripts/descriptions-check.mjs",
@@ -47,7 +54,21 @@
     "pre:implementation:release": "node scripts/pre-implementation-gate.mjs --scope=release",
     "guard:logging": "node scripts/logging-guard.test.mjs && node scripts/logging-guard.mjs",
     "guard:legal-basis": "node scripts/legal-basis-guard.test.mjs && node scripts/legal-basis-guard.mjs",
-    "guard:a11y": "node scripts/a11y-audit.test.mjs && node scripts/a11y-audit.mjs"
+    "guard:a11y": "node scripts/a11y-audit.test.mjs && node scripts/a11y-audit.mjs",
+    "guard:contrast": "node scripts/contrast-report.test.mjs && node scripts/contrast-report.mjs",
+    "guard:workspace-compute": "node scripts/workspace-compute-selftest.mjs",
+    "guard:simulator-readiness": "node scripts/simulator-readiness-guard.test.mjs && node scripts/simulator-readiness-guard.mjs",
+    "prepare:workspace-egress": "node scripts/workspace-egress-adversarial-harness.mjs --prepare-only",
+    "reglens:corpus:check": "node scripts/reglens-corpus-ingest.mjs --check",
+    "reglens:corpus:audit": "node scripts/reglens-corpus-audit.mjs --check",
+    "contracts": "npm run contracts -w @buffrsandbox/test-support",
+    "guard:route-contracts": "node scripts/route-contracts-check.test.mjs && node scripts/route-contracts-check.mjs",
+    "contracts:init": "node scripts/route-contracts-init.mjs",
+    "generate:jupyterhub-values": "node scripts/generate-jupyterhub-values.mjs",
+    "probe:workspace-egress": "node scripts/workspace-egress-probes.mjs",
+    "check:workspace-network": "bash scripts/docker/workspace-network-live-check.sh",
+    "guard:institution-corpus": "python3 scripts/institution_corpus.py --self-test && python3 scripts/institution_corpus.py --check",
+    "guard:graph-fidelity": "node --import tsx scripts/graph-fidelity-selftest.mjs"
   },
   "devDependencies": {
     "axe-core": "4.14.0",
@@ -55,13 +76,21 @@
     "jsdom": "30.1.3",
     "knip": "6.40.0",
     "pg": "8.13.1",
+    "tsx": "4.23.12",
     "turbo": "2.10.12",
     "typescript": "5.7.2"
+  },
+  "engines": {
+    "node": ">=24.7.0"
   },
   "overrides": {
     "postcss": "8.5.26",
     "proxy-addr": "2.0.8",
     "body-parser": "2.4.0",
-    "qs": "6.16.2"
+    "qs": "6.16.2",
+    "multer": "2.5.0",
+    "cross-spawn": "7.1.1",
+    "vite": "8.3.8",
+    "semver": "7.8.6"
   }
 }

@@ -1,49 +1,40 @@
 import type { Metadata } from "next";
-import { SiteFooter, SiteHeader } from "../components/SiteChrome";
-import { CookieConsent } from "../components/CookieConsent";
+import type { ReactNode } from "react";
 import "./globals.css";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://sandbox.buffr.ai";
-const DESCRIPTION =
-  "Namibia’s shared digital sandbox for banks, innovators, and the Bank of Namibia, NAMFISA, and the Communications Regulatory Authority of Namibia. Synthetic rails, Observation Deck, Buffr RegLens, governed workspaces.";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL("https://sandbox.buffr.ai"),
   title: {
-    default: "buffr sandbox",
-    template: "%s · buffr sandbox",
+    default: "Buffr Sandbox",
+    template: "%s | Buffr Sandbox",
   },
-  description: DESCRIPTION,
+  description:
+    "Explore a shared technical sandbox for synthetic data, simulated payments and reviewable evidence in Namibia.",
   openGraph: {
-    title: "buffr sandbox",
-    description: DESCRIPTION,
-    url: SITE_URL,
-    siteName: "buffr sandbox",
-    images: ["/brand/logo-buffr-sandbox.png"],
-    locale: "en_US",
+    title: "Buffr Sandbox",
+    description: "Test ideas. Build evidence.",
     type: "website",
+    images: [
+      {
+        url: "/brand/buffr-wordmark.png",
+        alt: "Buffr Sandbox",
+      },
+    ],
   },
   twitter: {
-    card: "summary_large_image",
-    title: "buffr sandbox",
-    description: DESCRIPTION,
-    images: ["/brand/logo-buffr-sandbox.png"],
+    card: "summary",
+    images: ["/brand/buffr-wordmark.png"],
   },
 };
 
 export default function RootLayout({
   children,
-}: {
-  children: React.ReactNode;
-}) {
+}: Readonly<{
+  children: ReactNode;
+}>) {
   return (
     <html lang="en">
-      <body>
-        <SiteHeader />
-        {children}
-        <SiteFooter />
-        <CookieConsent />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

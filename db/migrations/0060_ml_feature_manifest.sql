@@ -1,5 +1,5 @@
 -- 0060_ml_feature_manifest.sql
--- Closes the leakage-check gap named in docs/ai-ml-sandbox-reference.md §3.3: the
+-- Closes the leakage-check gap named in docs/PRD.md § AI/ML sandbox reference §3.3: the
 -- credit-scoring notebook accepted named features with no declared availability
 -- stage, so a feature only knowable after loan maturity (e.g. realized repayment
 -- outcome) could leak into a "sandbox-trained" score. Config-driven per the Wiebe

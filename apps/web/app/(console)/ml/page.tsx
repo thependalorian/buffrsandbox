@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useApi } from "../../../lib/api";
+import { copy } from "../../../lib/copy";
 import {
   Callout,
   CodeBlock,
@@ -14,6 +15,7 @@ import {
   StatusBadge,
   type NotebookCell,
 } from "../../../components/ui";
+import { CapabilityClassNote } from "../../../components/CapabilityClassNote";
 
 // Rebuilt 2026-09-08 against the real notebook register (docs/DESIGN_SYSTEM.md
 // Section 1.7 / 2.2a): this page previously looked like a plain step wizard
@@ -220,8 +222,12 @@ export default function MlPage() {
     <>
       <PageHeader
         title="Machine learning sandbox"
-        description="Structured notebook stand-in over ml-sandbox-service. Real cells, real backend calls -- not remote JupyterHub or arbitrary code execution."
+        description="A fixed credit-risk-basic calibration pipeline shown as cells. Each cell calls the real service on synthetic data."
       />
+      <CapabilityClassNote code="ML_NOTEBOOK" />
+      <Callout title={copy.workbench.standIns.mlTitle} tone="warn">
+        {copy.workbench.standIns.mlBody}
+      </Callout>
       {error ? <ErrorBanner message={error} /> : null}
 
       {/* Virtual/Python-environment viewport (docs/DESIGN_SYSTEM.md Section
@@ -250,10 +256,9 @@ export default function MlPage() {
               quantitative "why trust this score" evidence, kept visually and
               structurally distinct from the reviewer's qualitative
               judgment below -- same field-name collision this pass exists
-              to prevent (ai-ml-sandbox-reference.md §3.2). */}
-          <Callout title="Evaluation (quantitative, computed against ground truth)" tone="info">
-            The prediction above explains nothing on its own. These are the classifier
-            metrics that back it.
+              to prevent (docs/PRD.md § AI/ML sandbox reference). */}
+          <Callout title="Evaluation, computed from the pipeline run against ground truth" tone="info">
+            The prediction above explains nothing on its own. These classifier metrics back it.
           </Callout>
           {evaluation ? (
             <>
@@ -266,6 +271,7 @@ export default function MlPage() {
                 ]}
               />
               <DataTable
+                caption="Confusion matrix from the evaluation"
                 columns={["True positive", "False positive", "True negative", "False negative", "n"]}
                 rows={[[
                   String(confusionMatrix?.true_positive ?? "—"),
@@ -305,33 +311,31 @@ export default function MlPage() {
         />
       </div>
 
-      <Callout title="Reviewer scorecard: human judgment, not a computed metric" tone="info">
-        A person&apos;s qualitative call on explainability, robustness, privacy, and fairness,
-        stored separately from the Evaluation cells above and must never be confused with them,
-        even though the field names look similar.
+      <Callout title={copy.workbench.standIns.scorecardTitle} tone="info">
+        {copy.workbench.standIns.scorecardBody}
       </Callout>
-      <Field id="expl-score" label="Explainability (0-1)">
+      <Field id="expl-score" hint="Entered by a reviewer, from 0 to 1." label="Explainability (0-1)">
         <input
           id="expl-score"
           value={scorecardForm.explainability_score}
           onChange={(e) => setScorecardForm((f) => ({ ...f, explainability_score: e.target.value }))}
         />
       </Field>
-      <Field id="robust-score" label="Robustness (0-1)">
+      <Field id="robust-score" hint="Entered by a reviewer, from 0 to 1." label="Robustness (0-1)">
         <input
           id="robust-score"
           value={scorecardForm.robustness_score}
           onChange={(e) => setScorecardForm((f) => ({ ...f, robustness_score: e.target.value }))}
         />
       </Field>
-      <Field id="privacy-score" label="Privacy (0-1)">
+      <Field id="privacy-score" hint="Entered by a reviewer, from 0 to 1." label="Privacy (0-1)">
         <input
           id="privacy-score"
           value={scorecardForm.privacy_score}
           onChange={(e) => setScorecardForm((f) => ({ ...f, privacy_score: e.target.value }))}
         />
       </Field>
-      <Field id="fairness-score" label="Fairness (0-1)">
+      <Field id="fairness-score" hint="Entered by a reviewer, from 0 to 1." label="Fairness (0-1)">
         <input
           id="fairness-score"
           value={scorecardForm.fairness_score}

@@ -1,0 +1,1259 @@
+{
+  "generated": "2026-11-09",
+  "file_count": 154,
+  "files": [
+    {
+      "file": "0001_type_definition.sql",
+      "lines": 56,
+      "read_ranges": [
+        "1-56"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0002_organizations.sql",
+      "lines": 73,
+      "read_ranges": [
+        "1-73"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0003_audit_events.sql",
+      "lines": 43,
+      "read_ranges": [
+        "1-43"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0004_regulators_rails_rubric.sql",
+      "lines": 123,
+      "read_ranges": [
+        "1-123"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0005_lifecycle.sql",
+      "lines": 147,
+      "read_ranges": [
+        "1-147"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0006_open_banking.sql",
+      "lines": 152,
+      "read_ranges": [
+        "1-152"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0007_synthetic_core.sql",
+      "lines": 93,
+      "read_ranges": [
+        "1-93"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0009_regulator_directives_committee.sql",
+      "lines": 74,
+      "read_ranges": [
+        "1-74"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0010_marketplace_workspace.sql",
+      "lines": 114,
+      "read_ranges": [
+        "1-114"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0011_phase5_extensions.sql",
+      "lines": 94,
+      "read_ranges": [
+        "1-94"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0012_host_bank_organizations.sql",
+      "lines": 23,
+      "read_ranges": [
+        "1-23"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0015_notifications.sql",
+      "lines": 42,
+      "read_ranges": [
+        "1-42"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0017_bank_product_categories.sql",
+      "lines": 25,
+      "read_ranges": [
+        "1-25"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0018_identity_auth.sql",
+      "lines": 20,
+      "read_ranges": [
+        "1-20"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0019_api_request_traces.sql",
+      "lines": 24,
+      "read_ranges": [
+        "1-24"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0020_ml_scorecards.sql",
+      "lines": 25,
+      "read_ranges": [
+        "1-25"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0021_seed_cran_regulator.sql",
+      "lines": 15,
+      "read_ranges": [
+        "1-15"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0022_regulator_organizations.sql",
+      "lines": 61,
+      "read_ranges": [
+        "1-61"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0023_gfin_share_columns.sql",
+      "lines": 10,
+      "read_ranges": [
+        "1-10"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0024_buffr_reglens.sql",
+      "lines": 81,
+      "read_ranges": [
+        "1-81"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0025_open_banking_pis_cof.sql",
+      "lines": 44,
+      "read_ranges": [
+        "1-44"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0026_confirmation_of_payee.sql",
+      "lines": 35,
+      "read_ranges": [
+        "1-35"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0027_nps_fmi_core.sql",
+      "lines": 281,
+      "read_ranges": [
+        "1-281"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0028_nps_fmi_cycles.sql",
+      "lines": 64,
+      "read_ranges": [
+        "1-64"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0029_nps_fmi_liquidity.sql",
+      "lines": 61,
+      "read_ranges": [
+        "1-61"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0030_nps_fmi_regulatory.sql",
+      "lines": 119,
+      "read_ranges": [
+        "1-119"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0031_sadc_rtgs.sql",
+      "lines": 67,
+      "read_ranges": [
+        "1-67"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0032_payment_quotes.sql",
+      "lines": 55,
+      "read_ranges": [
+        "1-55"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0033_product_ledger.sql",
+      "lines": 162,
+      "read_ranges": [
+        "1-162"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0034_risk_cases.sql",
+      "lines": 79,
+      "read_ranges": [
+        "1-79"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0035_dispute_cases.sql",
+      "lines": 69,
+      "read_ranges": [
+        "1-69"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0036_evidence_packs.sql",
+      "lines": 65,
+      "read_ranges": [
+        "1-65"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0037_policy_evaluations.sql",
+      "lines": 76,
+      "read_ranges": [
+        "1-76"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0038_namqr_trust.sql",
+      "lines": 48,
+      "read_ranges": [
+        "1-48"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0039_card_rail.sql",
+      "lines": 63,
+      "read_ranges": [
+        "1-63"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0040_emoney_trust.sql",
+      "lines": 127,
+      "read_ranges": [
+        "1-127"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0041_channel_playbooks.sql",
+      "lines": 70,
+      "read_ranges": [
+        "1-70"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0042_nps_roadmap_ritual.sql",
+      "lines": 58,
+      "read_ranges": [
+        "1-58"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0043_regulatory_economics.sql",
+      "lines": 202,
+      "read_ranges": [
+        "1-202"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0044_exit_reject_reasons.sql",
+      "lines": 25,
+      "read_ranges": [
+        "1-25"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0045_namqr_and_bank_status_logs.sql",
+      "lines": 59,
+      "read_ranges": [
+        "1-59"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0046_decouple_0007_cross_service_fks.sql",
+      "lines": 15,
+      "read_ranges": [
+        "1-15"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0047_dlt_ml_tokenisation_runtimes.sql",
+      "lines": 98,
+      "read_ranges": [
+        "1-98"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0048_regulator_mou.sql",
+      "lines": 81,
+      "read_ranges": [
+        "1-81"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0049_application_regulator_mou_link.sql",
+      "lines": 10,
+      "read_ranges": [
+        "1-10"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0050_regulatory_status_simulation.sql",
+      "lines": 69,
+      "read_ranges": [
+        "1-69"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0051_csp_accreditation.sql",
+      "lines": 125,
+      "read_ranges": [
+        "1-125"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0052_digital_certificates.sql",
+      "lines": 62,
+      "read_ranges": [
+        "1-62"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0053_electronic_signatures.sql",
+      "lines": 64,
+      "read_ranges": [
+        "1-64"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0054_atm_network.sql",
+      "lines": 101,
+      "read_ranges": [
+        "1-101"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0055_usf_infrastructure.sql",
+      "lines": 117,
+      "read_ranges": [
+        "1-117"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0058_reference_bank_replay_and_fault_scenarios.sql",
+      "lines": 36,
+      "read_ranges": [
+        "1-36"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0059_marketplace_interoperability.sql",
+      "lines": 60,
+      "read_ranges": [
+        "1-60"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0060_ml_feature_manifest.sql",
+      "lines": 35,
+      "read_ranges": [
+        "1-35"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0061_identity_workspace_lifecycle_hardening.sql",
+      "lines": 66,
+      "read_ranges": [
+        "1-66"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0069_digital_id_verification.sql",
+      "lines": 79,
+      "read_ranges": [
+        "1-79"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0070_consent_manager.sql",
+      "lines": 76,
+      "read_ranges": [
+        "1-76"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0071_diginam_demo_seeds.sql",
+      "lines": 71,
+      "read_ranges": [
+        "1-71"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0072_marketplace_listing_billing.sql",
+      "lines": 75,
+      "read_ranges": [
+        "1-75"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0073_evaluation_invites.sql",
+      "lines": 45,
+      "read_ranges": [
+        "1-45"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0074_workspace_compute_and_org_export.sql",
+      "lines": 16,
+      "read_ranges": [
+        "1-16"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0075_pii_attestations.sql",
+      "lines": 21,
+      "read_ranges": [
+        "1-21"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0076_host_institution_type.sql",
+      "lines": 46,
+      "read_ranges": [
+        "1-46"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0077_namfisa_sandbox_process.sql",
+      "lines": 230,
+      "read_ranges": [
+        "1-230"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0078_financial_intelligence.sql",
+      "lines": 134,
+      "read_ranges": [
+        "1-134"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0079_microlending_conduct_policy.sql",
+      "lines": 48,
+      "read_ranges": [
+        "1-48"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0080_regulatory_corpus_and_mou_commitments.sql",
+      "lines": 250,
+      "read_ranges": [
+        "1-250"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0081_api_key_scope_expiry.sql",
+      "lines": 33,
+      "read_ranges": [
+        "1-33"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0082_application_rejection_reasons.sql",
+      "lines": 20,
+      "read_ranges": [
+        "1-20"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0083_workspace_usage_metering.sql",
+      "lines": 25,
+      "read_ranges": [
+        "1-25"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0084_break_glass_access.sql",
+      "lines": 43,
+      "read_ranges": [
+        "1-43"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0085_key_management.sql",
+      "lines": 54,
+      "read_ranges": [
+        "1-54"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0086_workspace_egress.sql",
+      "lines": 22,
+      "read_ranges": [
+        "1-22"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0087_innovator_organization_type.sql",
+      "lines": 17,
+      "read_ranges": [
+        "1-17"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0088_schema_conformance_views.sql",
+      "lines": 156,
+      "read_ranges": [
+        "1-156"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0089_mfa_factors.sql",
+      "lines": 48,
+      "read_ranges": [
+        "1-48"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0090_applicant_transition_targets.sql",
+      "lines": 8,
+      "read_ranges": [
+        "1-8"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0091_conformance_reference_columns_exclude_keys.sql",
+      "lines": 19,
+      "read_ranges": [
+        "1-19"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0092_conformance_classification.sql",
+      "lines": 182,
+      "read_ranges": [
+        "1-182"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0093_niss_queue_no_transitions.sql",
+      "lines": 11,
+      "read_ranges": [
+        "1-11"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0094_reglens_finding_lifecycle.sql",
+      "lines": 56,
+      "read_ranges": [
+        "1-56"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0095_evidence_and_regulator_decisions.sql",
+      "lines": 220,
+      "read_ranges": [
+        "1-220"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0096_incidents_data_requests_and_registers.sql",
+      "lines": 387,
+      "read_ranges": [
+        "1-387"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0097_reglens_review_publication_and_citations.sql",
+      "lines": 87,
+      "read_ranges": [
+        "1-87"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0098_access_grants_and_synthetic_parties.sql",
+      "lines": 210,
+      "read_ranges": [
+        "1-210"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0099_national_registry_simulation.sql",
+      "lines": 172,
+      "read_ranges": [
+        "1-172"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0100_ais_access_events.sql",
+      "lines": 22,
+      "read_ranges": [
+        "1-22"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0101_conformance_views_target.sql",
+      "lines": 99,
+      "read_ranges": [
+        "1-99"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0102_regulator_and_agreement_status_logs.sql",
+      "lines": 69,
+      "read_ranges": [
+        "1-69"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0103_org_first_indexes.sql",
+      "lines": 28,
+      "read_ranges": [
+        "1-28"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0104_actor_foreign_keys.sql",
+      "lines": 51,
+      "read_ranges": [
+        "1-51"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0105_conformance_exceptions_target.sql",
+      "lines": 25,
+      "read_ranges": [
+        "1-25"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0106_log_table_grants.sql",
+      "lines": 21,
+      "read_ranges": [
+        "1-21"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0107_table_comments_existing.sql",
+      "lines": 410,
+      "read_ranges": [
+        "1-410"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0108_consent_records_compatibility.sql",
+      "lines": 108,
+      "read_ranges": [
+        "1-108"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0109_reglens_table_alignment.sql",
+      "lines": 67,
+      "read_ranges": [
+        "1-67"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0110_rail_participant_merge.sql",
+      "lines": 31,
+      "read_ranges": [
+        "1-31"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0111_synthetic_party_merge.sql",
+      "lines": 14,
+      "read_ranges": [
+        "1-14"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0112_access_grant_merge.sql",
+      "lines": 28,
+      "read_ranges": [
+        "1-28"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0113_uuid_keys.sql",
+      "lines": 2123,
+      "read_ranges": [
+        "1-500",
+        "501-1000",
+        "1001-1500",
+        "1501-2000",
+        "2001-2123"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0114_retire_frozen_tables.sql",
+      "lines": 22,
+      "read_ranges": [
+        "1-22"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0115_org_first_index_cutover.sql",
+      "lines": 48,
+      "read_ranges": [
+        "1-48"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0116_reglens_column_alignment.sql",
+      "lines": 60,
+      "read_ranges": [
+        "1-60"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0117_table_and_column_descriptions.sql",
+      "lines": 2680,
+      "read_ranges": [
+        "1-500",
+        "501-1000",
+        "1001-1500",
+        "1501-2000",
+        "2001-2500",
+        "2501-2680"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0118_payment_table_names.sql",
+      "lines": 34,
+      "read_ranges": [
+        "1-34"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0119_oidc_tokens_and_keys.sql",
+      "lines": 180,
+      "read_ranges": [
+        "1-180"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0120_oidc_consent_link_and_client_status.sql",
+      "lines": 16,
+      "read_ranges": [
+        "1-16"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0121_refresh_family_exception.sql",
+      "lines": 7,
+      "read_ranges": [
+        "1-7"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0122_consent_receipts_and_scope_texts.sql",
+      "lines": 53,
+      "read_ranges": [
+        "1-53"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0123_fault_scenario_catalogue.sql",
+      "lines": 13,
+      "read_ranges": [
+        "1-13"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0124_demo_persona_users.sql",
+      "lines": 17,
+      "read_ranges": [
+        "1-17"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0125_nsa_census_geography_and_registry_config.sql",
+      "lines": 187,
+      "read_ranges": [
+        "1-187"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0126_registry_policy.sql",
+      "lines": 6,
+      "read_ranges": [
+        "1-6"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0127_open_banking_standard_alignment.sql",
+      "lines": 35,
+      "read_ranges": [
+        "1-35"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0128_crowdfunding_p2p_and_cran_process.sql",
+      "lines": 158,
+      "read_ranges": [
+        "1-158"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0129_cran_accreditation_regulation_periods.sql",
+      "lines": 10,
+      "read_ranges": [
+        "1-10"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0130_bon_fintech_framework_config.sql",
+      "lines": 27,
+      "read_ranges": [
+        "1-27"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0131_incident_clocks_and_statutory_periods.sql",
+      "lines": 20,
+      "read_ranges": [
+        "1-20"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0132_namqr_token_vault_id.sql",
+      "lines": 4,
+      "read_ranges": [
+        "1-4"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0133_namqr_token_vault_ref_rename.sql",
+      "lines": 4,
+      "read_ranges": [
+        "1-4"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0134_namqr_verified_address_entries.sql",
+      "lines": 37,
+      "read_ranges": [
+        "1-37"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0135_namfisa_levies.sql",
+      "lines": 28,
+      "read_ranges": [
+        "1-28"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0136_payment_system_notice_2_config.sql",
+      "lines": 19,
+      "read_ranges": [
+        "1-19"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0137_fia_obligations.sql",
+      "lines": 20,
+      "read_ranges": [
+        "1-20"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0138_synthetic_crowdfunding_party_types.sql",
+      "lines": 10,
+      "read_ranges": [
+        "1-10"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0139_regulator_decision_types.sql",
+      "lines": 7,
+      "read_ranges": [
+        "1-7"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0140_idempotency_records.sql",
+      "lines": 19,
+      "read_ranges": [
+        "1-19"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0141_idempotency_required_routes.sql",
+      "lines": 5,
+      "read_ranges": [
+        "1-5"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0142_namra_participant_and_tax_config.sql",
+      "lines": 137,
+      "read_ranges": [
+        "1-137"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0143_tax_administration.sql",
+      "lines": 253,
+      "read_ranges": [
+        "1-253"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0144_customs_and_trade_verification.sql",
+      "lines": 186,
+      "read_ranges": [
+        "1-186"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0145_e_invoicing.sql",
+      "lines": 69,
+      "read_ranges": [
+        "1-69"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0146_framework_register.sql",
+      "lines": 149,
+      "read_ranges": [
+        "1-149"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0147_status_transition_config.sql",
+      "lines": 25,
+      "read_ranges": [
+        "1-25"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0148_regulatory_status_policy.sql",
+      "lines": 8,
+      "read_ranges": [
+        "1-8"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0149_table_and_column_descriptions_namra.sql",
+      "lines": 3199,
+      "read_ranges": [
+        "1-500",
+        "501-1000",
+        "1001-1500",
+        "1501-2000",
+        "2001-2500",
+        "2501-3000",
+        "3001-3199"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0150_regulatory_status_authorising_org_types.sql",
+      "lines": 12,
+      "read_ranges": [
+        "1-12"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0151_framework_change_touches.sql",
+      "lines": 5,
+      "read_ranges": [
+        "1-5"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0152_tax_assessment_amnesty_from_part_paid.sql",
+      "lines": 6,
+      "read_ranges": [
+        "1-6"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0153_einvoice_legal_anchors.sql",
+      "lines": 19,
+      "read_ranges": [
+        "1-19"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0154_electronic_transaction_legal_basis.sql",
+      "lines": 91,
+      "read_ranges": [
+        "1-91"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0155_electronic_transaction_basis_corrections.sql",
+      "lines": 10,
+      "read_ranges": [
+        "1-10"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0156_electronic_signature_in_force.sql",
+      "lines": 8,
+      "read_ranges": [
+        "1-8"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0157_all_services_under_the_act.sql",
+      "lines": 7,
+      "read_ranges": [
+        "1-7"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0158_table_and_column_descriptions_revenue_and_custody.sql",
+      "lines": 3212,
+      "read_ranges": [
+        "1-500",
+        "501-1000",
+        "1001-1500",
+        "1501-2000",
+        "2001-2500",
+        "2501-3000",
+        "3001-3212"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0159_framework_version_3_draft.sql",
+      "lines": 10,
+      "read_ranges": [
+        "1-10"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0160_reglens_corpus_acts_and_determinations.sql",
+      "lines": 33,
+      "read_ranges": [
+        "1-33"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0161_legal_basis_corpus_links.sql",
+      "lines": 14,
+      "read_ranges": [
+        "1-14"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0162_reglens_corpus_psd7_psd9_read_in_full.sql",
+      "lines": 14,
+      "read_ranges": [
+        "1-14"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0163_idempotency_required_console_routes.sql",
+      "lines": 8,
+      "read_ranges": [
+        "1-8"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0164_name_by_capability.sql",
+      "lines": 15,
+      "read_ranges": [
+        "1-15"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0165_reconciliation_service_legal_basis.sql",
+      "lines": 4,
+      "read_ranges": [
+        "1-4"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0166_reconciliation_break_transitions.sql",
+      "lines": 6,
+      "read_ranges": [
+        "1-6"
+      ],
+      "status": "READ_OK"
+    },
+    {
+      "file": "0167_reglens_payment_system_notice_2.sql",
+      "lines": 22,
+      "read_ranges": [
+        "1-22"
+      ],
+      "status": "READ_OK"
+    }
+  ]
+}

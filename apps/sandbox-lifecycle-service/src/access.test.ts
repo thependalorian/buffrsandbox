@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
@@ -11,6 +11,7 @@ import { Fixtures, Stack, type TestUser } from '../../../packages/test-support/s
 const ROOT = join(process.cwd(), '../..');
 const BON_ORG = 'a0000000-0000-4000-8000-000000000020';
 const NAMFISA_ORG = 'a0000000-0000-4000-8000-000000000021';
+const NAMRA_ORG = 'a0000000-0000-4000-8000-000000000023';
 const pool = getPool();
 const stack = new Stack(
   ROOT,
@@ -84,5 +85,40 @@ describe('sandbox application access', () => {
     expect((await stack.call(SL, 'POST', `/applications/${appId}/info-received`, as(stranger, orgB))).json.error).toBe('application_not_found');
     expect((await stack.call(SL, 'POST', `/applications/${appId}/info-received`, as(applicant, orgA))).json.info_requested_at).toBeNull();
     expect((await stack.call(SL, 'POST', `/applications/${appId}/request-info`, { ...as(applicant, orgA), body: {} })).status).toBe(403);
+  });
+
+  it('SUBMITTED fails closed without an ACTIVE innovator_profile, then succeeds once one exists', async () => {
+    const created = await stack.call(SL, 'POST', '/applications', { ...as(applicant, orgA), body: { title: `profile-gate ${fx.runId}` } });
+    expect(created.status).toBe(201);
+    const id = created.json.id;
+    const refused = await stack.call(SL, 'POST', `/applications/${id}/transition`, { ...as(applicant, orgA), body: { status: 'SUBMITTED' } });
+    expect(refused.json.error).toBe('innovator_profile_required');
+    await pool.query(
+      `INSERT INTO innovator_profile (id, org_id, legal_form, status, country_code)
+       VALUES ($1, $2, 'INDIVIDUAL', 'ACTIVE', 'NA')`,
+      [randomUUID(), orgA],
+    );
+    const next = await stack.call(SL, 'POST', `/applications/${id}/transition`, { ...as(applicant, orgA), body: { status: 'SUBMITTED' } });
+    // No regulators assigned → requirements gate is empty; profile was the only blocker.
+    expect(next.json.error).toBeUndefined();
+    expect(next.json.status).toBe('SUBMITTED');
+    await pool.query(`UPDATE sandbox_applications SET deleted_at = now() WHERE id = $1`, [id]);
+    await pool.query(`UPDATE innovator_profile SET deleted_at = now() WHERE org_id = $1 AND deleted_at IS NULL`, [orgA]);
+  });
+
+  it('NamRA is a participating authority: it cannot be assigned, and a stray assignment gives it no supervisor rights', async () => {
+    const namra = await fx.user('namra', 'REGULATOR', NAMRA_ORG);
+    await fx.login(namra);
+    await fx.enrolAndVerify(namra);
+    const refused = await stack.call(SL, 'POST', `/applications/${appId}/regulators`, { ...as(operator, PLATFORM_OPERATOR_ORG_ID), body: { regulator_code: 'NAMRA' } });
+    expect(refused.json.error).toBe('participant_authority_not_assignable');
+    const regId = (await pool.query(`SELECT id FROM regulators WHERE code = 'NAMRA' AND org_id = $1`, [PLATFORM_OPERATOR_ORG_ID])).rows[0].id;
+    await pool.query(
+      `INSERT INTO application_regulators (id, org_id, application_id, regulator_id, review_status) VALUES ($1, $2, $3, $4, 'PENDING')`,
+      [randomUUID(), orgA, appId, regId],
+    );
+    expect((await stack.call(SL, 'GET', `/applications/${appId}`, as(namra, NAMRA_ORG))).json.error).toBe('application_not_found');
+    const reviewed = await stack.call(SL, 'POST', `/applications/${appId}/regulators/${regId}/review`, { ...as(namra, NAMRA_ORG), body: { review_status: 'IN_REVIEW', reason: 'x' } });
+    expect(reviewed.json.review_status).toBeUndefined();
   });
 });

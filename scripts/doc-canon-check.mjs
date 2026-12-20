@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const STATUS = ["canonical", "generated", "audit", "reference", "archived", "superseded"];
-const CANON = ["PRD", "ARCHITECTURE", "DATABASE", "API", "UX_FLOWS", "DESIGN_SYSTEM", "SECURITY", "CODE_STYLE", "TESTING", "AGENTS", "OPERATIONS", "GOVERNANCE", "IMPLEMENTATION_PLAN", "DECISIONS", "GAPS", "SOURCES"];
+const CANON = ["PRD", "ARCHITECTURE", "DATABASE", "API", "APP_FLOW", "DESIGN_SYSTEM", "SECURITY", "TESTING", "AGENTS", "IMPLEMENTATION_PLAN", "GAPS", "SOURCES"];
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
   ["node_modules", ".next", "sources"].includes(e.name) ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".md") ? [path.join(d, e.name)] : []);
 const files = [...walk(path.join(root, "docs")), ...fs.readdirSync(root).filter((f) => f.endsWith(".md")).map((f) => path.join(root, f))];

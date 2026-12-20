@@ -2,7 +2,7 @@
 -- Reference/test data for CRAN's Universal Service Fund tower rollout, subsidy
 -- disbursement, and coverage-gap analytics. Owned by infrastructure-service.
 -- Sandbox stand-in only -- not live CRAN USF disbursement records
--- (see docs/innovation-sandbox-extensions.md).
+-- (see docs/PRD.md § Innovation sandbox extensions).
 
 INSERT INTO type_definition (id, domain, code, label, sort_order, active) VALUES
     ('bfff0007-0055-4000-8000-000000000001', 'usf_tower_status', 'PLANNED', 'Planned', 1, true),

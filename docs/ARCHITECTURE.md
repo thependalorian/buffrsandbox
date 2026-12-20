@@ -35,7 +35,10 @@ flowchart LR
   GW --> OB[oidc-service] --> AIS[ais-service] & PIS[pis-service] & COF[cof-service] & COP[cop-service]
   GW --> RAILS[namclear / niss / ips / sadc-rtgs]
   GW --> DPI[digital-id / consent-manager / pki / certificate / esignature]
-  GW --> WS[workspace-service] --> EG[egress-proxy-service]
+  GW --> WS[workspace-service]
+  WS -.docker socket.-> WNET[(ws-net per workspace, internal)]
+  W -.one host per app, ticket then cookie.-> ING[workspace-ingress-service] --> WNET
+  WNET --> EG[egress-proxy-service] --> GW
   PIS & AIS & COF & COP & RAILS --> BANK[bank-simulator-service]
   BANK & RAILS --> LEDGER[ledger-service]
   ALL[every service] -.service token.-> AUD[audit-service]
@@ -54,19 +57,19 @@ Postgres is one database with one writer per table family. Services call each ot
 6. **Connection modes (DEC-32).** Today every upstream is Buffr simulation. Partner-test and authorised live modes are future architecture, not active. **Activation authority is code-only** (`packages/auth/src/connection-mode.ts`): unknown/empty/malformed values fail closed; partner_test and authorised_live are refused even when `type_definition` metadata claims activation. SQL `active` on connection_mode rows is catalogue visibility only (0224/0225). Never silently fall back between modes. Evidence names mode and provider. Per-simulator readiness lives in `type_definition` domain `simulator_readiness` / `scripts/data/simulator-readiness.json` (G-063). Workspace network isolation remains deferred (G-059, DEC-28). Detail: `docs/PRD.md`, `docs/DATABASE.md` §16, `docs/SECURITY.md`.
 7. **Runtime placement (DEC-35).** Trusted platform services (the 53 NestJS services) run on the default runc runtime, in Compose today and the same images later. Untrusted innovator compute (workspace and notebook pods) runs under a Kata `RuntimeClass` on a Kubernetes control plane (production path, G-083); Compose remains the default until that plane is stood up. No service is rewritten; only the provisioning and isolation layer changes. The pod spec stays ordinary; the isolation boundary becomes hardware-enforced.
 
-## 2. Canonical numbers (2026-11-09)
+## 2. Canonical numbers (2026-12-18)
 
 Every figure is read from the repository, not typed: `npm run audit:architecture` (services, read violations, writers), `node scripts/route-inventory.mjs`, `npm run db:inventory`.
 
 | Fact | Value | Source |
 |---|---:|---|
-| Directories under `apps/` | 57 | 54 `*-service` directories, `api-gateway`, `web`, `marketing` |
-| NestJS applications | 54 | Apps with `@nestjs/core` or `@nestjs/common` in `apps/*/package.json` (inventory `db/audits/service-inventory.md`; legal-basis register §10). Outside that 53: `egress-proxy-service` (non-Nest), `web` and `marketing` (Next.js) |
+| Directories under `apps/` | 62 | 59 `*-service` directories, `api-gateway`, `web`, `marketing` |
+| NestJS applications | 58 | Apps with `@nestjs/core` or `@nestjs/common` in `apps/*/package.json` (inventory `db/audits/service-inventory.md`; legal-basis register §10). Outside that 58: `egress-proxy-service` and `workspace-ingress-service` (non-Nest), `web` and `marketing` (Next.js) |
 | Shared packages | 15 | `audit auth config contracts db events institution-packs jurisdiction-packs money national-simulation open-banking-core service-kit telemetry test-support ui` |
-| HTTP routes | 545 | `db/api/route-inventory.json` |
-| Routes with a documented contract | 545 | `db/api/openapi-coverage.md`; `guard:openapi-coverage` fails on any gap |
-| Tables | 308 | `db/audits/schema-inventory.json` |
-| Migrations | 177 files | `db/migrations`, applied by `npm run migrate` |
+| HTTP routes | 678 | `db/api/route-inventory.json` |
+| Routes with a documented contract | 678 | `db/api/openapi-coverage.md`; `guard:openapi-coverage` fails on any gap |
+| Tables | 339 | `db/audits/schema-inventory.json` |
+| Migrations | 212 files | `db/migrations`, applied by `npm run migrate` |
 | Cross-service read violations | 0 | `npm run audit:architecture` |
 | Tables with more than one writer | 0 | same |
 
@@ -89,6 +92,8 @@ Principle: capability-named, one writer per table family, shared concerns in pac
 | (none) | `proof-of-life-service`, `nprs-simulator-service`, `nsa-simulator-service` | 2026-10-16 |
 | (none) | `tax-administration-service`, `customs-service`, `e-invoicing-service`, `framework-register-service` | 2026-11-04 |
 | (none) | `bipa-simulator-service` (synthetic company registry for KYB rehearsal, port 3060, gateway prefix `/bipa`, tables `bipa_`) | 2026-11-10 |
+| (none) | `health-data-service` (synthetic health data and health information access, port 3062, gateway prefix `/health`, tables `health_`) | 2026-12-19 |
+| (none) | `health-provider-service` (synthetic health provider, facility and practitioner directory, port 3066, gateway prefix `/health-providers`, tables `health_providers`, `health_facilities`, `health_practitioners`) | 2026-12-19 |
 | (none) | `governance-service` (the operator's incident and vendor records, port 3061, gateway prefix `/governance`; owns the incident, data request, disposition and vendor tables of migration 0096) | 2026-11-10 |
 
 `web` stays one Next.js app with persona route groups (decision D-08): split only when a persona needs its own deploy or release cadence.
@@ -141,6 +146,15 @@ Status: DRAFT (G-025). One line per package: what it may import and what may imp
 
 A package exports through its `index.ts` only; deep imports into another package are a review failure.
 
+### 5.5 Institution sandbox namespace and participant pod model (DEC-35, W19, G-083)
+
+The namespace is the tenant/institution isolation boundary for untrusted compute. One institution sandbox namespace holds many participant pods (workspaces and notebooks), each as its own pod. There is no namespace per participant. Trusted platform services (the 53 NestJS services) run on runc in their own platform namespaces and never share a runtime or permission boundary with untrusted workloads.
+
+- Namespace boundary: `institution` → sandbox namespace (server-side mapping, never trusted from the client). A participant's `org_id` is derived from the authenticated session.
+- Pod boundary: one Kata `RuntimeClass` pod per workspace/notebook, dedicated ServiceAccount with `automountServiceAccountToken: false`, default-deny Ingress+Egress `NetworkPolicy`, writable `emptyDir` only.
+- Runtime split: runc for trusted services; Kata for untrusted compute. Production fails closed if Kata is unavailable.
+- Full target, invariants and gates: `docs/COMPUTE_PLANE_TARGET.md`, `docs/IMPLEMENTATION_PLAN.md` (W19), `docs/GAPS.md` (G-083). Artifacts: `k8s/`, `scripts/guard-k8s-isolation.mjs`.
+
 ## 6. Service contracts
 
 Status: DRAFT (G-025). The capability sentence is the naming test: a name whose sentence needs a document, statute or vendor is wrong. This table uses today's names so it can be checked against the code; renames and splits stay in this file.
@@ -154,6 +168,8 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 | audit-service | appends and serves the tamper-evident audit trail | audit_events | - | accepting writes without the service token |
 | bank-simulator-service | is the sole writer of synthetic bank accounts, balances and transactions and executes simulated debits and credits | bank_accounts, transactions, bank_payment_idempotency | UPSTREAM_NOTIFICATIONS | consent decisions, rail settlement |
 | bipa-simulator-service | answers know-your-business lookups and checks against a synthetic company registry of invented companies; no live BIPA connection | bipa_entities, bipa_entity_members | - | any connection to BIPA, real company data, claiming a registration, changing an entity |
+| health-data-service | synthetic patient health records and health information access against invented patients; no live health system | health_patients, health_encounters, health_observations, health_conditions, health_medications, health_allergies, health_access_log, health_consent_records, health_break_glass_events, health_fhir_resources, health_code_systems, health_concept_codes, health_research_approvals, health_analytics_aggregates, health_data_deletion_requests | - | any connection to a real health system, real patient data, claiming a clinical fact |
+| health-provider-service | synthetic health provider, facility and practitioner directory against invented data; no live health system | health_providers, health_facilities, health_practitioners | - | any connection to a real health system, real provider data, claiming a registration |
 | governance-service | records the operator's incidents with their notification clocks, and the vendor register; data requests, disposition tasks and tombstones are owned here and not wired yet (G-073) | incidents, incident_timeline_events, vendor_register_entries (data_requests, disposition_tasks, deletion_tombstone_events owned, unwired) | - | sending a notice to any authority, taking a regulator decision, holding application evidence (evidence_items stays with sandbox-lifecycle-service) |
 | reglens-service | detects policy findings in the corpus and routes each to a named human reviewer | reglens_runs, reglens_findings | - | publishing without approval, regulator decisions |
 | card-service | simulates card authorisation and its decline reasons | card_authorizations | UPSTREAM_POLICY, UPSTREAM_RISK | clearing and settlement |
@@ -166,7 +182,7 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 | dispute-service | runs card and payment dispute cases | dispute_cases, dispute_evidence_items | - | money movement |
 | distributed-ledger-sandbox-service | provides a simulated distributed-ledger session for innovators | dlt_blocks, dlt_sandbox_sessions | - | real ledger entries |
 | economics-service | checks fees against configured standards and records drift, and calculates NAMFISA levies (advisory) from configuration | economics_fee_observations, economics_alerts, economics_conformance_runs, economics_capital_snapshots | - | setting fees |
-| egress-proxy-service | decides and logs whether a workspace may reach an outside host | egress_decision_log | - | allowing by default |
+| egress-proxy-service | the only way out of a workspace network: verifies the workspace login, decides against the allow-list and logs it | egress_decision_log | - | allowing by default |
 | emoney-service | simulates e-money wallets and trust-account float | emoney_wallets, emoney_movements, emoney_trust_accounts, emoney_float_reconciliations | UPSTREAM_LEDGER, UPSTREAM_POLICY | card or rail processing |
 | esignature-service | creates and verifies simulated electronic signatures | electronic_signatures, electronic_signature_verifications | UPSTREAM_CERTIFICATES | certificate issuance |
 | financial-intelligence-service | simulates sanctions screening and suspicious-transaction report drafting with human approval | fi_sanctions_screenings, fi_str_reports | UPSTREAM_RISK | filing with the FIC (nothing files) |
@@ -196,7 +212,8 @@ Status: DRAFT (G-025). The capability sentence is the naming test: a name whose 
 | sandbox-lifecycle-service | runs sandbox applications from submission to exit including agreements, reports and evidence packs | sandbox_progress_reports, sandbox_applications, sandbox_application_items, application_regulators, application_regulator_review_log, application_rail_products, sandbox_activity_logs, testing_agreements, sandbox_exit_certificates, exit_pack_artifacts, evidence_packs, evidence_pack_items, track_assignment_events, regulator_decision_events | UPSTREAM_WORKSPACES; UPSTREAM_IDENTITY (`GET /innovator-profiles/:orgId/active`, never SQL on innovator_profile) | taking regulator decisions |
 | synthetic-data-service | creates synthetic customers and merchants, seeds the bank simulator over HTTP, and resets or disposes of one workspace's datasets when workspace-service asks (internal routes, service token) | pii_attestations, synthetic_parties, merchants, workspace_dataset_state | UPSTREAM_BANK | writing account tables |
 | tokenisation-sandbox-service | simulates asset tokenisation and minting | tokenisation_assets, tokenisation_mint_requests | - | real assets |
-| workspace-service | provisions and tears down isolated innovator workspaces and records usage | workspaces, workspace_usage_event | UPSTREAM_DIGITAL_ID, UPSTREAM_NOTIFICATIONS | data access inside a workspace |
+| workspace-service | provisions and tears down isolated innovator workspaces (one internal Docker network each, READY on the editor healthcheck, idle sweep that stops compute), issues app tickets and records usage | workspaces, workspace_usage_event | UPSTREAM_DIGITAL_ID, UPSTREAM_IDENTITY, UPSTREAM_NOTIFICATIONS, UPSTREAM_SYNTHETIC | data access inside a workspace, API key storage |
+| workspace-ingress-service | the only way into workspace apps: swaps a one-time ticket for a per-app-host session and proxies HTTP and WebSockets by container name with the app's credential added (non-Nest, raw `http`) | - | UPSTREAM_WORKSPACES | issuing tickets, starting compute |
 
 **History (superseded):** older drafts listed reconciliation-service as "no code yet". **Current:** `reconciliation-service` is shipped (port 3059).
 
@@ -405,6 +422,9 @@ flowchart LR
     e_invoicing_service["e-invoicing-service"]
     framework_register_service["framework-register-service"]
   end
+  subgraph "Virtual assets"
+    virtual_asset_compliance_service["virtual-asset-compliance-service"]
+  end
   subgraph "Supervision"
     regulator_workflow_service["regulator-workflow-service"]
     reglens_service["reglens-service"]
@@ -482,3 +502,20 @@ sequenceDiagram
 ```
 
 The evidence step is `evidenceInterceptor` in `packages/db`, installed by `hardenService` for every service (`docs/ARCHITECTURE.md` section 10).
+
+## 18. EMTECH comparison designs
+
+### 18.1 Multi-supervisor and cross-border evidence architecture
+Regulator-workflow-service owns `regulator_mou`, `regulator_mou_commitments`, and `cross_border_evidence_records`. Each record carries source regulator code, target jurisdiction, evidence type code, payload, and status. Status transitions use `type_definition` domain `cross_border_evidence_status`. One writer per table family. Cross-service consumers read through gateway prefix `/regulator-workflow`.
+
+### 18.2 Air-gapped workspace architecture
+Workspace-service owns `workspaces.air_gapped` and `workspaces.egress_policy_code`. Egress decisions are made by workspace-service and logged by egress-proxy-service. Default deny applies when `air_gapped` is true. Policy codes come from `type_definition` domain `workspace_egress_policy`.
+
+### 18.3 Independent assurance evidence architecture
+Governance-service stores data requests, disposition tasks, and tombstones. Assurance evidence is recorded as audit events and referenced by disposition tasks. No service claims SOC 2 or ISO 27001 certification. Evidence is append-only and org scoped.
+
+### 18.4 CRAN policy configuration architecture
+Policy-service evaluates configured policy definitions. CRAN policy is adopted by configuration in `type_definition` and `policy_definitions`, not by hardcoded rules. Regulator code and citation metadata live in config rows.
+
+### 18.5 Agent-based synthetic data architecture
+Synthetic-data-service owns synthetic parties, merchants, and workspace dataset state. Generation uses the calibration engine in `calibration.ts`. Referential integrity checks and demographic profiles are stored in their own tables. PII attestation runs before data is used.

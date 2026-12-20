@@ -1,0 +1,110 @@
+{
+  "service": "policy-service",
+  "routes": {
+    "POST /evaluations": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "policy_name": "contract.policy",
+        "policy_version": "1",
+        "decision_code": "ALLOW",
+        "reason_codes": [
+          "CONTRACT"
+        ],
+        "subject_ref": "synthetic-subject"
+      },
+      "capture": {
+        "evalId": "id"
+      }
+    },
+    "GET /evaluations/:id": {
+      "status": 200,
+      "params": {
+        "id": "{evalId}"
+      }
+    },
+    "POST /crowdfunding/operator-checks": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "subject_ref": "synthetic-operator"
+      }
+    },
+    "POST /crowdfunding/offer-checks": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "subject_ref": "synthetic-offer",
+        "issuer_incorporated_in_namibia": true,
+        "issuer_age_months": 24,
+        "raised_last_12_months_nad": 0,
+        "target_amount_nad": 100000
+      }
+    },
+    "POST /crowdfunding/round-checks": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "subject_ref": "synthetic-round",
+        "outcome": "SUCCESS",
+        "business_days_since_close": 2,
+        "funds_released": false
+      }
+    },
+    "POST /crowdfunding/investment-checks": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "subject_ref": "synthetic-investor",
+        "net_worth_nad": 500000,
+        "amount_nad": 1000,
+        "annual_income_nad": 100000
+      }
+    },
+    "POST /p2p/loan-checks": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "subject_ref": "synthetic-loan",
+        "finance_charges": {
+          "interest": 10,
+          "fees": 0,
+          "other": 0
+        }
+      }
+    },
+    "POST /microlending/product-checks": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "subject_ref": "synthetic-product",
+        "finance_charges": {
+          "interest": 10,
+          "fees": 0,
+          "other": 0
+        }
+      }
+    },
+    "GET /definitions": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  }
+}

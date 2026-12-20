@@ -1,34 +1,40 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 
 type BrandLogoProps = {
-  /** Display height in CSS pixels; width follows 875:459 aspect. */
+  /** Wordmark image height in CSS pixels; width follows 630:227. */
   height?: number;
+  theme?: "light" | "dark";
   priority?: boolean;
+  /** Product name shown as live text under the wordmark. */
+  text?: string;
   className?: string;
 };
 
-/** Official wordmark — includes baked-in &lt; sandbox &gt; tagline. Do not add a second tagline. */
+/** Parent wordmark plus the product name as live text (brand/README.md). Styles: brand/lockup.css. The caller supplies the accessible name on the wrapping link. */
 export function BrandLogo({
-  height = 48,
+  height = 40,
+  theme = "light",
   priority = false,
+  text = "Sandbox",
   className,
 }: BrandLogoProps) {
-  const width = Math.round(height * (875 / 459));
+  const dark = theme === "dark";
+  const style = { "--lockup-h": `${height}px` } as CSSProperties;
   return (
-    <Image
-      src="/brand/logo-buffr-sandbox.png"
-      alt="buffr sandbox"
-      width={width}
-      height={height}
-      priority={priority}
-      className={className}
-      style={{
-        width: `${width}px`,
-        height: `${height}px`,
-        maxWidth: "100%",
-        objectFit: "contain",
-        display: "block",
-      }}
-    />
+    <span
+      className={`buffr-lockup${dark ? " buffr-lockup-dark" : ""}${className ? ` ${className}` : ""}`}
+      style={style}
+    >
+      <Image
+        src={dark ? "/brand/buffr-wordmark-reversed.png" : "/brand/buffr-wordmark.png"}
+        alt=""
+        width={630}
+        height={227}
+        priority={priority}
+        unoptimized
+      />
+      <span className="buffr-lockup-text">{text}</span>
+    </span>
   );
 }

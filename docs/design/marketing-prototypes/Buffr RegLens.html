@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en"><head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300..800&amp;display=swap" data-poppy-fonts="true"><style data-poppy-fonts="true">@font-face{font-family:'DM Sans Fallback';src:local('Arial');size-adjust:104.53%;ascent-override:94.9%;descent-override:29.66%;line-gap-override:0%}</style>
+<!-- design notes:
+identity: Governed Workbench. Warm white ground, ink type, thin #DAD8D0 lines, white 12px panels, DM Sans display with IBM Plex Mono facts. Blue #0029D6 marks only actions and the human-decision lock. Amber marks only "not yet active".
+hero: A calm one-style h1 "Buffr RegLens" with a standfirst and two exact status chips. A compact gate card beside it holds the three standing boundaries. One primary action leads to /apply, plus a quiet link to the flow.
+highest-investment moment: A full-width review-flow SVG runs Input → Deterministic baseline → Draft finding → named-reviewer lock → Publication. A dashed, amber-tagged model-adapter branch and a held/unpublished exit are drawn in.
+mid-page pivot: An ink band switches to specimen-reading mode. The anatomy of a finding appears as labelled fields with margin annotations; these are fields, not a fabricated finding.
+mobile edit: A separate vertical flow SVG shows the adapter as an inset note under the baseline. Stage panels stack on a left rail, the header keeps only the wordmark and "Apply", and is/isn't columns become sequential blocks.
+conversion section: Repeats the lock-gate motif: a solid blue lock node beside a dashed outline. The action names what happens next, which is opening the preparation checklist.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buffr RegLens: human-reviewed policy friction findings | Buffr Sandbox</title>
+<meta name="description" content="Buffr RegLens turns synthetic sandbox testing into draft policy friction findings. A deterministic baseline drafts, the model adapter is not yet active, and nothing is published without named human approval.">
+<style>
+:root{
+  --ds-ground:#F7F6F2;--ds-surface:#FFFFFF;--ds-ink:#171D35;--ds-muted:#4A5068;--ds-line:#DAD8D0;
+  --ds-accent:#0029D6;--ds-accent-2:#EDF1FF;--ds-accent-3:#8A5A00;
+  --page-action:#0029D6;--page-action-ink:#FFFFFF;
+  --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --gut:clamp(20px,8.3vw,120px);
+  --sec:clamp(64px,8vw,96px);
+  --r-card:12px;--r-btn:8px;
+}
+html,body{background:var(--ds-ground);color:var(--ds-ink);font-family:var(--sans);margin:0}
+.page{background:var(--ds-ground);color:var(--ds-ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.wrap{max-width:1200px;margin:0 auto;padding:0 var(--gut);box-sizing:content-box}
+.page *{box-sizing:border-box}
+.page p{margin:0}
+.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;line-height:1.5}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ds-ink);color:#fff;padding:10px 14px;border-radius:var(--r-btn);z-index:50}
+.skip:focus{left:12px}
+.page a:focus-visible,.page summary:focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px;border-radius:4px}
+
+/* header */
+.bar{position:sticky;top:0;z-index:40;background:rgba(247,246,242,.94);backdrop-filter:saturate(1.2) blur(6px);border-bottom:1px solid var(--ds-line)}
+.bar-in{display:flex;align-items:center;gap:24px;min-height:64px}
+.mark{font-family:var(--sans);font-weight:600;font-size:18px;color:var(--ds-ink);text-decoration:none;white-space:nowrap;letter-spacing:-.01em}
+.nav{display:flex;gap:4px;margin-left:auto;list-style:none;padding:0;margin-top:0;margin-bottom:0}
+.nav-link{display:inline-flex;align-items:center;min-height:40px;padding:0 10px;font-size:14.5px;color:var(--ds-muted);text-decoration:none;border-radius:6px;white-space:nowrap}
+.nav-link:hover{color:var(--ds-ink);background:var(--ds-accent-2)}
+.nav-link[aria-current='page']{color:var(--ds-accent);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:var(--r-btn);background:var(--page-action);color:var(--page-action-ink);font-family:var(--sans);font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap;transition:background-color .15s ease;border:0}
+.btn:hover{background:#001FA6}
+.btn-sm{min-height:44px;padding:0 16px;font-size:15px}
+.txt-link{color:var(--ds-accent);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.txt-link:hover{text-decoration-thickness:2px}
+.bar .btn .short{display:none}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0;padding:0;list-style:none}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:6px;font-family:var(--mono);font-size:13px;line-height:1.4;border:1px solid var(--ds-line)}
+.chip::before{content:'';width:8px;height:8px;border-radius:50%;flex:none}
+.chip-on{background:var(--ds-accent-2);color:var(--ds-accent);border-color:#C9D3FB}
+.chip-on::before{background:var(--ds-accent)}
+.chip-off{background:var(--ds-surface);color:var(--ds-accent-3);border-color:#E3D3B4}
+.chip-off::before{border:1.5px dashed var(--ds-accent-3)}
+
+/* hero */
+.hero{padding:clamp(40px,6vw,88px) 0 var(--sec)}
+.hero-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:end}
+.hero-copy{grid-column:1/span 7}
+.crumb{color:var(--ds-muted);margin-bottom:20px}
+.crumb a{color:var(--ds-muted)}
+h1.title{font-family:var(--sans);font-weight:600;font-size:clamp(46px,7.4vw,104px);line-height:.98;letter-spacing:-.035em;margin:0;color:var(--ds-ink)}
+.stand{font-size:clamp(19px,1.7vw,23px);line-height:1.5;color:var(--ds-ink);max-width:34ch;margin-top:24px}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:32px}
+.gate-card{grid-column:9/span 4;background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:var(--r-card);padding:22px}
+.gate-card h2{font-family:var(--sans);font-size:17px;font-weight:600;margin:0 0 14px;line-height:1.35}
+.bounds{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.bounds li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--ds-line);font-size:15px;line-height:1.45}
+.bounds .mono{color:var(--ds-muted);padding-top:2px}
+.bounds strong{font-weight:600}
+
+/* section heads */
+.sec{padding:var(--sec) 0}
+.head{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;margin-bottom:40px}
+.head h2{grid-column:1/span 6;font-family:var(--sans);font-weight:600;font-size:clamp(32px,3.6vw,50px);line-height:1.06;letter-spacing:-.025em;margin:0}
+.head p{grid-column:8/span 5;color:var(--ds-muted);align-self:end;max-width:46ch}
+
+/* flow figure */
+.flow{background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:var(--r-card);padding:clamp(20px,3vw,40px)}
+.flow svg{display:block;width:100%;height:auto}
+.flow-v{display:none}
+.flow figcaption{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:24px;padding-top:18px;border-top:1px solid var(--ds-line);color:var(--ds-muted)}
+.key{display:inline-flex;align-items:center;gap:8px}
+.key i{display:inline-block;width:28px;height:0;border-top:1.5px solid var(--ds-ink)}
+.key i.d{border-top-style:dashed;border-color:var(--ds-accent-3)}
+.key i.b{border-top:8px solid var(--ds-accent);width:14px;border-radius:3px}
+.svgt{font-family:'DM Sans',system-ui,sans-serif;fill:#171D35}
+.svgm{font-family:'IBM Plex Mono',ui-monospace,monospace;fill:#4A5068}
+
+/* stages */
+.stages-band{background:var(--ds-surface);border-top:1px solid var(--ds-line);border-bottom:1px solid var(--ds-line)}
+.stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.stage{background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:var(--r-card);padding:22px 24px;display:flex;flex-direction:column;gap:12px;transition:transform .15s ease,border-color .15s ease;position:relative}
+.stage:hover,.stage:focus-within{transform:translateY(-2px);border-color:var(--ds-accent)}
+.s1{grid-column:span 3}.s2{grid-column:span 5}.s3{grid-column:span 4}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 3}
+.stage .n{font-family:var(--mono);font-size:13px;color:var(--ds-muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stage h3{font-family:var(--sans);font-weight:600;font-size:22px;line-height:1.2;letter-spacing:-.01em;margin:0}
+.stage p{font-size:15.5px;color:var(--ds-muted);line-height:1.6}
+.stage .not{margin-top:auto;padding-top:12px;border-top:1px solid var(--ds-line);font-size:14.5px;color:var(--ds-ink)}
+.stage .not b{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--ds-muted);display:block;letter-spacing:.04em}
+.s3{border-style:dashed;border-color:#C9A869;background:var(--ds-ground)}
+.s3 .n span:last-child{color:var(--ds-accent-3)}
+.s5{background:var(--ds-accent-2);border-color:var(--ds-accent)}
+.s5 .n span:last-child{color:var(--ds-accent)}
+.s5 p{color:var(--ds-ink)}
+.lockmini{width:28px;height:28px;flex:none}
+
+/* boundary band */
+.notice{background:var(--ds-accent-2);border-left:3px solid var(--ds-accent);border-radius:0 var(--r-card) var(--r-card) 0;padding:28px clamp(22px,3vw,40px);display:grid;grid-template-columns:repeat(12,1fr);gap:16px 24px;margin-top:var(--sec)}
+.notice .mono{grid-column:1/-1;color:var(--ds-accent);font-weight:500}
+.notice p.big{grid-column:1/span 7;font-size:clamp(22px,2.3vw,30px);line-height:1.3;font-weight:600;letter-spacing:-.015em}
+.notice ul{grid-column:9/span 4;list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15.5px}
+.notice li{padding-left:18px;position:relative}
+.notice li::before{content:'';position:absolute;left:0;top:.62em;width:8px;height:2px;background:var(--ds-accent)}
+
+/* ink specimen band */
+.ink{background:var(--ds-ink);color:#F7F6F2}
+.ink .head h2{color:#FFFFFF}
+.ink .head p{color:rgba(247,246,242,.78)}
+.spec{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:start}
+.sheet{grid-column:1/span 8;background:var(--ds-surface);color:var(--ds-ink);border-radius:var(--r-card);padding:24px;border:1px solid var(--ds-line)}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--ds-line)}
+.sheet-top .t{font-weight:600;font-size:18px}
+.sheet-top .mono{color:var(--ds-muted);border:1px dashed var(--ds-line);border-radius:6px;padding:4px 10px}
+.fields{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:16px}
+.field{border:1px solid var(--ds-line);border-radius:8px;padding:14px 16px;background:var(--ds-ground)}
+.field dt{font-family:var(--mono);font-size:12.5px;color:var(--ds-muted);margin-bottom:6px}
+.field dd{margin:0;font-size:15.5px;line-height:1.5}
+.field.wide{grid-column:1/-1}
+.field.rev{background:var(--ds-accent-2);border-color:var(--ds-accent)}
+.field.rev dt{color:var(--ds-accent)}
+.statusrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.st{font-family:var(--mono);font-size:12.5px;padding:3px 9px;border-radius:6px;border:1px solid var(--ds-line);background:var(--ds-surface);color:var(--ds-ink)}
+.st.on{border-color:var(--ds-accent);color:var(--ds-accent)}
+.notes{grid-column:9/span 4;list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.notes li{position:relative;padding-left:22px;font-size:16px;line-height:1.55;color:rgba(247,246,242,.86)}
+.notes li::before{content:'';position:absolute;left:0;top:.45em;width:10px;height:10px;border:1.5px solid #EDF1FF;border-radius:3px}
+.notes strong{display:block;color:#FFFFFF;font-weight:600;font-size:18px;margin-bottom:4px}
+
+/* is / isn't */
+.isnt{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+.isnt-lead{grid-column:1/span 5}
+.isnt-lead h2{font-family:var(--sans);font-weight:600;font-size:clamp(32px,3.6vw,50px);line-height:1.06;letter-spacing:-.025em;margin:0}
+.isnt-lead p{margin-top:20px;color:var(--ds-muted);max-width:42ch}
+.isnt-lead .txt-link{display:inline-block;margin-top:24px}
+.cols{grid-column:7/span 6;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:var(--r-card);padding:22px 24px}
+.col h3{font-family:var(--sans);font-size:19px;font-weight:600;margin:0 0 12px}
+.col ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.col li{font-size:15.5px;line-height:1.5;padding-left:20px;position:relative;color:var(--ds-ink)}
+.col li::before{content:'';position:absolute;left:0;top:.5em;width:9px;height:9px;border-radius:2px;background:var(--ds-accent)}
+.col.no li::before{background:transparent;border:1.5px dashed var(--ds-muted)}
+
+/* faq */
+.faq{border-top:1px solid var(--ds-line)}
+.faq-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+.faq-grid h2{grid-column:1/span 4;font-family:var(--sans);font-weight:600;font-size:clamp(28px,2.8vw,38px);line-height:1.12;letter-spacing:-.02em;margin:0}
+.qs{grid-column:6/span 7;display:grid;gap:12px}
+.q{background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:var(--r-card);transition:border-color .15s ease}
+.q:hover,.q[open]{border-color:var(--ds-accent)}
+.q summary{cursor:pointer;list-style:none;padding:18px 56px 18px 22px;font-weight:600;font-size:17px;line-height:1.4;position:relative;min-height:44px}
+.q summary::-webkit-details-marker{display:none}
+.q summary::after{content:'+';position:absolute;right:22px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:20px;color:var(--ds-accent)}
+.q[open] summary::after{content:'−'}
+.q div{padding:0 22px 20px;color:var(--ds-muted);font-size:16px}
+
+/* conversion */
+.cta{padding:0 0 var(--sec)}
+.cta-box{background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:var(--r-card);padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:center}
+.cta-art{grid-column:1/span 3}
+.cta-art svg{width:100%;max-width:220px;height:auto;display:block}
+.cta-copy{grid-column:4/span 9}
+.cta-copy h2{font-family:var(--sans);font-weight:600;font-size:clamp(28px,3vw,42px);line-height:1.1;letter-spacing:-.02em;margin:0}
+.cta-copy p{color:var(--ds-muted);margin-top:14px;max-width:56ch}
+
+/* footer */
+.foot{border-top:1px solid var(--ds-line);padding:40px 0 48px}
+.foot-in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}
+.foot-links{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px}
+.foot-link{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--ds-muted);text-decoration:none;font-size:15px}
+.foot-link:hover{color:var(--ds-accent)}
+.foot small{display:block;color:var(--ds-muted);font-size:14px;max-width:46ch}
+
+/* motion */
+@media (prefers-reduced-motion:no-preference){
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .6s ease-out .2s forwards}
+  .node{animation:rise .5s ease-out both}
+  .node:nth-of-type(2){animation-delay:.08s}.node:nth-of-type(3){animation-delay:.16s}
+  .node:nth-of-type(4){animation-delay:.24s}.node:nth-of-type(5){animation-delay:.32s}
+  .node:nth-of-type(6){animation-delay:.4s}
+  .hero-copy{animation:lift .5s ease-out both}
+}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes rise{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes lift{from{transform:translateY(8px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.stage,.btn,.q{transition:none}.stage:hover,.stage:focus-within{transform:none}}
+
+/* responsive */
+@media (max-width:1180px){
+  .nav-link{padding:0 7px;font-size:14px}
+}
+@media (max-width:1080px){
+  .nav{display:none}
+  .bar .btn{margin-left:auto}
+  .hero-copy{grid-column:1/-1}
+  .gate-card{grid-column:1/span 8}
+  .s1,.s2,.s3,.s4,.s5,.s6{grid-column:span 6}
+  .sheet{grid-column:1/-1}.notes{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}
+  .isnt-lead,.cols{grid-column:1/-1}
+  .faq-grid h2,.qs{grid-column:1/-1}
+  .notice p.big,.notice ul{grid-column:1/-1}
+  .head h2,.head p{grid-column:1/-1}
+}
+@media (max-width:960px){
+  .flow-h{display:none}.flow-v{display:block;max-width:420px;margin:0 auto}
+}
+@media (max-width:700px){
+  .page{font-size:16px}
+  .gate-card{grid-column:1/-1}
+  .stages{grid-template-columns:1fr;gap:14px;position:relative;padding-left:22px}
+  .stages::before{content:'';position:absolute;left:6px;top:12px;bottom:12px;width:1.5px;background:var(--ds-line)}
+  .stage::before{content:'';position:absolute;left:-21px;top:26px;width:11px;height:11px;border-radius:50%;background:var(--ds-surface);border:1.5px solid var(--ds-ink)}
+  .s5::before{background:var(--ds-accent);border-color:var(--ds-accent)}
+  .s3::before{border-style:dashed;border-color:var(--ds-accent-3)}
+  .s1,.s2,.s3,.s4,.s5,.s6{grid-column:1/-1}
+  .stage{padding:20px}
+  .fields{grid-template-columns:1fr}
+  .notes{grid-template-columns:1fr}
+  .cols{grid-template-columns:1fr}
+  .cta-art{grid-column:1/-1}.cta-art svg{max-width:160px}
+  .cta-copy{grid-column:1/-1}
+  .head{margin-bottom:28px}
+  .flow{padding:18px 14px}
+  .flow figcaption{gap:8px 18px}
+  .bounds li{grid-template-columns:84px 1fr}
+}
+@media (max-width:430px){
+  .bar .btn .long{display:none}.bar .btn .short{display:inline}
+  .mark{font-size:17px}
+  .acts .btn{width:100%}
+  .sheet{padding:18px}
+  .notice{padding:22px 20px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="mark" href="/" data-poppy-root-page="true">Buffr Sandbox</a>
+    <nav aria-label="Site">
+      <ul class="nav">
+        <li><a class="nav-link" href="/how-it-works" data-poppy-connected-page="how-it-works">How it works</a></li>
+        <li><a class="nav-link" href="/sandbox" data-poppy-connected-page="sandbox">Explore the sandbox</a></li>
+        <li><a class="nav-link" href="/workspaces" data-poppy-connected-page="workspaces">Workspaces</a></li>
+        <li><a class="nav-link" href="/who-its-for" data-poppy-connected-page="who-its-for">Who it is for</a></li>
+        <li><a class="nav-link" href="/reglens" aria-current="page" data-poppy-connected-page="reglens">Buffr RegLens</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-sm" href="/apply" data-poppy-connected-page="apply"><span class="long">Prepare to apply</span><span class="short">Apply</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="crumb mono"><a href="/" data-poppy-root-page="true">Buffr Sandbox</a> / RegLens</p>
+        <h1 class="title" id="h1">Buffr RegLens</h1>
+        <p class="stand">Human-reviewed policy friction findings. RegLens reads what happened in synthetic sandbox testing and drafts where a rule appears to slow or block a responsible idea. A named person then decides whether that draft is ever published.</p>
+        <ul class="chips" aria-label="Current status">
+          <li class="chip chip-on">Deterministic baseline: active</li>
+          <li class="chip chip-off">Model adapter: not yet active</li>
+        </ul>
+        <div class="acts">
+          <a class="btn" href="/apply" data-poppy-connected-page="apply">Prepare to apply</a>
+          <a class="txt-link" href="#flow">Follow the review flow</a>
+        </div>
+      </div>
+      <aside class="gate-card" aria-labelledby="bounds-h">
+        <h2 id="bounds-h">What holds at every stage</h2>
+        <ul class="bounds">
+          <li><span class="mono">DATA</span><span><strong>Synthetic only.</strong> No real personal data enters RegLens.</span></li>
+          <li><span class="mono">RAILS</span><span><strong>Not connected to live rails.</strong> Every payment observed is simulated.</span></li>
+          <li><span class="mono">DECISION</span><span><strong>Supervisors decide.</strong> A finding is an observation. Exit evidence is not a licence.</span></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" id="flow" aria-labelledby="flow-h" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="flow-h">One path to publication, with a lock on it</h2>
+        <p>Every finding travels the same route. Software can draft. Only a named human reviewer can open the gate, and a finding that is not approved stays where it is.</p>
+      </div>
+      <figure class="flow">
+        <svg class="flow-h" viewBox="-6 -6 1212 392" role="img" aria-labelledby="fh-t fh-d">
+          <title id="fh-t">RegLens review flow</title>
+          <desc id="fh-d">Input flows to the deterministic baseline analysis and then to a draft finding. A dashed branch below the baseline shows the model adapter, which is not yet active. The draft finding reaches a blue named human reviewer gate with a lock. Only approved findings continue to publication. Findings that are not approved are held and remain unpublished.</desc>
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#171D35"></path></marker>
+            <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0029D6"></path></marker>
+            <marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#8A5A00"></path></marker>
+          </defs>
+          <!-- connectors -->
+          <path class="draw" pathLength="1" d="M168 112H222" stroke="#171D35" stroke-width="1.5" fill="none" marker-end="url(#ah)"></path>
+          <path class="draw" pathLength="1" d="M420 112H484" stroke="#171D35" stroke-width="1.5" fill="none" marker-end="url(#ah)"></path>
+          <path class="draw" pathLength="1" d="M664 112H738" stroke="#171D35" stroke-width="1.5" fill="none" marker-end="url(#ah)"></path>
+          <path class="draw" pathLength="1" d="M942 112H1006" stroke="#0029D6" stroke-width="2" fill="none" marker-end="url(#ahb)"></path>
+          <path d="M320 156V262" stroke="#8A5A00" stroke-width="1.5" stroke-dasharray="6 6" fill="none"></path>
+          <path d="M470 300H574V164" stroke="#8A5A00" stroke-width="1.5" stroke-dasharray="6 6" fill="none" marker-end="url(#aha)"></path>
+          <path class="draw" pathLength="1" d="M840 156V262" stroke="#171D35" stroke-width="1.5" fill="none" marker-end="url(#ah)"></path>
+          <text class="svgm" x="852" y="214" font-size="13">not approved</text>
+          <text class="svgm" x="952" y="100" font-size="13" fill="#0029D6" style="fill:#0029D6">approved</text>
+
+          <g class="node">
+            <text class="svgm" x="0" y="50" font-size="13">01 · INPUT</text>
+            <rect x="0" y="68" width="168" height="88" rx="10" fill="#FFFFFF" stroke="#171D35" stroke-width="1.5"></rect>
+            <text class="svgt" x="18" y="106" font-size="18" font-weight="600">Sandbox</text>
+            <text class="svgt" x="18" y="130" font-size="18" font-weight="600">evidence</text>
+          </g>
+          <g class="node">
+            <text class="svgm" x="226" y="50" font-size="13">02 · ACTIVE</text>
+            <rect x="226" y="68" width="194" height="88" rx="10" fill="#EDF1FF" stroke="#171D35" stroke-width="1.5"></rect>
+            <text class="svgt" x="244" y="106" font-size="18" font-weight="600">Deterministic</text>
+            <text class="svgt" x="244" y="130" font-size="18" font-weight="600">baseline</text>
+          </g>
+          <g class="node">
+            <rect x="226" y="262" width="244" height="76" rx="10" fill="#F7F6F2" stroke="#8A5A00" stroke-width="1.5" stroke-dasharray="6 6"></rect>
+            <text class="svgt" x="244" y="294" font-size="17" font-weight="600">Model adapter</text>
+            <text class="svgm" x="244" y="318" font-size="13" style="fill:#8A5A00">03 · NOT YET ACTIVE</text>
+          </g>
+          <g class="node">
+            <text class="svgm" x="488" y="50" font-size="13">04 · DRAFT</text>
+            <rect x="488" y="68" width="176" height="88" rx="10" fill="#FFFFFF" stroke="#171D35" stroke-width="1.5"></rect>
+            <text class="svgt" x="506" y="106" font-size="18" font-weight="600">Draft</text>
+            <text class="svgt" x="506" y="130" font-size="18" font-weight="600">finding</text>
+          </g>
+          <g class="node">
+            <text class="svgm" x="742" y="50" font-size="13" style="fill:#0029D6">05 · HUMAN GATE</text>
+            <rect x="742" y="68" width="200" height="88" rx="10" fill="#0029D6"></rect>
+            <g transform="translate(762 88)" fill="none" stroke="#FFFFFF" stroke-width="2">
+              <path d="M6 18V12a8 8 0 0 1 16 0v6"></path><rect x="2" y="18" width="24" height="20" rx="4"></rect><circle cx="14" cy="27" r="2.5" fill="#FFFFFF"></circle>
+            </g>
+            <text class="svgt" x="800" y="106" font-size="17" font-weight="600" style="fill:#FFFFFF">Named</text>
+            <text class="svgt" x="800" y="130" font-size="17" font-weight="600" style="fill:#FFFFFF">reviewer</text>
+          </g>
+          <g class="node">
+            <text class="svgm" x="1010" y="50" font-size="13">06 · PUBLISH</text>
+            <rect x="1010" y="68" width="190" height="88" rx="10" fill="#FFFFFF" stroke="#171D35" stroke-width="1.5"></rect>
+            <text class="svgt" x="1028" y="106" font-size="18" font-weight="600">Publication</text>
+            <text class="svgm" x="1028" y="132" font-size="12.5">with approver's name</text>
+          </g>
+          <g class="node">
+            <rect x="742" y="266" width="200" height="72" rx="10" fill="#FFFFFF" stroke="#DAD8D0" stroke-width="1.5"></rect>
+            <text class="svgt" x="760" y="296" font-size="16" font-weight="600">Held</text>
+            <text class="svgm" x="760" y="320" font-size="12.5">unpublished · returned</text>
+          </g>
+        </svg>
+
+        <svg class="flow-v" viewBox="0 0 340 556" role="img" aria-labelledby="fv-t fv-d">
+          <title id="fv-t">RegLens review flow, vertical</title>
+          <desc id="fv-d">Input, then the deterministic baseline, which is active. An inset note beneath the baseline marks the model adapter as not yet active. Next come the draft finding, the blue named human reviewer gate with a lock, and finally publication. A finding that is not approved is held and stays unpublished.</desc>
+          <defs><marker id="ahv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#171D35"></path></marker>
+          <marker id="ahvb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0029D6"></path></marker></defs>
+          <path class="draw" pathLength="1" d="M40 58V88" stroke="#171D35" stroke-width="1.5" fill="none" marker-end="url(#ahv)"></path>
+          <path class="draw" pathLength="1" d="M40 148V246" stroke="#171D35" stroke-width="1.5" fill="none" marker-end="url(#ahv)"></path>
+          <path d="M200 148V166" stroke="#8A5A00" stroke-width="1.5" stroke-dasharray="5 5"></path>
+          <path class="draw" pathLength="1" d="M40 306V336" stroke="#171D35" stroke-width="1.5" fill="none" marker-end="url(#ahv)"></path>
+          <path class="draw" pathLength="1" d="M40 404V438" stroke="#0029D6" stroke-width="2" fill="none" marker-end="url(#ahvb)"></path>
+          <text class="svgm" x="52" y="426" font-size="12" style="fill:#0029D6">approved</text>
+          <g class="node"><rect x="10" y="4" width="320" height="54" rx="10" fill="#FFFFFF" stroke="#171D35" stroke-width="1.5"></rect>
+            <text class="svgm" x="26" y="36" font-size="12">01</text><text class="svgt" x="56" y="37" font-size="16" font-weight="600">Sandbox evidence</text></g>
+          <g class="node"><rect x="10" y="94" width="320" height="54" rx="10" fill="#EDF1FF" stroke="#171D35" stroke-width="1.5"></rect>
+            <text class="svgm" x="26" y="126" font-size="12">02</text><text class="svgt" x="56" y="127" font-size="16" font-weight="600">Deterministic baseline</text></g>
+          <g class="node"><rect x="80" y="166" width="250" height="62" rx="10" fill="#F7F6F2" stroke="#8A5A00" stroke-width="1.5" stroke-dasharray="5 5"></rect>
+            <text class="svgt" x="96" y="192" font-size="14.5" font-weight="600">03 Model adapter</text>
+            <text class="svgm" x="96" y="214" font-size="11.5" style="fill:#8A5A00">NOT YET ACTIVE · NO OUTPUT</text></g>
+          <g class="node"><rect x="10" y="252" width="320" height="54" rx="10" fill="#FFFFFF" stroke="#171D35" stroke-width="1.5"></rect>
+            <text class="svgm" x="26" y="284" font-size="12">04</text><text class="svgt" x="56" y="285" font-size="16" font-weight="600">Draft finding</text></g>
+          <g class="node"><rect x="10" y="342" width="320" height="62" rx="10" fill="#0029D6"></rect>
+            <g transform="translate(24 356)" fill="none" stroke="#FFFFFF" stroke-width="2"><path d="M5 14V9a6 6 0 0 1 12 0v5"></path><rect x="2" y="14" width="18" height="16" rx="3"></rect></g>
+            <text class="svgt" x="56" y="371" font-size="16" font-weight="600" style="fill:#FFFFFF">05 Named reviewer</text>
+            <text class="svgm" x="56" y="391" font-size="11.5" style="fill:#EDF1FF">if not approved: held</text></g>
+          <g class="node"><rect x="10" y="444" width="320" height="54" rx="10" fill="#FFFFFF" stroke="#171D35" stroke-width="1.5"></rect>
+            <text class="svgm" x="26" y="476" font-size="12">06</text><text class="svgt" x="56" y="477" font-size="16" font-weight="600">Publication</text></g>
+          <text class="svgm" x="10" y="534" font-size="11.5">Each finding carries its approver's name.</text>
+        </svg>
+        <figcaption>
+          <span class="key mono"><i></i>Active path</span>
+          <span class="key mono"><i class="d"></i>Not yet active</span>
+          <span class="key mono"><i class="b"></i>Human decision</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec stages-band" aria-labelledby="stages-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="stages-h">What happens at each stage, and what does not</h2>
+        <p>Each stage has a narrow job. The second line of every panel says plainly what that stage cannot do. That limit matters as much as the job.</p>
+      </div>
+      <ol class="stages">
+        <li class="stage s1">
+          <p class="n"><span>Stage 01</span><span>Input</span></p>
+          <h3>Sandbox evidence</h3>
+          <p>RegLens takes what a team observed while testing: which synthetic journeys ran, where a consent, account or payment step stalled, and the published requirement the team believes caused it.</p>
+          <p class="not"><b>DOES NOT</b>Accept real personal data or records from live payment rails.</p>
+        </li>
+        <li class="stage s2">
+          <p class="n"><span>Stage 02</span><span>Active</span></p>
+          <h3>Deterministic baseline analysis</h3>
+          <p>A fixed set of rules compares the observed steps with the cited requirements and flags possible friction. The same input always gives the same output, so a reviewer can trace exactly why something was flagged and rerun it.</p>
+          <p class="not"><b>DOES NOT</b>Interpret intent, weigh policy goals or decide whether a rule is right. It points; people judge.</p>
+        </li>
+        <li class="stage s3">
+          <p class="n"><span>Stage 03</span><span>Not yet active</span></p>
+          <h3>Model adapter</h3>
+          <p>The design leaves room for a model-assisted pass. It is switched off. Nothing in a current draft comes from a model.</p>
+          <p class="not"><b>BY DESIGN</b>Its only route forward runs into the draft stage, behind the same human gate.</p>
+        </li>
+        <li class="stage s4">
+          <p class="n"><span>Stage 04</span><span>Draft</span></p>
+          <h3>Draft finding</h3>
+          <p>The baseline output is shaped into a structured draft. It records the observed friction, the policy reference, the sandbox evidence behind it and what the test could not show.</p>
+          <p class="not"><b>STATUS</b>Draft. Not published, not shared as a conclusion.</p>
+        </li>
+        <li class="stage s5">
+          <p class="n"><span>Stage 05</span><span>Human approval required</span></p>
+          <h3>Named human reviewer</h3>
+          <p>A named person reads the draft against its evidence. They can approve it, return it for revision or decline it. Their name is recorded against the decision. Without that approval, the finding goes no further.</p>
+          <p class="not"><b>NO EXCEPTIONS</b>No automatic publication, no time-out approval, no unnamed sign-off.</p>
+        </li>
+        <li class="stage s6">
+          <p class="n"><span>Stage 06</span><span>Publish</span></p>
+          <h3>Publication</h3>
+          <p>An approved finding leaves review carrying its approver's name and evidence trail.</p>
+          <p class="not"><b>IS NOT</b>A regulatory decision, an endorsement or a licence.</p>
+        </li>
+      </ol>
+
+      <div class="notice" role="note" aria-labelledby="notice-l">
+        <p class="mono" id="notice-l">HUMAN APPROVAL REQUIRED</p>
+        <p class="big">No finding is published without named human approval. A finding is not a regulatory decision.</p>
+        <ul>
+          <li>Supervisors make decisions; RegLens informs the conversation.</li>
+          <li>Exit evidence from the sandbox is not a licence.</li>
+          <li>Synthetic data only, with no connection to live rails.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec ink" aria-labelledby="anat-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="anat-h">The anatomy of a finding</h2>
+        <p>This is how a draft is structured, field by field. It is a layout specimen, not a real finding. Every field must trace back to something observed in the sandbox.</p>
+      </div>
+      <div class="spec">
+        <article class="sheet" aria-label="Specimen layout of a policy friction finding">
+          <div class="sheet-top">
+            <span class="t">Policy friction finding</span>
+            <span class="mono">Specimen layout: fields, not a real finding</span>
+          </div>
+          <dl class="fields">
+            <div class="field wide"><dt>Observed friction</dt><dd>The step in a synthetic journey where testing stalled, failed or needed a workaround, described in plain language.</dd></div>
+            <div class="field"><dt>Policy reference</dt><dd>The published rule, guidance or requirement the step appears to meet.</dd></div>
+            <div class="field"><dt>Sandbox evidence</dt><dd>The workspace run and observation deck records that show it happening.</dd></div>
+            <div class="field"><dt>Baseline rule</dt><dd>Which deterministic check raised the flag, so anyone can rerun it.</dd></div>
+            <div class="field"><dt>Limits</dt><dd>What the test could not show: synthetic data and simulated rails.</dd></div>
+            <div class="field wide rev"><dt>Reviewer and status</dt><dd>The name of the person who decided, and the decision.
+              <span class="statusrow"><span class="st">Draft</span><span class="st">Returned</span><span class="st">Declined</span><span class="st on">Approved for publication</span></span></dd></div>
+          </dl>
+        </article>
+        <ul class="notes">
+          <li><strong>Traceable</strong>Every claim in a finding points to a run someone can open and check.</li>
+          <li><strong>Honest about limits</strong>A finding says what synthetic testing could not prove. A gap stays visible as a gap.</li>
+          <li><strong>Locked status</strong>"Approved for publication" cannot be set without a reviewer name beside it.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="what-is" aria-labelledby="what-h">
+    <div class="wrap isnt">
+      <div class="isnt-lead">
+        <h2 id="what-h">What a policy friction finding is</h2>
+        <p>A finding is a careful, evidenced observation. Testing showed a specific requirement adding cost, delay or a dead end to a journey that otherwise worked. It gives innovators, banks, vendors and supervisors a shared, concrete thing to discuss, instead of a general complaint about regulation.</p>
+        <a class="txt-link" href="/who-its-for#supervisors" data-poppy-connected-page="who-its-for">See how supervisors use the sandbox</a>
+      </div>
+      <div class="cols">
+        <div class="col">
+          <h3>It is</h3>
+          <ul>
+            <li>Grounded in a synthetic sandbox run</li>
+            <li>Tied to a named policy reference</li>
+            <li>Explicit about what testing could not show</li>
+            <li>Approved by a named person before release</li>
+          </ul>
+        </div>
+        <div class="col no">
+          <h3>It is not</h3>
+          <ul>
+            <li>A regulatory decision or ruling</li>
+            <li>An endorsement of any product</li>
+            <li>A licence, or a step that grants one</li>
+            <li>Output from a model; the adapter is not active</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec faq" aria-labelledby="faq-h">
+    <div class="wrap faq-grid">
+      <h2 id="faq-h">Questions teams ask before relying on RegLens</h2>
+      <div class="qs">
+        <details class="q">
+          <summary>Does RegLens use a language model today?</summary>
+          <div><p>No. The deterministic baseline is the only active analysis. The model adapter is drawn into the flow so its limits are clear in advance, but it is not yet active and contributes nothing to drafts.</p></div>
+        </details>
+        <details class="q">
+          <summary>Can a finding ever publish automatically?</summary>
+          <div><p>No. Publication sits behind a named human reviewer. A draft with no approval stays unpublished, however long it waits.</p></div>
+        </details>
+        <details class="q">
+          <summary>If a finding is approved, does that mean a supervisor agrees with it?</summary>
+          <div><p>Approval means a named reviewer judged the finding fit to publish as an observation. It is not a regulatory decision. Supervisors make their own decisions, and sandbox exit evidence is not a licence.</p></div>
+        </details>
+        <details class="q">
+          <summary>What data does RegLens see?</summary>
+          <div><p>Only synthetic sandbox data and the policy references a team cites. There is no real personal data and no connection to live payment rails. <a class="txt-link" href="/how-it-works" data-poppy-connected-page="how-it-works">See how the journey works</a></p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" aria-labelledby="cta-h">
+    <div class="wrap">
+      <div class="cta-box">
+        <div class="cta-art" aria-hidden="true">
+          <svg viewBox="0 0 220 120">
+            <rect x="4" y="24" width="92" height="72" rx="10" fill="#F7F6F2" stroke="#8A5A00" stroke-width="1.5" stroke-dasharray="6 6"></rect>
+            <path d="M96 60H122" stroke="#171D35" stroke-width="1.5"></path>
+            <rect x="124" y="20" width="92" height="80" rx="10" fill="#0029D6"></rect>
+            <g transform="translate(156 38)" fill="none" stroke="#FFFFFF" stroke-width="2.5"><path d="M6 20V13a8 8 0 0 1 16 0v7"></path><rect x="2" y="20" width="24" height="22" rx="4"></rect><circle cx="14" cy="31" r="2.5" fill="#FFFFFF"></circle></g>
+          </svg>
+        </div>
+        <div class="cta-copy">
+          <h2 id="cta-h">Bring evidence worth reviewing</h2>
+          <p>Findings start with well-run tests. The application checklist shows what to prepare: the idea you want to test, the synthetic journeys it needs and the questions you hope supervisors can see evidence for.</p>
+          <div class="acts">
+            <a class="btn" href="/apply" data-poppy-connected-page="apply">Open the preparation checklist</a>
+            <a class="txt-link" href="/workspaces" data-poppy-connected-page="workspaces">See where testing happens</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <a class="mark" href="/" data-poppy-root-page="true">Buffr Sandbox</a>
+      <small>Shared Namibian synthetic-data testing infrastructure. Synthetic data only, not connected to live rails. Supervisors make decisions. © 2026 Buffr Sandbox.</small>
+    </div>
+    <nav aria-label="Footer">
+      <ul class="foot-links">
+        <li><a class="foot-link" href="/how-it-works" data-poppy-connected-page="how-it-works">How it works</a></li>
+        <li><a class="foot-link" href="/sandbox" data-poppy-connected-page="sandbox">Explore the sandbox</a></li>
+        <li><a class="foot-link" href="/workspaces" data-poppy-connected-page="workspaces">Workspaces</a></li>
+        <li><a class="foot-link" href="/who-its-for" data-poppy-connected-page="who-its-for">Who it is for</a></li>
+        <li><a class="foot-link" href="/reglens" aria-current="page" data-poppy-connected-page="reglens">Buffr RegLens</a></li>
+        <li><a class="foot-link" href="/apply" data-poppy-connected-page="apply">Prepare to apply</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</div>
+
+</body></html>

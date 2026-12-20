@@ -120,4 +120,9 @@ class AppController {
 @Module({ controllers: [AppController] })
 class AppModule {}
 
-startService(AppModule, { name: 'cop-service', port: 3025 }).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });
+startService(AppModule, {
+  name: 'cop-service',
+  port: 3025,
+  // OAuth resource server: third parties call with an access token, not a platform session (API.md section 8).
+  openRoutes: ['POST /verifications'],
+}).catch((e) => { process.stderr.write(`${String(e)}\n`); process.exit(1); });

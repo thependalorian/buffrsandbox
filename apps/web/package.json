@@ -4,25 +4,38 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3100",
+    "predev": "node ../../scripts/sync-brand-fonts.mjs",
+    "prebuild": "node ../../scripts/sync-brand-fonts.mjs",
     "build": "next build",
-    "start": "next start -p 3100"
+    "start": "next start -p 3100",
+    "test": "vitest run --exclude '**/{dist,build,.next,out,coverage,node_modules}/**'",
+    "test:live": "vitest run --config vitest.live.config.mts"
   },
   "dependencies": {
+    "@buffrsandbox/telemetry": "0.1.0",
     "@buffrsandbox/ui": "0.1.0",
     "next": "15.5.29",
     "qrcode": "1.5.4",
     "react": "19.0.0",
-    "react-dom": "19.0.0"
+    "react-dom": "19.0.0",
+    "@buffrsandbox/contracts": "0.1.0"
   },
   "devDependencies": {
+    "@buffrsandbox/auth": "0.1.0",
+    "@buffrsandbox/db": "0.1.0",
     "@tailwindcss/postcss": "4.3.3",
-    "@types/node": "22.10.2",
+    "@types/node": "24.19.2",
     "@types/qrcode": "1.5.6",
     "@types/react": "19.0.1",
     "@types/react-dom": "19.0.2",
     "autoprefixer": "10.4.20",
+    "playwright": "1.59.1",
     "postcss": "8.5.26",
     "tailwindcss": "4.3.3",
-    "typescript": "5.7.2"
+    "typescript": "5.7.2",
+    "vitest": "4.1.12"
+  },
+  "optionalDependencies": {
+    "@tailwindcss/oxide-linux-x64-gnu": "4.3.3"
   }
 }

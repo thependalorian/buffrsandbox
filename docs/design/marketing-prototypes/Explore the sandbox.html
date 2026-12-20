@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en"><head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300..800&amp;display=swap" data-poppy-fonts="true"><style data-poppy-fonts="true">@font-face{font-family:'DM Sans Fallback';src:local('Arial');size-adjust:104.53%;ascent-override:94.9%;descent-override:29.66%;line-gap-override:0%}</style>
+<!-- design notes:
+identity: Governed Workbench. Warm white ground, ink type, white 12px panels with thin borders, DM Sans for hierarchy, IBM Plex Mono for precise state labels. Blue is reserved for actions, active nodes and the "accepted is not settled" annotation.
+hero: Service-atlas layout. The headline, standfirst and boundary chips sit left; a sticky in-page index with a "Simulated — not connected to live rails" chip sits right; a generator-to-lanes SVG shows the mechanism.
+highest-investment moment: A full-width payment-state timeline on a white band. A blue bracket spans accepted to settled, and simulated states are dashed.
+mid-page pivot: The page moves from repeated service workbench panels to the blue-tinted CoF/CoP extension cards, then to the timeline, which you read left to right as a sequence.
+mobile edit: The hero diagram is dropped. The index becomes a wrapped two-column grid of 44px chips. Service figures follow their text, and what-it-is/what-it-is-not cells stack. The timeline becomes a vertical rail with the callout inline under "accepted".
+conversion section: An ink band repeats the "what it is / what it is not" two-cell motif for the application, with one blue "Prepare to apply" action.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore the sandbox — synthetic data, open banking and payment simulations | Buffr Sandbox</title>
+<meta name="description" content="A sectioned overview of Buffr Sandbox: synthetic data generation, consent flows, account information and payment initiation services, the CoF and CoP extensions, and a simulated payment timeline. Nothing connects to live rails.">
+<style>
+:root{
+  --ds-ground:#F7F6F2;--ds-surface:#FFFFFF;--ds-ink:#171D35;--ds-muted:#4A5068;--ds-line:#DAD8D0;
+  --ds-accent:#0029D6;--ds-accent-2:#EDF1FF;--ds-accent-3:#8A5A00;
+  --page-action:#0029D6;--page-action-ink:#FFFFFF;
+  --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --gut:clamp(20px,6vw,120px);--sec:clamp(64px,8vw,96px);
+  --r-card:12px;--r-btn:8px;
+}
+html,body{background:var(--ds-ground);color:var(--ds-ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+.site{background:var(--ds-ground);color:var(--ds-ink);font-family:var(--sans);font-size:17px;line-height:1.6;overflow-x:clip}
+.site *,.site *::before,.site *::after{box-sizing:border-box}
+.wrap{width:min(1200px,calc(100% - 2*var(--gut)));margin-inline:auto}
+.site a{color:inherit}
+.site :focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--ds-surface);padding:10px 14px;border:1px solid var(--ds-line);border-radius:var(--r-btn);z-index:50;font-weight:600;text-decoration:none}
+.skip:focus{left:16px}
+
+/* type */
+.h1{font-size:clamp(38px,4.4vw,62px);line-height:1.06;letter-spacing:-.025em;font-weight:600;margin:0 0 24px;max-width:15ch}
+.h2{font-size:clamp(28px,3vw,40px);line-height:1.12;letter-spacing:-.02em;font-weight:600;margin:0 0 16px}
+.h3{font-size:20px;line-height:1.3;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
+.lede{font-size:clamp(18px,1.5vw,20px);line-height:1.55;color:var(--ds-muted);max-width:60ch;margin:0 0 28px}
+.p{color:var(--ds-muted);margin:0 0 16px;max-width:62ch}
+.p strong{color:var(--ds-ink);font-weight:600}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.04em}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ds-accent);margin:0 0 14px;display:block}
+
+/* buttons & links */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:var(--r-btn);background:var(--page-action);color:var(--page-action-ink);font-family:var(--sans);font-weight:600;font-size:16px;text-decoration:none;border:1px solid var(--page-action);transition:background-color .15s ease,border-color .15s ease;white-space:nowrap}
+.btn:hover{background:#0021ab;border-color:#0021ab}
+.btn--sm{min-height:44px;padding:0 16px;font-size:15px}
+.tlink{color:var(--ds-accent);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
+.tlink:hover{text-decoration-thickness:2px}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px;padding:0;list-style:none}
+.chip{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;line-height:1.3;padding:6px 10px;border-radius:6px;border:1px solid var(--ds-line);background:var(--ds-surface);color:var(--ds-ink)}
+.chip::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--ds-ink);flex:none}
+.chip--blue{border-color:rgba(0,41,214,.35);background:var(--ds-accent-2);color:var(--ds-accent)}
+.chip--blue::before{background:var(--ds-accent)}
+.chip--amber{color:var(--ds-accent-3);border-color:rgba(138,90,0,.35);background:var(--ds-surface)}
+.chip--amber::before{background:var(--ds-accent-3)}
+
+/* header */
+.bar{position:sticky;top:0;z-index:40;background:rgba(247,246,242,.95);border-bottom:1px solid var(--ds-line);backdrop-filter:saturate(1.2)}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:64px}
+.wordmark{font-weight:600;font-size:18px;letter-spacing:-.01em;text-decoration:none;color:var(--ds-ink);white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+.navlist{display:flex;gap:4px;list-style:none;margin:0;padding:0;align-items:center}
+.nav-link{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-size:14px;color:var(--ds-muted);text-decoration:none;border-radius:6px}
+.nav-link:hover{color:var(--ds-ink)}
+.nav-link[aria-current='page']{color:var(--ds-ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--ds-accent)}
+.bar-right{display:flex;align-items:center;gap:12px}
+
+/* atlas */
+.atlas{display:grid;grid-template-columns:minmax(0,1fr) 272px;column-gap:64px;padding-bottom:var(--sec)}
+.hero{grid-column:1;grid-row:1;padding-top:clamp(40px,6vw,72px)}
+.index{grid-column:2;grid-row:1 / span 2;align-self:start;position:sticky;top:88px;margin-top:clamp(40px,6vw,72px)}
+.atlas-body{grid-column:1;grid-row:2}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-bottom:40px}
+
+.panel{background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:var(--r-card);transition:transform .2s ease,border-color .2s ease}
+.panel:hover,.panel:focus-within{border-color:var(--ds-accent);transform:translateY(-2px)}
+
+.index-panel{padding:20px}
+.index-title{font-weight:600;font-size:15px;margin:14px 0 8px}
+.index-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.ix{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 10px;border-radius:8px;text-decoration:none;font-size:15px;color:var(--ds-ink)}
+.ix:hover{background:var(--ds-accent-2);color:var(--ds-accent)}
+.ix small{font-family:var(--mono);font-size:11px;color:var(--ds-muted)}
+.index-note{font-size:13px;line-height:1.5;color:var(--ds-muted);margin:14px 0 0;padding-top:14px;border-top:1px solid var(--ds-line)}
+
+.hero-fig{margin:0;padding:20px}
+.fig-label{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--ds-muted);margin:0 0 12px}
+.hero-fig svg{width:100%;height:auto;display:block}
+
+/* service sections */
+.svc{padding-top:var(--sec);scroll-margin-top:80px}
+.svc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start;margin-bottom:20px}
+.svc-fig{margin:0;padding:16px}
+.svc-fig svg{width:100%;height:auto;display:block}
+.isnt{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ds-line);border-radius:var(--r-card);overflow:hidden;background:var(--ds-surface)}
+.isnt > div{padding:20px 24px}
+.isnt > div + div{border-left:1px solid var(--ds-line);background:#FBFAF7}
+.isnt h3{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;margin:0 0 8px;color:var(--ds-accent)}
+.isnt > div + div h3{color:var(--ds-ink)}
+.isnt p{margin:0;font-size:16px;line-height:1.55;color:var(--ds-ink)}
+
+/* extensions */
+.ext{padding-top:var(--sec);scroll-margin-top:80px}
+.ext-head{max-width:62ch;margin-bottom:28px}
+.ext-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ext-card{background:var(--ds-accent-2);border:1px solid rgba(0,41,214,.22);border-radius:var(--r-card);padding:24px;scroll-margin-top:88px;display:flex;flex-direction:column;gap:14px;transition:transform .2s ease,border-color .2s ease}
+.ext-card:hover,.ext-card:focus-within{transform:translateY(-2px);border-color:var(--ds-accent)}
+.ext-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ext-code{font-family:var(--mono);font-size:13px;color:var(--ds-ink);font-weight:500}
+.ext-card svg{width:100%;height:auto;display:block;background:var(--ds-surface);border-radius:8px;border:1px solid rgba(0,41,214,.18)}
+.ext-card p{margin:0;font-size:16px;color:var(--ds-ink)}
+.ext-not{font-size:15px;color:var(--ds-muted);border-top:1px solid rgba(0,41,214,.2);padding-top:12px}
+.ext-not b{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-ink);display:block;margin-bottom:4px}
+
+/* timeline */
+.band-white{background:var(--ds-surface);border-block:1px solid var(--ds-line);padding-block:var(--sec)}
+.tl-head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:end;margin-bottom:40px}
+.tl-head .p{margin:0}
+.tl-svg{width:100%;height:auto;display:block;margin-bottom:8px}
+.tl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tl > li{padding:0 20px;position:relative}
+.tl-num{font-family:var(--mono);font-size:12px;color:var(--ds-muted);display:block;margin-bottom:6px}
+.tl p{font-size:15.5px;color:var(--ds-muted);margin:0 0 12px}
+.callout{background:var(--ds-accent);color:#FFFFFF;border-radius:8px;padding:14px 16px;margin-top:4px}
+.callout strong{display:block;font-weight:600;font-size:16px;margin-bottom:4px}
+.callout span{font-size:14.5px;line-height:1.5;display:block}
+.tl-foot{margin-top:40px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;border-top:1px solid var(--ds-line);padding-top:20px}
+.tl-foot p{margin:0;color:var(--ds-muted);font-size:15px;max-width:70ch}
+
+/* boundary band */
+.boundary{background:var(--ds-accent-2);padding-block:var(--sec);scroll-margin-top:64px}
+.boundary-in{border-left:3px solid var(--ds-accent);padding-left:clamp(20px,3vw,40px)}
+.b-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:32px 0 0;padding:0;list-style:none}
+.b-item{background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:var(--r-card);padding:20px}
+.b-item h3{font-size:17px;font-weight:600;margin:0 0 6px}
+.b-item p{font-size:15px;color:var(--ds-muted);margin:0}
+.b-item a{color:var(--ds-accent);font-weight:600}
+
+/* faq */
+.faq{padding-block:var(--sec)}
+.faq-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px}
+.qa{border:1px solid var(--ds-line);background:var(--ds-surface);border-radius:var(--r-card);margin-bottom:10px}
+.qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;padding:12px 20px;font-weight:600;font-size:17px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:'+';font-family:var(--mono);font-size:20px;color:var(--ds-accent);flex:none}
+.qa[open] summary::after{content:'−'}
+.qa p{margin:0;padding:0 20px 20px;color:var(--ds-muted);font-size:16px;max-width:64ch}
+
+/* cta */
+.cta{background:var(--ds-ink);color:#F7F6F2;padding-block:var(--sec)}
+.cta-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:48px;align-items:start}
+.cta .h2{color:#FFFFFF}
+.cta .p{color:rgba(247,246,242,.8)}
+.cta .label{color:#C9D3FF}
+.isnt--ink{background:transparent;border-color:rgba(247,246,242,.22)}
+.isnt--ink > div + div{background:rgba(247,246,242,.04);border-left-color:rgba(247,246,242,.22)}
+.isnt--ink h3,.isnt--ink > div + div h3{color:#C9D3FF}
+.isnt--ink p{color:#F7F6F2}
+.cta-links{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 24px}
+.ilink{color:#FFFFFF;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.45);min-height:44px;display:inline-flex;align-items:center;font-size:15px}
+.ilink:hover{text-decoration-color:#FFFFFF}
+.cta .btn{border-color:#5C78FF}
+
+/* footer */
+.foot{padding-block:40px;border-top:1px solid var(--ds-line);font-size:14px;color:var(--ds-muted)}
+.foot-in{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:flex-start}
+.foot-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 18px}
+.flink{color:var(--ds-muted);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.flink:hover{color:var(--ds-ink);text-decoration:underline}
+.foot p{margin:0;max-width:52ch}
+
+/* svg drawing */
+.s{fill:none;stroke:var(--ds-ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.sb{stroke:var(--ds-accent)}
+.box{fill:#FFFFFF;stroke:var(--ds-ink);stroke-width:1.5}
+.box-t{fill:var(--ds-accent-2);stroke:var(--ds-ink);stroke-width:1.5}
+.box-a{fill:var(--ds-accent-2);stroke:var(--ds-accent);stroke-width:2}
+.dash{stroke-dasharray:5 5}
+.t{font-family:var(--sans);font-size:14px;fill:var(--ds-ink);font-weight:500}
+.tm{font-family:var(--mono);font-size:11px;fill:var(--ds-muted)}
+.tb{fill:var(--ds-accent)}
+.tw{fill:#FFFFFF}
+.draw{stroke-dasharray:600;stroke-dashoffset:600;animation:draw .6s ease-out .15s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero-copy{animation:rise .5s ease-out both}
+@keyframes rise{from{transform:translateY(8px)}to{transform:none}}
+.n{animation:node .5s ease-out both}
+.n2{animation-delay:.08s}.n3{animation-delay:.16s}.n4{animation-delay:.24s}
+@keyframes node{from{opacity:.25}to{opacity:1}}
+
+/* responsive */
+@media (max-width:1100px){
+  .navlist .hide-md{display:none}
+}
+@media (max-width:1023px){
+  .atlas{grid-template-columns:1fr}
+  .hero,.index,.atlas-body{grid-column:1;grid-row:auto}
+  .index{position:static;margin-top:32px}
+  .index-list{grid-template-columns:1fr 1fr;gap:8px}
+  .ix{border:1px solid var(--ds-line);background:var(--ds-surface);border-radius:6px}
+  .b-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:900px){
+  .nav{display:none}
+  .tl-head,.faq-grid,.cta-grid{grid-template-columns:1fr;gap:24px}
+}
+@media (max-width:760px){
+  .hero-fig{display:none}
+  .actions{margin-bottom:0}
+  .svc-grid,.ext-grid{grid-template-columns:1fr;gap:20px}
+  .isnt{grid-template-columns:1fr}
+  .isnt > div + div{border-left:0;border-top:1px solid var(--ds-line)}
+  .isnt--ink > div + div{border-top-color:rgba(247,246,242,.22)}
+  .isnt > div{padding:18px 20px}
+  .tl-svg{display:none}
+  .tl{grid-template-columns:1fr;gap:28px;padding-left:36px;position:relative}
+  .tl::before{content:'';position:absolute;left:11px;top:6px;bottom:6px;border-left:1.5px dashed var(--ds-ink)}
+  .tl > li{padding:0}
+  .tl > li::before{content:'';position:absolute;left:-31px;top:4px;width:14px;height:14px;border-radius:50%;background:#FFFFFF;border:1.5px solid var(--ds-ink)}
+  .tl > li.on::before{background:var(--ds-accent-2);border:2px solid var(--ds-accent)}
+}
+@media (max-width:560px){
+  .site{font-size:16px}
+  .b-grid{grid-template-columns:1fr}
+  .bar-in{gap:12px}
+  .wordmark{font-size:17px}
+}
+@media (max-width:340px){
+  .index-list{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .draw{animation:none;stroke-dasharray:none;stroke-dashoffset:0}
+  .hero-copy,.n{animation:none}
+  .panel,.ext-card,.btn{transition:none}
+  .panel:hover,.panel:focus-within,.ext-card:hover,.ext-card:focus-within{transform:none}
+}
+</style>
+<style data-poppy-repair="true">.site a.btn,.site a.btn:hover{color:var(--page-action-ink)}
+@media (min-width:761px) and (max-width:1023px){
+  .tl{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px}
+}</style></head>
+<body>
+<div class="site">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="wordmark" href="/" data-poppy-root-page="true">Buffr Sandbox</a>
+    <div class="bar-right">
+      <nav class="nav" aria-label="Site">
+        <ul class="navlist">
+          <li><a class="nav-link" href="/how-it-works" data-poppy-connected-page="how-it-works">How it works</a></li>
+          <li><a class="nav-link" href="/sandbox" aria-current="page" data-poppy-connected-page="sandbox">Explore the sandbox</a></li>
+          <li><a class="nav-link" href="/workspaces" data-poppy-connected-page="workspaces">Workspaces</a></li>
+          <li class="hide-md"><a class="nav-link" href="/who-its-for" data-poppy-connected-page="who-its-for">Who it is for</a></li>
+          <li class="hide-md"><a class="nav-link" href="/reglens" data-poppy-connected-page="reglens">Buffr RegLens</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--sm" href="/apply" data-poppy-connected-page="apply">Prepare to apply</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap atlas">
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 class="h1" id="hero-title">Test open banking and payments against synthetic Namibian data.</h1>
+        <p class="lede">Innovators, banks, vendors and supervisors work in one shared environment. It provides generated records, consent flows, account information and payment initiation services, plus two separate extensions. Every payment state is simulated, and nothing connects to a live rail.</p>
+        <ul class="chips" aria-label="Sandbox status">
+          <li class="chip chip--blue">Simulated</li>
+          <li class="chip">Synthetic data only</li>
+          <li class="chip">Not connected to live rails</li>
+        </ul>
+        <div class="actions">
+          <a class="btn" href="/apply" data-poppy-connected-page="apply">Prepare to apply</a>
+          <a class="tlink" href="/how-it-works" data-poppy-connected-page="how-it-works">See how the journey works</a>
+        </div>
+      </div>
+      <figure class="panel hero-fig" role="img" aria-label="Diagram: a synthetic data generator feeds three lanes (consent, accounts and payments), which all end in your workspace and the observation deck.">
+        <p class="fig-label" aria-hidden="true"><span>fig. 0 — how the sandbox is fed</span><span>synthetic → simulated</span></p>
+        <svg viewBox="0 0 820 250" aria-hidden="true" focusable="false">
+          <rect class="box-t" x="12" y="75" width="170" height="100" rx="10"></rect>
+          <text class="t" x="30" y="112">Synthetic data</text>
+          <text class="t" x="30" y="132">generator</text>
+          <text class="tm" x="30" y="157">no real records</text>
+          <path class="s draw" d="M182 125 C 230 125 230 45 280 45"></path>
+          <path class="s draw" d="M182 125 H280"></path>
+          <path class="s draw" d="M182 125 C 230 125 230 205 280 205"></path>
+          <rect class="box" x="280" y="22" width="190" height="46" rx="8"></rect>
+          <text class="t" x="298" y="50">Consent flows</text>
+          <rect class="box" x="280" y="102" width="190" height="46" rx="8"></rect>
+          <text class="t" x="298" y="130">Account information</text>
+          <rect class="box-a" x="280" y="182" width="190" height="46" rx="8"></rect>
+          <text class="t" x="298" y="210">Payment initiation</text>
+          <path class="s dash" d="M470 45 H560 V108"></path>
+          <path class="s dash" d="M470 125 H600"></path>
+          <path class="s dash" d="M470 205 H560 V142"></path>
+          <rect class="box" x="600" y="85" width="206" height="80" rx="10"></rect>
+          <text class="t" x="618" y="118">Your workspace</text>
+          <text class="tm" x="618" y="142">+ observation deck</text>
+          <text class="tm" x="490" y="236">no live rail beyond this point</text>
+          <path class="s" d="M806 196 V236" stroke-dasharray="2 4"></path>
+        </svg>
+      </figure>
+    </section>
+
+    <aside class="index" aria-label="On this page">
+      <div class="panel index-panel">
+        <span class="chip chip--blue">Simulated — not connected to live rails</span>
+        <p class="index-title">On this page</p>
+        <ul class="index-list">
+          <li><a class="ix" href="#synthetic-data">Synthetic data</a></li>
+          <li><a class="ix" href="#consent">Consent</a></li>
+          <li><a class="ix" href="#accounts">Account information</a></li>
+          <li><a class="ix" href="#payments">Payment initiation</a></li>
+          <li><a class="ix" href="#cof">CoF <small>extension</small></a></li>
+          <li><a class="ix" href="#cop">CoP <small>extension</small></a></li>
+          <li><a class="ix" href="#timeline">Payment timeline</a></li>
+          <li><a class="ix" href="#boundaries">Boundaries</a></li>
+        </ul>
+        <p class="index-note">Every service below runs on synthetic records. A result here is evidence for a conversation with supervisors, not a decision.</p>
+      </div>
+    </aside>
+
+    <div class="atlas-body">
+
+      <section class="svc" id="synthetic-data" aria-labelledby="sd-h">
+        <div class="svc-grid">
+          <div>
+            <h2 class="h2" id="sd-h">Synthetic data generation</h2>
+            <p class="p">Every party, account, balance and transaction in the sandbox is generated. Nothing is copied, sampled or anonymised from a real customer book. That means you can test against realistic structures and awkward edge cases with no person behind the record.</p>
+            <p class="p">The data is shared infrastructure. Innovators, banks, vendors and supervisors look at the same synthetic ground, so a result in one workspace can be discussed in terms everyone recognises.</p>
+          </div>
+          <figure class="panel svc-fig" role="img" aria-label="Diagram: a generator produces three kinds of synthetic record: parties, accounts and transactions, each tagged SYN.">
+            <p class="fig-label" aria-hidden="true"><span>fig. 1 — generated records</span></p>
+            <svg viewBox="0 0 400 230" aria-hidden="true" focusable="false">
+              <rect class="box-t" x="10" y="80" width="120" height="70" rx="10"></rect>
+              <text class="t" x="26" y="112">Generator</text>
+              <text class="tm" x="26" y="132">rules + seeds</text>
+              <path class="s draw" d="M130 115 C160 115 160 40 196 40"></path>
+              <path class="s draw" d="M130 115 H196"></path>
+              <path class="s draw" d="M130 115 C160 115 160 190 196 190"></path>
+              <rect class="box" x="196" y="18" width="194" height="44" rx="8"></rect>
+              <text class="t" x="212" y="45">Parties</text>
+              <rect class="box" x="196" y="93" width="194" height="44" rx="8"></rect>
+              <text class="t" x="212" y="120">Accounts + balances</text>
+              <rect class="box" x="196" y="168" width="194" height="44" rx="8"></rect>
+              <text class="t" x="212" y="195">Transactions</text>
+              <text class="tm tb" x="352" y="45">SYN</text>
+              <text class="tm tb" x="352" y="195">SYN</text>
+            </svg>
+          </figure>
+        </div>
+        <div class="isnt">
+          <div><h3>What it is</h3><p>Generated parties, accounts, balances and transaction histories that you test against inside a workspace, shared across every participant.</p></div>
+          <div><h3>What it is not</h3><p>Real personal data, anonymised production data, or a copy of any bank's customers. Real customer records do not belong in the sandbox.</p></div>
+        </div>
+      </section>
+
+      <section class="svc" id="consent" aria-labelledby="cn-h">
+        <div class="svc-grid">
+          <div>
+            <h2 class="h2" id="cn-h">Consent flows</h2>
+            <p class="p">No account data is read and no payment is initiated until a synthetic customer has granted consent with a defined scope. Your product requests it, the synthetic customer authorises it, and the resulting grant can be inspected and revoked.</p>
+            <p class="p">Test the whole lifecycle, not just the happy path. Check what your product does when a grant is narrower than expected, and what it shows once consent is withdrawn.</p>
+          </div>
+          <figure class="panel svc-fig" role="img" aria-label="Diagram: consent lifecycle. Request leads to authorise, then to a grant with scope, then to revoke.">
+            <p class="fig-label" aria-hidden="true"><span>fig. 2 — consent lifecycle</span></p>
+            <svg viewBox="0 0 400 230" aria-hidden="true" focusable="false">
+              <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none" stroke="#171D35" stroke-width="1.5"></path></marker></defs>
+              <rect class="box" x="12" y="24" width="150" height="54" rx="8"></rect>
+              <text class="t" x="28" y="56">Request</text>
+              <rect class="box-a" x="236" y="24" width="152" height="54" rx="8"></rect>
+              <text class="t" x="252" y="50">Authorise</text>
+              <text class="tm" x="252" y="67">synthetic customer</text>
+              <rect class="box" x="236" y="150" width="152" height="54" rx="8"></rect>
+              <text class="t" x="252" y="176">Grant</text>
+              <text class="tm" x="252" y="193">scope + expiry</text>
+              <rect class="box" x="12" y="150" width="150" height="54" rx="8"></rect>
+              <text class="t" x="28" y="182">Revoke</text>
+              <path class="s draw" d="M162 51 H230" marker-end="url(#ah)"></path>
+              <path class="s draw" d="M312 78 V144" marker-end="url(#ah)"></path>
+              <path class="s dash" d="M236 177 H168" marker-end="url(#ah)"></path>
+              <text class="tm" x="176" y="168">any time</text>
+            </svg>
+          </figure>
+        </div>
+        <div class="isnt">
+          <div><h3>What it is</h3><p>A simulated authorisation journey you can build against: request, authorise, grant and revoke, with a scope you can inspect at each step.</p></div>
+          <div><h3>What it is not</h3><p>Consent from a real person, or confirmation that your consent wording meets any legal requirement. Supervisors make that judgement.</p></div>
+        </div>
+      </section>
+
+      <section class="svc" id="accounts" aria-labelledby="ac-h">
+        <div class="svc-grid">
+          <div>
+            <h2 class="h2" id="ac-h">Account information services</h2>
+            <p class="p">With a valid grant, your product reads synthetic account lists, balances and transaction histories through the sandbox's open banking interfaces. Without one, the request is refused.</p>
+            <p class="p">Treat the refusal as a feature to test. A product that only works when consent is perfect has not been tested yet.</p>
+          </div>
+          <figure class="panel svc-fig" role="img" aria-label="Diagram: a request passes a consent check. With a grant, it returns accounts, balances and transactions. Without a grant, it is refused.">
+            <p class="fig-label" aria-hidden="true"><span>fig. 3 — read behind a consent gate</span></p>
+            <svg viewBox="0 0 400 230" aria-hidden="true" focusable="false">
+              <rect class="box-a" x="12" y="70" width="126" height="64" rx="8"></rect>
+              <text class="t" x="26" y="98">Consent</text>
+              <text class="t" x="26" y="118">check</text>
+              <path class="s draw" d="M138 102 C170 102 170 36 204 36"></path>
+              <path class="s draw" d="M138 102 H204"></path>
+              <path class="s draw" d="M138 102 C170 102 170 166 204 166"></path>
+              <rect class="box" x="204" y="14" width="184" height="42" rx="8"></rect>
+              <text class="t" x="220" y="40">Accounts</text>
+              <rect class="box" x="204" y="81" width="184" height="42" rx="8"></rect>
+              <text class="t" x="220" y="107">Balances</text>
+              <rect class="box" x="204" y="145" width="184" height="42" rx="8"></rect>
+              <text class="t" x="220" y="171">Transactions</text>
+              <path class="s dash" d="M75 134 V206 H110"></path>
+              <text class="tm" x="118" y="210">no grant → refused</text>
+            </svg>
+          </figure>
+        </div>
+        <div class="isnt">
+          <div><h3>What it is</h3><p>Read access to synthetic accounts, balances and transactions, gated by a consent grant, so you can test both the success path and the refusal.</p></div>
+          <div><h3>What it is not</h3><p>A connection to any bank's production systems, or a view of anyone's real money.</p></div>
+        </div>
+      </section>
+
+      <section class="svc" id="payments" aria-labelledby="pi-h">
+        <div class="svc-grid">
+          <div>
+            <h2 class="h2" id="pi-h">Payment initiation services</h2>
+            <p class="p">Your product instructs a payment from a synthetic account under a valid consent. The simulated bank returns a status, and the payment moves through simulated states that you can follow in your workspace and on the observation deck.</p>
+            <p class="p">The states matter more than the call. The <a class="tlink" href="#timeline">payment timeline below</a> sets out what each one means and what it does not.</p>
+          </div>
+          <figure class="panel svc-fig" role="img" aria-label="Diagram: your product sends an initiation to a simulated bank, which returns a status. The status feeds the payment timeline. The live rail is shown as disconnected.">
+            <p class="fig-label" aria-hidden="true"><span>fig. 4 — initiation, simulated end to end</span></p>
+            <svg viewBox="0 0 400 230" aria-hidden="true" focusable="false">
+              <defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none" stroke="#171D35" stroke-width="1.5"></path></marker></defs>
+              <rect class="box" x="12" y="30" width="130" height="56" rx="8"></rect>
+              <text class="t" x="28" y="63">Your product</text>
+              <rect class="box-t" x="248" y="30" width="140" height="56" rx="8"></rect>
+              <text class="t" x="262" y="56">Simulated bank</text>
+              <text class="tm" x="262" y="74">synthetic accounts</text>
+              <path class="s draw" d="M142 50 H242" marker-end="url(#ah2)"></path>
+              <text class="tm" x="160" y="42">initiate</text>
+              <path class="s draw" d="M248 70 H148" marker-end="url(#ah2)"></path>
+              <text class="tm" x="165" y="88">status</text>
+              <rect class="box-a" x="248" y="130" width="140" height="40" rx="20"></rect>
+              <text class="t tb" x="268" y="155">→ timeline</text>
+              <path class="s dash" d="M318 86 V124"></path>
+              <path class="s" d="M12 200 H170" stroke-dasharray="2 5"></path>
+              <path class="s" d="M178 192 L194 208 M194 192 L178 208"></path>
+              <text class="tm" x="12" y="222">live rail — not connected</text>
+            </svg>
+          </figure>
+        </div>
+        <div class="isnt">
+          <div><h3>What it is</h3><p>Simulated payment instructions and status responses against synthetic accounts, so you can design how your product behaves in each state.</p></div>
+          <div><h3>What it is not</h3><p>A payment. No funds move, no instruction reaches a live rail, and a simulated "settled" proves nothing about how a live system would behave.</p></div>
+        </div>
+      </section>
+
+      <section class="ext" id="extensions" aria-labelledby="ext-h">
+        <div class="ext-head">
+          <h2 class="h2" id="ext-h">Two extensions, kept apart from the core</h2>
+          <p class="p">Confirmation of Funds and Confirmation of Payee sit beside the four core services. Each answers one narrow question. They are explained separately so neither is mistaken for account access or for a payment.</p>
+        </div>
+        <div class="ext-grid">
+          <article class="ext-card" id="cof" aria-labelledby="cof-h">
+            <div class="ext-top"><span class="ext-code">CoF</span><span class="chip chip--blue">Extension</span></div>
+            <h3 class="h3" id="cof-h">Confirmation of Funds</h3>
+            <svg viewBox="0 0 360 120" aria-hidden="true" focusable="false">
+              <rect class="box" x="14" y="34" width="132" height="52" rx="8"></rect>
+              <text class="t" x="26" y="58">Can this account</text>
+              <text class="t" x="26" y="76">cover N$ X?</text>
+              <path class="s draw" d="M146 60 H210"></path>
+              <rect class="box-a" x="210" y="38" width="72" height="44" rx="22"></rect>
+              <text class="t tb" x="224" y="65">yes / no</text>
+              <text class="tm" x="214" y="104">balance withheld</text>
+              <path class="s" d="M296 44 L336 76 M336 44 L296 76"></path>
+            </svg>
+            <p>Asks whether a synthetic account can cover a stated amount. The answer is yes or no, so your product can decide what to do next without reading a balance.</p>
+            <p class="ext-not"><b>Not</b>A balance read, a reservation of funds, or a promise that a later payment will be accepted or settle.</p>
+          </article>
+          <article class="ext-card" id="cop" aria-labelledby="cop-h">
+            <div class="ext-top"><span class="ext-code">CoP</span><span class="chip chip--blue">Extension</span></div>
+            <h3 class="h3" id="cop-h">Confirmation of Payee</h3>
+            <svg viewBox="0 0 360 120" aria-hidden="true" focusable="false">
+              <rect class="box" x="14" y="16" width="120" height="38" rx="8"></rect>
+              <text class="t" x="26" y="40">Payee name</text>
+              <rect class="box" x="14" y="66" width="120" height="38" rx="8"></rect>
+              <text class="t" x="26" y="90">Account</text>
+              <path class="s draw" d="M134 35 C160 35 160 60 186 60"></path>
+              <path class="s draw" d="M134 85 C160 85 160 60 186 60"></path>
+              <rect class="box-a" x="186" y="38" width="160" height="44" rx="22"></rect>
+              <text class="t tb" x="204" y="65">match result</text>
+              <text class="tm" x="190" y="104">before initiation</text>
+            </svg>
+            <p>Checks the payee name your user entered against the synthetic account it is meant for, before a payment is initiated, and returns a match result.</p>
+            <p class="ext-not"><b>Not</b>Identity verification or a fraud decision. Your product still decides what to tell the user and whether to continue.</p>
+          </article>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <section class="band-white" id="timeline" aria-labelledby="tl-h">
+    <div class="wrap">
+      <div class="tl-head">
+        <h2 class="h2" id="tl-h">A payment has states. Your product should respect each one.</h2>
+        <p class="p">Each state means something different. If you show "paid" too early, you have made a promise the payment has not kept yet. In the sandbox every step is simulated on synthetic records. The order and the gaps between steps are still the point of the test.</p>
+      </div>
+
+      <svg class="tl-svg" viewBox="0 0 1200 180" aria-hidden="true" focusable="false">
+        <path class="s sb" d="M450 86 V54 H1050 V86" stroke-width="2"></path>
+        <rect x="620" y="30" width="260" height="44" rx="8" fill="#0029D6"></rect>
+        <text class="tw" x="750" y="58" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-size="17" font-weight="600">Accepted is not settled</text>
+        <path class="s draw" d="M170 120 H430"></path>
+        <path class="s dash" d="M470 120 H730 M770 120 H1030"></path>
+        <g class="n"><circle cx="150" cy="120" r="20" class="box"></circle><text class="tm" x="150" y="124" text-anchor="middle">01</text><text class="t" x="150" y="168" text-anchor="middle">Initiated</text></g>
+        <g class="n n2"><circle cx="450" cy="120" r="20" class="box-a"></circle><text class="tm tb" x="450" y="124" text-anchor="middle">02</text><text class="t" x="450" y="168" text-anchor="middle">Accepted</text></g>
+        <g class="n n3"><circle cx="750" cy="120" r="20" class="box"></circle><text class="tm" x="750" y="124" text-anchor="middle">03</text><text class="t" x="750" y="168" text-anchor="middle">Cleared · simulated</text></g>
+        <g class="n n4"><circle cx="1050" cy="120" r="20" class="box"></circle><text class="tm" x="1050" y="124" text-anchor="middle">04</text><text class="t" x="1050" y="168" text-anchor="middle">Settled · simulated</text></g>
+      </svg>
+
+      <ol class="tl">
+        <li>
+          <span class="tl-num">01</span>
+          <h3 class="h3">Initiated</h3>
+          <p>Your product creates a payment instruction against a synthetic account, under a consent the synthetic customer granted.</p>
+        </li>
+        <li class="on">
+          <span class="tl-num">02</span>
+          <h3 class="h3">Accepted</h3>
+          <p>The simulated bank has accepted the instruction for processing. This tells you something about the instruction. It tells you nothing about money.</p>
+          <div class="callout" role="note">
+            <strong>Accepted is not settled.</strong>
+            <span>Treat acceptance as a state in between. Do not tell a user they have been paid at this point.</span>
+          </div>
+        </li>
+        <li>
+          <span class="tl-num">03</span>
+          <h3 class="h3">Cleared</h3>
+          <p>The sandbox models a clearing step so you can see how your product handles the gap between acceptance and settlement.</p>
+          <span class="chip chip--amber">Simulated — no clearing system involved</span>
+        </li>
+        <li>
+          <span class="tl-num">04</span>
+          <h3 class="h3">Settled</h3>
+          <p>The final simulated state. It is a status on synthetic records, not a transfer of funds on any live rail.</p>
+          <span class="chip chip--amber">Simulated — no funds move</span>
+        </li>
+      </ol>
+
+      <div class="tl-foot">
+        <p>A state reached in the sandbox shows how your product behaves. It does not show how a live payment system would treat the same instruction.</p>
+        <a class="tlink" href="/workspaces" data-poppy-connected-page="workspaces">See where states appear in a workspace</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="boundary" id="boundaries" aria-labelledby="bd-h">
+    <div class="wrap">
+      <div class="boundary-in">
+        <span class="label">Boundary</span>
+        <h2 class="h2" id="bd-h">No live rails. No real people. No decisions made for supervisors.</h2>
+        <p class="p">These limits apply to every service on this page. They are not settings you can turn off.</p>
+        <ul class="b-grid">
+          <li class="b-item"><h3>Synthetic data only</h3><p>No real personal data is used, generated from real records, or accepted into a workspace.</p></li>
+          <li class="b-item"><h3>Not connected to live rails</h3><p>No link to live payment rails or bank production systems. Clearing and settlement are simulated states.</p></li>
+          <li class="b-item"><h3>Supervisors decide</h3><p>Evidence from leaving the sandbox is not a licence. Supervisors make decisions; the sandbox does not.</p></li>
+          <li class="b-item"><h3>Human approval first</h3><p>RegLens findings are human-reviewed and never published without human approval. <a href="/reglens" data-poppy-connected-page="reglens">Read how review works</a>.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" aria-labelledby="faq-h">
+    <div class="wrap faq-grid">
+      <div>
+        <h2 class="h2" id="faq-h">Questions people ask before testing</h2>
+        <p class="p">Short answers, kept to what the sandbox actually does.</p>
+      </div>
+      <div>
+        <details class="qa">
+          <summary>Can I bring my own customer data into a workspace?</summary>
+          <p>No. The sandbox runs on synthetic data only. Test against the generated parties, accounts and transactions described above, and keep real customer records out of the sandbox.</p>
+        </details>
+        <details class="qa">
+          <summary>If a payment reaches "settled", did money move?</summary>
+          <p>No. Every state from accepted onward is simulated on synthetic records. Nothing is connected to a live payment rail, so no funds move at any stage.</p>
+        </details>
+        <details class="qa">
+          <summary>Are CoF and CoP part of the core services?</summary>
+          <p>They are extensions. Confirmation of Funds answers yes or no for an amount. Confirmation of Payee returns a match result for a name and account before initiation. Neither replaces consent, account information or payment initiation.</p>
+        </details>
+        <details class="qa">
+          <summary>Does a successful test count as approval?</summary>
+          <p>No. Results and exit evidence support a conversation with supervisors, and supervisors make the decisions. Exit evidence is not a licence.</p>
+        </details>
+        <details class="qa">
+          <summary>Who can see what I test?</summary>
+          <p>Your work happens in a workspace and can be followed on the observation deck. RegLens findings are human-reviewed and never published without human approval. <a class="tlink" href="/workspaces" data-poppy-connected-page="workspaces">See what a workspace includes</a></p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" aria-labelledby="cta-h">
+    <div class="wrap cta-grid">
+      <div>
+        <h2 class="h2" id="cta-h">Know what you want to test? Prepare your application.</h2>
+        <p class="p">The apply page is a checklist of what to have ready: the flows you want to exercise, which services and extensions they touch, and what evidence you hope to come away with.</p>
+        <a class="btn" href="/apply" data-poppy-connected-page="apply">Prepare to apply</a>
+        <ul class="cta-links">
+          <li><a class="ilink" href="/who-its-for" data-poppy-connected-page="who-its-for">Check who the sandbox is for</a></li>
+          <li><a class="ilink" href="/how-it-works" data-poppy-connected-page="how-it-works">See how the journey works</a></li>
+        </ul>
+      </div>
+      <div class="isnt isnt--ink">
+        <div><h3>What applying leads to</h3><p>A shared workspace, synthetic data and the simulated services on this page. You use them to build evidence about how your product behaves.</p></div>
+        <div><h3>What it does not lead to</h3><p>A licence, a regulator endorsement, access to live rails, or published findings without human approval.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <a class="wordmark" href="/" data-poppy-root-page="true">Buffr Sandbox</a>
+      <p>Shared Namibian synthetic-data testing infrastructure. Simulated services only, with no connection to live rails. © 2026</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul class="foot-list">
+        <li><a class="flink" href="/" data-poppy-root-page="true">Home</a></li>
+        <li><a class="flink" href="/how-it-works" data-poppy-connected-page="how-it-works">How it works</a></li>
+        <li><a class="flink" href="/sandbox" data-poppy-connected-page="sandbox">Explore the sandbox</a></li>
+        <li><a class="flink" href="/workspaces" data-poppy-connected-page="workspaces">Workspaces</a></li>
+        <li><a class="flink" href="/who-its-for" data-poppy-connected-page="who-its-for">Who it is for</a></li>
+        <li><a class="flink" href="/reglens" data-poppy-connected-page="reglens">Buffr RegLens</a></li>
+        <li><a class="flink" href="/apply" data-poppy-connected-page="apply">Prepare to apply</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</div>
+
+</body></html>

@@ -1,6 +1,6 @@
 -- 0108_consent_records_compatibility.sql
 -- M3-1 (DEC-19): open banking consents and data-share consents become one table, consent_records, with consent_type_code.
--- See docs/migrations/M3-1-consent-merge.md. Non-destructive: the old tables stay (frozen, dropped in M5); rows are copied with the same ids;
+-- See docs/DATABASE.md §15 (M3-1). Non-destructive: the old tables stay (frozen, dropped in M5); rows are copied with the same ids;
 -- two compatibility views give the old column shapes; foreign keys of the log, shares, tokens and codes move to the new table.
 -- Rollback: repoint the services to the old tables, RENAME COLUMN consent_id back to request_id / consent_request_id, restore the old foreign keys, DROP VIEW the two views, DROP TABLE consent_records.
 

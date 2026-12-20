@@ -14,9 +14,10 @@ import {
   Panel,
   StatusBadge,
 } from "../../../components/ui";
+import { failureMessage, LoadGate, type LoadState } from "../../../components/domain";
 import IdentityCardPreview from "../../../components/IdentityCardPreview";
 
-// digital-id-service (docs/schema.md: id_verification_requests,
+// digital-id-service (docs/DATABASE.md: id_verification_requests,
 // id_verification_status_log, id_verification_checks) -- synthetic e-KYC.
 // Document numbers are hashed before insert and never returned.
 
@@ -35,6 +36,7 @@ type Verification = {
 export default function DigitalIdPage() {
   const { fetchApi } = useApi();
   const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState<LoadState>("loading");
   const [items, setItems] = useState<Verification[]>([]);
   const [previewing, setPreviewing] = useState<Verification | null>(null);
   const [applicantRef, setApplicantRef] = useState("applicant-demo-001");
@@ -45,13 +47,15 @@ export default function DigitalIdPage() {
   const load = useCallback(async () => {
     const r = await fetchApi("/digital-id/verifications");
     if (!r.ok) {
-      setError(r.error || copy.gatewayDown);
+      setError(failureMessage(r));
       setItems([]);
+      setState("failed");
       return;
     }
     setError(null);
     const data = r.data as { verifications?: Verification[] };
     setItems(Array.isArray(data.verifications) ? data.verifications : []);
+    setState("ready");
   }, [fetchApi]);
 
   useEffect(() => {
@@ -80,9 +84,10 @@ export default function DigitalIdPage() {
     <>
       <PageHeader
         title={copy.nav.digitalId}
-        description="Synthetic e-KYC / identity-verification simulator. No real applicant data is ever accepted or stored -- document numbers are hashed before insert."
+        description="A simulated identity verification on synthetic data. Do not enter real applicant data. Document numbers are hashed before they are stored. A verified result here is not a legal identity check."
       />
       {error ? <ErrorBanner message={error} /> : null}
+      <LoadGate state={state} label={copy.workbench.states.loading}>
       <KpiGrid
         items={[
           { label: "Verification requests", value: items.length },
@@ -92,11 +97,12 @@ export default function DigitalIdPage() {
           },
         ]}
       />
+      </LoadGate>
       <Panel title="Submit verification" description="POST /digital-id/verifications">
-        <Field id="applicant-ref" label="Applicant ref">
+        <Field id="applicant-ref" label="Applicant ref" required hint="A synthetic reference, never a real person.">
           <input id="applicant-ref" value={applicantRef} onChange={(e) => setApplicantRef(e.target.value)} />
         </Field>
-        <Field id="full-name" label="Full name">
+        <Field id="full-name" label="Full name" required>
           <input id="full-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
         </Field>
         <Field id="doc-type" label="Document type">
@@ -107,12 +113,14 @@ export default function DigitalIdPage() {
             <option value="VOTER_CARD">VOTER_CARD</option>
           </select>
         </Field>
-        <Field id="doc-number" label="Document number (hashed at rest)">
+        <Field id="doc-number" label="Document number" required hint="Synthetic only. It is hashed before it is stored.">
           <input id="doc-number" value={documentNumber} onChange={(e) => setDocumentNumber(e.target.value)} />
         </Field>
-        <Button onClick={submitVerification}>Submit</Button>
+        <Button onClick={submitVerification} disabled={!applicantRef.trim() || !fullName.trim() || !documentNumber.trim()}>Submit</Button>
       </Panel>
+      <LoadGate state={state} label={copy.workbench.states.loading}>
       <DataTable
+        caption="Verification requests"
         columns={["Applicant ref", "Name", "Document type", "Method", "Status", "Why (if rejected)", "Card"]}
         rows={items.map((i) => [
           i.applicant_ref || "—",
@@ -126,6 +134,7 @@ export default function DigitalIdPage() {
           </Button>,
         ])}
       />
+      </LoadGate>
       <Modal
         open={previewing !== null}
         title="Identity card preview (specimen)"

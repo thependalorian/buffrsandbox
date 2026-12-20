@@ -1,0 +1,47 @@
+{
+  "service": "bipa-simulator-service",
+  "routes": {
+    "GET /entities": {
+      "status": 200,
+      "capture": {
+        "regNo": "entities.0.registration_number",
+        "entName": "entities.0.name"
+      }
+    },
+    "GET /entities/:registrationNumber": {
+      "status": 200,
+      "params": {
+        "registrationNumber": "{regNo}"
+      }
+    },
+    "GET /entities/:registrationNumber/members": {
+      "status": 200,
+      "params": {
+        "registrationNumber": "{regNo}"
+      }
+    },
+    "POST /checks": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "registration_number": "{regNo}",
+        "claimed_name": "{entName}"
+      },
+      "capture": {
+        "checkId": "id"
+      }
+    },
+    "GET /checks/:id": {
+      "status": 200,
+      "params": {
+        "id": "{checkId}"
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  }
+}

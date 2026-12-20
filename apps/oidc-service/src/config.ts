@@ -5,6 +5,8 @@ export const SERVICE_NAME = 'oidc-service';
 /** The issuer identifier: the address clients reach this service at through the gateway. Discovery, ID tokens and assertions are bound to it. */
 export const ISSUER = (process.env.OIDC_ISSUER || 'http://127.0.0.1:3004').replace(/\/$/, '');
 export const ORG = PLATFORM_OPERATOR_ORG_ID;
+/** The public gateway address participants reach every service at. The issuer sits under the gateway's `ob` prefix. */
+export const GATEWAY_BASE = (process.env.SANDBOX_GATEWAY_URL || ISSUER.replace(/\/ob$/, '')).replace(/\/$/, '');
 
 export const UPSTREAM = {
   consent: process.env.UPSTREAM_CONSENTS || 'http://127.0.0.1:3048',

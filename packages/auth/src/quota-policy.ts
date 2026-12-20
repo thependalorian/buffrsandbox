@@ -3,6 +3,7 @@
 export type QuotaMetric = { code: string; limit: number; period: "DAY" | "LIFETIME"; unit: string; warnPercent: number };
 export type QuotaState = "OK" | "WARN" | "EXCEEDED";
 
+/** Build a quota metric from its configuration row: limit (unlimited when absent), period (DAY or LIFETIME), unit and warning percent. */
 export function metricFromRow(row: { code: string; metadata: { limit?: number; period?: string; unit?: string; warn_percent?: number } }): QuotaMetric {
   const m = row.metadata || {};
   return {
@@ -14,6 +15,7 @@ export function metricFromRow(row: { code: string; metadata: { limit?: number; p
   };
 }
 
+/** OK, WARN (at or past the warning percent of the limit) or EXCEEDED (over the limit) for the amount used. */
 export function quotaState(used: number, metric: QuotaMetric): QuotaState {
   if (used > metric.limit) return "EXCEEDED";
   if (used >= (metric.limit * metric.warnPercent) / 100) return "WARN";

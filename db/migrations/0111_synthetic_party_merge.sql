@@ -1,5 +1,5 @@
 -- 0111_synthetic_party_merge.sql
--- M3-4 (DEC-19, D-10): synthetic_customers becomes synthetic_parties (party_type_code PERSON). See docs/migrations/M3-4-synthetic-party-merge.md.
+-- M3-4 (DEC-19, D-10): synthetic_customers becomes synthetic_parties (party_type_code PERSON). See docs/DATABASE.md §15 (M3-4).
 -- Non-destructive: rows copied with the same ids, old table frozen (dropped in M5), one compatibility view.
 -- Rollback: repoint synthetic-data-service, DROP VIEW synthetic_customers_compat, DELETE the copied rows from synthetic_parties.
 

@@ -138,7 +138,7 @@ describe('peer-to-peer lending', () => {
     loan_amount_max: 100000, term_max_months: 60, five_month_days: 152, finance_charge_cap_5m: 0.3, term_over_5m_prime_multiple: 2, penalty_interest_monthly_max: 0.05,
     penalty_interest_max_months: 3, no_fee_without_transaction: true, early_settlement_pro_rata: true, cooling_off_business_days_min: 3, bureau_notice_business_days: 28, citations: {},
   };
-  const loan = { principal: 1000, term_days: 150, finance_charges: { interest: 250, fees: 50 }, penalty: { monthly_rate: 0.05, max_months: 1 }, fee_when_no_transaction: false, early_settlement_method: 'PRO_RATA', cooling_off_business_days: 7, bureau_notice_business_days: 28 };
+  const loan = { principal: 1000, term_days: 150, finance_charges: { interest: 250, fees: 50, other: 0 }, penalty: { monthly_rate: 0.05, max_months: 1 }, fee_when_no_transaction: false, early_settlement_method: 'PRO_RATA', cooling_off_business_days: 7, bureau_notice_business_days: 28 };
   const cites = { SANDBOX_STATUS_DISCLOSED: 'CFP2PGN-2025-s7-consent', SANDBOX_CONSENT_LETTER: 'CFP2PGN-2025-s7-consent' };
 
   it('runs the microlending rules and adds the sandbox safeguards', () => {
@@ -146,7 +146,7 @@ describe('peer-to-peer lending', () => {
     const noLetter = evaluateP2pLoan({ ...loan, consent_letter_signed: false, sandbox_status_disclosed: true }, ML, cites);
     expect(noLetter.decision).toBe('DENY');
     expect(outcome(noLetter, 'SANDBOX_CONSENT_LETTER')).toBe('FAIL');
-    const dear = evaluateP2pLoan({ ...loan, finance_charges: { interest: 400 }, consent_letter_signed: true, sandbox_status_disclosed: true }, ML, cites);
+    const dear = evaluateP2pLoan({ ...loan, finance_charges: { interest: 400, fees: 0, other: 0 }, consent_letter_signed: true, sandbox_status_disclosed: true }, ML, cites);
     expect(dear.decision).toBe('DENY');
     expect(outcome(dear, 'FINANCE_CHARGE_CAP')).toBe('FAIL');
   });

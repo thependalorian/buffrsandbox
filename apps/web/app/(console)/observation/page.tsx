@@ -7,15 +7,19 @@ import { copy } from "../../../lib/copy";
 import { downloadCsv } from "../../../lib/csv";
 import {
   Button,
+  Callout,
   DataTable,
   EmptyState,
   ErrorBanner,
+  Field,
   KpiGrid,
+  LiveStatus,
   PageHeader,
   Panel,
   Skeleton,
   StatusBadge,
 } from "../../../components/ui";
+import { RegLensFindingCard } from "../../../components/domain";
 import { SignalRail } from "../../../components/layouts/SignalRail";
 
 const DIRECTIVE_ACTIONS = [
@@ -66,43 +70,83 @@ export default function ObservationPage() {
 type TelemetrySummary = { path: string; requests: number; error_percent: string; p50_ms: string; p95_ms: string };
 type TelemetryTrace = { service: string; method: string; path: string; status_code: number; duration_ms: number; created_at: string };
 
+type LoadState = "loading" | "ready" | "failed";
+
 // Live per-request telemetry across the bank simulator, open banking and marketplace services.
-// It refreshes every fifteen seconds, so a case officer sees traffic as it happens.
+// It refreshes every fifteen seconds. Loading, failed and genuinely empty are distinct, and each refresh is announced.
 function LiveTelemetry() {
   const { fetchApi } = useApi();
+  const t = copy.observationDeck.telemetry;
   const [traces, setTraces] = useState<TelemetryTrace[]>([]);
   const [summary, setSummary] = useState<TelemetrySummary[]>([]);
+  const [state, setState] = useState<LoadState>("loading");
+  const [announce, setAnnounce] = useState("");
   useEffect(() => {
     let stop = false;
     const pull = async () => {
       const r = await fetchApi("/observation/deck/telemetry");
-      if (stop || !r.ok) return;
+      if (stop) return;
+      if (!r.ok) {
+        setState("failed");
+        setAnnounce(t.failedAnnounce);
+        return;
+      }
       const d = r.data as { traces?: TelemetryTrace[]; marketplace_summary?: TelemetrySummary[] };
       setTraces((d.traces || []).slice(0, 15));
       setSummary(d.marketplace_summary || []);
+      setState("ready");
+      setAnnounce(`${t.updated} ${new Date().toLocaleTimeString()}.`);
     };
     pull();
-    const t = setInterval(pull, 15000);
+    const timer = setInterval(pull, 15000);
     return () => {
       stop = true;
-      clearInterval(t);
+      clearInterval(timer);
+    };
+  }, [fetchApi, t.failedAnnounce, t.updated]);
+  return (
+    <Panel title={t.title} description={`${t.description} ${t.pollNote}`}>
+      <LiveStatus message={announce} />
+      {state === "failed" ? <ErrorBanner message={t.failed} /> : null}
+      {state === "loading" ? <Skeleton /> : null}
+      {summary.length > 0 ? <DataTable caption={t.summaryCaption} columns={[...t.summaryColumns]} rows={summary.map((x) => [x.path, x.requests, `${x.error_percent}%`, `${x.p50_ms} ms`, `${x.p95_ms} ms`])} /> : null}
+      {state === "ready" && traces.length === 0 ? <EmptyState title={t.emptyTitle} detail={t.emptyDetail} /> : null}
+      {traces.length > 0 ? <DataTable caption={t.tracesCaption} columns={[...t.tracesColumns]} rows={traces.map((x) => [x.service, `${x.method} ${x.path}`, x.status_code, `${x.duration_ms} ms`, x.created_at])} /> : null}
+    </Panel>
+  );
+}
+
+type LegalFormCount = { legal_form: string; label: string; total: number; active: number };
+
+// Reporting by innovator legal form from the identity service (operator and supervisor read scope).
+function InnovatorMix() {
+  const { fetchApi } = useApi();
+  const [rows, setRows] = useState<LegalFormCount[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let stop = false;
+    fetchApi("/identity/innovator-profiles/summary").then((r) => {
+      if (stop) return;
+      if (!r.ok) {
+        setFailed(true);
+        return;
+      }
+      setRows((r.data as { by_legal_form?: LegalFormCount[] }).by_legal_form ?? []);
+    });
+    return () => {
+      stop = true;
     };
   }, [fetchApi]);
   return (
-    <Panel title="Live telemetry" description="Latest requests and, for marketplace traffic, a rolling summary per path. Refreshes every fifteen seconds.">
-      {summary.length > 0 ? (
-        <DataTable
-          columns={["Marketplace path", "Requests", "Server errors", "Median", "95th percentile"]}
-          rows={summary.map((x) => [x.path, x.requests, `${x.error_percent}%`, `${x.p50_ms} ms`, `${x.p95_ms} ms`])}
-        />
-      ) : null}
-      {traces.length === 0 ? (
-        <EmptyState title="No requests yet" detail="Traffic appears here as soon as a participant calls a sandbox service." />
+    <Panel title={copy.innovatorMix.title} description={copy.innovatorMix.description}>
+      {failed ? (
+        <ErrorBanner message={copy.observationDeck.sectionFailed} />
+      ) : rows === null ? (
+        <Skeleton />
+      ) : rows.every((r) => r.total === 0) ? (
+        <EmptyState title={copy.innovatorMix.empty} detail={copy.innovatorMix.emptyDetail} />
       ) : (
-        <DataTable
-          columns={["Service", "Request", "Status", "Time", "When"]}
-          rows={traces.map((t) => [t.service, `${t.method} ${t.path}`, t.status_code, `${t.duration_ms} ms`, t.created_at])}
-        />
+        <DataTable columns={[...copy.innovatorMix.columns]} rows={rows.map((r) => [r.label, r.total, r.active])} />
       )}
     </Panel>
   );
@@ -116,23 +160,13 @@ type CohortKpi = {
 };
 
 // Per-cohort measures from the lifecycle service: how far each cohort's tests have run against the testing limit and how reporting is going.
-function CohortMeasures() {
-  const { fetchApi } = useApi();
-  const [cohorts, setCohorts] = useState<CohortKpi[] | null>(null);
-  useEffect(() => {
-    let stop = false;
-    fetchApi("/observation/deck/cohort-kpis").then((r) => {
-      if (stop) return;
-      setCohorts(r.ok ? ((r.data as { cohorts?: CohortKpi[] }).cohorts ?? []) : []);
-    });
-    return () => {
-      stop = true;
-    };
-  }, [fetchApi]);
-  const label = (c: string) => (c === "NONE" ? "No cohort" : c.replace(/_/g, " "));
+function CohortMeasures({ cohorts, state }: { cohorts: CohortKpi[]; state: LoadState }) {
+  const label = (c: string) => (c === "NONE" ? copy.observationDeck.noCohort : c.replace(/_/g, " "));
   return (
     <Panel title={copy.cohortKpis.title} description={copy.cohortKpis.description}>
-      {cohorts === null ? (
+      {state === "failed" ? (
+        <ErrorBanner message={copy.observationDeck.sectionFailed} />
+      ) : state === "loading" ? (
         <Skeleton />
       ) : cohorts.length === 0 ? (
         <EmptyState title={copy.cohortKpis.empty} detail={copy.cohortKpis.emptyDetail} />
@@ -145,7 +179,7 @@ function CohortMeasures() {
             c.applications.active_tests,
             c.testing.agreements,
             c.testing.longest_months,
-            c.testing.limit_months ?? "Not set",
+            c.testing.limit_months ?? copy.observationDeck.notSet,
             c.testing.over_limit,
             c.reports.by_status.LATE ?? 0,
             c.reports.complaints,
@@ -156,77 +190,134 @@ function CohortMeasures() {
   );
 }
 
-function ObservationPageInner() {
+type DeckKpis = { total_applications?: number; active_tests?: number };
+type DeckApp = { id?: string; status?: string; title?: string };
+type Meeting = { id?: string; title?: string; status?: string; scheduled_at?: string };
+type Regulator = { id?: string; code?: string; name?: string };
+
+function measureItems(kpis: DeckKpis | null, cohorts: CohortKpi[], cohortState: LoadState) {
+  const m = copy.observationDeck.measures;
+  const items: Array<{ label: string; value: number; hint: string }> = [];
+  if (typeof kpis?.total_applications === "number") items.push({ label: m.applications.label, value: kpis.total_applications, hint: m.applications.hint });
+  if (typeof kpis?.active_tests === "number") items.push({ label: m.activeTests.label, value: kpis.active_tests, hint: m.activeTests.hint });
+  if (cohortState === "ready" && cohorts.length > 0) {
+    if (cohorts.some((c) => c.testing.limit_months !== null)) {
+      items.push({ label: m.overLimit.label, value: cohorts.reduce((n, c) => n + c.testing.over_limit, 0), hint: m.overLimit.hint });
+    }
+    items.push({ label: m.lateReports.label, value: cohorts.reduce((n, c) => n + (c.reports.by_status.LATE ?? 0), 0), hint: m.lateReports.hint });
+  }
+  return items.slice(0, 4);
+}
+
+function HealthSimulationPanel() {
   const { fetchApi } = useApi();
+  const [patients, setPatients] = useState<number>(0);
+  const [providers, setProviders] = useState<number>(0);
+  const [consents, setConsents] = useState<number>(0);
+  const [state, setState] = useState<LoadState>("loading");
+  useEffect(() => {
+    let stop = false;
+    (async () => {
+      const [p, pr, c] = await Promise.all([
+        fetchApi("/health/patients"),
+        fetchApi("/health-providers/providers"),
+        fetchApi("/health/consents"),
+      ]);
+      if (stop) return;
+      const pd = p.data as { patients?: unknown[] } | null;
+      setPatients(Array.isArray(pd?.patients) ? pd!.patients.length : 0);
+      const prd = pr.data as { providers?: unknown[] } | null;
+      setProviders(Array.isArray(prd?.providers) ? prd!.providers.length : 0);
+      const cd = c.data as { consents?: unknown[] } | null;
+      setConsents(Array.isArray(cd?.consents) ? cd!.consents.length : 0);
+      setState("ready");
+    })();
+    return () => { stop = true; };
+  }, [fetchApi]);
+  return (
+    <Panel title="Health simulation (synthetic)" description="Synthetic health data metrics. No real patient data.">
+      {state === "loading" ? <Skeleton /> : (
+        <KpiGrid items={[
+          { label: "Synthetic patients", value: patients },
+          { label: "Synthetic providers", value: providers },
+          { label: "Consent records", value: consents },
+        ]} />
+      )}
+    </Panel>
+  );
+}
+
+function ObservationPageInner() {
+  const { fetchApi, persona } = useApi();
+  const od = copy.observationDeck;
   const searchParams = useSearchParams();
-  // Deep-link support (e.g. /observation?tab=reglens) — open straight to the
-  // RegLens tab instead of always landing on "overview".
+  // Deep-link support (e.g. /observation?tab=reglens) opens straight to the RegLens tab.
   const requestedTab = searchParams.get("tab");
   const initialTab = VALID_TABS.includes(requestedTab as DeckTab) ? (requestedTab as DeckTab) : "overview";
   const [tab, setTab] = useState<DeckTab>(initialTab);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [kpis, setKpis] = useState({
-    total_applications: 0,
-    active_tests: 0,
-  });
-  const [byStatus, setByStatus] = useState<Record<string, number>>({});
-  const [applications, setApplications] = useState<
-    Array<{ id?: string; status?: string; title?: string }>
-  >([]);
+  const [deckState, setDeckState] = useState<LoadState | "forbidden">("loading");
+  const [deckError, setDeckError] = useState<string | null>(null);
+  const [kpis, setKpis] = useState<DeckKpis | null>(null);
+  const [byStatus, setByStatus] = useState<Record<string, number> | null>(null);
+  const [applications, setApplications] = useState<DeckApp[]>([]);
+  const [cohorts, setCohorts] = useState<CohortKpi[]>([]);
+  const [cohortState, setCohortState] = useState<LoadState>("loading");
   const [runs, setRuns] = useState<RunRow[]>([]);
+  const [runsState, setRunsState] = useState<LoadState>("loading");
   const [selectedRun, setSelectedRun] = useState<string>("");
   const [findings, setFindings] = useState<Finding[]>([]);
+  const [findingsLoading, setFindingsLoading] = useState(false);
   const [queryText, setQueryText] = useState("");
   const [regulatorCode, setRegulatorCode] = useState("BON");
   const [directives, setDirectives] = useState<Directive[]>([]);
-  const [meetings, setMeetings] = useState<
-    Array<{ id?: string; title?: string; status?: string; scheduled_at?: string }>
-  >([]);
-  const [regulators, setRegulators] = useState<
-    Array<{ id?: string; code?: string; name?: string }>
-  >([]);
+  const [directivesState, setDirectivesState] = useState<LoadState>("loading");
+  const [meetings, setMeetings] = useState<Meeting[]>([]);
+  const [regulators, setRegulators] = useState<Regulator[]>([]);
   const [directiveBody, setDirectiveBody] = useState("");
   const [directiveAction, setDirectiveAction] = useState<string>(DIRECTIVE_ACTIONS[0]);
   const [directiveRegulatorId, setDirectiveRegulatorId] = useState("");
   const [meetingTitle, setMeetingTitle] = useState("");
-  const [deckLoading, setDeckLoading] = useState(true);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<string | null>(null);
 
   const loadDeck = useCallback(async () => {
+    setDeckState("loading");
     const r = await fetchApi("/observation/deck");
-    setDeckLoading(false);
     if (!r.ok) {
-      setError(r.error || copy.gatewayDown);
+      setDeckState(r.status === 401 || r.status === 403 ? "forbidden" : "failed");
+      setDeckError(r.error || copy.gatewayDown);
       return;
     }
-    setError(null);
-    const data = r.data as {
-      kpis?: {
-        total_applications?: number;
-        active_tests?: number;
-        by_status?: Record<string, number>;
-      };
-      applications?: Array<{ id?: string; status?: string; title?: string }>;
-    };
-    if (data.kpis) {
-      setKpis({
-        total_applications: data.kpis.total_applications ?? 0,
-        active_tests: data.kpis.active_tests ?? 0,
-      });
-      setByStatus(data.kpis.by_status || {});
-    }
+    setDeckError(null);
+    const data = r.data as { kpis?: DeckKpis & { by_status?: Record<string, number> }; applications?: DeckApp[] };
+    setKpis(data.kpis ? { total_applications: data.kpis.total_applications, active_tests: data.kpis.active_tests } : null);
+    setByStatus(data.kpis?.by_status ?? null);
     setApplications(Array.isArray(data.applications) ? data.applications : []);
+    setDeckState("ready");
+  }, [fetchApi]);
+
+  const loadCohorts = useCallback(async () => {
+    setCohortState("loading");
+    const r = await fetchApi("/observation/deck/cohort-kpis");
+    if (!r.ok) {
+      setCohortState("failed");
+      return;
+    }
+    setCohorts((r.data as { cohorts?: CohortKpi[] }).cohorts ?? []);
+    setCohortState("ready");
   }, [fetchApi]);
 
   const loadRuns = useCallback(async () => {
     const r = await fetchApi("/buffr-reglens/runs");
     if (!r.ok) {
-      setError(r.error || copy.gatewayDown);
+      setRunsState("failed");
       return;
     }
     const data = r.data as { runs?: RunRow[] };
     setRuns(Array.isArray(data.runs) ? data.runs : []);
+    setRunsState("ready");
   }, [fetchApi]);
 
   const loadRunDetail = useCallback(
@@ -235,15 +326,17 @@ function ObservationPageInner() {
         setFindings([]);
         return;
       }
+      setFindingsLoading(true);
       const r = await fetchApi(`/buffr-reglens/runs/${id}`);
+      setFindingsLoading(false);
       if (!r.ok) {
-        setError(r.error || "Run load failed");
+        setError(r.error || od.sectionFailed);
         return;
       }
       const data = r.data as { findings?: Finding[] };
       setFindings(Array.isArray(data.findings) ? data.findings : []);
     },
-    [fetchApi],
+    [fetchApi, od.sectionFailed],
   );
 
   const loadDirectives = useCallback(async () => {
@@ -253,154 +346,105 @@ function ObservationPageInner() {
       fetchApi("/regulators"),
     ]);
     if (!d.ok || !m.ok) {
+      setDirectivesState("failed");
       setError(d.error || m.error || copy.gatewayDown);
       return;
     }
     setError(null);
-    const dd = d.data as { directives?: Directive[] };
-    const mm = m.data as {
-      meetings?: Array<{
-        id?: string;
-        title?: string;
-        status?: string;
-        scheduled_at?: string;
-      }>;
-    };
-    setDirectives(Array.isArray(dd.directives) ? dd.directives : []);
-    setMeetings(Array.isArray(mm.meetings) ? mm.meetings : []);
+    setDirectives(Array.isArray((d.data as { directives?: Directive[] }).directives) ? (d.data as { directives: Directive[] }).directives : []);
+    setMeetings(Array.isArray((m.data as { meetings?: Meeting[] }).meetings) ? (m.data as { meetings: Meeting[] }).meetings : []);
+    setDirectivesState("ready");
     if (regs.ok) {
-      const rr = regs.data as {
-        regulators?: Array<{ id?: string; code?: string; name?: string }>;
-      };
-      const list = Array.isArray(rr.regulators)
-        ? rr.regulators
-        : Array.isArray(regs.data)
-          ? (regs.data as Array<{ id?: string; code?: string; name?: string }>)
-          : [];
+      const rr = regs.data as { regulators?: Regulator[] };
+      const list = Array.isArray(rr.regulators) ? rr.regulators : Array.isArray(regs.data) ? (regs.data as Regulator[]) : [];
       setRegulators(list);
-      if (!directiveRegulatorId && list[0]?.id) {
-        setDirectiveRegulatorId(String(list[0].id));
-      }
+      setDirectiveRegulatorId((cur) => cur || (list[0]?.id ? String(list[0].id) : ""));
     }
-  }, [fetchApi, directiveRegulatorId]);
+  }, [fetchApi]);
 
   useEffect(() => {
     loadDeck();
-  }, [loadDeck]);
+    loadCohorts();
+    loadRuns();
+  }, [loadDeck, loadCohorts, loadRuns]);
 
   useEffect(() => {
-    if (tab === "reglens") loadRuns();
     if (tab === "directives") loadDirectives();
-  }, [tab, loadRuns, loadDirectives]);
+  }, [tab, loadDirectives]);
 
   useEffect(() => {
     if (selectedRun) loadRunDetail(selectedRun);
   }, [selectedRun, loadRunDetail]);
 
   async function startRun() {
+    setTouched((t) => ({ ...t, query: true }));
+    if (!queryText.trim()) return;
     setBusy("startRun");
     const r = await fetchApi("/buffr-reglens/runs", {
       method: "POST",
-      body: JSON.stringify({
-        query_text: queryText || "Bank of Namibia and Communications Regulatory Authority memorandum sludge on unstructured supplementary service data rails",
-        mode_code: "FAST",
-        regulator_code: regulatorCode,
-      }),
+      body: JSON.stringify({ query_text: queryText.trim(), mode_code: "FAST", regulator_code: regulatorCode }),
     });
     setBusy(null);
     if (!r.ok) {
-      setError(r.error || "Run failed");
+      setError(r.error || od.sectionFailed);
       return;
     }
     const data = r.data as { id?: string };
-    setNote(`Run ${data.id || ""} awaiting human review. Never auto-publishes.`);
+    setNote(`${copy.observationDeck.regLens.runTitle}: ${data.id || ""} ${od.regLens.runAwaiting}`);
     setQueryText("");
+    setTouched((t) => ({ ...t, query: false }));
     await loadRuns();
     if (data.id) setSelectedRun(data.id);
   }
 
-  async function hitl(findingId: string, action: string) {
+  async function hitl(findingId: string, action: string, notes: string) {
     setBusy(`hitl-${findingId}-${action}`);
     const r = await fetchApi(`/buffr-reglens/findings/${findingId}/hitl`, {
       method: "POST",
-      body: JSON.stringify({ action, notes: `demo ${action}` }),
+      body: JSON.stringify({ action, notes: notes || undefined }),
     });
     setBusy(null);
     if (!r.ok) {
-      setError(r.error || "Human review failed");
+      setError(r.error || od.sectionFailed);
       return;
     }
-    setNote(`Human review ${action} on ${findingId}`);
+    setNote(`${od.regLens.reviewRecorded} ${action} on ${findingId}.`);
     if (selectedRun) loadRunDetail(selectedRun);
   }
 
+  async function post(path: string, body: unknown, key: string) {
+    setBusy(key);
+    const r = await fetchApi(path, { method: "POST", body: JSON.stringify(body) });
+    setBusy(null);
+    if (!r.ok) {
+      setError(r.error || od.sectionFailed);
+      return false;
+    }
+    return true;
+  }
+
   async function createDirective() {
-    if (!directiveRegulatorId) {
-      setError("Pick a regulator first");
-      return;
-    }
-    setBusy("createDirective");
-    const r = await fetchApi("/regulators/directives", {
-      method: "POST",
-      body: JSON.stringify({
-        regulator_id: directiveRegulatorId,
-        action: directiveAction,
-        body: directiveBody || "Demo directive from Observation Deck",
-      }),
-    });
-    setBusy(null);
-    if (!r.ok) {
-      setError(r.error || "Directive create failed");
-      return;
-    }
+    setTouched((t) => ({ ...t, body: true, regulator: true }));
+    if (!directiveRegulatorId || !directiveBody.trim()) return;
+    const ok = await post("/regulators/directives", { regulator_id: directiveRegulatorId, action: directiveAction, body: directiveBody.trim() }, "createDirective");
+    if (!ok) return;
     setDirectiveBody("");
-    loadDirectives();
-  }
-
-  async function ackDirective(id: string) {
-    setBusy(`ack-${id}`);
-    const r = await fetchApi(`/regulators/directives/${id}/acknowledge`, {
-      method: "POST",
-      body: JSON.stringify({}),
-    });
-    setBusy(null);
-    if (!r.ok) {
-      setError(r.error || "Acknowledge failed");
-      return;
-    }
-    loadDirectives();
-  }
-
-  async function closeDirective(id: string) {
-    setBusy(`close-${id}`);
-    const r = await fetchApi(`/regulators/directives/${id}/close`, {
-      method: "POST",
-      body: JSON.stringify({}),
-    });
-    setBusy(null);
-    if (!r.ok) {
-      setError(r.error || "Close failed");
-      return;
-    }
+    setTouched((t) => ({ ...t, body: false }));
     loadDirectives();
   }
 
   async function createMeeting() {
-    setBusy("createMeeting");
-    const r = await fetchApi("/regulators/meetings", {
-      method: "POST",
-      body: JSON.stringify({
-        title: meetingTitle || "Committee review",
-        scheduled_at: new Date(Date.now() + 86400000).toISOString(),
-      }),
-    });
-    setBusy(null);
-    if (!r.ok) {
-      setError(r.error || "Meeting create failed");
-      return;
-    }
+    setTouched((t) => ({ ...t, meeting: true }));
+    if (!meetingTitle.trim()) return;
+    const ok = await post("/regulators/meetings", { title: meetingTitle.trim(), scheduled_at: new Date(Date.now() + 86400000).toISOString() }, "createMeeting");
+    if (!ok) return;
     setMeetingTitle("");
+    setTouched((t) => ({ ...t, meeting: false }));
     loadDirectives();
+  }
+
+  async function directiveAction2(id: string, verb: "acknowledge" | "close") {
+    if (await post(`/regulators/directives/${id}/${verb}`, {}, `${verb}-${id}`)) loadDirectives();
   }
 
   function exportCaseQueueCsv() {
@@ -411,368 +455,276 @@ function ObservationPageInner() {
     );
   }
 
-  const statusBucketCount = Object.keys(byStatus).length;
-  const statusVolume = Object.values(byStatus).reduce((a, b) => a + b, 0);
+  const measures = measureItems(kpis, cohorts, cohortState);
+  const statusEntries = byStatus ? Object.entries(byStatus) : [];
+  const deckAnnounce = deckState === "ready" ? od.loadedAnnounce : deckState === "loading" ? copy.primitives.loading : "";
+  const refresh = () => {
+    if (tab === "overview") {
+      loadDeck();
+      loadCohorts();
+      loadRuns();
+    }
+    if (tab === "reglens") loadRuns();
+    if (tab === "directives") loadDirectives();
+  };
 
   return (
     <>
       <PageHeader
-        title="Observation Deck"
-        description="Live regulator view for Bank of Namibia, NAMFISA, and Communications Regulatory Authority. Buffr RegLens requires human review and never auto-licences."
-        actions={
-          <Button
-            variant="ghost"
-            onClick={() => {
-              if (tab === "overview") loadDeck();
-              if (tab === "reglens") loadRuns();
-              if (tab === "directives") loadDirectives();
-            }}
-          >
-            Refresh
-          </Button>
-        }
+        eyebrow={copy.observation.eyebrow}
+        title={od.title}
+        description={`${od.scopePrefix} ${copy.personas[persona]}. ${od.scopeNote}`}
+        actions={<Button variant="ghost" onClick={refresh}>{od.refresh}</Button>}
       />
+      <LiveStatus message={deckAnnounce} />
+      <Callout title={copy.observation.simulationTitle} tone="info">
+        {copy.observation.simulationBody}
+      </Callout>
       {error ? <ErrorBanner message={error} /> : null}
-      {note ? <p className="muted">{note}</p> : null}
+      {note ? <p className="muted" role="status">{note}</p> : null}
 
-      {/* Custom layout (docs/ux-audit-method.md Part 12/13, batch 1): a
-          regulator's real job is "which watched signal needs me right now"
-          — a persistent rail (with live counts) matches that better than a
-          tab bar, where the other signals' state is invisible until
-          clicked. Deep-link contract (?tab=reglens) is unchanged — `tab`/`setTab` still
-          drive selection the same way, just through SignalRail's onChange
-          instead of Tabs'. */}
       <SignalRail
         value={tab}
         onChange={(id) => setTab(id as DeckTab)}
         items={[
-          { id: "overview", label: "Sandbox observation", badge: statusVolume },
-          { id: "reglens", label: "Buffr RegLens", badge: findings.length },
-          { id: "directives", label: "Directives & meetings", badge: directives.length },
+          { id: "overview", label: od.tabs.overview, badge: deckState === "ready" ? applications.length : undefined },
+          { id: "reglens", label: od.tabs.reglens, badge: runsState === "ready" ? runs.length : undefined },
+          { id: "directives", label: od.tabs.directives, badge: directivesState === "ready" ? directives.length : undefined },
         ]}
       >
-      {tab === "overview" && deckLoading ? (
-        <Panel title="Loading Observation Deck">
-          <Skeleton width="60%" />
-          <Skeleton />
-          <Skeleton width="80%" />
-        </Panel>
-      ) : null}
-
-      {tab === "overview" && !deckLoading ? (
-        <>
-          <KpiGrid
-            items={[
-              {
-                label: "Total applications",
-                value: kpis.total_applications,
-                hint: "In deck queue",
-                trend: {
-                  direction: kpis.total_applications > 0 ? "up" : "flat",
-                  label:
-                    kpis.total_applications > 0
-                      ? `${kpis.total_applications} tracked`
-                      : "No change",
-                },
-              },
-              {
-                label: "Active tests",
-                value: kpis.active_tests,
-                hint: "Governed testing",
-                trend: {
-                  direction: kpis.active_tests > 0 ? "up" : "flat",
-                  label:
-                    kpis.active_tests > 0
-                      ? `${kpis.active_tests} live`
-                      : "Idle",
-                },
-              },
-              {
-                label: "Status buckets",
-                value: statusBucketCount,
-                hint: "Distinct lifecycle states",
-              },
-              {
-                label: "Status volume",
-                value: statusVolume,
-                hint: "Sum of by-status counts",
-              },
-            ]}
-          />
-
-          <Panel
-            title="By status"
-            description="Progressive breakdown into lifecycle buckets."
-          >
-            {statusBucketCount === 0 ? (
-              <EmptyState title="No status breakdown yet" />
-            ) : (
-              <DataTable
-                columns={["Status", "Count"]}
-                rows={Object.entries(byStatus).map(([s, n]) => [
-                  <StatusBadge key={s} status={s} />,
-                  String(n),
-                ])}
-              />
-            )}
+        {tab === "overview" && deckState === "loading" ? (
+          <Panel title={od.loadingTitle}>
+            <Skeleton width="60%" />
+            <Skeleton />
+            <Skeleton width="80%" />
           </Panel>
+        ) : null}
 
-          <Panel
-            title="Case queue"
-            description="Applications surfaced for Bank of Namibia, NAMFISA, and Communications Regulatory Authority when assigned."
-            actions={
-              <Button
-                variant="ghost"
-                onClick={exportCaseQueueCsv}
-                disabled={applications.length === 0}
-              >
-                Export CSV
-              </Button>
-            }
-          >
-            {applications.length === 0 ? (
-              <EmptyState
-                title="No applications in deck"
-                detail="When lifecycle applications exist, they surface here for supervisor review."
-              />
-            ) : (
-              <DataTable
-                columns={["ID", "Title", "Status"]}
-                rows={applications.map((a) => [
-                  a.id || "—",
-                  a.title || "—",
-                  <StatusBadge key={a.id} status={a.status || "UNKNOWN"} />,
-                ])}
-              />
-            )}
+        {tab === "overview" && deckState === "forbidden" ? (
+          <Panel>
+            <EmptyState title={od.noAccessTitle} detail={od.noAccessBody} />
           </Panel>
-        </>
-      ) : null}
+        ) : null}
 
-      {tab === "reglens" ? (
-        <>
-          <Panel
-            title="Start policy run"
-            description="Scaffold runs await human review before any publish. Does not gate Test-in-Sandbox."
-          >
-            <div className="form-row cols-2">
-              <div className="field">
-                <label htmlFor="rq">Query</label>
-                <input
-                  id="rq"
-                  value={queryText}
-                  onChange={(e) => setQueryText(e.target.value)}
-                  placeholder="Policy question"
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="rr">Regulator code</label>
-                <select
-                  id="rr"
-                  value={regulatorCode}
-                  onChange={(e) => setRegulatorCode(e.target.value)}
-                >
-                  {["BON", "NAMFISA", "CRAN"].map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <Button onClick={startRun} disabled={busy === "startRun"}>
-              {busy === "startRun" ? "Starting…" : "Start run"}
-            </Button>
+        {tab === "overview" && deckState === "failed" ? (
+          <Panel title={od.unavailableTitle}>
+            <ErrorBanner message={deckError || copy.gatewayDown} />
           </Panel>
+        ) : null}
 
-          <CohortMeasures />
-          <LiveTelemetry />
-          <Panel title="Runs" description="Buffr RegLens scaffold runs, past and in progress.">
-            {runs.length === 0 ? (
-              <EmptyState title="No runs yet" />
-            ) : (
-              <DataTable
-                columns={["ID", "Regulator", "Mode", "Status", "Open"]}
-                rows={runs.map((run) => [
-                  run.id,
-                  run.regulator_code || "—",
-                  run.mode_code || "—",
-                  <StatusBadge key={run.id} status={run.status || "UNKNOWN"} />,
-                  <Button
-                    key={`o-${run.id}`}
-                    variant="ghost"
-                    onClick={() => setSelectedRun(run.id)}
-                  >
-                    Findings
-                  </Button>,
-                ])}
-              />
-            )}
-          </Panel>
+        {tab === "overview" && deckState === "ready" ? (
+          <>
+            <HealthSimulationPanel />
+            <Panel title={od.measuresTitle} description={od.measuresNote}>
+              {measures.length === 0 ? <EmptyState title={od.measuresNoneTitle} detail={od.measuresNoneDetail} /> : <KpiGrid items={measures} />}
+            </Panel>
 
-          <Panel
-            title="Findings and human review"
-            description={
-              selectedRun
-                ? `Run ${selectedRun}`
-                : "Select a run to review findings"
-            }
-          >
-            {!selectedRun ? (
-              <EmptyState title="No run selected" />
-            ) : findings.length === 0 ? (
-              <EmptyState title="No findings on this run" />
-            ) : (
-              <DataTable
-                columns={["Title", "Why flagged", "Human review", "Actions"]}
-                rows={findings.map((f) => [
-                  f.title || f.id,
-                  f.summary || "No summary provided",
-                  <StatusBadge
-                    key={`h-${f.id}`}
-                    status={f.status || "PENDING"}
-                  />,
-                  <div key={`a-${f.id}`} className="page-header-actions">
-                    <Button
-                      onClick={() => hitl(f.id, "APPROVE")}
-                      disabled={busy === `hitl-${f.id}-APPROVE`}
-                    >
-                      {busy === `hitl-${f.id}-APPROVE` ? "Approving…" : "Approve"}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      onClick={() => hitl(f.id, "REFINE")}
-                      disabled={busy === `hitl-${f.id}-REFINE`}
-                    >
-                      {busy === `hitl-${f.id}-REFINE` ? "Refining…" : "Refine"}
-                    </Button>
-                    <Button
-                      variant="danger"
-                      onClick={() => hitl(f.id, "REJECT")}
-                      disabled={busy === `hitl-${f.id}-REJECT`}
-                    >
-                      {busy === `hitl-${f.id}-REJECT` ? "Rejecting…" : "Reject"}
-                    </Button>
-                  </div>,
-                ])}
-              />
-            )}
-          </Panel>
-        </>
-      ) : null}
-
-      {tab === "directives" ? (
-        <>
-          <Panel title="Create directive" description="Issue a formal directive to a sandbox participant.">
-            <div className="form-row cols-2">
-              <div className="field">
-                <label htmlFor="dr">Regulator</label>
-                <select
-                  id="dr"
-                  value={directiveRegulatorId}
-                  onChange={(e) => setDirectiveRegulatorId(e.target.value)}
-                >
-                  {regulators.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.code || r.name || r.id}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="da">Action</label>
-                <select
-                  id="da"
-                  value={directiveAction}
-                  onChange={(e) => setDirectiveAction(e.target.value)}
-                >
-                  {DIRECTIVE_ACTIONS.map((a) => (
-                    <option key={a} value={a}>
-                      {a}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div className="field">
-              <label htmlFor="db">Body</label>
-              <textarea
-                id="db"
-                value={directiveBody}
-                onChange={(e) => setDirectiveBody(e.target.value)}
-                rows={3}
-              />
-            </div>
-            <Button onClick={createDirective} disabled={busy === "createDirective"}>
-              {busy === "createDirective" ? "Creating…" : "Create directive"}
-            </Button>
-          </Panel>
-
-          <Panel title="Open directives">
-            {directives.length === 0 ? (
-              <EmptyState title="No directives" />
-            ) : (
-              <DataTable
-                columns={["Action", "Status", "Body", "Ops"]}
-                rows={directives.map((d) => [
-                  d.action || "—",
-                  <StatusBadge key={d.id} status={d.status || "OPEN"} />,
-                  (d.body || "—").slice(0, 80),
-                  <div key={`ops-${d.id}`} className="page-header-actions">
-                    <Button
-                      variant="ghost"
-                      onClick={() => d.id && ackDirective(d.id)}
-                      disabled={busy === `ack-${d.id}`}
-                    >
-                      {busy === `ack-${d.id}` ? "Acknowledging…" : "Acknowledge"}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      onClick={() => d.id && closeDirective(d.id)}
-                      disabled={busy === `close-${d.id}`}
-                    >
-                      {busy === `close-${d.id}` ? "Closing…" : "Close"}
-                    </Button>
-                  </div>,
-                ])}
-              />
-            )}
-          </Panel>
-
-          <Panel title="Committee meetings" description="Scheduled reviews and their recorded outcomes.">
-            <div className="form-row cols-2">
-              <div className="field">
-                <label htmlFor="mt">Title</label>
-                <input
-                  id="mt"
-                  value={meetingTitle}
-                  onChange={(e) => setMeetingTitle(e.target.value)}
-                />
-              </div>
-            </div>
-            <Button onClick={createMeeting} disabled={busy === "createMeeting"}>
-              {busy === "createMeeting" ? "Scheduling…" : "Schedule meeting"}
-            </Button>
-            <div style={{ marginTop: "1rem" }}>
-              {meetings.length === 0 ? (
-                <EmptyState title="No meetings" />
+            <Panel
+              title={od.queueTitle}
+              description={od.queueDescription}
+              actions={
+                <Button variant="ghost" onClick={exportCaseQueueCsv}>
+                  {od.exportCsv}
+                </Button>
+              }
+            >
+              {applications.length === 0 ? (
+                <EmptyState title={od.queueEmptyTitle} detail={od.queueEmptyDetail} />
               ) : (
                 <DataTable
-                  columns={["Title", "Status", "Scheduled"]}
-                  rows={meetings.map((m) => [
-                    m.title || "—",
-                    <StatusBadge key={m.id} status={m.status || "SCHEDULED"} />,
-                    m.scheduled_at
-                      ? new Date(m.scheduled_at).toLocaleString()
-                      : "—",
+                  caption={od.queueCaption}
+                  columns={["ID", "Title", "Status"]}
+                  rows={applications.map((a) => [
+                    a.id ?? copy.observation.notAvailable,
+                    a.title ?? copy.observation.notAvailable,
+                    <StatusBadge key={a.id} status={a.status || "UNKNOWN"} />,
                   ])}
                 />
               )}
-            </div>
-          </Panel>
-        </>
-      ) : null}
+            </Panel>
+
+            <Panel title={od.regLensTitle} description={od.regLensBody}>
+              {runsState === "loading" ? <p className="muted">{od.regLensLoading}</p> : null}
+              {runsState === "failed" ? <p className="muted">{od.regLensUnavailable}</p> : null}
+              {runsState === "ready" ? <p>{od.regLensRuns}: <strong>{runs.length}</strong></p> : null}
+              <Button variant="ghost" onClick={() => setTab("reglens")}>{od.regLensOpen}</Button>
+            </Panel>
+
+            <details className="panel">
+              <summary>{od.statusSummary}</summary>
+              {statusEntries.length === 0 ? (
+                <EmptyState title={od.statusEmptyTitle} />
+              ) : (
+                <DataTable caption={od.statusCaption} columns={["Status", "Count"]} rows={statusEntries.map(([s, n]) => [<StatusBadge key={s} status={s} />, String(n)])} />
+              )}
+            </details>
+            <details className="panel">
+              <summary>{od.evidenceSummary}</summary>
+              <p>{copy.observation.humanReviewBody}</p>
+              <p>{copy.observation.evidenceBody}</p>
+            </details>
+          </>
+        ) : null}
+
+        {tab === "reglens" ? (
+          <>
+            <Panel title={od.regLens.runTitle} description={od.regLens.runDescription}>
+              <div className="form-row cols-2">
+                <Field id="rq" label={od.regLens.query} hint={od.regLens.queryHint} required error={touched.query && !queryText.trim() ? od.regLens.queryRequired : undefined}>
+                  <input id="rq" value={queryText} onChange={(e) => setQueryText(e.target.value)} />
+                </Field>
+                <Field id="rr" label={od.regLens.regulatorCode}>
+                  <select id="rr" value={regulatorCode} onChange={(e) => setRegulatorCode(e.target.value)}>
+                    {["BON", "NAMFISA", "CRAN"].map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              <Button onClick={startRun} disabled={busy === "startRun"}>
+                {busy === "startRun" ? od.regLens.starting : od.regLens.start}
+              </Button>
+            </Panel>
+
+            <CohortMeasures cohorts={cohorts} state={cohortState} />
+            <InnovatorMix />
+            <LiveTelemetry />
+            <Panel title={od.regLens.runsTitle} description={od.regLens.runsDescription}>
+              {runsState === "loading" ? (
+                <Skeleton />
+              ) : runsState === "failed" ? (
+                <ErrorBanner message={od.regLensUnavailable} />
+              ) : runs.length === 0 ? (
+                <EmptyState title={od.regLens.runsEmpty} />
+              ) : (
+                <DataTable
+                  caption={od.regLens.runsCaption}
+                  columns={["ID", "Regulator", "Mode", "Status", "Open"]}
+                  rows={runs.map((run) => [
+                    run.id,
+                    run.regulator_code ?? copy.observation.notAvailable,
+                    run.mode_code ?? copy.observation.notAvailable,
+                    <StatusBadge key={run.id} status={run.status || "UNKNOWN"} />,
+                    <Button key={`o-${run.id}`} variant="ghost" onClick={() => setSelectedRun(run.id)}>
+                      Findings
+                    </Button>,
+                  ])}
+                />
+              )}
+            </Panel>
+
+            <Panel title={od.regLens.findingsTitle} description={selectedRun ? `Run ${selectedRun}` : od.regLens.findingsPick}>
+              {!selectedRun ? (
+                <EmptyState title={od.regLens.noRun} />
+              ) : findingsLoading ? (
+                <Skeleton />
+              ) : findings.length === 0 ? (
+                <EmptyState title={copy.primitives.finding.empty} detail={copy.primitives.finding.emptyDetail} />
+              ) : (
+                <div className="resource-card-grid">
+                  {findings.map((f) => (
+                    <RegLensFindingCard
+                      key={f.id}
+                      finding={f}
+                      busy={busy?.startsWith(`hitl-${f.id}-`) ? busy : null}
+                      onReview={(action, notes) => hitl(f.id, action, notes)}
+                    />
+                  ))}
+                </div>
+              )}
+            </Panel>
+          </>
+        ) : null}
+
+        {tab === "directives" ? (
+          <>
+            <Panel title={od.directive.createTitle} description={od.directive.createDescription}>
+              <div className="form-row cols-2">
+                <Field id="dr" label={od.directive.regulator} required error={touched.regulator && !directiveRegulatorId ? od.directive.regulatorRequired : undefined}>
+                  <select id="dr" value={directiveRegulatorId} onChange={(e) => setDirectiveRegulatorId(e.target.value)}>
+                    {regulators.map((r) => (
+                      <option key={r.id} value={r.id}>{r.code || r.name || r.id}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field id="da" label={od.directive.action}>
+                  <select id="da" value={directiveAction} onChange={(e) => setDirectiveAction(e.target.value)}>
+                    {DIRECTIVE_ACTIONS.map((a) => (
+                      <option key={a} value={a}>{a}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              <Field id="db" label={od.directive.body} hint={od.directive.bodyHint} required error={touched.body && !directiveBody.trim() ? od.directive.bodyRequired : undefined}>
+                <textarea id="db" value={directiveBody} onChange={(e) => setDirectiveBody(e.target.value)} rows={3} />
+              </Field>
+              <Button onClick={createDirective} disabled={busy === "createDirective"}>
+                {busy === "createDirective" ? od.directive.creating : od.directive.create}
+              </Button>
+            </Panel>
+
+            <Panel title={od.directive.openTitle}>
+              {directivesState === "loading" ? (
+                <Skeleton />
+              ) : directivesState === "failed" ? (
+                <ErrorBanner message={od.sectionFailed} />
+              ) : directives.length === 0 ? (
+                <EmptyState title={od.directive.openEmpty} />
+              ) : (
+                <DataTable
+                  caption={od.directive.openCaption}
+                  columns={["Action", "Status", "Body", "Ops"]}
+                  rows={directives.map((d) => [
+                    d.action ?? copy.observation.notAvailable,
+                    <StatusBadge key={d.id} status={d.status || "OPEN"} />,
+                    (d.body ?? copy.observation.notAvailable).slice(0, 80),
+                    <div key={`ops-${d.id}`} className="page-header-actions">
+                      <Button variant="ghost" onClick={() => d.id && directiveAction2(d.id, "acknowledge")} disabled={busy === `acknowledge-${d.id}`}>
+                        {busy === `acknowledge-${d.id}` ? "Acknowledging" : "Acknowledge"}
+                      </Button>
+                      <Button variant="ghost" onClick={() => d.id && directiveAction2(d.id, "close")} disabled={busy === `close-${d.id}`}>
+                        {busy === `close-${d.id}` ? "Closing" : "Close"}
+                      </Button>
+                    </div>,
+                  ])}
+                />
+              )}
+            </Panel>
+
+            <Panel title={od.directive.meetingsTitle} description={od.directive.meetingsDescription}>
+              <div className="form-row cols-2">
+                <Field id="mt" label={od.directive.meetingTitle} required error={touched.meeting && !meetingTitle.trim() ? od.directive.meetingTitleRequired : undefined}>
+                  <input id="mt" value={meetingTitle} onChange={(e) => setMeetingTitle(e.target.value)} />
+                </Field>
+              </div>
+              <Button onClick={createMeeting} disabled={busy === "createMeeting"}>
+                {busy === "createMeeting" ? od.directive.scheduling : od.directive.schedule}
+              </Button>
+              <div>
+                {directivesState !== "ready" ? null : meetings.length === 0 ? (
+                  <EmptyState title={od.directive.meetingsEmpty} />
+                ) : (
+                  <DataTable
+                    caption={od.directive.meetingsCaption}
+                    columns={["Title", "Status", "Scheduled"]}
+                    rows={meetings.map((m) => [
+                      m.title ?? copy.observation.notAvailable,
+                      <StatusBadge key={m.id} status={m.status || "SCHEDULED"} />,
+                      m.scheduled_at ? new Date(m.scheduled_at).toLocaleString() : copy.observation.notAvailable,
+                    ])}
+                  />
+                )}
+              </div>
+            </Panel>
+          </>
+        ) : null}
       </SignalRail>
+      <Callout title={copy.observation.humanReviewTitle} tone="info">
+        {copy.observation.humanReviewBody}
+      </Callout>
+      <Callout title={copy.observation.evidenceTitle} tone="info">
+        {copy.observation.evidenceBody}
+      </Callout>
     </>
   );
 }

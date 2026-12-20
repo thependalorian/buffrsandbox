@@ -1,0 +1,171 @@
+{
+  "service": "emoney-service",
+  "routes": {
+    "POST /wallets": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "customer_ref": "synthetic-customer-{uuid1}",
+        "tier_code": "TIER_1",
+        "trust_account_id": "{uuid2}",
+        "currency_code": "NAD"
+      },
+      "capture": {
+        "walletId": "id"
+      }
+    },
+    "GET /wallets/:id": {
+      "status": 200,
+      "params": {
+        "id": "{walletId}"
+      }
+    },
+    "POST /wallets/:id/movements": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{walletId}"
+      },
+      "body": {
+        "kind_code": "ISSUE",
+        "amount": "10.00",
+        "idempotency_key": "{uuid3}"
+      }
+    },
+    "POST /float-reconciliations": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "trust_account_id": "{uuid2}"
+      },
+      "capture": {
+        "reconId": "id"
+      }
+    },
+    "GET /float-reconciliations/:id": {
+      "status": 200,
+      "params": {
+        "id": "{reconId}"
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /trust-accounts": {
+      "status": 200
+    },
+    "POST /cbdc/wallets": {
+      "status": 201,
+      "body": {
+        "walletRef": "CONTRACT-{uuid1}",
+        "holderTypeCode": "BANK",
+        "currencyCode": "NAD"
+      },
+      "capture": {
+        "cbdcWallet1": "id"
+      }
+    },
+    "POST /cbdc/wallets #second": {
+      "status": 201,
+      "body": {
+        "walletRef": "CONTRACT-{uuid2}",
+        "holderTypeCode": "INDIVIDUAL",
+        "currencyCode": "NAD"
+      },
+      "capture": {
+        "cbdcWallet2": "id"
+      }
+    },
+    "GET /cbdc/wallets": {
+      "status": 200
+    },
+    "POST /cbdc/tokens": {
+      "status": 201,
+      "body": {
+        "tokenRef": "CONTRACT-TOKEN-{uuid1}",
+        "walletId": "{cbdcWallet1}",
+        "eventTypeCode": "MINT",
+        "amount": 100,
+        "currencyCode": "NAD",
+        "settlementModeCode": "ONLINE"
+      }
+    },
+    "GET /cbdc/tokens": {
+      "status": 200,
+      "query": {
+        "walletId": "{cbdcWallet1}"
+      }
+    },
+    "POST /cbdc/treasury-positions": {
+      "status": 201,
+      "body": {
+        "positionRef": "CONTRACT-TP-{uuid1}",
+        "amount": 1000,
+        "currencyCode": "NAD"
+      }
+    },
+    "GET /cbdc/treasury-positions": {
+      "status": 200
+    },
+    "POST /cbdc/reserve-positions": {
+      "status": 201,
+      "body": {
+        "positionRef": "CONTRACT-RSV-{uuid1}",
+        "amount": 500,
+        "currencyCode": "NAD"
+      }
+    },
+    "POST /cbdc/offline-transactions": {
+      "status": 201,
+      "body": {
+        "tokenRef": "CONTRACT-OFF-{uuid1}",
+        "walletId": "{cbdcWallet1}",
+        "eventTypeCode": "OFFLINE_TRANSFER",
+        "amount": 10,
+        "currencyCode": "NAD"
+      }
+    },
+    "POST /cbdc/remittances": {
+      "status": 201,
+      "body": {
+        "fromWalletId": "{cbdcWallet1}",
+        "toWalletId": "{cbdcWallet2}",
+        "amount": 5,
+        "currencyCode": "NAD",
+        "corridorCode": "NA-ZA"
+      }
+    },
+    "POST /cbdc/liquidity-simulation": {
+      "status": 201,
+      "body": {
+        "positions": [
+          {
+            "amount": 600
+          },
+          {
+            "amount": 800
+          }
+        ]
+      }
+    },
+    "GET /cbdc/innovation-kit": {
+      "status": 200
+    }
+  },
+  "setup": [
+    {
+      "sql": "INSERT INTO emoney_trust_accounts (id, org_id, account_code, display_name, trust_kind_code, currency_code, balance) VALUES ($1,$2,'T-CONTRACT','Trust','SAFEGUARDED','NAD',0)",
+      "args": [
+        "{uuid2}",
+        "{org}"
+      ]
+    }
+  ]
+}

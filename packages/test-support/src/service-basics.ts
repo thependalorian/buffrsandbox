@@ -24,6 +24,7 @@ export type ServiceBasics = {
   upstreams?: string[];
 };
 
+/** Registers the checks every service passes: the health route is open and names the service, a request with no session is refused, a forged organisation and role without a session is refused, and (when a read path is given) a signed-in member reads it. */
 export function serviceBasics(spec: ServiceBasics): void {
   const root = join(process.cwd(), '../..');
   const pool = getPool();

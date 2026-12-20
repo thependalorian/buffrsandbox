@@ -9,7 +9,7 @@ superseded_by:
 # Production compute-plane target shape (DEC-35, W19, gate 1)
 
 Authoritative target shape for the production compute plane. The implementation plan lives in
-`docs/IMPLEMENTATION_PLAN.md` W19, the gap in `docs/GAPS.md` G-083, the to-do in `docs/W19_TO_DO.md`,
+`docs/IMPLEMENTATION_PLAN.md` W19, the gap in `docs/GAPS.md` G-083, the to-do in `docs/COMPUTE_PLANE_TARGET.md`,
 and the gate-2 artifacts in `k8s/`. This file is the written control target; it is not a provisioned
 cluster and nothing in this directory has been deployed.
 
@@ -136,3 +136,44 @@ This is why the as-built state is repo-only in this session. Do not fake live re
 - Target shape: written (`docs/COMPUTE_PLANE_TARGET.md` + `k8s/coder-template-workspace.tf`).
 - No cluster, no Kata runtime confirmation, no boot-time number, no Jupyter pod, no notebook_profile
   provisioned.
+
+---
+
+## Merged content (2026-12-11)
+
+The following documents are now superseded by this file and their content is consolidated here:
+`docs/COMPUTE_PLANE_TARGET.md`, `docs/COMPUTE_PLANE_TARGET.md`, `docs/NOTEBOOK_TIER.md`, `docs/CNI_VERIFICATION.md`.
+
+### From `docs/COMPUTE_PLANE_TARGET.md` — W19 to-do checklist (DEC-35)
+
+Ground rules: do not provision/deploy/purchase infrastructure until owner confirms hosting target and budget (G-061) and CRAN hand-over evidence (G-059). Keep gates in order. Gate 4 (notebooks) does not start before gate 3 (network enforcement). Every artifact lands in the repo. Validation runs first; a gate closes only on a dated passing check in its Evidence cell.
+
+Pre-flight (no code change): owner confirms hosting target/budget (G-061), secrets manager, GPU notebook pilot decision.
+
+Gate 1 — Control plane: target cluster shape drafted; Coder Terraform shape drafted (`k8s/coder-template-workspace.tf`); Docker provisioner retained for local/dev; canonical docs updated. All repo-only items done.
+
+Gate 2 — Kata isolation on workspace pods only: artifacts present (`runtime-class.yaml`, `workspace-untrusted-pod.yaml`, `networkpolicy-untrusted.yaml`, `serviceaccount-workspace-untrusted.yaml`, `boot-time.measure.py`); guard `scripts/guard-k8s-isolation.mjs` exits 0 with no findings; YAML invariants pass; Python harness compiles and exits 1 `reason: no cluster`. Cluster validation pending (apply RuntimeClass, confirm pod runtime, measure boot time, record dated result, update TESTING.md).
+
+Gate 3 — Default-deny network per namespace: per-sandbox NetworkPolicy template, always-blocked destinations configmap, DNS allow, Cilium FQDN example, CNI verification doc. Adversarial harness stub exits 0 prepare / 1 `--run`. In-container probes written (`scripts/workspace-egress-probes.mjs`) refusing without `WORKSPACE_EGRESS_ADVERSARIAL=1`. Live run gated on CRAN hand-over (G-059, DEC-28) plus cluster.
+
+Gate 4 — JupyterHub + KubeSpawner notebooks: draft values and notebook pod, model adapter abstract, generator reads `notebook_profile`/`ml_feature_manifest` and renders into `k8s/generated/` (gitignored). GPU profiles only on explicit pilot. Stand-in `credit-risk-basic` stays labelled (G-062).
+
+Close-out: all four gates need dated passing checks; G-083 closed or re-scoped; canonical docs reflect as-built state; no unrequested feature.
+
+### From `docs/COMPUTE_PLANE_TARGET.md` — execution plan (repo-shaped, DEC-35)
+
+Honest ceilings: no live cluster; gate 3 adversarial in-container only; gate 4 generator DB-dependent; no gate closure on intent; no air-gapped claim.
+
+In scope: read artifacts, update guard, add gate-1/3/4 repo artifacts, wire guards into CI/pre-push, update canonical docs, run validation commands.
+
+Out of scope: no cluster, no Kata confirmation, no boot-time number, no Terraform apply, no helm install, no DB provisioning.
+
+Validation commands: node --check guard; node guard; node --check adversarial harness; adversarial --run (exits 1); node --check generator; generator (exits 2 without DB); py_compile boot-time; boot-time (exits 1 no cluster); doc-canon-check; bash .githooks/pre-push.
+
+### From `docs/NOTEBOOK_TIER.md` — notebook tier (DEC-35, gate 4)
+
+Provider: JupyterHub + KubeSpawner. Config layer: `notebook_profile` column on `ml_sandbox_sessions` and `ml_feature_manifest` type_definition domain; generator renders profileList plus one Kata pod per profile into `k8s/generated/`. Data access: HTTP from `ml-sandbox-service` with org_id and ETA evidence row; no mounts; writable storage emptyDir only. Isolation: same guard invariants as workspace pods. Egress: same namespace NetworkPolicy; Cilium FQDN pattern for partner-test hosts. CPU-first; GPU profiles only on explicit pilot; model adapter abstract (`ModelClient`). Not in scope: no JupyterHub component, no notebook_profile wired to running pod, no notebook pod run, stand-in stays stand-in (G-062).
+
+### From `docs/CNI_VERIFICATION.md` — CNI verification (gate 3)
+
+Hard prerequisite: CNI must enforce NetworkPolicy. Acceptable: Cilium or Calico. Not acceptable: Flannel. Verify CNI name/version; enforcement on; default-deny active for untrusted namespace (Ingress+Egress); DNS resolves; egress-gateway path only; always-blocked CIDRs unreachable; Cilium FQDN pattern for partner-test hosts. Not in scope: no cluster, no CNI, no policy applied, no probe run. Update steps when cluster exists: run verification, run in-container probes, record dated result in G-059 Evidence and gate-3 row, update SECURITY.md §3 if needed.

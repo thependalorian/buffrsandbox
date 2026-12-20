@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useApi } from "../lib/api";
 import { copy } from "../lib/copy";
 import { CapabilityStatusBadge, ProvisionQuote } from "./domain";
-import { Panel } from "./ui";
+import { ErrorBanner, Panel, Skeleton } from "./ui";
 
 export type Basis = {
   code: string;
@@ -17,18 +17,18 @@ export type Basis = {
   corpus_citations?: string[];
 };
 
-/** One read of the register that guard:legal-basis enforces. Pass a service to narrow it to the rows naming that service. */
-export function useLegalBasis(service?: string): Basis[] | null {
+/** One read of the register that guard:legal-basis enforces. Pass a service to narrow it to the rows naming that service. Loading, failed and empty stay distinct. */
+export function useLegalBasisState(service?: string): { bases: Basis[]; state: "loading" | "ready" | "failed" } {
   const { fetchApi } = useApi();
-  const [bases, setBases] = useState<Basis[] | null>(null);
+  const [res, setRes] = useState<{ bases: Basis[]; state: "loading" | "ready" | "failed" }>({ bases: [], state: "loading" });
   useEffect(() => {
     let live = true;
     fetchApi(`/framework-register/legal-basis${service ? `?service=${encodeURIComponent(service)}` : ""}`).then((r) => {
-      if (live) setBases(r.ok ? ((r.data as { bases?: Basis[] }).bases ?? []) : []);
+      if (live) setRes(r.ok ? { bases: (r.data as { bases?: Basis[] }).bases ?? [], state: "ready" } : { bases: [], state: "failed" });
     });
     return () => { live = false; };
   }, [fetchApi, service]);
-  return bases;
+  return res;
 }
 
 export function BasisDetail({ b }: { b: Basis }) {
@@ -50,10 +50,10 @@ export function BasisDetail({ b }: { b: Basis }) {
 }
 
 export function LegalBasis({ service }: { service: string }) {
-  const bases = useLegalBasis(service);
+  const { bases, state } = useLegalBasisState(service);
   return (
     <Panel title={copy.revenue.legalBasisTitle} description={copy.revenue.legalBasisDescription}>
-      {bases === null ? null : bases.length === 0 ? <p>{copy.revenue.legalBasisNone}</p> : bases.map((b) => <BasisDetail key={b.code} b={b} />)}
+      {state === "loading" ? <Skeleton /> : state === "failed" ? <ErrorBanner message={copy.consoleStates.legalBasis.failed} /> : bases.length === 0 ? <p>{copy.revenue.legalBasisNone}</p> : bases.map((b) => <BasisDetail key={b.code} b={b} />)}
     </Panel>
   );
 }

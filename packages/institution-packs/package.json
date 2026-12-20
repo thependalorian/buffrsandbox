@@ -2,5 +2,11 @@
   "name": "@buffrsandbox/institution-packs",
   "version": "0.1.0",
   "private": true,
-  "main": "./src/index.ts"
+  "main": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run --exclude '**/{dist,build,.next,out,coverage,node_modules}/**'"
+  },
+  "devDependencies": {
+    "vitest": "4.1.12"
+  }
 }

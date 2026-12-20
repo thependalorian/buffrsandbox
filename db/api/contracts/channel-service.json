@@ -1,0 +1,80 @@
+{
+  "service": "channel-service",
+  "routes": {
+    "POST /sessions": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "channel_code": "USSD",
+        "customer_ref": "synthetic-customer"
+      },
+      "capture": {
+        "sessId": "id",
+        "refCode": "reference_code"
+      }
+    },
+    "GET /sessions/:id": {
+      "status": 200,
+      "params": {
+        "id": "{sessId}"
+      }
+    },
+    "GET /sessions/by-reference/:code": {
+      "status": 200,
+      "params": {
+        "code": "{refCode}"
+      }
+    },
+    "POST /sessions/:id/steps": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{sessId}"
+      },
+      "body": {
+        "step_kind_code": "MENU",
+        "prompt_summary": "Contract run."
+      }
+    },
+    "POST /sessions/:id/complete": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{sessId}"
+      },
+      "body": {}
+    },
+    "POST /sessions #abandon": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "channel_code": "USSD",
+        "customer_ref": "synthetic-customer"
+      },
+      "capture": {
+        "sessId2": "id"
+      }
+    },
+    "POST /sessions/:id/abandon": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{sessId2}"
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  }
+}

@@ -1,7 +1,7 @@
-// Accessibility gate (G-004). Runs axe-core on the real prerendered HTML of every static page in apps/web and apps/marketing (Next writes it to
+// Accessibility gate (G-004). Runs axe-core on the real prerendered HTML of every static page in apps/web (Next writes it to
 // .next/server/app during `next build`), inside jsdom. jsdom has no layout, so the colour-contrast and other layout-dependent rules cannot run here;
 // they need a real browser and are listed under "not covered". Everything else (names, labels, landmarks, headings, ARIA, alt text, language, tables)
-// runs. The ratchet: violations per page may fall below docs/audits/a11y-baseline.json and may never rise above it.
+// runs. The ratchet: violations per page may fall below db/audits/a11y-baseline.json and may never rise above it.
 // Usage: node scripts/a11y-audit.mjs [--update] [--root <dir>]   (builds the apps first when no output exists)
 import fs from "node:fs";
 import path from "node:path";
@@ -22,8 +22,8 @@ function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 }
 
-export function pages(appRoot) {
-  const base = path.join(appRoot, ".next/server/app");
+export function pages(appRoot, dist = ".next") {
+  const base = path.join(appRoot, dist, "server/app");
   return walk(base).filter((f) => f.endsWith(".html") && !f.endsWith("_not-found.html")).map((f) => ({ file: f, id: path.relative(base, f).replace(/\.html$/, "") }));
 }
 
@@ -40,12 +40,26 @@ export async function audit(html) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const update = process.argv.includes("--update");
-  const baselineFile = path.join(root, "docs/audits/a11y-baseline.json");
+  const baselineFile = path.join(root, "db/audits/a11y-baseline.json");
   const baseline = fs.existsSync(baselineFile) ? JSON.parse(fs.readFileSync(baselineFile, "utf8")) : { pages: {} };
   const found = {};
   for (const app of APPS) {
     const appRoot = path.join(root, "apps", app);
     if (!pages(appRoot).length) execFileSync("npx", ["next", "build"], { cwd: appRoot, stdio: "inherit" });
+    if (app === "web") {
+      // The console is behind a sign-in gate, so its default build holds only the gate. Audit that gate state once, and audit every
+      // page's own content from a build with the demo flag, which renders the pages without the gate.
+      const gate = pages(appRoot).find((p) => p.id === "index");
+      if (gate) found["web-gate/index"] = Object.fromEntries((await audit(fs.readFileSync(gate.file, "utf8"))).map((x) => [x.id, x.nodes]));
+      if (!pages(appRoot, ".next-a11y").length) {
+        execFileSync("npx", ["next", "build"], { cwd: appRoot, stdio: "inherit", env: { ...process.env, NEXT_PUBLIC_DEMO_PERSONAS: "true", WEB_DIST_DIR: ".next-a11y" } });
+      }
+      for (const p of pages(appRoot, ".next-a11y")) {
+        const v = await audit(fs.readFileSync(p.file, "utf8"));
+        found[`web/${p.id}`] = Object.fromEntries(v.map((x) => [x.id, x.nodes]));
+      }
+      continue;
+    }
     for (const p of pages(appRoot)) {
       const v = await audit(fs.readFileSync(p.file, "utf8"));
       found[`${app}/${p.id}`] = Object.fromEntries(v.map((x) => [x.id, x.nodes]));

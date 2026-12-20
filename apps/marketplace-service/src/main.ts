@@ -6,6 +6,7 @@ import { Controller, Get, Post, Body, Param, Headers, Query, Module } from '@nes
 import { randomUUID } from 'node:crypto';
 import { getPool, PLATFORM_OPERATOR_ORG_ID, allowedNext } from '@buffrsandbox/db';
 import { requirePlatformAdmin } from '@buffrsandbox/auth';
+import { listingAssuranceLevels } from './assurance.js';
 
 async function logAuditEvent(orgId: string, eventType: string, resourceId: string, payload: Record<string, unknown>) {
   await recordAuditEvent({ orgId, eventType, resourceType: 'marketplace', resourceId, payload });
@@ -89,7 +90,36 @@ class AppController {
            FROM marketplace_listings WHERE org_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC`,
           [org],
         );
-    return { listings: rows };
+    const listings = [];
+    for (const row of rows) {
+      const assurance_levels = await listingAssuranceLevels(pool, row.id, org);
+      listings.push({
+        ...row,
+        assurance_levels,
+        pre_integrated: false,
+        assurance_note:
+          'None of these levels means regulator-approved or production-ready. Pre-integrated is never claimed without a running-endpoint test.',
+      });
+    }
+    return { listings };
+  }
+
+  @Get('listings/:id/assurance')
+  async listingAssurance(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+    const pool = getPool();
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const found = await pool.query(
+      `SELECT id FROM marketplace_listings WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`,
+      [id, org],
+    );
+    if (found.rowCount === 0) return { error: 'listing_not_found' };
+    return {
+      listing_id: id,
+      assurance_levels: await listingAssuranceLevels(pool, id, org),
+      pre_integrated: false,
+      assurance_note:
+        'None of these levels means regulator-approved or production-ready. Pre-integrated is never claimed without a running-endpoint test.',
+    };
   }
 
   @Post('listings')
@@ -648,6 +678,60 @@ class AppController {
     );
     return { id, host_org_id: org, title: body.title, status: 'OPEN' };
   }
+
+  @Post('compliance-apps')
+  async createComplianceApp(@Body() body: { listingId?: string; complianceDomainCode?: string; metadata?: Record<string, unknown> }, @Headers('x-org-id') orgId?: string) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    if (!body?.complianceDomainCode?.trim()) return { error: 'compliance_domain_code_required' };
+    const id = randomUUID();
+    await getPool().query(
+      `INSERT INTO marketplace_compliance_apps (id, org_id, listing_id, compliance_domain_code, metadata, status) VALUES ($1,$2,$3,$4,$5,'DRAFT')`,
+      [id, org, body.listingId || null, body.complianceDomainCode.trim().toUpperCase(), body.metadata || {}],
+    );
+    await getPool().query(
+      `INSERT INTO marketplace_compliance_app_status_log (status_log_id, org_id, marketplace_compliance_app_id, old_status, new_status, reason) VALUES ($1,$2,$3,NULL,'DRAFT',$4)`,
+      [randomUUID(), org, id, 'created'],
+    );
+    await logAuditEvent(org, 'MARKETPLACE_COMPLIANCE_APP_CREATED', id, { compliance_domain_code: body.complianceDomainCode.trim().toUpperCase() });
+    return { id, status: 'DRAFT' };
+  }
+
+  @Get('compliance-apps')
+  async listComplianceApps(@Query('status') status?: string, @Headers('x-org-id') orgId?: string) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const params: unknown[] = [org];
+    let sql = `SELECT id, listing_id, compliance_domain_code, status, created_at FROM marketplace_compliance_apps WHERE org_id = $1 AND deleted_at IS NULL`;
+    if (status) {
+      params.push(status.toUpperCase());
+      sql += ` AND status = $${params.length}`;
+    }
+    sql += ` ORDER BY created_at DESC`;
+    const { rows } = await getPool().query(sql, params);
+    return { compliance_apps: rows };
+  }
+
+  @Get('compliance-apps/:id')
+  async getComplianceApp(@Param('id') id: string, @Headers('x-org-id') orgId?: string) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const { rows } = await getPool().query(`SELECT * FROM marketplace_compliance_apps WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, org]);
+    return rows[0] || { error: 'compliance_app_not_found' };
+  }
+
+  @Post('compliance-apps/:id/status')
+  async complianceAppStatus(@Param('id') id: string, @Body() body: { status?: string; reason?: string }, @Headers('x-org-id') orgId?: string) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const { rows } = await getPool().query(`SELECT status FROM marketplace_compliance_apps WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, org]);
+    if (!rows.length) return { error: 'compliance_app_not_found' };
+    const from = rows[0].status;
+    const to = String(body?.status || '').toUpperCase();
+    const allowed = await allowedNext(getPool(), 'compliance_app_status', from);
+    if (!allowed.includes(to)) return { error: 'invalid_transition', from, to, allowed };
+    await getPool().query(`INSERT INTO marketplace_compliance_app_status_log (status_log_id, org_id, marketplace_compliance_app_id, old_status, new_status, reason) VALUES ($1,$2,$3,$4,$5,$6)`, [randomUUID(), org, id, from, to, body?.reason || to.toLowerCase()]);
+    await getPool().query(`UPDATE marketplace_compliance_apps SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [to, id, org]);
+    await logAuditEvent(org, 'MARKETPLACE_COMPLIANCE_APP_STATUS_CHANGED', id, { from, to });
+    return { id, status: to };
+  }
+
 }
 
 @Module({ controllers: [AppController] })

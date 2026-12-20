@@ -1,0 +1,167 @@
+{
+  "service": "financial-intelligence-service",
+  "routes": {
+    "POST /obligation-checks": {
+      "as": "operator",
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      },
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "kind": "CASH",
+        "amount_nad": 100000,
+        "occurred_at": "2026-10-16T09:00:00Z"
+      }
+    },
+    "POST /screenings": {
+      "as": "operator",
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      },
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "subject_ref": "synthetic-subject",
+        "name": "Synthetic Person"
+      },
+      "capture": {
+        "scrId": "id"
+      }
+    },
+    "POST /screenings/:id/resolve": {
+      "as": "operator",
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      },
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{scrId}"
+      },
+      "body": {
+        "status": "FALSE_POSITIVE",
+        "reason": "Contract run."
+      },
+      "before": [
+        {
+          "sql": "UPDATE fi_sanctions_screenings SET status = 'POTENTIAL_MATCH' WHERE id = $1",
+          "args": [
+            "{scrId}"
+          ]
+        }
+      ]
+    },
+    "POST /str-reports": {
+      "as": "operator",
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      },
+      "status": [
+        200,
+        201
+      ],
+      "before": [
+        {
+          "sql": "SELECT code AS g FROM type_definition WHERE domain = 'fi_str_ground' AND active = true LIMIT 1",
+          "capture": {
+            "ground": "g"
+          }
+        }
+      ],
+      "body": {
+        "subject_ref": "acct-1",
+        "ground_codes": [
+          "{ground}"
+        ],
+        "suspicion_arose_at": "2026-10-16T08:00:00Z"
+      },
+      "capture": {
+        "strId": "id"
+      }
+    },
+    "GET /str-reports/:id": {
+      "as": "operator",
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      },
+      "status": 200,
+      "params": {
+        "id": "{strId}"
+      }
+    },
+    "POST /str-reports/:id/transition": {
+      "as": "operator",
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      },
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{strId}"
+      },
+      "body": {
+        "status": "READY",
+        "narrative": "Contract run narrative."
+      }
+    },
+    "POST /str-reports/:id/transition #approve": {
+      "as": "operator",
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      },
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{strId}"
+      },
+      "body": {
+        "status": "HITL_APPROVED",
+        "reason": "Contract run approval."
+      }
+    },
+    "GET /str-reports/:id/export": {
+      "as": "operator",
+      "headers": {
+        "x-org-id": "a0000000-0000-4000-8000-000000000001"
+      },
+      "status": 200,
+      "params": {
+        "id": "{strId}"
+      }
+    },
+    "GET /fia-obligations": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /sanctions/list": {
+      "status": 200
+    },
+    "GET /screenings": {
+      "status": 200
+    },
+    "GET /str-reports": {
+      "status": 200
+    }
+  },
+  "actors": {
+    "operator": {
+      "role": "PLATFORM_ADMIN",
+      "org": "a0000000-0000-4000-8000-000000000001",
+      "member": "OWNER"
+    }
+  }
+}

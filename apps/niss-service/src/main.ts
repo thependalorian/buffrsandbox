@@ -291,7 +291,7 @@ class AppController {
       const result = await applyPositions(client, org, settlementId, body.positions, true);
       await client.query(
         `UPDATE niss_settlements
-         SET status = $1, settled_at = CASE WHEN $1 = 'SETTLED' THEN now() ELSE NULL END
+         SET status = $1::text, settled_at = CASE WHEN $1::text = 'SETTLED' THEN now() ELSE NULL END
          WHERE id = $2 AND org_id = $3`,
         [result.status, settlementId, org],
       );
@@ -373,7 +373,7 @@ class AppController {
       );
       await client.query(
         `UPDATE niss_settlements
-         SET status = $1, settled_at = CASE WHEN $1 = 'SETTLED' THEN now() ELSE NULL END
+         SET status = $1::text, settled_at = CASE WHEN $1::text = 'SETTLED' THEN now() ELSE NULL END
          WHERE id = $2 AND org_id = $3`,
         [result.status, settlementId, org],
       );

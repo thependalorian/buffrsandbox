@@ -1,0 +1,305 @@
+{
+  "service": "consent-service",
+  "routes": {
+    "POST /internal/ob-consents": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "oauth_client_id": "{uuid1}",
+        "institution_code": "BW",
+        "scopes": [
+          "accounts"
+        ]
+      },
+      "capture": {
+        "obId": "id"
+      }
+    },
+    "GET /internal/ob-consents/:id": {
+      "as": "service",
+      "status": 200,
+      "params": {
+        "id": "{obId}"
+      }
+    },
+    "POST /internal/ob-consents/:id/authorize": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{obId}"
+      },
+      "body": {
+        "user_id": "{user}",
+        "sca_method_code": "SIMULATED_OTP",
+        "sca_verified_at": "2026-11-11T09:00:00Z",
+        "scopes": [
+          "accounts"
+        ]
+      }
+    },
+    "POST /internal/ob-consents/:id/receipt": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{obId}"
+      },
+      "body": {
+        "user_id": "{user}",
+        "locale": "en"
+      }
+    },
+    "GET /ob-consents/:id/receipt": {
+      "status": 200,
+      "params": {
+        "id": "{obId}"
+      }
+    },
+    "GET /ob-consents/:id/receipt/verify": {
+      "status": 200,
+      "params": {
+        "id": "{obId}"
+      }
+    },
+    "GET /ob-consents/:id/receipt.pdf": {
+      "status": 200,
+      "params": {
+        "id": "{obId}"
+      }
+    },
+    "POST /ob-consents/:id/receipt": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{obId}"
+      },
+      "body": {
+        "user_id": "{user}",
+        "locale": "en"
+      }
+    },
+    "POST /ob-consents/:id/revoke": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{obId}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "POST /internal/ob-consents #second": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "oauth_client_id": "{uuid1}",
+        "institution_code": "BW",
+        "scopes": [
+          "accounts"
+        ]
+      },
+      "capture": {
+        "obId2": "id"
+      }
+    },
+    "POST /internal/ob-consents/:id/reject": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{obId2}"
+      },
+      "body": {
+        "reason": "Contract run.",
+        "user_id": "{user}"
+      }
+    },
+    "POST /internal/ob-consents #third": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "oauth_client_id": "{uuid1}",
+        "institution_code": "BW",
+        "scopes": [
+          "accounts"
+        ]
+      },
+      "capture": {
+        "obId3": "id"
+      }
+    },
+    "POST /internal/ob-consents/:id/authorize #third": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{obId3}"
+      },
+      "body": {
+        "user_id": "{user}",
+        "sca_method_code": "SIMULATED_OTP",
+        "sca_verified_at": "2026-11-11T09:00:00Z",
+        "scopes": [
+          "accounts"
+        ]
+      }
+    },
+    "POST /internal/ob-consents/:id/revoke": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{obId3}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "POST /internal/ob-consents/expire-due": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ]
+    },
+    "POST /consents": {
+      "status": 201,
+      "body": {
+        "subject_ref": "synthetic-subject",
+        "grantee_org_id": "a0000000-0000-4000-8000-000000000001",
+        "scope_code": "TAX_CERTIFICATE",
+        "purpose": "Contract run"
+      },
+      "capture": {
+        "cid": "id"
+      }
+    },
+    "GET /consents/:id": {
+      "status": 200,
+      "params": {
+        "id": "{cid}"
+      }
+    },
+    "POST /consents/:id/grant": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{cid}"
+      }
+    },
+    "POST /consents/:id/share": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{cid}"
+      },
+      "body": {
+        "shared_resource_type": "TAX_CERTIFICATE",
+        "shared_resource_ref": "ref-1"
+      }
+    },
+    "GET /consents/:id/shares": {
+      "status": 200,
+      "params": {
+        "id": "{cid}"
+      }
+    },
+    "POST /consents/:id/revoke": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{cid}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "POST /consents #deny": {
+      "status": 201,
+      "body": {
+        "subject_ref": "synthetic-subject-2",
+        "grantee_org_id": "a0000000-0000-4000-8000-000000000001",
+        "scope_code": "TAX_CERTIFICATE",
+        "purpose": "Contract run"
+      },
+      "capture": {
+        "cid2": "id"
+      }
+    },
+    "POST /consents/:id/deny": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{cid2}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "POST /scope-texts/:scope/:locale/review": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "scope": "banking:accounts.basic.read",
+        "locale": "af"
+      },
+      "body": {
+        "decision": "REVIEWED",
+        "notes": "Contract run."
+      }
+    },
+    "GET /consents": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /ob-consents": {
+      "status": 200
+    },
+    "GET /scope-texts/review-queue": {
+      "status": 200
+    },
+    "GET /scope-texts": {
+      "status": 200,
+      "query": {
+        "scopes": "banking:accounts.basic.read"
+      }
+    }
+  }
+}

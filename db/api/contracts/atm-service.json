@@ -1,0 +1,66 @@
+{
+  "service": "atm-service",
+  "routes": {
+    "POST /terminals": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "terminal_code": "CTR-{uuid1}",
+        "atm_type": "BANK_ATM",
+        "operator_name": "Contract operator",
+        "region": "Khomas",
+        "supports_cash": true
+      },
+      "capture": {
+        "termId": "id"
+      }
+    },
+    "POST /transactions": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "terminal_id": "{termId}",
+        "transaction_type": "CASH_WITHDRAWAL",
+        "amount": 200,
+        "currency_code": "NAD",
+        "account_ref": "synthetic-account"
+      },
+      "capture": {
+        "atmTx": "id"
+      },
+      "expect": {
+        "status": "COMPLETED"
+      }
+    },
+    "GET /transactions/:id": {
+      "status": 200,
+      "params": {
+        "id": "{atmTx}"
+      }
+    },
+    "POST /terminals/:id/status": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{termId}"
+      },
+      "body": {
+        "status": "MAINTENANCE",
+        "reason": "Contract run."
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /terminals": {
+      "status": 200
+    }
+  }
+}

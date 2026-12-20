@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Naming + unbundle audit — docs/naming-conventions.md §1.4 / §5 + service-boundaries.
+# Naming + unbundle audit — docs/DESIGN_SYSTEM.md §1.4 / §5 + docs/ARCHITECTURE.md standing boundary rules.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -110,16 +110,16 @@ else
 fi
 
 # --- Doc drift: naming-conventions must not attribute bank tx reads to synthetic ---
-if rg -n 'synthetic.*\/transactions|/transactions.*synthetic' docs/naming-conventions.md 2>/dev/null \
+if rg -n 'synthetic.*\/transactions|/transactions.*synthetic' docs/DESIGN_SYSTEM.md 2>/dev/null \
   | rg -i 'serve|own|read' ; then
   # Allow historical mentions in anti-pattern examples only if carefully worded.
   # Fail if synthetic row still claims /transactions ownership.
-  if rg -n 'Synthetic data.*\/transactions|does not serve reads outside its own `/catalog` and `/transactions`' docs/naming-conventions.md; then
+  if rg -n 'Synthetic data.*\/transactions|does not serve reads outside its own `/catalog` and `/transactions`' docs/DESIGN_SYSTEM.md; then
     echo "FAIL: naming-conventions.md still attributes bank transaction reads to synthetic"
     fail=1
   fi
 fi
-if rg -q 'does not serve reads outside its own `/catalog` and `/transactions`' docs/naming-conventions.md; then
+if rg -q 'does not serve reads outside its own `/catalog` and `/transactions`' docs/DESIGN_SYSTEM.md; then
   echo "FAIL: naming-conventions.md synthetic row still lists /transactions"
   fail=1
 else
@@ -133,7 +133,7 @@ if rg -n -i 'phase[\s_-]*5|PHASE5|feature-flagged|feature_flagged|PHASE5_' \
   --glob '!**/node_modules/**' \
   --glob '!**/.next/**' \
   2>/dev/null; then
-  echo "FAIL: phase-number or teaser-flag labels in apps/ (use domain names; see docs/innovation-sandbox-extensions.md)"
+  echo "FAIL: phase-number or teaser-flag labels in apps/ (use domain names; see docs/PRD.md § Innovation sandbox extensions)"
   phase_label_fail=1
   fail=1
 else

@@ -1,0 +1,53 @@
+{
+  "service": "virtual-asset-compliance-service",
+  "routes": {
+    "POST /virtual-assets/:entityType/events": {
+      "status": 201,
+      "params": {
+        "entityType": "EXCHANGE"
+      },
+      "body": {
+        "eventType": "TRANSFER",
+        "data": {
+          "contract": true
+        }
+      },
+      "capture": {
+        "eventId": "id"
+      }
+    },
+    "POST /virtual-assets/:entityType/batch/events": {
+      "status": 201,
+      "params": {
+        "entityType": "EXCHANGE"
+      },
+      "body": {
+        "batchId": "CONTRACT-VA-BATCH-{uuid4}",
+        "events": [
+          {
+            "eventType": "TRANSFER",
+            "data": {
+              "contract": true
+            }
+          }
+        ]
+      }
+    },
+    "GET /virtual-assets/:entityType/events": {
+      "status": 200,
+      "params": {
+        "entityType": "EXCHANGE"
+      }
+    },
+    "GET /virtual-assets/events/:id": {
+      "status": 200,
+      "params": {
+        "id": "{eventId}"
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  }
+}

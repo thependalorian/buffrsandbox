@@ -15,7 +15,6 @@ echo "== copy-snake-case-guard =="
 if rg -n --glob '!**/node_modules/**' --glob '!**/dist/**' --glob '!**/.next/**' \
   -e ">[A-Za-z0-9 ,.'\":/()-]*[a-z][a-z]+_[a-z][a-z_]*[A-Za-z0-9 ,.'\":/()-]*</" \
   apps/web/app apps/web/components apps/web/features \
-  apps/marketing/app apps/marketing/components \
   --glob '**/*.tsx' 2>/dev/null; then
   echo "FAIL: snake_case identifier found directly in JSX text (see matches above) — reword for the persona reading it, or move the raw value into a code-only attribute/comment"
   fail=1

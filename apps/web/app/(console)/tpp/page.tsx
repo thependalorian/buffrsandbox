@@ -5,6 +5,7 @@ import { useApi } from "../../../lib/api";
 import { copy } from "../../../lib/copy";
 import {
   Button,
+  Callout,
   DataTable,
   EmptyState,
   ErrorBanner,
@@ -99,7 +100,7 @@ export default function TppPage() {
       const reason = String(data.error_description || data.error || "").replace(/_/g, " ");
       return { ok: res.ok, status: res.status, data, error: res.ok ? undefined : reason || `Request failed (HTTP ${res.status}).` };
     } catch {
-      return { ok: false, status: 0, data: {} as Record<string, unknown>, error: "Can't reach the sandbox gateway. Check your connection and try again." };
+      return { ok: false, status: 0, data: {} as Record<string, unknown>, error: copy.gatewayDown };
     }
   }
 
@@ -374,8 +375,10 @@ export default function TppPage() {
     <>
       <PageHeader
         title="Third party provider / Open banking"
-        description="Unbundled rails: consent, then account information, confirmation of funds, confirmation of payee, and payment initiation."
+        description="Simulated open banking rails on synthetic data: consent, then account information, confirmation of funds, confirmation of payee and payment initiation."
       />
+      <Callout title={copy.workbench.rails.simulationTitle}>{copy.workbench.rails.simulationBody}</Callout>
+      <Callout title={copy.workbench.rails.statesTitle}>{copy.workbench.rails.statesBody}</Callout>
       {error ? <ErrorBanner message={error} /> : null}
       {note ? <p className="muted">{note}</p> : null}
 

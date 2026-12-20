@@ -1,0 +1,395 @@
+{
+  "service": "tax-administration-service",
+  "routes": {
+    "POST /taxpayers": {
+      "as": "filer",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "legal_name": "Synthetic Traders",
+        "taxpayer_type_code": "BUSINESS",
+        "electronic_filer": true
+      },
+      "capture": {
+        "taxpayerId": "id"
+      }
+    },
+    "GET /taxpayers/:id": {
+      "as": "filer",
+      "status": 200,
+      "params": {
+        "id": "{taxpayerId}"
+      }
+    },
+    "POST /taxpayers/:id/accounts": {
+      "as": "filer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{taxpayerId}"
+      },
+      "body": {
+        "tax_type_code": "VALUE_ADDED_TAX"
+      },
+      "capture": {
+        "accountId": "id"
+      }
+    },
+    "POST /returns": {
+      "as": "filer",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "tax_account_id": "{accountId}",
+        "period_start": "2030-01-01",
+        "period_end": "2030-01-28",
+        "due_date": "2031-01-31",
+        "base_amount": "1000.00",
+        "deductible_amount": "50.00"
+      },
+      "capture": {
+        "returnId": "id"
+      }
+    },
+    "POST /returns/:id/assessment": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{returnId}"
+      },
+      "body": {
+        "penalty_amount": "10.00",
+        "interest_amount": "5.00"
+      },
+      "capture": {
+        "assessId": "id"
+      }
+    },
+    "POST /assessments/:id/payments": {
+      "as": "filer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{assessId}"
+      },
+      "body": {
+        "amount": "115.00",
+        "rail_code": "INSTANT",
+        "idempotency_key": "{uuid1}"
+      },
+      "capture": {
+        "paymentId": "id"
+      }
+    },
+    "POST /payments/:id/status": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{paymentId}"
+      },
+      "body": {
+        "status": "ACCEPTED"
+      }
+    },
+    "POST /payments/:id/status #settle": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{paymentId}"
+      },
+      "body": {
+        "status": "SETTLED"
+      }
+    },
+    "POST /payments/:id/reversal": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{paymentId}"
+      }
+    },
+    "POST /returns #arrears": {
+      "as": "filer",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "tax_account_id": "{accountId}",
+        "period_start": "2030-02-01",
+        "period_end": "2030-02-28",
+        "due_date": "2031-01-31",
+        "base_amount": "1000.00",
+        "deductible_amount": "50.00"
+      },
+      "capture": {
+        "returnId2": "id"
+      }
+    },
+    "POST /returns/:id/assessment #arrears": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{returnId2}"
+      },
+      "body": {
+        "penalty_amount": "30.00",
+        "interest_amount": "20.00",
+        "due_date": "2030-01-01"
+      },
+      "capture": {
+        "assessId2": "id"
+      }
+    },
+    "POST /assessments/:id/arrears": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{assessId2}"
+      },
+      "body": {
+        "as_at": "2030-06-01"
+      }
+    },
+    "POST /assessments/:id/amnesty": {
+      "as": "filer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{assessId2}"
+      },
+      "body": {
+        "window_start": "2030-06-01",
+        "window_end": "2030-12-31",
+        "as_at": "2030-07-01"
+      },
+      "capture": {
+        "enrolId": "id"
+      }
+    },
+    "POST /assessments/:id/payments #capital": {
+      "as": "filer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{assessId2}"
+      },
+      "body": {
+        "amount": "100.00",
+        "rail_code": "ON_US",
+        "idempotency_key": "{uuid2}"
+      },
+      "capture": {
+        "payId2": "id"
+      }
+    },
+    "POST /payments/:id/status #accept2": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{payId2}"
+      },
+      "body": {
+        "status": "ACCEPTED"
+      }
+    },
+    "POST /payments/:id/status #settle2": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{payId2}"
+      },
+      "body": {
+        "status": "SETTLED"
+      }
+    },
+    "POST /amnesty-enrolments/:id/settle": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{enrolId}"
+      }
+    },
+    "POST /returns #refund": {
+      "as": "filer",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "tax_account_id": "{accountId}",
+        "period_start": "2030-03-01",
+        "period_end": "2030-03-28",
+        "due_date": "2031-01-31",
+        "base_amount": "1000.00",
+        "deductible_amount": "400.00"
+      },
+      "capture": {
+        "returnId3": "id"
+      }
+    },
+    "POST /returns/:id/refund-claim": {
+      "as": "filer",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{returnId3}"
+      },
+      "capture": {
+        "refundId": "id"
+      }
+    },
+    "POST /refunds/:id/decision": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{refundId}"
+      },
+      "body": {
+        "status": "UNDER_VERIFICATION",
+        "note": "Contract run."
+      }
+    },
+    "POST /taxpayers #clearance": {
+      "as": "filer",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "legal_name": "Synthetic Clearance Co",
+        "taxpayer_type_code": "BUSINESS",
+        "electronic_filer": true
+      },
+      "capture": {
+        "taxpayerId2": "id"
+      }
+    },
+    "POST /taxpayers/:id/clearance": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{taxpayerId2}"
+      },
+      "capture": {
+        "clearanceId": "id"
+      }
+    },
+    "GET /clearance/:id": {
+      "status": 200,
+      "params": {
+        "id": "{clearanceId}"
+      }
+    },
+    "POST /clearance/:id/share": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{clearanceId}"
+      },
+      "body": {
+        "consent_id": "{consentId}"
+      }
+    },
+    "GET /assessments": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /kpis": {
+      "status": 200
+    },
+    "GET /returns": {
+      "status": 200
+    },
+    "GET /taxpayers": {
+      "status": 200
+    },
+    "POST /vat/calculate": {
+      "status": 201,
+      "body": {
+        "baseAmount": 1000,
+        "deductibleAmount": 100,
+        "currencyCode": "NAD"
+      }
+    }
+  },
+  "actors": {
+    "filer": {
+      "role": "INNOVATOR_USER",
+      "mfa": false
+    }
+  },
+  "needs": [
+    "consent-service"
+  ],
+  "setup": [
+    {
+      "service": "consent-service",
+      "method": "POST",
+      "path": "/consents",
+      "status": 201,
+      "body": {
+        "subject_ref": "synthetic-taxpayer",
+        "grantee_org_id": "a0000000-0000-4000-8000-000000000001",
+        "scope_code": "TAX_CERTIFICATE",
+        "purpose": "Contract run"
+      },
+      "capture": {
+        "consentId": "id"
+      }
+    },
+    {
+      "service": "consent-service",
+      "method": "POST",
+      "path": "/consents/:id/grant",
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{consentId}"
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:24.9.0-alpine
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -20,6 +20,5 @@ COPY packages packages
 COPY apps/pis-service apps/pis-service
 
 WORKDIR /app/apps/pis-service
-RUN npx tsc -p tsconfig.json || true
 EXPOSE 3023
 CMD ["npx", "tsx", "src/main.ts"]

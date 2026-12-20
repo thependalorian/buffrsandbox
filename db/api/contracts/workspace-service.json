@@ -1,0 +1,190 @@
+{
+  "service": "workspace-service",
+  "routes": {
+    "POST /": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {},
+      "capture": {
+        "wsId": "id"
+      }
+    },
+    "GET /:id": {
+      "status": 200,
+      "params": {
+        "id": "{wsId}"
+      }
+    },
+    "POST /:id/transition #starting": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{wsId}"
+      },
+      "body": {
+        "status": "STARTING",
+        "reason": "Contract run."
+      }
+    },
+    "POST /:id/transition #ready": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{wsId}"
+      },
+      "body": {
+        "status": "READY",
+        "reason": "Contract run."
+      }
+    },
+    "POST /:id/touch": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{wsId}"
+      }
+    },
+    "POST /:id/usage": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{wsId}"
+      },
+      "body": {
+        "metric_code": "API_REQUESTS",
+        "quantity": 1,
+        "note": "Contract run."
+      }
+    },
+    "GET /:id/usage": {
+      "status": 200,
+      "params": {
+        "id": "{wsId}"
+      }
+    },
+    "GET /internal/orgs/:orgId/workspaces/:id": {
+      "as": "service",
+      "status": 200,
+      "params": {
+        "orgId": "{org}",
+        "id": "{wsId}"
+      }
+    },
+    "POST /sweep-idle": {
+      "as": "service",
+      "status": [
+        200,
+        201
+      ]
+    },
+    "POST /:id/reset": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{wsId}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "POST /:id/emergency-stop": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{wsId}"
+      },
+      "body": {
+        "reason": "Contract run."
+      }
+    },
+    "POST /:id/transition": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{wsId}"
+      },
+      "body": {
+        "status": "DESTROYED",
+        "reason": "Contract run."
+      }
+    },
+    "GET /": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "POST /:id/app-session": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{wsId}"
+      },
+      "before": [
+        {
+          "sql": "UPDATE workspaces SET status = 'READY', container_id = 'contract-container' WHERE id = $1 AND org_id = $2",
+          "args": [
+            "{wsId}",
+            "{org}"
+          ]
+        }
+      ],
+      "body": {
+        "app": "ide"
+      }
+    },
+    "GET /internal/orgs/:orgId/workspaces/:id/routes": {
+      "as": "service",
+      "status": 200,
+      "params": {
+        "orgId": "{org}",
+        "id": "{wsId}"
+      }
+    },
+    "POST /:id/egress-policy": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{wsId}"
+      },
+      "body": {
+        "airGapped": true,
+        "egressPolicyCode": "DEFAULT_DENY"
+      }
+    },
+    "GET /:id/egress-decision": {
+      "status": 200,
+      "params": {
+        "id": "{wsId}"
+      },
+      "query": {
+        "destination": "https://example.invalid"
+      }
+    }
+  },
+  "env": {
+    "WORKSPACE_SECRET_KEY": "contract-run-workspace-secret",
+    "WORKSPACE_COMPUTE_ENABLED": "0"
+  }
+}

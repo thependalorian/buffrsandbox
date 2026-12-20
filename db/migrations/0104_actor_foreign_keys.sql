@@ -1,6 +1,6 @@
 -- 0104_actor_foreign_keys.sql
 -- Every actor column (a user id) gets a foreign key to users (decision D-04), except audit_events.actor_user_id, which must outlive its user. Tables that M3 merges away, and the RegLens review columns that M5 drops, are skipped. Additive: constraints only; each one fails the migration if an orphan row exists, which stops the run with PostgreSQL's message.
--- Orphan check run before this migration on 2026-10-14: see docs/audits/phase-3-result-2026-10-14.md.
+-- Orphan check run before this migration on 2026-10-14: see db/audits/phase-3-result-2026-10-14.md.
 -- Rollback: ALTER TABLE ... DROP CONSTRAINT fk_<table>_<column> for each constraint below.
 
 ALTER TABLE api_key_status_log ADD CONSTRAINT fk_api_key_status_log_changed_by_user_id FOREIGN KEY (changed_by_user_id) REFERENCES users (id);

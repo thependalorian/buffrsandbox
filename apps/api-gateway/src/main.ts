@@ -1,5 +1,5 @@
 import { createLogger } from '@buffrsandbox/telemetry';
-import { corsOptions, enforceBootGuard, headerTrustAllowed, hardenEdgeService, RateLimiter, rateLimitMiddleware, policiesFromEnv } from '@buffrsandbox/auth';
+import { apiKeyPrefixes, corsOptions, isThirdPartyRoute, enforceBootGuard, headerTrustAllowed, hardenEdgeService, presentedApiKey, RateLimiter, rateLimitMiddleware, policiesFromEnv, verifyApiKey } from '@buffrsandbox/auth';
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import {
@@ -92,10 +92,17 @@ const PREFIX_MAP: Record<string, { env: string; fallback: string }> = {
     fallback: "http://127.0.0.1:3045",
   },
   tax: { env: "UPSTREAM_TAX", fallback: "http://127.0.0.1:3055" },
+  "virtual-assets": { env: "UPSTREAM_VIRTUAL_ASSETS", fallback: "http://127.0.0.1:3063" },
+  "compliance-tasks": { env: "UPSTREAM_COMPLIANCE_TASKS", fallback: "http://127.0.0.1:3065" },
+  "regulatory-reporting": { env: "UPSTREAM_REGULATORY_REPORTING", fallback: "http://127.0.0.1:3064" },
   customs: { env: "UPSTREAM_CUSTOMS", fallback: "http://127.0.0.1:3056" },
   "e-invoicing": { env: "UPSTREAM_E_INVOICING", fallback: "http://127.0.0.1:3057" },
   "framework-register": { env: "UPSTREAM_FRAMEWORK_REGISTER", fallback: "http://127.0.0.1:3058" },
   reconciliation: { env: "UPSTREAM_RECONCILIATION", fallback: "http://127.0.0.1:3059" },
+  bipa: { env: "UPSTREAM_BIPA", fallback: "http://127.0.0.1:3060" },
+  health: { env: "UPSTREAM_HEALTH", fallback: "http://127.0.0.1:3062" },
+  "health-providers": { env: "UPSTREAM_HEALTH_PROVIDERS", fallback: "http://127.0.0.1:3066" },
+  governance: { env: "UPSTREAM_GOVERNANCE", fallback: "http://127.0.0.1:3061" },
   "digital-id": {
     env: "UPSTREAM_DIGITAL_ID",
     fallback: "http://127.0.0.1:3047",
@@ -116,6 +123,8 @@ const UPSTREAM_IDENTITY =
 type SessionBind = {
   userId: string;
   orgId: string | null;
+  role: string | null;
+  mfaVerifiedAt: string | null;
 };
 
 /**
@@ -138,6 +147,8 @@ async function verifiedSession(
     const data = (await r.json()) as {
       error?: string;
       user_id?: string;
+      role?: string;
+      mfa_verified_at?: string | null;
       memberships?: Array<{ org_id: string }>;
     };
     if (data.error || !data.user_id) return null;
@@ -148,7 +159,12 @@ async function verifiedSession(
     } else if (memberships.length > 0) {
       orgId = memberships[0].org_id;
     }
-    return { userId: data.user_id, orgId };
+    return {
+      userId: data.user_id,
+      orgId,
+      role: data.role || null,
+      mfaVerifiedAt: data.mfa_verified_at ?? null,
+    };
   } catch {
     return null;
   }
@@ -173,21 +189,45 @@ async function proxy(
   const allowHeaderTrust = headerTrustAllowed();
   const session =
     prefix === "identity" ? null : await verifiedSession(authHeader, clientOrg);
+  // A participant's application authenticates with an API key. Only listed prefixes accept one, and never identity.
+  const keyPresented = !session && !authHeader.startsWith("Bearer ") ? presentedApiKey(req.headers) : "";
+  let keyOrg = "";
+  let keyId = "";
+  if (keyPresented) {
+    if (prefix === "identity" || !apiKeyPrefixes(process.env.GATEWAY_API_KEY_PREFIXES).includes(prefix)) {
+      return res.status(403).json({ error: "api_key_not_accepted", detail: "this route needs a signed-in session", prefix });
+    }
+    const principal = await verifyApiKey({
+      apiKey: keyPresented,
+      workspaceId: String(req.headers["x-workspace-id"] || "") || undefined,
+      upstreamIdentity: UPSTREAM_IDENTITY,
+    });
+    if ("error" in principal) {
+      return res.status(principal.error === "api_key_verification_unavailable" ? 503 : 401).json({ error: "unauthorized", detail: principal.error });
+    }
+    keyOrg = principal.orgId;
+    keyId = principal.apiKeyId;
+  }
+  // A third party calls the OAuth and resource routes with its own credential. No session binds an organisation: the service authenticates it.
+  const thirdParty = !session && !keyId && isThirdPartyRoute(prefix, req.method || "GET", rest);
   const boundOrg =
     session?.orgId ||
+    keyOrg ||
     (allowHeaderTrust ? clientOrg : "") ||
     "";
   const boundUser =
     session?.userId ||
-    (allowHeaderTrust ? String(req.headers["x-user-id"] || "") : "");
+    (keyId ? "" : allowHeaderTrust ? String(req.headers["x-user-id"] || "") : "");
   const trustMode = session
     ? "session"
-    : allowHeaderTrust && (clientOrg || boundUser)
+    : keyId
+      ? "api_key"
+      : allowHeaderTrust && (clientOrg || boundUser)
       ? "header"
       : allowHeaderTrust
         ? "operator_fallback"
         : "none";
-  if (!allowHeaderTrust && prefix !== "identity" && !session) {
+  if (!allowHeaderTrust && prefix !== "identity" && !session && !keyId && !thirdParty) {
     return res.status(401).json({
       error: "unauthorized",
       detail: "bearer_session_required",
@@ -202,7 +242,20 @@ async function proxy(
         "x-user-id": boundUser,
         "x-auth-trust-mode": trustMode,
         authorization: authHeader,
+        ...(thirdParty
+          ? {
+              ...(req.headers["idempotency-key"] ? { "idempotency-key": String(req.headers["idempotency-key"]) } : {}),
+              ...(req.headers["x-connection-mode"] ? { "x-connection-mode": String(req.headers["x-connection-mode"]) } : {}),
+            }
+          : {}),
+        ...(keyId ? { "x-api-key": keyPresented, "x-api-key-id": keyId } : {}),
+        ...(keyId && req.headers["x-workspace-id"] ? { "x-workspace-id": String(req.headers["x-workspace-id"]) } : {}),
         "x-request-id": String(req.headers["x-request-id"] || ""),
+        ...(session?.role ? { "x-member-role": session.role } : {}),
+        ...(session?.mfaVerifiedAt ? { "x-mfa-verified-at": session.mfaVerifiedAt } : {}),
+        ...(req.headers["x-fault-scenario"]
+          ? { "x-fault-scenario": String(req.headers["x-fault-scenario"]) }
+          : {}),
         ...(req.headers["x-simulate-regulatory-status"]
           ? {
               "x-simulate-regulatory-status": String(

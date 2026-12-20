@@ -1,7 +1,7 @@
 ---
 status: reference
 owner: Product owner
-last_reviewed: 2026-10-14
+last_reviewed: 2026-11-09
 supersedes:
 superseded_by: 
 ---
@@ -14,7 +14,8 @@ superseded_by:
 **Org seed:** `fnb-na` (`0012_host_bank_organizations.sql`)  
 **Document type:** Buffr Sandbox institution map — not FNB internal architecture; not a BoN filing.
 
-**Evidence:** LifeCompass `consolidated_banks/FNB_Namibia` crawls + Firstrand Namibia report extracts.  
+**BIAN BA pack:** [fnb-namibia/bian/](./fnb-namibia/bian/) — nine-file shape (products through eWallet digital).  
+**Evidence:** LifeCompass `consolidated_banks/FNB_Namibia` crawls + `fin-agent-kg/documents/fnb_namibia/` (Retail Pricing Guide July 2025).  
 **Standards:** [STANDARDS_CROSSWALK.md](./STANDARDS_CROSSWALK.md)
 
 ---
@@ -26,6 +27,10 @@ superseded_by:
 | Does FNB in the sandbox behave like a full retail bank? | **No.** Synthetic product packs + OB rails + ledger stubs. |
 | Are real FNB product *names* represented? | **Yes** — crawl/AFS-backed names in seed (CardWise, DigiPlus, cheque tiers, etc.). |
 | Are BIAN domains executable services? | **No** — planning language; runtime is shared `bank-simulator-service` + unbundled OB. |
+
+### Visual landscape
+
+![FNB Namibia BIAN service landscape](./figures/fnb-namibia-service-landscape.svg)
 
 ---
 
@@ -47,8 +52,8 @@ superseded_by:
 
 | Domain ID | Service domain | Seeded product(s) | Category | ISO BA | Surface |
 |---|---|---|---|---|---|
-| FNB-OE-01 | Current / cheque | CardWise Zero Basic; Gold Cheque; Premier Cheque; DigiPlus; BankWise | TRANSACTIONAL | acmt | AIS |
-| FNB-OE-02 | Deposit account | Savings Account; Tax-Free Savings | SAVINGS | camt | AIS |
+| FNB-OE-01 | Current / cheque | CardWise Zero Basic Bank Account; Gold Cheque Account; Premier Cheque Account; DigiPlus Account; BankWise Account | TRANSACTIONAL | acmt | AIS |
+| FNB-OE-02 | Deposit account | Savings Account; Tax-Free Savings Account | SAVINGS | camt | AIS |
 | FNB-OE-03 | Term deposit | Fixed Deposit Account | FIXED_DEPOSIT | camt | AIS |
 | FNB-OE-04 | Card account | Gold Credit Card; Platinum Credit Card | CREDIT_CARD | caaa | AIS stub |
 | FNB-OE-05 | Consumer loan | Personal Loan | PERSONAL_LOAN | blti | AIS stub |
@@ -111,6 +116,7 @@ Prior art: `buffr-connect/banks/fnb-namibia` — `GET /api/accounts`, balances, 
 
 ## 7. Source of truth in code
 
+- BIAN BA pack: [fnb-namibia/bian/](./fnb-namibia/bian/)
 - Products: `apps/synthetic-data-service/src/seed.ts` (`code: 'FNB'`)
 - Ledger: `apps/bank-simulator-service`
 - Categories: `db/migrations/0017_bank_product_categories.sql`

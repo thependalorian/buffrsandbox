@@ -1,6 +1,6 @@
 -- RegLens corpus: the Acts and determinations the legal-basis register cites (owner instruction 2026-11-04: RegLens covers all regulations, policies and acts).
 -- Seeded only with text read in full. Each excerpt is an exact substring of the source (whitespace normalised, typographic ligatures expanded); each instrument records the SHA-256 of its source file.
--- Instruments are NOT read in full; the provisions listed are. Remaining files on record without provisions: see docs/gaps/gap-register.md G-052.
+-- Instruments are NOT read in full; the provisions listed are. Remaining files on record without provisions: see docs/GAPS.md G-052.
 -- Rollback: soft-delete the rows by code.
 INSERT INTO reglens_instruments (id, org_id, code, title, issuer_code, instrument_type_code, gazette_reference, effective_date, in_force, source_file_sha256, note) VALUES
     ('28dffbed-cdd1-5317-baf0-2349a60b0970', 'a0000000-0000-4000-8000-000000000001', 'ETA-2019', 'Electronic Transactions Act, 2019 (Act No. 4 of 2019)', 'PARLIAMENT', 'ACT', 'Government Gazette 7068; commenced by GN 75/2020 (GG 7142)', '2020-03-16', true, 'f435d1d102389ced1d40522d6c0a5ac7d2fd1a1aa5e2afe93e666ccf6ca96e90', 'Provisions seeded are the sections read in full; the instrument was not read in full. Section 20 and Chapter 5 are enforced as in force on the owner decision of 2026-11-04 (reported Government Notice 182 of 2026, Gazette 8949); the edition on file predates that notice.'),

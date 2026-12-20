@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useApi } from "../../../lib/api";
-import { Button, Callout, DataTable, ErrorBanner, PageHeader, Panel } from "../../../components/ui";
+import { copy } from "../../../lib/copy";
+import { Button, Callout, DataTable, EmptyState, ErrorBanner, LoadingState, PageHeader, Panel } from "../../../components/ui";
 
 type Result = {
   config: { algorithm: string; offset: boolean };
@@ -25,17 +26,29 @@ type Scenario = {
 
 const nad = (cents: number) => `N$ ${(cents / 100).toLocaleString("en-NA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-// Liquidity and gridlock simulation. Not connected to any operator. Queue entry rules and
-// multilateral offsetting are compared on one scenario, so a supervisor sees what each rule does.
+const text = copy.workbench.liquidity;
+const states = copy.workbench.states;
+
+// The scenario and the run have separate states: loading, failed, ready, and not yet run.
 export default function LiquidityPage() {
   const { fetchApi } = useApi();
   const [error, setError] = useState<string | null>(null);
   const [scenario, setScenario] = useState<Scenario | null>(null);
-  const [results, setResults] = useState<Result[]>([]);
+  const [scenarioState, setScenarioState] = useState<"loading" | "ready" | "failed">("loading");
+  const [results, setResults] = useState<Result[] | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    fetchApi("/niss/liquidity/scenario").then((r) => setScenario(r.ok ? (r.data as Scenario) : null));
+    fetchApi("/niss/liquidity/scenario").then((r) => {
+      if (!r.ok) {
+        setScenario(null);
+        setScenarioState("failed");
+        setError(r.status === 403 ? states.noPermission : r.error || text.scenarioFailed);
+        return;
+      }
+      setScenario(r.data as Scenario);
+      setScenarioState("ready");
+    });
   }, [fetchApi]);
 
   const run = useCallback(async () => {
@@ -44,7 +57,7 @@ export default function LiquidityPage() {
     setBusy(false);
     const d = (r.data || {}) as { results?: Result[]; error?: string };
     if (!r.ok || d.error) {
-      setError(d.error ? d.error.replace(/_/g, " ") : r.error || "Simulation failed");
+      setError(d.error ? d.error.replace(/_/g, " ") : r.error || text.simulationFailed);
       return;
     }
     setError(null);
@@ -53,38 +66,43 @@ export default function LiquidityPage() {
 
   return (
     <>
-      <PageHeader
-        title="Liquidity and gridlock"
-        description="A simulation of queued real-time gross settlement. It compares queue rules and multilateral offsetting on one scenario. It connects to no operator and uses invented participants."
-      />
+      <PageHeader title={text.title} description={text.description} />
+      <Callout title={copy.workbench.rails.simulationTitle}>{copy.workbench.rails.simulationBody}</Callout>
       {error ? <ErrorBanner message={error} /> : null}
+      {scenarioState === "loading" ? <LoadingState label={text.loadingLabel} /> : null}
       {scenario ? (
-        <Panel title="Scenario" description="Three banks owe each other in a circle and none holds enough to pay first.">
+        <Panel title={text.scenarioTitle} description={text.scenarioDescription}>
           <DataTable
-            columns={["Participant", "Opening balance"]}
+            caption={text.participantsCaption}
+            columns={[...text.columnsParticipants]}
             rows={scenario.participants.map((p) => [p.id, nad(p.opening)])}
           />
           <DataTable
-            columns={["Payment", "From", "To", "Amount", "Time"]}
+            caption={text.paymentsCaption}
+            columns={[...text.columnsPayments]}
             rows={scenario.payments.map((p) => [p.id, p.from, p.to, nad(p.amount), `${p.time}:00`])}
           />
           <Button onClick={run} disabled={busy}>
-            {busy ? "Running…" : "Run all four configurations"}
+            {busy ? text.running : text.run}
           </Button>
         </Panel>
       ) : null}
-      {results.length > 0 ? (
-        <Panel title="Results">
+      {scenario && results === null ? <EmptyState title={text.resultsEmptyTitle} detail={text.resultsEmptyDetail} /> : null}
+      {results ? (
+        <Panel title={text.resultsTitle}>
           {results.some((r) => r.gridlockDetected) ? (
-            <Callout title="Gridlock detected" tone="warn">
-              Payments sat in the queue although the participants together held enough to settle them. Offsetting releases them.
+            <Callout title={text.gridlockTitle} tone="warn">
+              {text.gridlockBody}
             </Callout>
-          ) : null}
+          ) : (
+            <Callout title={text.noGridlockTitle}>{text.noGridlockBody}</Callout>
+          )}
           <DataTable
-            columns={["Queue rule", "Offsetting", "Settled", "Unsettled", "Peak queue", "Average delay"]}
+            caption={text.resultsCaption}
+            columns={[...text.columnsResults]}
             rows={results.map((r) => [
-              r.config.algorithm === "FIFO" ? "First in, first out" : "Bypass",
-              r.config.offset ? "On" : "Off",
+              r.config.algorithm === "FIFO" ? text.fifo : text.bypass,
+              r.config.offset ? text.on : text.off,
               `${r.settledCount} (${nad(r.settledValue)})`,
               `${r.unsettledCount} (${nad(r.unsettledValue)})`,
               `${r.peakQueueCount} (${nad(r.peakQueueValue)})`,

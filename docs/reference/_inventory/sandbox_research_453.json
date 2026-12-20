@@ -1,0 +1,2720 @@
+[
+  {
+    "path": "canon/GLOBAL_SANDBOX_RESEARCH.md",
+    "bytes": 114146,
+    "ext": ".md",
+    "section": "canon"
+  },
+  {
+    "path": "canon/NAMPOST_SANDBOX.md",
+    "bytes": 439,
+    "ext": ".md",
+    "section": "canon"
+  },
+  {
+    "path": "canon/README.md",
+    "bytes": 424,
+    "ext": ".md",
+    "section": "canon"
+  },
+  {
+    "path": "canon/sandbox.md",
+    "bytes": 1449654,
+    "ext": ".md",
+    "section": "canon"
+  },
+  {
+    "path": "canon/SANDBOX_PRD_COMPLETE.md",
+    "bytes": 379587,
+    "ext": ".md",
+    "section": "canon"
+  },
+  {
+    "path": "nayaone/analysis/NAYAONE_ANALYSIS_FOR_NAMIBIA_SANDBOX.md",
+    "bytes": 30620,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__ach-real-time-payments.md",
+    "bytes": 5267,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__ai-claims-investigation.md",
+    "bytes": 4999,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__ai-driven-market-surveillance.md",
+    "bytes": 5175,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__ai-transaction-monitoring.md",
+    "bytes": 5682,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__automated-bank-statement-analysis.md",
+    "bytes": 5117,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__hallucination-detection-framework.md",
+    "bytes": 6407,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__modernising-first-notice-of-loss-fnol-with-ai-automation.md",
+    "bytes": 5960,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__quantum-computing-hackathon.md",
+    "bytes": 5148,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__real-time-bill-payment-api-validation.md",
+    "bytes": 5271,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__strenghtening-customer-onboarding-security.md",
+    "bytes": 5166,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__tackling-app-fraud-through-cross-industry-collaboration.md",
+    "bytes": 5415,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__validating-ai-for-automated-code-vulnerability-detection.md",
+    "bytes": 5183,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__validating-contact-centre-ai-agents.md",
+    "bytes": 5627,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__validating-conversational-ai-payments.md",
+    "bytes": 5342,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__validating-deepfake-resistant-identity-solutions.md",
+    "bytes": 5097,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__validating-identity-verification-providers.md",
+    "bytes": 6411,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-studies__vendor-validation-before-investment.md",
+    "bytes": 5521,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-study-swanari-techsprint.md",
+    "bytes": 12881,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-study__automate-workflows-with-no-code-ai-agents.md",
+    "bytes": 5552,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-study__banking-meets-lifestyle-a-120-day-blueprint-for-loyalty-transformation.md",
+    "bytes": 11392,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-study__conversational-ai-case-study.md",
+    "bytes": 6878,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-study__endpoint-security-vendors.md",
+    "bytes": 6772,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-study__genai-contract-analysis-use-case.md",
+    "bytes": 6345,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-study__genai-model-trustworthiness-case-study.md",
+    "bytes": 7000,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/case_studies/case-study__leading-uk-bank-slashed-fintech-onboarding-time.md",
+    "bytes": 7890,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/hubs/case-studies.md",
+    "bytes": 9404,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/hubs/financial-institutions-2.md",
+    "bytes": 8480,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/hubs/insurance.md",
+    "bytes": 6795,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/hubs/regulators.md",
+    "bytes": 9723,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/hubs/resource-centre.md",
+    "bytes": 5383,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/hubs/use-cases.md",
+    "bytes": 9398,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/hubs/vendor-teams.md",
+    "bytes": 6653,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/hubs/why-nayaone.md",
+    "bytes": 7289,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/insights/insights__ai-innovation-with-synthetic-data.md",
+    "bytes": 2965,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/insights/insights__apply-world-bank-ai-guidance.md",
+    "bytes": 3075,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/insights/insights__collaborative-cloud-strategies-for-secure-financial-services.md",
+    "bytes": 1979,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/insights/insights__enhancing-security-dast-for-complex-financial-applications.md",
+    "bytes": 1933,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/insights/insights__enterprise-ai-delivery-use-cases.md",
+    "bytes": 2767,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/insights/insights__innovation-barriers-in-mena-banking-difc-x-nayaone-insights.md",
+    "bytes": 2811,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/insights/insights__insights-on-scaling-innovation-in-gcc-financial-services.md",
+    "bytes": 2014,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/insights/insights__maximising-data-value-with-genai-for-financial-leaders.md",
+    "bytes": 1900,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/insights/insights__synthetic-datas-moment.md",
+    "bytes": 11202,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/insights/insights__whitepaper-test.md",
+    "bytes": 5720,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/MANIFEST.md",
+    "bytes": 7757,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/platform/platform.md",
+    "bytes": 7408,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/platform/platform__ai-sandbox.md",
+    "bytes": 6384,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/platform/platform__digital-sandbox.md",
+    "bytes": 10240,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/platform/platform__hackathons.md",
+    "bytes": 9435,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/platform/platform__marketplace.md",
+    "bytes": 6476,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/platform/platform__synthetic-data.md",
+    "bytes": 11077,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/README.md",
+    "bytes": 675,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/reports/reports__enterprise-technology-state-of-play.md",
+    "bytes": 3134,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/reports/reports__finextra-nayaone-the-future-of-esgtech-2023.md",
+    "bytes": 4130,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/reports/reports__gated-deepfake-fraud-the-rising-threat-to-financial-security.md",
+    "bytes": 2582,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/reports/reports__nayaone-delivers-esg-in-a-box.md",
+    "bytes": 5193,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/reports/reports__nayaone-insights-november.md",
+    "bytes": 2902,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/reports/reports__nayaone-insights.md",
+    "bytes": 2814,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/reports/reports__open-innovation-enabling-tech-for-the-future-of-finance.md",
+    "bytes": 2972,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/reports/reports__sibos-2022-roundup.md",
+    "bytes": 2830,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/reports/reports__the-state-of-fintech.md",
+    "bytes": 2566,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/SYNTHESIS.md",
+    "bytes": 1980,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/use_cases/use-case__capital-markets.md",
+    "bytes": 2481,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/use_cases/use-case__consumer-duty.md",
+    "bytes": 3842,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/use_cases/use-case__digital-assets.md",
+    "bytes": 3920,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/use_cases/use-case__esg.md",
+    "bytes": 3456,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/use_cases/use-case__insurtech.md",
+    "bytes": 2730,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/use_cases/use-case__payments.md",
+    "bytes": 4352,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/use_cases/use-case__regtech.md",
+    "bytes": 2854,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/use_cases/use-case__sme.md",
+    "bytes": 4444,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/deepened/use_cases/use-cases__sba-lending.md",
+    "bytes": 4302,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/ai.json",
+    "bytes": 386,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/ai.md",
+    "bytes": 318,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/blog.json",
+    "bytes": 49109,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/blog.md",
+    "bytes": 34923,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/case_studies.json",
+    "bytes": 9386,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/case_studies.md",
+    "bytes": 6569,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/contact.json",
+    "bytes": 112,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/contact.md",
+    "bytes": 141,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/customers_banks.json",
+    "bytes": 126,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/customers_banks.md",
+    "bytes": 163,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/customers_insurance.json",
+    "bytes": 111,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/customers_insurance.md",
+    "bytes": 152,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/customers_regulators.json",
+    "bytes": 112,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/customers_regulators.md",
+    "bytes": 154,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/customers_vendors.json",
+    "bytes": 114,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/customers_vendors.md",
+    "bytes": 153,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/events.json",
+    "bytes": 242,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/events.md",
+    "bytes": 224,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/home.json",
+    "bytes": 55713,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/home.md",
+    "bytes": 25661,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/i18n_other.json",
+    "bytes": 598,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/i18n_other.md",
+    "bytes": 456,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/insights.json",
+    "bytes": 3918,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/insights.md",
+    "bytes": 2829,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/knowledgebase.json",
+    "bytes": 32524,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/knowledgebase.md",
+    "bytes": 24143,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__account.json",
+    "bytes": 109,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__account.md",
+    "bytes": 145,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__ar.json",
+    "bytes": 103,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__ar.md",
+    "bytes": 134,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__author.json",
+    "bytes": 116,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__author.md",
+    "bytes": 151,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__blueprint.json",
+    "bytes": 341,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__blueprint.md",
+    "bytes": 333,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__blueprints.json",
+    "bytes": 112,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__blueprints.md",
+    "bytes": 151,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__bnpl-a-dual-opportunity-for-banks.json",
+    "bytes": 135,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__bnpl-a-dual-opportunity-for-banks.md",
+    "bytes": 197,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__carbon-footprint-tracking.json",
+    "bytes": 127,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__carbon-footprint-tracking.md",
+    "bytes": 181,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__careers.json",
+    "bytes": 109,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__careers.md",
+    "bytes": 145,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__cbdc-all-about-the-tech.json",
+    "bytes": 125,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__cbdc-all-about-the-tech.md",
+    "bytes": 177,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__cdo-newyork.json",
+    "bytes": 112,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__cdo-newyork.md",
+    "bytes": 152,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__central-banks-on-a-mission.json",
+    "bytes": 128,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__central-banks-on-a-mission.md",
+    "bytes": 183,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__checks.json",
+    "bytes": 107,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__checks.md",
+    "bytes": 142,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__claims-lab.json",
+    "bytes": 112,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__claims-lab.md",
+    "bytes": 151,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__comments.json",
+    "bytes": 115,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__comments.md",
+    "bytes": 152,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__compass-banks.json",
+    "bytes": 115,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__compass-banks.md",
+    "bytes": 157,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__compass-growth.json",
+    "bytes": 116,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__compass-growth.md",
+    "bytes": 159,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__conduct-hackathons.json",
+    "bytes": 120,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__conduct-hackathons.md",
+    "bytes": 167,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__consulting-digital-transformation-for-fi.json",
+    "bytes": 158,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__consulting-digital-transformation-for-fi.md",
+    "bytes": 227,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__consumer-duty.json",
+    "bytes": 115,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__consumer-duty.md",
+    "bytes": 157,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__corporate-innovation-in-2023-financial-i.json",
+    "bytes": 158,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__corporate-innovation-in-2023-financial-i.md",
+    "bytes": 227,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__corporate-innovation-in-2024-financial-i.json",
+    "bytes": 158,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__corporate-innovation-in-2024-financial-i.md",
+    "bytes": 227,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__customer-journeys.json",
+    "bytes": 119,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__customer-journeys.md",
+    "bytes": 165,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__cybersecurity-importance-of-cyber-resili.json",
+    "bytes": 165,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__cybersecurity-importance-of-cyber-resili.md",
+    "bytes": 234,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__cybersecurity.json",
+    "bytes": 115,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__cybersecurity.md",
+    "bytes": 157,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__demo-central-bank-of-ireland.json",
+    "bytes": 129,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__demo-central-bank-of-ireland.md",
+    "bytes": 186,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__digital-asset-management-system-secure-s.json",
+    "bytes": 160,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__digital-asset-management-system-secure-s.md",
+    "bytes": 229,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__digital-assets.json",
+    "bytes": 116,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__digital-assets.md",
+    "bytes": 159,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__digital-sandbox-for-the-ai-economy.json",
+    "bytes": 136,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__digital-sandbox-for-the-ai-economy.md",
+    "bytes": 199,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__digital-sandbox.json",
+    "bytes": 258,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__digital-sandbox.md",
+    "bytes": 256,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__digital-transformation.json",
+    "bytes": 124,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__digital-transformation.md",
+    "bytes": 175,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__digital-twin.json",
+    "bytes": 114,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__digital-twin.md",
+    "bytes": 155,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__do-we-need-public-policy-towards-innovat.json",
+    "bytes": 145,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__do-we-need-public-policy-towards-innovat.md",
+    "bytes": 214,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__e-floating-buttons.json",
+    "bytes": 287,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__e-floating-buttons.md",
+    "bytes": 288,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__embedded-finance.json",
+    "bytes": 118,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__embedded-finance.md",
+    "bytes": 163,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__en-us.json",
+    "bytes": 106,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__en-us.md",
+    "bytes": 140,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__esg-data-a-crucial-cog-in-the-sustainabi.json",
+    "bytes": 152,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__esg-data-a-crucial-cog-in-the-sustainabi.md",
+    "bytes": 221,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__esg.json",
+    "bytes": 105,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__esg.md",
+    "bytes": 137,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__exploring-the-role-of-fintech-solutions-.json",
+    "bytes": 159,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__exploring-the-role-of-fintech-solutions-.md",
+    "bytes": 228,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__finance-technology-growth-and-impacts-in.json",
+    "bytes": 147,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__finance-technology-growth-and-impacts-in.md",
+    "bytes": 216,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__financial-institutions.json",
+    "bytes": 124,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__financial-institutions.md",
+    "bytes": 175,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__fintech-as-a-service.json",
+    "bytes": 122,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__fintech-as-a-service.md",
+    "bytes": 171,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__fintech-banking-excellence-by-utilising-.json",
+    "bytes": 162,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__fintech-banking-excellence-by-utilising-.md",
+    "bytes": 231,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__fintech-sandpit.json",
+    "bytes": 117,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__fintech-sandpit.md",
+    "bytes": 161,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__fintech-solutions-tailored-for-venture-c.json",
+    "bytes": 152,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__fintech-solutions-tailored-for-venture-c.md",
+    "bytes": 221,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__future-of-finance-outlook-2023.json",
+    "bytes": 132,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__future-of-finance-outlook-2023.md",
+    "bytes": 191,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__genai-framework-for-cios-cdos-in-financi.json",
+    "bytes": 153,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__genai-framework-for-cios-cdos-in-financi.md",
+    "bytes": 222,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__genai-in-financial-services.json",
+    "bytes": 129,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__genai-in-financial-services.md",
+    "bytes": 185,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__generative-ai-enterprise.json",
+    "bytes": 126,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__generative-ai-enterprise.md",
+    "bytes": 179,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__generative-ai.json",
+    "bytes": 115,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__generative-ai.md",
+    "bytes": 157,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__guides.json",
+    "bytes": 281,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__guides.md",
+    "bytes": 270,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__hackathon-as-a-service.json",
+    "bytes": 124,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__hackathon-as-a-service.md",
+    "bytes": 175,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__homepage-featured.json",
+    "bytes": 353,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__homepage-featured.md",
+    "bytes": 353,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__how-banks-and-financial-institutions-can.json",
+    "bytes": 187,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__how-banks-and-financial-institutions-can.md",
+    "bytes": 256,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__how-top-fintech-companies-are-transformi.json",
+    "bytes": 152,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__how-top-fintech-companies-are-transformi.md",
+    "bytes": 221,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__industry-analysts.json",
+    "bytes": 119,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__industry-analysts.md",
+    "bytes": 165,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__insurtech.json",
+    "bytes": 111,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__insurtech.md",
+    "bytes": 149,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__jobs.json",
+    "bytes": 247,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__jobs.md",
+    "bytes": 234,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__logout.json",
+    "bytes": 107,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__logout.md",
+    "bytes": 142,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__lou0lh9x2qkjngmo3lq4nz09dxorxnzcz51dpqp8.json",
+    "bytes": 14971,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__lou0lh9x2qkjngmo3lq4nz09dxorxnzcz51dpqp8.md",
+    "bytes": 11269,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__market-update.json",
+    "bytes": 329,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__market-update.md",
+    "bytes": 325,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__market-updates.json",
+    "bytes": 116,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__market-updates.md",
+    "bytes": 159,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__marketplace.json",
+    "bytes": 225,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__marketplace.md",
+    "bytes": 219,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__mastermind-2026-events.json",
+    "bytes": 124,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__mastermind-2026-events.md",
+    "bytes": 175,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__measures-to-maintain-an-updated-esg-data.json",
+    "bytes": 157,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__measures-to-maintain-an-updated-esg-data.md",
+    "bytes": 226,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__media-kit.json",
+    "bytes": 111,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__media-kit.md",
+    "bytes": 149,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__money-20-20-2025.json",
+    "bytes": 118,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__money-20-20-2025.md",
+    "bytes": 163,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__nayaone-at-the-financial-brand-forum-202.json",
+    "bytes": 143,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__nayaone-at-the-financial-brand-forum-202.md",
+    "bytes": 212,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__nayaone-delivers-esg-in-a-box.json",
+    "bytes": 131,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__nayaone-delivers-esg-in-a-box.md",
+    "bytes": 189,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__nayaone-hosts-sustainablefinance-live-20.json",
+    "bytes": 199,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__nayaone-hosts-sustainablefinance-live-20.md",
+    "bytes": 268,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__nayaone-selected-by-fca-to-build-and-ope.json",
+    "bytes": 162,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__nayaone-selected-by-fca-to-build-and-ope.md",
+    "bytes": 231,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__nimble-tech-your-source-for-fintech-inno.json",
+    "bytes": 148,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__nimble-tech-your-source-for-fintech-inno.md",
+    "bytes": 217,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__nist-aligned-ai-risk-management.json",
+    "bytes": 133,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__nist-aligned-ai-risk-management.md",
+    "bytes": 193,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__open-innovation.json",
+    "bytes": 117,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__open-innovation.md",
+    "bytes": 161,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__openx-hackathon.json",
+    "bytes": 117,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__openx-hackathon.md",
+    "bytes": 161,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__overcoming-challenges-in-evaluating-tech.json",
+    "bytes": 156,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__overcoming-challenges-in-evaluating-tech.md",
+    "bytes": 225,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__partner-with-us.json",
+    "bytes": 117,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__partner-with-us.md",
+    "bytes": 161,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__password-reset.json",
+    "bytes": 115,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__password-reset.md",
+    "bytes": 158,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__payments.json",
+    "bytes": 110,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__payments.md",
+    "bytes": 147,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__playbook.json",
+    "bytes": 277,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__playbook.md",
+    "bytes": 268,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__polymesh-joins-nayaone-network-enabling-.json",
+    "bytes": 215,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__polymesh-joins-nayaone-network-enabling-.md",
+    "bytes": 284,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__press.json",
+    "bytes": 107,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__press.md",
+    "bytes": 141,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__privacy-policy.json",
+    "bytes": 259,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__privacy-policy.md",
+    "bytes": 250,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__project-scoping.json",
+    "bytes": 117,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__project-scoping.md",
+    "bytes": 161,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__proven-strategies-for-venture-capitalist.json",
+    "bytes": 152,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__proven-strategies-for-venture-capitalist.md",
+    "bytes": 221,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__reasons-to-opt-for-business-transformati.json",
+    "bytes": 156,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__reasons-to-opt-for-business-transformati.md",
+    "bytes": 225,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__register.json",
+    "bytes": 110,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__register.md",
+    "bytes": 147,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__regtech.json",
+    "bytes": 109,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__regtech.md",
+    "bytes": 145,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__regulatory-com.json",
+    "bytes": 116,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__regulatory-com.md",
+    "bytes": 159,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__regulatory-sandbox-compliance-for-seamle.json",
+    "bytes": 156,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__regulatory-sandbox-compliance-for-seamle.md",
+    "bytes": 225,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__request-a-demo.json",
+    "bytes": 116,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__request-a-demo.md",
+    "bytes": 159,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__responsible-innovation.json",
+    "bytes": 124,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__responsible-innovation.md",
+    "bytes": 175,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__revolutionise-financial-advisory-with-fi.json",
+    "bytes": 157,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__revolutionise-financial-advisory-with-fi.md",
+    "bytes": 226,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__sandpit-digital-sandbox.json",
+    "bytes": 125,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__sandpit-digital-sandbox.md",
+    "bytes": 177,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__scaleup-sandbox-as-a-service.json",
+    "bytes": 130,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__scaleup-sandbox-as-a-service.md",
+    "bytes": 187,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__sell-your-tech.json",
+    "bytes": 116,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__sell-your-tech.md",
+    "bytes": 159,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__showcase-your-tech.json",
+    "bytes": 120,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__showcase-your-tech.md",
+    "bytes": 167,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__sme.json",
+    "bytes": 105,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__sme.md",
+    "bytes": 137,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__success-stories.json",
+    "bytes": 116,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__success-stories.md",
+    "bytes": 160,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__sustainable-finance-powered-by-technolog.json",
+    "bytes": 157,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__sustainable-finance-powered-by-technolog.md",
+    "bytes": 226,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__sustainablefinancelive.json",
+    "bytes": 124,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__sustainablefinancelive.md",
+    "bytes": 175,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__synthetic-data-aml.json",
+    "bytes": 120,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__synthetic-data-aml.md",
+    "bytes": 167,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__synthetic-data.json",
+    "bytes": 116,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__synthetic-data.md",
+    "bytes": 159,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__tag.json",
+    "bytes": 235,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__tag.md",
+    "bytes": 221,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__tech-providers.json",
+    "bytes": 116,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__tech-providers.md",
+    "bytes": 159,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__techsprint-as-a-service.json",
+    "bytes": 125,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__techsprint-as-a-service.md",
+    "bytes": 177,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__terms-and-conditions.json",
+    "bytes": 122,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__terms-and-conditions.md",
+    "bytes": 171,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__terms-of-service.json",
+    "bytes": 118,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__terms-of-service.md",
+    "bytes": 163,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__the-eu-ai-act-and-its-impact-on-business.json",
+    "bytes": 144,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__the-eu-ai-act-and-its-impact-on-business.md",
+    "bytes": 213,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__the-future-of-banking-eco-friendly-and-s.json",
+    "bytes": 152,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__the-future-of-banking-eco-friendly-and-s.md",
+    "bytes": 221,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__uncategorized.json",
+    "bytes": 336,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__uncategorized.md",
+    "bytes": 332,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__unleashing-the-power-of-generative-ai-in.json",
+    "bytes": 186,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__unleashing-the-power-of-generative-ai-in.md",
+    "bytes": 255,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__unlocking-innovation-in-dlt-revolutionis.json",
+    "bytes": 199,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__unlocking-innovation-in-dlt-revolutionis.md",
+    "bytes": 268,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__useful-resources.json",
+    "bytes": 118,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__useful-resources.md",
+    "bytes": 163,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__vendor-delivery-infrastructure.json",
+    "bytes": 132,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__vendor-delivery-infrastructure.md",
+    "bytes": 191,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__vendor-evaluation.json",
+    "bytes": 119,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__vendor-evaluation.md",
+    "bytes": 165,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__vendors.json",
+    "bytes": 109,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__vendors.md",
+    "bytes": 145,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__venture-commercialisation.json",
+    "bytes": 127,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__venture-commercialisation.md",
+    "bytes": 181,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__whitepaper-collaborative-cloud-security.json",
+    "bytes": 141,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__whitepaper-collaborative-cloud-security.md",
+    "bytes": 209,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__whitepaper-vulnerability-management-dast.json",
+    "bytes": 142,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__whitepaper-vulnerability-management-dast.md",
+    "bytes": 211,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__whitepaper.json",
+    "bytes": 870,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__whitepaper.md",
+    "bytes": 725,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__whitepapers.json",
+    "bytes": 113,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__whitepapers.md",
+    "bytes": 153,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__why-and-how-is-asset-tokenization-gainin.json",
+    "bytes": 154,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/other__why-and-how-is-asset-tokenization-gainin.md",
+    "bytes": 223,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/platform.json",
+    "bytes": 858,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/platform.md",
+    "bytes": 612,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/press.json",
+    "bytes": 41628,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/press.md",
+    "bytes": 29421,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/reports.json",
+    "bytes": 2287,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/reports.md",
+    "bytes": 1627,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/resource_centre.json",
+    "bytes": 117,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/resource_centre.md",
+    "bytes": 154,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/tech_exchange.json",
+    "bytes": 115,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/tech_exchange.md",
+    "bytes": 150,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/use_cases.json",
+    "bytes": 7281,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/use_cases.md",
+    "bytes": 4967,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/videos.json",
+    "bytes": 2795,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/videos.md",
+    "bytes": 2180,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/why_nayaone.json",
+    "bytes": 113,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/why_nayaone.md",
+    "bytes": 146,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/wordpress_noise.json",
+    "bytes": 585540,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/by_section/wordpress_noise.md",
+    "bytes": 33329,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/index/SECTION_COUNTS.md",
+    "bytes": 6382,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/manifests/crawl_summary.json",
+    "bytes": 236,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/manifests/page_errors.json",
+    "bytes": 8354,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/manifests/pages.json",
+    "bytes": 1850578,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/manifests/README.md",
+    "bytes": 458,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/manifests/resources.json",
+    "bytes": 1976,
+    "ext": ".json",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/README.md",
+    "bytes": 1093,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/resources/NayaOne-GenAI-Whitepaper-CDO-CIO.pdf",
+    "bytes": 1035669,
+    "ext": ".pdf",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/resources/NayaOne-Limited-2024-SOC-2-Type-II-Final-report.pdf",
+    "bytes": 841050,
+    "ext": ".pdf",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/resources/NayaOne-Limited-ISO-27001-2013-Certificate-ver-2_signed.pdf",
+    "bytes": 722479,
+    "ext": ".pdf",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/resources/NayaOne_Enterprise_Technology_State_of_Play_2026.pdf",
+    "bytes": 8372425,
+    "ext": ".pdf",
+    "section": "nayaone"
+  },
+  {
+    "path": "nayaone/resources/README.md",
+    "bytes": 450,
+    "ext": ".md",
+    "section": "nayaone"
+  },
+  {
+    "path": "README.md",
+    "bytes": 1333,
+    "ext": ".md",
+    "section": "root"
+  },
+  {
+    "path": "refero/build_guide.py",
+    "bytes": 34052,
+    "ext": ".py",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/0077082ce9b31e1e.jpg",
+    "bytes": 61331,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/039cfff2f47c793e.jpg",
+    "bytes": 35890,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/056955fd83aca75f.jpg",
+    "bytes": 72045,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/06ec319a6cc7a72a.jpg",
+    "bytes": 74699,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/0b08f8cc9a789767.jpg",
+    "bytes": 66015,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/0dbffc8a5980bf46.jpg",
+    "bytes": 63798,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/169855ce9a142a68.jpg",
+    "bytes": 19355,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/2758c8590a685252.jpg",
+    "bytes": 9997,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/333ed2b370052a3e.jpg",
+    "bytes": 83648,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/3914dee41f246215.jpg",
+    "bytes": 27279,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/3b332ade1ae7af06.jpg",
+    "bytes": 28361,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/3b49d1783bef9637.jpg",
+    "bytes": 26048,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/4262b31fb381ee5a.jpg",
+    "bytes": 93912,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/45d90473f48decf5.jpg",
+    "bytes": 65028,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/4a57eadc0e5181c6.jpg",
+    "bytes": 65764,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/4b49d0a9325f9dd6.jpg",
+    "bytes": 77699,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/4d9be1dcf3fa384c.jpg",
+    "bytes": 15003,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/5187898b3b9fa251.jpg",
+    "bytes": 80573,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/545c9ef2a0b809da.jpg",
+    "bytes": 46462,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/755996ae657e6015.jpg",
+    "bytes": 73954,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/7af3c32540673fd1.jpg",
+    "bytes": 31039,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/818771d075d9b5ac.jpg",
+    "bytes": 50676,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/8d6ed88c6ff07b45.jpg",
+    "bytes": 56358,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/8f167b660fcddd1b.jpg",
+    "bytes": 49450,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/91c37dcd586da733.jpg",
+    "bytes": 26661,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/a068ff202cfef82d.jpg",
+    "bytes": 28079,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/a1055f03515e522d.jpg",
+    "bytes": 68827,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/a4f043c4cc434be5.jpg",
+    "bytes": 16826,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/a5217d7b509b30fd.jpg",
+    "bytes": 59949,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/a7c23be7d418beb6.jpg",
+    "bytes": 80304,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/b6ca7350b2629a3f.jpg",
+    "bytes": 79358,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/bbe76d74ec2a1afb.jpg",
+    "bytes": 76680,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/bf1ede72e90f1e7a.jpg",
+    "bytes": 54538,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/c61366c27c1b930d.jpg",
+    "bytes": 64292,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/c82c00c43f7f1d3d.jpg",
+    "bytes": 45805,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/cb009d439881b1f0.jpg",
+    "bytes": 18874,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/cb8682c7da055e08.jpg",
+    "bytes": 74421,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/cfe00d505897f0eb.jpg",
+    "bytes": 84052,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/e73e92d46eb3b330.jpg",
+    "bytes": 73638,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/ec9035e9d38e709e.jpg",
+    "bytes": 46357,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/ed90108f12a19a66.jpg",
+    "bytes": 45253,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/f09ea58370957e81.jpg",
+    "bytes": 72086,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/f32083ae5d8bf69e.jpg",
+    "bytes": 107455,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/f4118e15c41bc312.jpg",
+    "bytes": 91397,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/f7cf384c3e1f20af.jpg",
+    "bytes": 39053,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/f9641835dbe16123.jpg",
+    "bytes": 68530,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/images/fc8c85f7c780d9f6.jpg",
+    "bytes": 23314,
+    "ext": ".jpg",
+    "section": "refero"
+  },
+  {
+    "path": "refero/README.md",
+    "bytes": 541,
+    "ext": ".md",
+    "section": "refero"
+  },
+  {
+    "path": "refero/REFERO_UI_UX_GUIDE.html",
+    "bytes": 39176,
+    "ext": ".html",
+    "section": "refero"
+  },
+  {
+    "path": "refero/REFERO_UI_UX_GUIDE.md",
+    "bytes": 33112,
+    "ext": ".md",
+    "section": "refero"
+  },
+  {
+    "path": "refero/REFERO_UI_UX_GUIDE.pdf",
+    "bytes": 624048,
+    "ext": ".pdf",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/articles.html",
+    "bytes": 23640,
+    "ext": ".html",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/articles.txt",
+    "bytes": 691,
+    "ext": ".txt",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/articles_images.json",
+    "bytes": 3060,
+    "ext": ".json",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/articles_lines.txt",
+    "bytes": 611,
+    "ext": ".txt",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/best-for-website-design.html",
+    "bytes": 25684,
+    "ext": ".html",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/best-for-website-design.txt",
+    "bytes": 740,
+    "ext": ".txt",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/best-for-website-design_images.json",
+    "bytes": 3060,
+    "ext": ".json",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/best-for-website-design_lines.txt",
+    "bytes": 660,
+    "ext": ".txt",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/dashboard-ui-best-practices.html",
+    "bytes": 109775,
+    "ext": ".html",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/dashboard-ui-best-practices.txt",
+    "bytes": 6245,
+    "ext": ".txt",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/dashboard-ui-best-practices_images.json",
+    "bytes": 40246,
+    "ext": ".json",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/dashboard-ui-best-practices_lines.txt",
+    "bytes": 6165,
+    "ext": ".txt",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/good-web-design.html",
+    "bytes": 25814,
+    "ext": ".html",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/good-web-design.txt",
+    "bytes": 745,
+    "ext": ".txt",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/good-web-design_images.json",
+    "bytes": 3060,
+    "ext": ".json",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/good-web-design_lines.txt",
+    "bytes": 665,
+    "ext": ".txt",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/paywall-examples.html",
+    "bytes": 168755,
+    "ext": ".html",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/paywall-examples.txt",
+    "bytes": 10390,
+    "ext": ".txt",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/paywall-examples_images.json",
+    "bytes": 43850,
+    "ext": ".json",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/paywall-examples_lines.txt",
+    "bytes": 10310,
+    "ext": ".txt",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/ui-ux-design.html",
+    "bytes": 95244,
+    "ext": ".html",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/ui-ux-design.txt",
+    "bytes": 4922,
+    "ext": ".txt",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/ui-ux-design_images.json",
+    "bytes": 58484,
+    "ext": ".json",
+    "section": "refero"
+  },
+  {
+    "path": "refero/source/ui-ux-design_lines.txt",
+    "bytes": 4842,
+    "ext": ".txt",
+    "section": "refero"
+  }
+]

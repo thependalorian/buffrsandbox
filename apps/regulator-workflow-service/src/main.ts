@@ -4,7 +4,7 @@ import { createLogger } from '@buffrsandbox/telemetry';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Get, Post, Body, Param, Headers, Query, Module, ForbiddenException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '@buffrsandbox/db';
+import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID, hardenService, allowedNext } from '@buffrsandbox/db';
 import { createTenantMiddleware } from '@buffrsandbox/auth';
 
 async function requireDecision(headers: Record<string, string | string[] | undefined>): Promise<void> {
@@ -30,6 +30,20 @@ class AppController {
       [PLATFORM_OPERATOR_ORG_ID],
     );
     return { regulators: rows };
+  }
+
+  /** How real each named module is: its class, what it is and which service owns it. Read-only here: an entry changes through an additive migration that also writes its status log row. */
+  @Get('capability-register')
+  async capabilityRegister() {
+    const { rows } = await getPool().query(
+      `SELECT e.code, e.capability_sentence, e.owning_service, e.status AS class_code, c.label AS class_label, c.metadata->>'meaning' AS class_meaning, e.updated_at
+       FROM capability_register_entries e
+       LEFT JOIN type_definition c ON c.domain = 'capability_class' AND c.code = e.status
+       WHERE e.org_id = $1 AND e.deleted_at IS NULL
+       ORDER BY c.sort_order, e.code`,
+      [PLATFORM_OPERATOR_ORG_ID],
+    );
+    return { capabilities: rows };
   }
 
   @Get('mous')
@@ -592,6 +606,50 @@ class AppController {
       [randomUUID(), org, id],
     );
     return { id, status: 'SHARED' };
+  }
+
+  @Post('cross-border-evidence')
+  async createCrossBorderEvidence(@Body() body: { applicationId?: string; sourceRegulatorCode?: string; targetJurisdiction?: string; evidenceTypeCode?: string; payload?: Record<string, unknown> }, @Headers('x-org-id') orgId?: string) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    if (!body?.evidenceTypeCode?.trim()) return { error: 'evidence_type_code_required' };
+    const id = randomUUID();
+    await getPool().query(
+      `INSERT INTO cross_border_evidence_records (id, org_id, application_id, source_regulator_code, target_jurisdiction, evidence_type_code, payload) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+      [id, org, body.applicationId || null, body.sourceRegulatorCode?.trim().toUpperCase() || null, body.targetJurisdiction?.trim() || null, body.evidenceTypeCode.trim().toUpperCase(), body.payload || {}],
+    );
+    await getPool().query(
+      `INSERT INTO cross_border_evidence_status_log (status_log_id, org_id, cross_border_evidence_id, old_status, new_status, reason) VALUES ($1,$2,$3,NULL,'RECORDED',$4)`,
+      [randomUUID(), org, id, 'created'],
+    );
+    return { id, status: 'RECORDED' };
+  }
+
+  @Get('cross-border-evidence')
+  async listCrossBorderEvidence(@Query('status') status?: string, @Headers('x-org-id') orgId?: string) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const params: unknown[] = [org];
+    let sql = `SELECT id, application_id, source_regulator_code, target_jurisdiction, evidence_type_code, status, created_at FROM cross_border_evidence_records WHERE org_id = $1 AND deleted_at IS NULL`;
+    if (status) {
+      params.push(status.toUpperCase());
+      sql += ` AND status = $${params.length}`;
+    }
+    sql += ` ORDER BY created_at DESC`;
+    const { rows } = await getPool().query(sql, params);
+    return { cross_border_evidence: rows };
+  }
+
+  @Post('cross-border-evidence/:id/status')
+  async crossBorderEvidenceStatus(@Param('id') id: string, @Body() body: { status?: string; reason?: string }, @Headers('x-org-id') orgId?: string) {
+    const org = orgId || PLATFORM_OPERATOR_ORG_ID;
+    const { rows } = await getPool().query(`SELECT status FROM cross_border_evidence_records WHERE id = $1 AND org_id = $2 AND deleted_at IS NULL`, [id, org]);
+    if (!rows.length) return { error: 'cross_border_evidence_not_found' };
+    const from = rows[0].status;
+    const to = String(body?.status || '').toUpperCase();
+    const allowed = await allowedNext(getPool(), 'cross_border_evidence_status', from);
+    if (!allowed.includes(to)) return { error: 'invalid_transition', from, to, allowed };
+    await getPool().query(`INSERT INTO cross_border_evidence_status_log (status_log_id, org_id, cross_border_evidence_id, old_status, new_status, reason) VALUES ($1,$2,$3,$4,$5,$6)`, [randomUUID(), org, id, from, to, body?.reason || to.toLowerCase()]);
+    await getPool().query(`UPDATE cross_border_evidence_records SET status = $1, updated_at = now() WHERE id = $2 AND org_id = $3`, [to, id, org]);
+    return { id, status: to };
   }
 }
 

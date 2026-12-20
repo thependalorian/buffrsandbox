@@ -16,6 +16,7 @@ type App = {
 };
 
 let shuttingDown = false;
+/** True once the process has been told to stop and is draining; readiness answers not ready from then on. */
 export const isShuttingDown = () => shuttingDown;
 
 /**

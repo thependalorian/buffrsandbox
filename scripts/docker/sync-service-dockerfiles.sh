@@ -11,7 +11,7 @@ write_dockerfile() {
   local dockerfile="$ROOT/apps/$service_dir/Dockerfile"
 
   cat >"$dockerfile" <<EOF
-FROM node:22-alpine
+FROM node:24.9.0-alpine
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -33,7 +33,6 @@ COPY packages packages
 COPY apps/${service_dir} apps/${service_dir}
 
 WORKDIR /app/apps/${service_dir}
-RUN npx tsc -p tsconfig.json || true
 EXPOSE ${port}
 CMD ["npx", "tsx", "src/main.ts"]
 EOF
@@ -80,6 +79,7 @@ SERVICES=(
   "certificate-service:@buffrsandbox/certificate-service:3042"
   "key-management-service:@buffrsandbox/key-management-service:3050"
   "egress-proxy-service:@buffrsandbox/egress-proxy-service:3051"
+  "workspace-ingress-service:@buffrsandbox/workspace-ingress-service:3062"
   "nprs-simulator-service:@buffrsandbox/nprs-simulator-service:3052"
   "nsa-simulator-service:@buffrsandbox/nsa-simulator-service:3053"
   "proof-of-life-service:@buffrsandbox/proof-of-life-service:3054"
@@ -88,6 +88,13 @@ SERVICES=(
   "infrastructure-service:@buffrsandbox/infrastructure-service:3045"
   "financial-intelligence-service:@buffrsandbox/financial-intelligence-service:3049"
   "tax-administration-service:@buffrsandbox/tax-administration-service:3055"
+  "bipa-simulator-service:@buffrsandbox/bipa-simulator-service:3060"
+  "health-data-service:@buffrsandbox/health-data-service:3062"
+  "health-provider-service:@buffrsandbox/health-provider-service:3066"
+  "governance-service:@buffrsandbox/governance-service:3061"
+  "virtual-asset-compliance-service:@buffrsandbox/virtual-asset-compliance-service:3063"
+  "digital-id-service:@buffrsandbox/digital-id-service:3047"
+  "consent-service:@buffrsandbox/consent-service:3048"
   "customs-service:@buffrsandbox/customs-service:3056"
   "e-invoicing-service:@buffrsandbox/e-invoicing-service:3057"
   "framework-register-service:@buffrsandbox/framework-register-service:3058"

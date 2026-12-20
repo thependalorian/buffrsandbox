@@ -1,0 +1,61 @@
+{
+  "service": "tokenisation-sandbox-service",
+  "routes": {
+    "POST /assets": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "asset_code": "CTR-contract",
+        "display_name": "Contract asset",
+        "currency_code": "NAD"
+      },
+      "capture": {
+        "assetId": "id"
+      }
+    },
+    "POST /assets/:id/activate": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{assetId}"
+      }
+    },
+    "POST /mints": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "asset_id": "{assetId}",
+        "quantity": 10,
+        "recipient_ref": "synthetic-recipient"
+      },
+      "capture": {
+        "mintId": "id"
+      }
+    },
+    "POST /mints/:id/execute": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{mintId}"
+      }
+    },
+    "GET /assets": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /mints": {
+      "status": 200
+    }
+  }
+}

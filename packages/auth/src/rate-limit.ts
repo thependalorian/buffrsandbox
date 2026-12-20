@@ -8,12 +8,14 @@
 export type RatePolicy = { code: string; limit: number; windowSeconds: number };
 export type RateDecision = { allowed: boolean; limit: number; remaining: number; retryAfterSeconds: number };
 
+/** The rate policies used when the configuration rows are missing: AUTH 10, WRITE 120 and READ 600 calls per 60 seconds. */
 export const DEFAULT_RATE_POLICIES: RatePolicy[] = [
   { code: "AUTH", limit: 10, windowSeconds: 60 },
   { code: "WRITE", limit: 120, windowSeconds: 60 },
   { code: "READ", limit: 600, windowSeconds: 60 },
 ];
 
+/** Build rate policies from configuration rows, skipping a row whose limit or window is not a positive integer, and add the defaults the rows leave out. */
 export function policiesFromRows(rows: Array<{ code: string; metadata: { limit?: unknown; window_seconds?: unknown } | null }>): RatePolicy[] {
   const out: RatePolicy[] = [];
   for (const r of rows) {
@@ -33,6 +35,7 @@ export function routeClass(method: string, path: string): string {
   return ["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase()) ? "READ" : "WRITE";
 }
 
+/** Fixed-window rate limiter keyed by policy and caller. `check` counts the call and says whether it is allowed, how many remain and when to retry. Memory is bounded by `maxKeys`. */
 export class RateLimiter {
   private windows = new Map<string, { start: number; count: number }>();
   constructor(private policies: RatePolicy[] = DEFAULT_RATE_POLICIES, private now: () => number = Date.now, private maxKeys = 50_000) {}

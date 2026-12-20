@@ -1,0 +1,24 @@
+FROM node:24.9.0-alpine
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY packages/db/package.json packages/db/
+COPY packages/auth/package.json packages/auth/
+COPY packages/telemetry/package.json packages/telemetry/
+COPY packages/audit/package.json packages/audit/
+COPY packages/events/package.json packages/events/
+COPY packages/contracts/package.json packages/contracts/
+COPY packages/institution-packs/package.json packages/institution-packs/
+COPY packages/open-banking-core/package.json packages/open-banking-core/
+COPY packages/money/package.json packages/money/
+COPY packages/service-kit/package.json packages/service-kit/
+COPY apps/bipa-simulator-service/package.json apps/bipa-simulator-service/
+
+RUN npm ci --workspace=@buffrsandbox/bipa-simulator-service --include-workspace-root
+
+COPY packages packages
+COPY apps/bipa-simulator-service apps/bipa-simulator-service
+
+WORKDIR /app/apps/bipa-simulator-service
+EXPOSE 3060
+CMD ["npx", "tsx", "src/main.ts"]

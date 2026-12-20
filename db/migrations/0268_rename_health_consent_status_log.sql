@@ -1,0 +1,2 @@
+ALTER TABLE health_consent_status_log RENAME TO health_consent_records_status_log;
+ALTER INDEX idx_health_consent_status_log_org_parent RENAME TO idx_health_consent_records_status_log_org_parent;

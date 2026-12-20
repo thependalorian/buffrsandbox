@@ -1,0 +1,46 @@
+{
+  "service": "regulatory-status-service",
+  "routes": {
+    "POST /fixtures": {
+      "as": "supervisor",
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "tpp_ref": "TPP-CONTRACT-1",
+        "status": "AUTHORISED"
+      }
+    },
+    "GET /fixtures/:tpp_ref": {
+      "as": "supervisor",
+      "status": 200,
+      "params": {
+        "tpp_ref": "TPP-CONTRACT-1"
+      }
+    },
+    "GET /checks/:tpp_ref": {
+      "as": "supervisor",
+      "status": 200,
+      "params": {
+        "tpp_ref": "TPP-CONTRACT-1"
+      },
+      "expect": {
+        "status": "AUTHORISED"
+      }
+    },
+    "GET /checks": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    }
+  },
+  "actors": {
+    "supervisor": {
+      "role": "REGULATOR",
+      "org": "a0000000-0000-4000-8000-000000000020"
+    }
+  }
+}

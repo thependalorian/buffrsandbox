@@ -5,7 +5,7 @@ import { getPool, inTransaction } from '@buffrsandbox/db';
 import { importJWK, type JWK } from 'jose';
 import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
-import { ALL_SANDBOX_SCOPES, DIGITAL_ID_REQUIRED, ISSUER, SUPPORTED_SCOPES, UPSTREAM } from './config';
+import { ALL_SANDBOX_SCOPES, DIGITAL_ID_REQUIRED, GATEWAY_BASE, ISSUER, KNOWN_INSTITUTIONS, SUPPORTED_SCOPES, UPSTREAM } from './config';
 import { clientByPublicId, type Client } from './clients';
 import { certThumbprint, hashSecret, newSecret, sha256Hex } from './crypto';
 import { oauthError } from './oauth-error';
@@ -167,6 +167,28 @@ export class ClientsController {
       [orgId],
     );
     return { clients: rows };
+  }
+
+  /**
+   * What a participant needs to point its own application at this sandbox: the endpoints and scopes of the client it registered.
+   * It holds no secret and creates nothing, so rehearsal runs the same flow a live bank would see (PAR, approval, PKCE token exchange,
+   * then the account, payment, funds and payee services). A client usable only once the platform has activated it.
+   */
+  @Get('clients/:clientId/participant-profile')
+  async participantProfile(@Param('clientId') clientId: string, @Headers('x-org-id') orgId?: string, @Headers('x-user-id') userId?: string) {
+    const client = await this.owned(clientId, orgId);
+    await recordAuditEvent({ orgId: client.org_id, eventType: 'PARTICIPANT_PROFILE_READ', resourceType: 'oauth_client', resourceId: client.id, payload: { client_id: client.client_id, user_id: userId ?? null } });
+    return {
+      profile_id: client.client_id, client_id: client.client_id, client_name: client.tpp_name, status: client.status, usable: client.status === 'ACTIVE',
+      connection_mode: 'simulation', synthetic_data: true,
+      scopes: client.scope.split(/\s+/).filter(Boolean), token_endpoint_auth_method: client.token_endpoint_auth_method, redirect_uris: client.redirect_uris,
+      pkce_required: true, institutions: KNOWN_INSTITUTIONS,
+      endpoints: {
+        authorization_server: ISSUER, par: `${ISSUER}/par`, authorize: `${ISSUER}/authorize`, token: `${ISSUER}/token`, revoke: `${ISSUER}/revoke`,
+        jwks: `${ISSUER}/jwks.json`, accounts: `${GATEWAY_BASE}/ais`, payments: `${GATEWAY_BASE}/pis`, funds: `${GATEWAY_BASE}/cof`, payee: `${GATEWAY_BASE}/cop`,
+      },
+      note: 'A simulation is rehearsal. It is not certification and not entry to a regulatory sandbox.',
+    };
   }
 
   /** The platform decides which registered clients may call the token endpoint. */

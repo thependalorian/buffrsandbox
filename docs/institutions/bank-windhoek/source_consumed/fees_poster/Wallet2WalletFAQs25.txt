@@ -1,0 +1,92 @@
+Bank Windhoek 
+Wallet2Wallet FAQs
+The Bank Windhoek Wallet2Wallet feature allows you to send money 
+directly from one EasyWallet to another EasyWallet quickly and securely.
+1. What is the Wallet2wallet feature?
+Wallet2Wallet enables you to transfer funds directly from your EasyWallet 
+to another EasyWallet, even if you do not have a Bank Windhoek bank 
+account. As long as you are a verified EasyWallet user, you can send 
+money to anyone with an EasyWallet.
+2. Who can use the Wallet2Wallet feature?
+All EasyWallet customers who have successfully completed KYC (Know 
+Your Customer) verification are eligible to use Wallet2Wallet.
+3. How do I complete KYC (Know Your Customer)  verification?
+You only need to provide your Namibian ID or Passport number. Once your 
+identification has been verified, your wallet will be marked as KYC-verified, 
+and you can start using Wallet2Wallet immediately.
+4. When can I start using the Wallet2allet?
+You can use Wallet2Wallet immediately after passing the KYC process:
+Newly verified customers – Wallet2Wallet is activated immediately after 
+verification. Returning verified customers – Can use Wallet2Wallet at any 
+time upon login or when transacting.
+5. Can I receive funds before completing KYC?
+Yes. You can receive funds into your EasyWallet even if you are unverified. 
+However, you cannot send funds using Wallet2Wallet until you have 
+completed KYC verification.
+6. Are there daily transaction limits?
+Yes, there is a maximum daily limit for Wallet2Wallet which is N$2,000. 
+You may make multiple transactions per day until you reach the daily limit.
+7. What is the cost of using Wallet2Wallet ?
+A flat fee of N$4.00 is charged per Wallet2Wallet transaction.
+8. What happens if verification fails?
+You will receive a notification with the reason why it failed.
+You will be prompted to retry or contact the Customer Service Centre on 
+083 299 1200 for assistance.Note:
+· If your verification fails with the error message, “No match found for given 
+  eKYC/Document Number”, please visit any MTC Mobile Home to update 
+  your profile before trying again.
+· If you are using a passport, you may currently experience verification 
+  failures. We are working on a system update (expected by 07 November 
+  2025) to resolve this. After the update, both ID and passport numbers will 
+  be verified successfully.
+9. Can I send to any mobile number?
+Currently, Wallet2Wallet supports MTC numbers only. Support for 
+TN Mobile numbers will be introduced in a future update and will be 
+communicated.
+10. How do I use Wallet2Wallet ?
+A fee of N$4.00 is applicable
+Sending an EasyWallet from a Bank Windhoek Account to Wallet:
+· Dial *140*295#
+· Select Option 3: Payments
+· Select Option 5: Send EasyWallet
+Sending Funds from Wallet2Wallet – Bank Windhoek Account 
+holders
+· Dial *140*295#
+· Select Option 4: EasyWallet
+· Select Option 1: Send EasyWallet
+Sending Funds from Wallet2tWallet – Non-Bank Windhoek 
+account holders
+· Dial *140*295#
+· Select Option 1: Send EasyWallet
+11. What happens if I try to send to a TN number?
+You will receive an error message indicating that the number entered is 
+invalid.
+12. Can I send to someone who does not have an EasyWallet?
+Yes. The recipient can activate their EasyWallet by dialing *140*295#.
+13. What if I exceed the daily limit?
+If you try to send more than N$2,000 in a day, the system will block the 
+transaction and notify you that you have reached your daily limit. You will 
+need to wait until the next day to send again.
+14. What happens if I send money to the wrong number?
+If you send to a wrong number, the funds will go to that number and the 
+Bank will not be held responsible for this transaction. Refunds are not 
+guaranteed if the recipient has already withdrawn the money. Always 
+double check the number before confirming to send. If this happens, 
+immediately contact our Customer Service Centre on 083 299 1200 or 
+visit your nearest branch to request assistance with a possible reversal.
+15. What is the reversal process?
+Visit your nearest branch and submit a written request for instructions. The 
+Bank cannot guarantee a successful reversal of payment instructions.16. Do I get charged for reversals?
+Yes. A reversal request carries a fee of N$33.75.
+17. How long can funds stay in an EasyWallet?
+Money in a Wallet becomes dormant after 6 months of no activity (no 
+withdrawals or purchases).
+18. What if my EasyWallet becomes dormant and I don’t bank with 
+Bank Windhoek?
+The EasyWallet account will be closed and the funds are sent to an 
+Unclaimed Funds account. However, you can visit the nearest branch to 
+reclaim funds within 3 years.
+19. What if the recipient hasn’t received the money?
+On-Send transfers are normally instant. If the recipient has not received 
+the funds: they can check their balance. If the balance is not reflecting, they 
+can contact the Customer Service Centre on 083 299 1200..

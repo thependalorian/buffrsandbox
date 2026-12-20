@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useApi } from "../../../lib/api";
+import { copy } from "../../../lib/copy";
+import { failureMessage, type LoadState } from "../../../components/domain";
 import {
   Button,
   Callout,
@@ -42,6 +44,7 @@ type Alert = {
 export default function EconomicsPage() {
   const { fetchApi } = useApi();
   const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState<LoadState>("loading");
   const [standards, setStandards] = useState<Standard[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [citation, setCitation] = useState<string>("");
@@ -65,10 +68,13 @@ export default function EconomicsPage() {
     ]);
     const sData = asRecord(s.data);
     const aData = asRecord(a.data);
-    if (!s.ok) {
-      setError(String(sData.error || s.error || "Failed to load standards"));
+    const bad = [s, a].find((x) => !x.ok);
+    if (bad) {
+      setError(failureMessage(bad));
+      setState("failed");
       return;
     }
+    setState("ready");
     setStandards((sData.standards as Standard[]) || []);
     setCitation(String(sData.citation || ""));
     setAlerts((aData.alerts as Alert[]) || []);
@@ -115,7 +121,7 @@ export default function EconomicsPage() {
         capital_held: 800000,
         capital_required: 1000000,
         currency_code: "NAD",
-        notes: "Sandbox under-capital stub",
+        notes: "Synthetic under-capital snapshot recorded from the console",
       }),
     });
     const data = asRecord(r.data);
@@ -128,7 +134,7 @@ export default function EconomicsPage() {
     <>
       <PageHeader
         title="Regulatory economics"
-        description="B9 / masterclass §79. Payment System Determination 10 fee-cap monitor (Gazette 8816). Never auto-licence."
+        description="A monitor for the fee caps in Payment System Determination 10 (Gazette 8816), run on synthetic data. A check here is evidence for a human reviewer. It never grants a licence."
         actions={
           <Button variant="ghost" onClick={() => void refresh()}>
             Refresh
@@ -136,7 +142,7 @@ export default function EconomicsPage() {
         }
       />
       {error ? <ErrorBanner message={error} /> : null}
-      {standards.length > 0 || alerts.length > 0 ? (
+      {state === "ready" ? (
         <KpiGrid
           items={[
             { label: "Standards tracked", value: standards.length },
@@ -164,15 +170,16 @@ export default function EconomicsPage() {
 
       <Panel
         title="Fee standards catalogue"
-        description="Seeded from Payment System Determination 10 Table 1 stubs; Notice 2025 wallet row is Synthetic"
+        description="Seeded from Payment System Determination 10 Table 1. The 2025 notice wallet row is synthetic."
       >
         <table className="data-table">
+          <caption className="sr-only">Fee standards</caption>
           <thead>
             <tr>
-              <th>Service</th>
-              <th>Rule</th>
-              <th>Band / max</th>
-              <th>Source</th>
+              <th scope="col">Service</th>
+              <th scope="col">Rule</th>
+              <th scope="col">Band / max</th>
+              <th scope="col">Source</th>
               <th><span className="sr-only">Action</span></th>
             </tr>
           </thead>
@@ -208,7 +215,7 @@ export default function EconomicsPage() {
             ))}
             {standards.length === 0 ? (
               <tr>
-                <td colSpan={5}>No standards loaded yet.</td>
+                <td colSpan={5}>{state === "loading" ? copy.workbench.states.loading : state === "failed" ? copy.workbench.states.unavailable : copy.workbench.states.empty}</td>
               </tr>
             ) : null}
           </tbody>
@@ -231,14 +238,14 @@ export default function EconomicsPage() {
         }
       >
         <FormRow columns={2}>
-          <Field id="obsAmt" label="Amount">
+          <Field id="obsAmt" label="Amount" required hint="In NAD, for the transaction the fee applies to.">
             <input
               id="obsAmt"
               value={obsAmount}
               onChange={(e) => setObsAmount(e.target.value)}
             />
           </Field>
-          <Field id="obsFee" label="Observed fee">
+          <Field id="obsFee" label="Observed fee" required hint="In NAD, as charged.">
             <input
               id="obsFee"
               value={obsFee}
@@ -247,7 +254,7 @@ export default function EconomicsPage() {
           </Field>
         </FormRow>
         <div className="page-header-actions" style={{ marginBottom: "0.75rem" }}>
-          <Button onClick={() => void runFeeBreachDemo()}>
+          <Button onClick={() => void runFeeBreachDemo()} disabled={obsAmount.trim() === "" || obsFee.trim() === ""}>
             Check {selectedService?.service_code || "INSTANT_P2P"} fee
           </Button>
         </div>
@@ -256,7 +263,7 @@ export default function EconomicsPage() {
             Open conformance run
           </Button>
           <Button variant="ghost" onClick={() => void runCapitalAlert()}>
-            Capital under-threshold
+            Record synthetic under-capital snapshot (800,000 held, 1,000,000 required)
           </Button>
         </div>
       </Panel>
@@ -265,11 +272,11 @@ export default function EconomicsPage() {
         <ul className="stack">
           {alerts.map((a) => (
             <li key={a.id}>
-              <StatusBadge status={a.severity_code || "P2"} />{" "}
+              <StatusBadge status={a.severity_code || "UNKNOWN"} />{" "}
               <strong>{a.alert_kind_code}</strong>: {a.message}
             </li>
           ))}
-          {alerts.length === 0 ? <li>No alerts yet</li> : null}
+          {alerts.length === 0 ? <li>{state === "loading" ? copy.workbench.states.loading : state === "failed" ? copy.workbench.states.unavailable : "No alerts are open."}</li> : null}
         </ul>
       </Panel>
 

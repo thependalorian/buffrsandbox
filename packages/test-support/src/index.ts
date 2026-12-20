@@ -3,8 +3,9 @@ import { createConnection, createServer } from 'node:net';
 import { join } from 'node:path';
 import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
 import { totpCode, totpStep } from '@buffrsandbox/auth';
-import type { getPool } from '@buffrsandbox/db';
+import { getPool } from '@buffrsandbox/db';
 import { waitForService } from './wait-for-service';
+import { OutputTail } from './output-tail';
 
 export { waitForService };
 
@@ -55,9 +56,11 @@ function freeEphemeralPort(): Promise<number> {
   });
 }
 
+/** A set of real services started on free ports for a test, with header trust off, calls with a session or service token, restart and stop. */
 export class Stack {
   private children = new Map<string, ChildProcess>();
   private ports = new Map<string, number>();
+  private tails = new Map<string, OutputTail>();
   /**
    * @param root repository root.
    * @param env extra environment for every service. A value may contain `{service-name}`, replaced by that
@@ -68,11 +71,18 @@ export class Stack {
   constructor(private root: string, specs: ServiceSpec[], env: Record<string, string>) {
     // Every service writes evidence before it acts (ETA s21, s24, s25; packages/db/src/evidence.ts), so every stack carries the audit store
     // and a service token unless a test sets its own (a test of an unreachable trail sets UPSTREAM_AUDIT to a dead address).
-    this.specs = specs.some((s) => s.name === 'audit-service') ? specs : [...specs, { name: 'audit-service' }];
+    // A service named twice (the audit service under test is also the stack's audit store) is started once: two copies would share one port.
+    const unique = specs.filter((s, i) => specs.findIndex((x) => x.name === s.name) === i);
+    this.specs = unique.some((s) => s.name === 'audit-service') ? unique : [...unique, { name: 'audit-service' }];
     // Defaults go into the caller's own object, so a test that sets another variable after constructing the stack still reaches the services.
     env.UPSTREAM_AUDIT ??= 'http://127.0.0.1:{audit-service}';
     env.SANDBOX_SERVICE_TOKEN ??= `t-${randomBytes(12).toString('hex')}`;
     this.env = env;
+  }
+
+  /** The last lines a service printed, with secrets replaced. For a test that wants to say why a call failed. */
+  output(name: string): string {
+    return this.tails.get(name)?.text() ?? '';
   }
 
   port(name: string): number {
@@ -93,7 +103,10 @@ export class Stack {
     delete env.NODE_ENV;
     delete env.VITEST; // a service started as a real process must not take its test-mode branch (bank-simulator-service skips bootstrap under VITEST)
     if (spec.headerTrust) env.SANDBOX_ALLOW_HEADER_TRUST = 'true';
-    const child = spawn('npx', ['tsx', 'src/main.ts'], { cwd: join(this.root, 'apps', spec.name), env: env as NodeJS.ProcessEnv, stdio: 'ignore' });
+    const child = spawn('npx', ['tsx', 'src/main.ts'], { cwd: join(this.root, 'apps', spec.name), env: env as NodeJS.ProcessEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+    const tail = new OutputTail(env);
+    tail.attach(child.stdout, child.stderr); // draining the pipes also keeps a chatty child from blocking
+    this.tails.set(spec.name, tail);
     this.children.set(spec.name, child);
   }
 
@@ -101,6 +114,7 @@ export class Stack {
     const child = this.children.get(spec.name)!;
     return waitForService(spec.name, `http://127.0.0.1:${this.port(spec.name)}/health`, {
       exited: () => (child.exitCode !== null ? `exit code ${child.exitCode}` : child.signalCode ? `signal ${child.signalCode}` : null),
+      tail: () => this.tails.get(spec.name)?.text() ?? '',
     });
   }
 
@@ -142,6 +156,7 @@ export class Stack {
   }
 }
 
+/** A scrypt password hash in the earlier scheme, so tests exercise the rehash on sign-in. */
 export function hashPassword(pw: string): string {
   const salt = randomBytes(16).toString('hex');
   return `${salt}:${scryptSync(pw, salt, 64).toString('hex')}`;
@@ -149,6 +164,7 @@ export function hashPassword(pw: string): string {
 
 export type TestUser = { id: string; email: string; password: string; token: string; secret?: string };
 
+/** Creates test organisations and users in the database, signs them in, enrols MFA, and soft deletes everything it made on `retire`. */
 export class Fixtures {
   readonly runId = randomBytes(4).toString('hex');
   readonly users: string[] = [];
@@ -193,12 +209,21 @@ export class Fixtures {
     return this.pool.query(`UPDATE sessions SET mfa_verified_at = now() - make_interval(mins => $2::int) WHERE token_hash = encode(sha256(convert_to($1, 'UTF8')), 'hex')`, [u.token, minutesAgo]);
   }
 
+  /** Same as setMfaAge when the token is only in an httpOnly browser cookie (look up by user). */
+  setMfaAgeByUserId(userId: string, minutesAgo: number) {
+    return this.pool.query(
+      `UPDATE sessions SET mfa_verified_at = now() - make_interval(mins => $2::int) WHERE user_id = $1::uuid AND revoked_at IS NULL`,
+      [userId, minutesAgo],
+    );
+  }
+
   /** Soft delete everything this run created. */
   async retire(): Promise<void> {
     await this.pool.query(`UPDATE sessions SET revoked_at = now() WHERE user_id = ANY($1::uuid[]) AND revoked_at IS NULL`, [this.users]);
     await this.pool.query(`UPDATE user_mfa_factors SET deleted_at = now(), status = 'REVOKED' WHERE user_id = ANY($1::uuid[]) AND deleted_at IS NULL`, [this.users]);
     await this.pool.query(`UPDATE organization_members SET deleted_at = now() WHERE user_id = ANY($1::uuid[]) AND deleted_at IS NULL`, [this.users]);
     await this.pool.query(`UPDATE api_keys SET deleted_at = now() WHERE org_id = ANY($1::uuid[]) AND deleted_at IS NULL`, [this.orgs]);
+    await this.pool.query(`UPDATE innovator_profile SET deleted_at = now() WHERE org_id = ANY($1::uuid[]) AND deleted_at IS NULL`, [this.orgs]);
     await this.pool.query(`UPDATE users SET deleted_at = now() WHERE (id = ANY($1::uuid[]) OR email LIKE $2) AND deleted_at IS NULL`, [this.users, `test-${this.runId}-%@test.invalid`]);
     await this.pool.query(`UPDATE organizations SET deleted_at = now() WHERE (org_id = ANY($1::uuid[]) OR slug LIKE $2) AND deleted_at IS NULL`, [this.orgs, `test-${this.runId}-%`]);
   }

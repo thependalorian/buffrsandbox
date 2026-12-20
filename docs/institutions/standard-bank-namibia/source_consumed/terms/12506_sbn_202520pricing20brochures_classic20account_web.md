@@ -1,0 +1,320 @@
+---
+status: reference
+owner: Platform lead
+last_reviewed: 2026-11-17
+doc_id: sbn_terms_12506_sbn_202520pricing20brochures_classic20account_web
+tier: tier_a_fees_legal
+audience: personal
+topic_code: fees_legal
+bian_business_area: Reference Data
+bian_service_domain: Product Management
+handoff: Nearest Standard Bank branch; lost or stolen cards and suspected fraud 061 294 2136 (24 hours)
+surface_id:
+  - surface.knowledge_answer
+source_note: 12506 sbn 202520pricing20brochures classic20account web (extract consumed into the sandbox corpus)
+crawled_at: 2026-11-17
+currency_code: NAD
+legal_basis: ETA_4_2019
+chunk_hint: heading; FAQ Q+A together; tables whole; 300-500 tokens
+embed: true
+---
+# 12506 sbn 202520pricing20brochures classic20account web
+
+Source: `12506_SBN_202520Pricing20Brochures_Classic20Account_WEB` (binary sha256-12 `bb29b6260b24`, 2 pages), extracted with pdftotext in reading order. Full document text.
+
+Payments:
+
+CLASSIC ACCOUNT
+
+Standing Payment Orders
+Type of Transaction
+Pay-As-You-Transact
+Administration
+Monthly Management Fee
+
+Free
+
+Account Closure
+
+Free
+
+Deposits
+Free
+
+Withdrawals
+
+At Branch Counter
+
+2025
+PRICING GUIDE
+
+Classic
+Account
+
+N$4.50 per N$100.00,
+Minimum Fee of
+N$100.00
+
+At Standard Bank ATM
+
+N$2.70 per N$100.00,
+Min N$13.50,
+
+At Other Bank's ATM (Local)
+
+N$7.20 + N$13.70 per
+N$500.00,
+Max N$35.00
+
+At Other Bank's ATM
+(International)
+
+N$62.50 + 3.20% of
+value
+
+Declined Transaction Own
+ATM
+
+Free
+
+Declined Transaction Other
+bank's ATM
+
+Free
+
+Debit Card Purchase Fee
+(International)
+
+Basic Charge
+
+N$16.50
+
+Inter-Account Transfers
+(Online Banking, Cellphone
+Banking, ATM, Standard Bank
+Namibia App)
+
+N$5.50
+
+Electronic Account Payments
+(Online Banking, Cellphone
+Banking, Standard Bank
+Namibia App)
+
+N$13.00
+
+Prepaid Airtime Purchase
+& MTC Contract Payment
+(Online Banking, Cellphone
+Banking, Standard Bank
+Namibia App)
+
+N$2.60
+
+Prepaid Electricity Purchase
+(Online Banking, Cellphone
+Banking, Standard Bank
+Namibia App)
+
+Free
+
+Pay Television Subscription
+(Online Banking, Cellphone
+Banking, Standard Bank
+Namibia App)
+
+N$2.60
+
+Pay Rates and Taxes (Online
+Banking, Cellphone Banking,
+Standard Bank Namibia App)
+
+Free
+
+Debit Order
+
+Debit Card Purchases
+Debit Card Purchase Fee
+(Local)
+
+N$32.00
+
+Electronic Payments
+N$65.50
+
+Account Opening
+
+Cash Deposit at Branch
+Counter
+
+Establishment Fee
+
+N$5.00
+N$5.00 + 3% of value
+
+Internal
+
+N$12.00
+
+External
+
+N$32.00
+
+Penalty Fees
+
+Dishonour Fee
+
+1.50% of value,
+Min N$46.00,
+Max N$200.00
+
+Statement
+Reprint Provisional Statement
+In-Branch
+ATM Mini Statement
+Statement (Online Banking,
+Standard Bank Namibia App),
+Mini Statement (Cellphone
+Banking)
+
+Account Opening & Closure
+N$1.00 per page
+N$5.50
+
+Free
+
+Internal
+
+Free
+
+External
+
+Free
+
+Information
+First Issue of ATM Card
+Replacement Card Issuance
+
+Subscription Fees
+Alert E-mail
+
+Free
+
+Alert SMS
+
+Free
+
+MyUpdates
+
+N$12.50
+
+Free
+N$202.50
+
+Mini statement at ATM
+
+N$5.50
+
+Balance Enquiry at Other
+Bank's ATM
+
+N$1.60
+N$12.50
+
+Online Banking
+
+Free
+
+MyUpdates Monthly
+Subscription
+
+Standard Bank Namibia App
+
+Free
+
+Deposit Book Triplicate Large
+
+N$495.00
+
+Cellphone Banking
+
+Free
+
+Stop Payments
+
+N$160.00
+
+CMA Outwards Payments:
+SADC-RTGS
+Below N$1 million
+Between N$1m – N$5m
+
+N$20.00
+N$30.00
+
+Contact us
+
+Bank Confirmation Letter
+
+N$25.00
+
+Call Centre
+
+Blue Vouchers
+N$0 - N$500 = N$12.50
+N$501 - N$2,000 = N$18.00
+N$2,001 - N$4,000 = N$34.50
+N$4,001 - N$5,000 = N$42.00
+
+General Enquiries
+
+Toll Free
+
+Penalty Fees
+Unathoriesed Overdraft
+Referral Fee
+Dishonoured Payment
+(per instance)
+
+92860
+08000 28000
+
+Lost or Stolen Cards
+Free
+N$325.00
+1.50% of value,
+Min N$46.00,
+Max N$200.00
+
+More FREE services
+
+Call Centre
+Lost Cards (24 hours)
+
+081 9286
+061 294 2136
+
+Suspected Fraud
+Call Centre
+Fraud Hotline
+
+081 9288
+061 294 2136
+
+DISCLAIMER
+
+Internet Bank Subscription
+
+Free
+
+Balance Enquiries at Standard
+Bank ATM
+
+Free
+
+Our product and services, and the terms under which they are
+offered, may change. We will inform you within a reasonable time
+of these changes. It is in your interest to read your terms and
+conditions carefully.
+If you have any questions or need more information contact
+your branch.

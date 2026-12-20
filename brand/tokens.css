@@ -1,56 +1,70 @@
+/* Parent brand type (Outfit headlines, Inter body, JetBrains Mono data), self-hosted variable fonts.
+   brand/fonts is the one source; scripts/sync-brand-fonts.mjs copies it to each app's public/brand/fonts before dev and build. */
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/brand/fonts/Outfit.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/brand/fonts/Inter.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap; src: url("/brand/fonts/JetBrainsMono.woff2") format("woff2"); }
+
 :root {
-  --buffr-black: #0a0a0a;
-  /* #1a63e6, not the original #1e6fff: white-on-blue and blue-on-blue-soft
-     (nav-link.active, stack-chip) both measured under the WCAG AA 4.5:1
-     text-contrast floor at the old value (4.4:1 / 3.8:1) -- see the
-     impeccable critique dated 2026-09-07. This darkening clears both pairs
-     (5.3:1 white-on-blue, 4.6:1 blue-on-blue-soft) at the same hue. */
-  --buffr-sandbox-blue: #1a63e6;
-  --buffr-blue-soft: #e8f0ff;
+  /* Governed Workbench — Buffr Sandbox brand tokens.
+     Source: Sandbox Interface Design Overview (#171D35 / #0029D6 / #E5E7EB / #F7F6F2).
+     Supersedes sharp-2px Refero uplift and prior #1a63e6 / #1e6fff accents. */
+
+  --buffr-black: #171d35;
+  --buffr-logo-descriptor: #596073; /* Stone: product text under the wordmark, light surfaces */
+  --buffr-logo-descriptor-on-dark: #c3c9d9; /* Mist: same, dark surfaces */
+  --buffr-sandbox-blue: #0029d6;
+  --buffr-blue-soft: #edf1ff;
   --buffr-white: #ffffff;
-  --buffr-surface: #f5f7fb;
+  --buffr-surface: #f7f6f2;
   --buffr-surface-elevated: #ffffff;
-  --buffr-surface-muted: #eef1f6;
-  --buffr-sidebar: #fafbfc;
-  --buffr-overlay: rgba(10, 10, 10, 0.48);
-  --buffr-border: #dce1e8;
-  --buffr-muted: #5c6570;
-  --buffr-danger: #c62828;
-  --buffr-success: #1b7a4e;
-  --buffr-warning: #9a6b00;
-  --buffr-danger-soft: #fdecea;
-  --buffr-success-soft: #e8f6ef;
-  --buffr-warning-soft: #fff6e0;
+  --buffr-surface-muted: #eef0f4;
+  --buffr-sidebar: #f3f4f7;
+  --buffr-overlay: rgba(23, 29, 53, 0.48);
+  --buffr-border: #e5e7eb; /* decorative / panel hairline */
+  --buffr-control-border: #656b7e; /* the one control boundary (brand document): 4.91:1 on Warm White, buttons, tabs, inputs, selects */
+  --buffr-muted: #5a6178;
+
+  --buffr-danger: #9b1c1c;
+  --buffr-success: #155e37;
+  --buffr-warning: #714000;
+  --buffr-danger-soft: #fdeceb;
+  --buffr-success-soft: #e9f7ef;
+  --buffr-warning-soft: #fff4dc;
   --buffr-danger-border: #f0b8b4;
   --buffr-success-border: #b7dfc9;
   --buffr-warning-border: #f0dba0;
-  --buffr-info: #1857c7;
-  --buffr-info-soft: #e8f0ff;
+
+  --buffr-info: #0021ad;
+  --buffr-info-soft: #edf1ff;
   --buffr-info-border: #b7c9ef;
+
   --buffr-code-bg: #0f141c;
   --buffr-code-fg: #e8edf5;
   --buffr-skeleton: #e4e8ef;
-  --buffr-hero-wash: #eef3fb;
-  --buffr-chart-1: #1e6fff;
-  --buffr-chart-2: #1b7a4e;
-  --buffr-chart-3: #9a6b00;
-  --buffr-chart-4: #5c6570;
-  --buffr-shadow-sm: 0 1px 3px rgba(10, 10, 10, 0.05);
-  --buffr-shadow-md: 0 8px 24px rgba(10, 10, 10, 0.08);
-  --buffr-sidebar-width: 248px;
-  --buffr-panel-pad: 1.15rem 1.35rem;
-  /* Refero uplift (2026-09-16): sharp 2px everywhere -- supersedes the
-     2026-08-28 rounded pass (12px controls / 16px panels / pill nav+CTAs).
-     One flat radius scale, no separate pill shape for nav/badges/CTAs. */
-  --buffr-radius: 2px;
-  --buffr-radius-panel: 2px;
-  --buffr-radius-pill: 2px;
-  --buffr-font-display: "DM Sans", system-ui, sans-serif;
-  --buffr-font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  /* Focus ring recolored to match --buffr-sandbox-blue (#1a63e6, see the
-     comment above) -- was still rgba(30,111,255,...), the retired #1e6fff
-     value, an orphaned reference to a color this file no longer defines. */
-  --buffr-focus: 0 0 0 3px rgba(26, 99, 230, 0.35);
+  --buffr-hero-wash: #edf1ff;
+
+  --buffr-chart-1: #0029d6;
+  --buffr-chart-2: #155e37;
+  --buffr-chart-3: #714000;
+  --buffr-chart-4: #5a6178;
+
+  --buffr-shadow-sm: 0 1px 2px rgba(23, 29, 53, 0.06);
+  --buffr-shadow-md: 0 8px 24px rgba(23, 29, 53, 0.08);
+
+  --buffr-sidebar-width: 15rem;
+  --buffr-panel-pad: 1.25rem;
+
+  /* Soft workbench radii — not sharp 2px */
+  --buffr-radius: 0.5rem;
+  --buffr-radius-panel: 0.75rem;
+  --buffr-radius-pill: 999px;
+
+  --buffr-font-body: "Inter", system-ui, sans-serif;
+  --buffr-font-heading: "Outfit", "Inter", system-ui, sans-serif;
+  --buffr-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --buffr-focus: 0 0 0 3px rgba(0, 41, 214, 0.35);
+
   --buffr-space-1: 0.25rem;
   --buffr-space-2: 0.5rem;
   --buffr-space-3: 0.75rem;
@@ -58,62 +72,69 @@
   --buffr-space-5: 1.5rem;
   --buffr-space-6: 2rem;
   --buffr-space-8: 3rem;
+  /* Marketing scale aliases (brief §4). Do not remap space-8 above. */
+  --buffr-space-7: 3rem;
+  --buffr-space-9: 6rem;
+  --buffr-space-10: 8rem;
+  --buffr-radius-control: 0.5rem;
+  --buffr-content-width: 75rem;
+  --buffr-reading-width: 46rem;
+  --buffr-page-gutter: clamp(1.25rem, 4vw, 3rem);
+  --buffr-section-space: clamp(4rem, 8vw, 7.5rem);
+  --buffr-blue-hover: #0021ad;
+  --buffr-panel: #ffffff;
+  --buffr-dark-panel: #20263f;
+  --buffr-focus-dark: #a6b6ff;
+
   --buffr-text-xs: 0.75rem;
   --buffr-text-sm: 0.875rem;
   --buffr-text-md: 1rem;
   --buffr-text-lg: 1.25rem;
   --buffr-text-xl: 1.75rem;
   --buffr-text-2xl: clamp(2rem, 4vw, 3rem);
+
   --buffr-logo-aspect: 875 / 459;
   --buffr-touch: 44px;
   --buffr-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Workspace compute shell (IDE / Notebook / Console) -- a deliberate, scoped
-     exception to console's light/border-forward register (docs/DESIGN_SYSTEM.md
-     Section 1.7). Dev-tool surfaces read as credible to engineers specifically
-     because they match VS Code / Jupyter / iTerm's dark, monospace convention --
-     forcing them into console's institutional light chrome would read as a toy,
-     not a real testing environment. Contained to apps/web workspace panes only;
-     never bleeds into any other console page, and is not a second brand accent
-     (still --buffr-sandbox-blue for the one hierarchy device that ties these
-     panes back to console -- see the accent-stripe rule below). */
+  /* Workspace compute shell — dark IDE exception inside light workbench chrome */
   --workspace-void: #14171c;
   --workspace-void-raised: #1b1f26;
-  --workspace-border: rgba(255, 255, 255, 0.10);
+  --workspace-border: rgba(255, 255, 255, 0.1);
   --workspace-text: #e6e9ef;
   --workspace-text-muted: #8b93a1;
-  --workspace-accent-stripe: rgba(26, 99, 230, 0.55);
-  /* Syntax palette -- fixed 4-role set, named, not left to per-file guessing */
+  --workspace-accent-stripe: rgba(0, 41, 214, 0.55);
   --workspace-syntax-keyword: #7aa2f7;
   --workspace-syntax-string: #9ece6a;
   --workspace-syntax-comment: #6b7280;
   --workspace-syntax-function: #e0af68;
 
-  /* Identity-card artifact preview (apps/web IdentityCardPreview, docs/DESIGN_SYSTEM.md
-     Section 1.7-style scoped exception): the printed-card FACE is allowed its own
-     pastel "physical document" look because it is a framed specimen artifact, not
-     console chrome -- see the comment in IdentityCardPreview.tsx. Contained to that
-     component's card-face classes only; never used for real console panels/badges. */
+  /* Identity-card specimen face (scoped physical-document look) */
   --idcard-gradient-blue-a: #dbe7fb;
   --idcard-gradient-blue-b: #f3e9f7;
   --idcard-gradient-pink-a: #fbe3ea;
   --idcard-gradient-pink-b: #fdf1e4;
   --idcard-gradient-green-a: #e1f3ea;
   --idcard-gradient-green-b: #eef7e0;
-  --idcard-ink: #1c2430;
-  --idcard-ink-muted: #5c6570;
-  --idcard-hairline: rgba(28, 36, 48, 0.18);
+  --idcard-ink: #171d35;
+  --idcard-ink-muted: #5a6178;
+  --idcard-hairline: rgba(23, 29, 53, 0.18);
   --idcard-chip-gold-a: #f4dfa0;
   --idcard-chip-gold-b: #c9a444;
   --idcard-flag-blue: #003580;
   --idcard-flag-green: #009543;
   --idcard-flag-red: #d21034;
   --idcard-flag-gold: #ffce00;
-  --idcard-specimen-band: rgba(198, 40, 40, 0.14);
+  --idcard-specimen-band: rgba(155, 28, 28, 0.14);
   --idcard-specimen-text: rgba(140, 20, 20, 0.55);
 }
 
-/* IdentityCardPreview specimen face — scoped physical-document look (console chrome stays light). */
+*:focus-visible {
+  outline: none;
+  box-shadow: var(--buffr-focus);
+}
+
+/* IdentityCardPreview specimen face — scoped; console chrome stays light. */
 .idcard-shell {
   max-width: 22rem;
   margin: 0 auto;
@@ -125,7 +146,7 @@
   border-radius: 0.65rem;
   overflow: hidden;
   border: 1px solid var(--idcard-hairline);
-  box-shadow: 0 8px 24px rgba(28, 36, 48, 0.12);
+  box-shadow: 0 8px 24px rgba(23, 29, 53, 0.12);
   color: var(--idcard-ink);
 }
 .idcard-variant-blue {
@@ -231,9 +252,8 @@
 .idcard-chip-grid {
   width: 100%;
   height: 100%;
-  background-image: linear-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.08) 1px, transparent 1px);
-  background-size: 4px 4px;
+  /* Solid face — no decorative tiled grid (impeccable). Chip already reads as metal. */
+  background: rgba(0, 0, 0, 0.06);
 }
 .idcard-flag-stripe {
   height: 0.28rem;
@@ -292,9 +312,4 @@
   border-top: 1px dashed var(--idcard-hairline);
   padding-top: 0.25rem;
   color: var(--idcard-ink);
-}
-
-*:focus-visible {
-  outline: none;
-  box-shadow: var(--buffr-focus);
 }

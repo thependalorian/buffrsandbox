@@ -27,8 +27,11 @@ export function fromMinor(minor: bigint, places = 2): Amount {
   return negative ? `-${text}` : text;
 }
 
+/** Exact sum of two amounts at the given decimal places, in integer minor units. */
 export const add = (a: string | number, b: string | number, places = 2): Amount => fromMinor(toMinor(a, places) + toMinor(b, places), places);
+/** Exact difference of two amounts at the given decimal places, in integer minor units. */
 export const sub = (a: string | number, b: string | number, places = 2): Amount => fromMinor(toMinor(a, places) - toMinor(b, places), places);
+/** Exact total of a list of amounts at the given decimal places, in integer minor units. */
 export const sum = (values: Array<string | number>, places = 2): Amount => fromMinor(values.reduce<bigint>((t, v) => t + toMinor(v, places), 0n), places);
 
 /** -1, 0 or 1. */
@@ -37,6 +40,7 @@ export function compare(a: string | number, b: string | number, places = 2): -1 
   const y = toMinor(b, places);
   return x < y ? -1 : x > y ? 1 : 0;
 }
+/** True when an amount is below zero. */
 export const isNegative = (a: string | number, places = 2): boolean => toMinor(a, places) < 0n;
 
 /**

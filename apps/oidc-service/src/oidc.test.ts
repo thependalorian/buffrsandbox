@@ -306,6 +306,25 @@ describe('dynamic client registration', () => {
     expect((await stack.call(OIDC, 'GET', uri, { headers: mgmt })).status).toBe(401);
   });
 
+  it('gives the owning organisation a participant profile with endpoints and no secret, and nobody else', async () => {
+    const reg = await custCall('/register', { client_name: `Profile ${fx.runId}`, redirect_uris: ['https://tpp.example/cb'] });
+    expect(reg.status).toBe(201);
+    const id = reg.json.client_id as string;
+    const mine = await stack.call(OIDC, 'GET', `/clients/${id}/participant-profile`, { token: customer.token, headers: { 'x-org-id': custOrg } });
+    expect(mine.status, JSON.stringify(mine.json)).toBe(200);
+    expect(mine.json).toMatchObject({ profile_id: id, client_id: id, status: 'PENDING', usable: false, connection_mode: 'simulation', synthetic_data: true, pkce_required: true });
+    expect(mine.json.endpoints).toMatchObject({ token: 'http://oidc.test/token', par: 'http://oidc.test/par', accounts: expect.stringMatching(/\/ais$/), payments: expect.stringMatching(/\/pis$/), funds: expect.stringMatching(/\/cof$/), payee: expect.stringMatching(/\/cop$/) });
+    expect(JSON.stringify(mine.json)).not.toMatch(/"client_secret"|registration_access_token|"api_key"/);
+    expect(mine.json.client_secret).toBeUndefined();
+    const otherOrg = await fx.org('other-profile');
+    const other = await fx.user('other-profile', 'INNOVATOR_USER', otherOrg);
+    await fx.login(other);
+    expect((await stack.call(OIDC, 'GET', `/clients/${id}/participant-profile`, { token: other.token, headers: { 'x-org-id': otherOrg } })).status).toBe(404);
+    expect((await stack.call(OIDC, 'GET', `/clients/${id}/participant-profile`, {})).status).toBe(401);
+    const audit = await pool.query(`SELECT 1 FROM audit_events WHERE event_type = 'PARTICIPANT_PROFILE_READ' AND resource_id = (SELECT id::text FROM oauth_clients WHERE client_id = $1)`, [id]);
+    expect(audit.rowCount).toBeGreaterThan(0);
+  });
+
   it('rejects unsafe registrations', async () => {
     expect((await custCall('/register', { client_name: 'x', redirect_uris: ['http://tpp.example/cb'] })).status).toBe(400);
     expect((await custCall('/register', { client_name: 'x', redirect_uris: ['https://tpp.example/cb'], token_endpoint_auth_method: 'none' })).status).toBe(400);

@@ -1,0 +1,37 @@
+/* Buffr Sandbox lockup: parent wordmark image plus the product name as live text.
+   National workbench (2026-11-10): horizontal [wordmark] Sandbox.
+   Sandbox is subordinate to the wordmark, sentence case in the DOM.
+   Outfit loads for the product-name text only. */
+
+.buffr-lockup {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.625rem;
+  text-decoration: none;
+}
+
+.buffr-lockup img {
+  display: block;
+  width: calc(var(--lockup-h) * 630 / 227);
+  height: var(--lockup-h);
+  max-width: 100%;
+}
+
+.buffr-lockup-text {
+  font-family: var(--buffr-font-heading);
+  font-weight: 600;
+  font-size: max(0.875rem, calc(var(--lockup-h) * 0.42));
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* Colour sits on the text element so a surrounding link colour rule cannot override it. */
+.buffr-lockup .buffr-lockup-text {
+  color: var(--buffr-logo-descriptor);
+}
+
+.buffr-lockup-dark .buffr-lockup-text {
+  color: var(--buffr-logo-descriptor-on-dark);
+}

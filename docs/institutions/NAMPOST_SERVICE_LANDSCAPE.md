@@ -1,7 +1,7 @@
 ---
 status: reference
 owner: Product owner
-last_reviewed: 2026-10-14
+last_reviewed: 2026-11-09
 supersedes:
 superseded_by: 
 ---
@@ -14,6 +14,7 @@ superseded_by:
 **Org seed:** `nampost-bank` (`0012_host_bank_organizations.sql`)  
 **Document type:** Buffr Sandbox **in-repo canon** for builders and supervisors.
 
+**BIAN BA pack:** [nampost/bian/](./nampost/bian/) — nine-file shape plus fee highlights from Financial Services Fees 2025/26; mail/courier stay Documented-gap here and in landscape BA 2–4.  
 **Research source (adapted, not a stub pointer):**  
 `fin-agent-kg/documents/nampost_namibia/NAMPOST_SERVICE_LANDSCAPE.md`  
 (+ short form `NAMPOST_SERVICE_LANDSCAPE_SHORT_5_PAGE.md`).
@@ -33,6 +34,10 @@ superseded_by:
 | Does it model postal-bank products honestly? | **Yes** — SmartCard-style transactional, call/savings, fixed deposit, G2P disbursement. **No** credit/loan/forex (no credit licence posture). |
 | Supervisors in sludge context | BoN (banking / NPS) + often **CRAN** (postal Chapter VII / MoU) via `application_regulators` |
 | Open banking | AIS / PISP / CoF / CoP Live on shared unbundled stack |
+
+### Visual landscape
+
+![NamPost BIAN service landscape](./figures/nampost-service-landscape.svg)
 
 ### Operating context (research — Documented)
 
@@ -173,6 +178,7 @@ Buffr Observation Deck and Buffr RegLens are **platform** supervisor tools — n
 
 ## 10. Source of truth
 
+- BIAN BA pack: [nampost/bian/](./nampost/bian/)
 - Products: `apps/synthetic-data-service/src/seed.ts` (`code: 'NAMPOST'`)
 - Ledger: `apps/bank-simulator-service`
 - Research source: `fin-agent-kg/documents/nampost_namibia/NAMPOST_SERVICE_LANDSCAPE.md`

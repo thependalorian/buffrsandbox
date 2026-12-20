@@ -1,0 +1,60 @@
+{
+  "service": "infrastructure-service",
+  "routes": {
+    "POST /towers": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "tower_code": "TWR-{uuid1}",
+        "region": "Khomas",
+        "operator_name": "Contract operator",
+        "tower_type": "MACRO",
+        "population_covered": 1000,
+        "coverage_radius_km": 10
+      },
+      "capture": {
+        "towerId": "id"
+      }
+    },
+    "POST /towers/:id/status": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{towerId}"
+      },
+      "body": {
+        "status": "LIVE",
+        "reason": "Contract run."
+      }
+    },
+    "POST /subsidies": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "tower_id": "{towerId}",
+        "operator_name": "Contract operator",
+        "amount": 50000,
+        "currency_code": "NAD"
+      }
+    },
+    "GET /coverage-gaps": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /subsidies": {
+      "status": 200
+    },
+    "GET /towers": {
+      "status": 200
+    }
+  }
+}

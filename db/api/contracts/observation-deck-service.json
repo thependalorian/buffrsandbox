@@ -1,0 +1,59 @@
+{
+  "service": "observation-deck-service",
+  "routes": {
+    "GET /applications/:id/breach-status": {
+      "status": 200,
+      "params": {
+        "id": "{appId}"
+      }
+    },
+    "GET /applications": {
+      "status": 200
+    },
+    "GET /deck/cohort-kpis": {
+      "status": 200
+    },
+    "GET /deck/leaderboard": {
+      "status": 200
+    },
+    "GET /deck/nps": {
+      "status": 200
+    },
+    "GET /deck/telemetry": {
+      "status": 200
+    },
+    "GET /deck": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /deck/market-activity": {
+      "status": 200
+    },
+    "GET /deck/operational-activity": {
+      "status": 200
+    },
+    "GET /deck/risk-assessment": {
+      "status": 200
+    }
+  },
+  "needs": [
+    "sandbox-lifecycle-service"
+  ],
+  "setup": [
+    {
+      "service": "sandbox-lifecycle-service",
+      "method": "POST",
+      "path": "/applications",
+      "status": 201,
+      "body": {
+        "title": "Contract deck application"
+      },
+      "capture": {
+        "appId": "id"
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Dead-code gate (gap G-010). Runs knip and compares every finding with the committed baseline
- * docs/quality/deadcode-baseline.json.
+ * db/audits/deadcode-baseline.json.
  *
  *   node scripts/deadcode-check.mjs            exit 1 on any finding that is not in the baseline
  *   node scripts/deadcode-check.mjs --update   rewrite the baseline to today's findings (use only
@@ -16,7 +16,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const BASELINE = join(ROOT, "docs/quality/deadcode-baseline.json");
+const BASELINE = join(ROOT, "db/audits/deadcode-baseline.json");
 const CATEGORIES = ["files", "dependencies", "devDependencies", "unlisted", "unresolved", "exports", "types", "duplicates"];
 
 function run() {

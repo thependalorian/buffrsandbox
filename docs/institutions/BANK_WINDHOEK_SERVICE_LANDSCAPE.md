@@ -1,7 +1,7 @@
 ---
 status: reference
 owner: Product owner
-last_reviewed: 2026-10-14
+last_reviewed: 2026-11-09
 supersedes:
 superseded_by: 
 ---
@@ -14,7 +14,8 @@ superseded_by:
 **Org seed:** `bank-windhoek` (`0012_host_bank_organizations.sql`)  
 **Document type:** Buffr Sandbox institution map — not Bank Windhoek internal architecture.
 
-**Evidence:** LifeCompass `consolidated_banks/Bank_Windhoek` crawls + AFS mentions (EasyWallet).  
+**BIAN BA pack (complete):** [bank-windhoek/bian/](./bank-windhoek/bian/) — products, channels, customers, operations, finance/risk, business development/management, resource management, WhatsApp Banking.  
+**Evidence:** LifeCompass `consolidated_banks/Bank_Windhoek` crawls + AFS mentions (EasyWallet); BA pack is canon in `bank-windhoek/bian/` (DEC-25).  
 **Standards:** [STANDARDS_CROSSWALK.md](./STANDARDS_CROSSWALK.md)
 
 ---
@@ -26,6 +27,10 @@ superseded_by:
 | Full bank behaviour in sandbox? | **No** — synthetic packs + OB rails. |
 | Real product names represented? | **Yes** — Ordinary Current, Selekt tiers, Vibe, EasySave, Solo, etc. |
 | BIAN domains as runtimes? | **No** — shared simulator + unbundled OB. |
+
+### Visual landscape
+
+![Bank Windhoek BIAN service landscape](./figures/bank-windhoek-service-landscape.svg)
 
 ---
 
@@ -47,14 +52,14 @@ superseded_by:
 
 | Domain ID | Service domain | Seeded product(s) | Category | ISO BA | Surface |
 |---|---|---|---|---|---|
-| BW-OE-01 | Current account | Ordinary Current; Selekt Gold; Selekt Platinum; Selekt Red; EasySave Basic | TRANSACTIONAL | acmt | AIS |
+| BW-OE-01 | Current account | Ordinary Current Account; Selekt Gold Current Account; Selekt Platinum Current Account; Selekt Red Current Account; EasySave Basic Bank Account | TRANSACTIONAL | acmt | AIS |
 | BW-OE-02 | Deposit / savings | Call Deposit | SAVINGS | camt | AIS |
-| BW-OE-03 | Term / notice | Notice Deposit; Fixed Deposit | FIXED_DEPOSIT | camt | AIS |
+| BW-OE-03 | Term / notice | Notice Deposit Account; Fixed Deposit | FIXED_DEPOSIT | camt | AIS |
 | BW-OE-04 | Card account | Credit Card | CREDIT_CARD | caaa | AIS stub |
 | BW-OE-05 | Consumer loan | Personal Loan | PERSONAL_LOAN | blti | AIS stub |
 | BW-OE-06 | Mortgage | Home Loan | HOME_LOAN | blti | AIS stub |
 | BW-OE-07 | Asset finance | Vehicle and Asset Finance | VEHICLE_FINANCE | blti | AIS stub |
-| BW-OE-08 | Foreign currency | Customer Foreign Currency Account | FOREX | fxti | AIS stub |
+| BW-OE-08 | Foreign currency | Foreign Currency Account (stored name; the bank's full name is 33 characters and `account_type` holds 32) | FOREX | fxti | AIS stub |
 | BW-OE-09 | Business current | Business Current Account | BUSINESS | acmt | AIS |
 | BW-OE-10 | Youth / student | Vibe Account; Solo Account | YOUTH_STUDENT | acmt | AIS |
 | BW-OE-11 | Payment order | On-us / EnCR / EnDo / INSTANT (NRTC alias) | — | pain | `/pis` → Namclear or IPS → NISS |
@@ -104,8 +109,13 @@ Prior art: `buffr-connect/banks/bank-windhoek` — `GET /api/ais/accounts`, acco
 
 ---
 
+## 6a. Terms documents
+
+The Visa debit card terms and the combined general terms are distilled in the Bank Windhoek BA pack, `bank-windhoek/bian/ba_products.md` (owner approval to change and re-pin the pack, 2026-11-17).
+
 ## 7. Source of truth in code
 
+- BIAN BA pack: [bank-windhoek/bian/](./bank-windhoek/bian/)
 - Products: `apps/synthetic-data-service/src/seed.ts` (`code: 'BW'`)
 - Ledger: `apps/bank-simulator-service`
 - Index: [README.md](./README.md)

@@ -9,6 +9,7 @@ import { decisionGate, getPool, PLATFORM_OPERATOR_ORG_ID, hardenService } from '
 import { createTenantMiddleware, requirePlatformAdmin } from '@buffrsandbox/auth';
 import { authorizedApplication, authorizedChild, isSupervisorFor } from './access.js';
 
+const UPSTREAM_IDENTITY = process.env.UPSTREAM_IDENTITY || 'http://127.0.0.1:3001';
 const UPSTREAM_WORKSPACES = process.env.UPSTREAM_WORKSPACES || 'http://127.0.0.1:3010';
 
 type Queryable = { query: (sql: string, params?: unknown[]) => Promise<{ rows: any[]; rowCount: number | null }> };
@@ -358,6 +359,15 @@ class AppController {
       return { error: 'regulator_not_found', code: body.regulator_code };
     }
     const regulatorId = regulator.rows[0].id;
+    // A participating authority (NamRA, DEC-21) advises through the Observation Deck: it never admits, assigns tracks or exits.
+    const advisory = await pool.query(
+      `SELECT 1 FROM organizations WHERE org_type = 'REGULATOR' AND metadata->>'regulator_code' = $1
+         AND metadata->>'participant_authority' = 'true' AND deleted_at IS NULL`,
+      [body.regulator_code],
+    );
+    if ((advisory.rowCount ?? 0) > 0) {
+      return { error: 'participant_authority_not_assignable', code: body.regulator_code };
+    }
     await pool.query(
       `INSERT INTO application_regulators (id, org_id, application_id, regulator_id, review_status)
        VALUES ($1, $2, $3, $4, 'PENDING')
@@ -489,7 +499,7 @@ class AppController {
       return { error: 'application_not_found' };
     }
     const { rows } = await pool.query(
-      `SELECT r.code AS regulator_code, r.name AS regulator_name, ar.review_status, ar.reviewed_at,
+      `SELECT ar.regulator_id, r.code AS regulator_code, r.name AS regulator_name, ar.review_status, ar.reviewed_at,
               (SELECT l.reason FROM application_regulator_review_log l
                 WHERE l.application_regulator_id = ar.id ORDER BY l.changed_at DESC LIMIT 1) AS latest_reason
        FROM application_regulators ar JOIN regulators r ON r.id = ar.regulator_id
@@ -720,6 +730,19 @@ class AppController {
       }
       if (!body.reason || !body.reason.trim()) {
         return { error: 'rejection_written_reasons_required' };
+      }
+    }
+    // G-056: SUBMITTED requires an ACTIVE innovator_profile for the applicant org (fail closed).
+    if (body.status === 'SUBMITTED') {
+      const profileOrgId = current.rows[0].applicant_org_id || current.rows[0].org_id;
+      // identity-service owns innovator_profile: read it over HTTP, fail closed when it is unreachable.
+      let active = false;
+      try {
+        const r = await serviceFetch(`${UPSTREAM_IDENTITY}/innovator-profiles/${profileOrgId}/active`);
+        active = r.ok && (await r.json()).active === true;
+      } catch { active = false; }
+      if (!active) {
+        return { error: 'innovator_profile_required' };
       }
     }
     // Stage 1 gate: a regulator with a requirements catalogue (e.g. NAMFISA) must have every

@@ -1,0 +1,17 @@
+# Build context for every image (docker compose build, context "."). Keep source and lockfiles, leave out installed and generated output.
+.git
+**/node_modules
+**/.next
+**/.next-a11y
+**/.turbo
+**/dist
+**/test-results
+**/*.tsbuildinfo
+.env
+.env.*
+!.env.example
+docs/reference/sources
+docs/about-pdf-assets
+brand/source
+brand/logo-sources
+**/.DS_Store

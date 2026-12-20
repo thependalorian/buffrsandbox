@@ -1,0 +1,58 @@
+{
+  "service": "reconciliation-service",
+  "routes": {
+    "POST /runs": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "counterparty_code": "NAMCLEAR",
+        "period_start": "2026-11-01",
+        "period_end": "2026-11-07"
+      },
+      "capture": {
+        "runId": "id"
+      }
+    },
+    "POST /breaks": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "run_id": "{runId}",
+        "break_type_code": "AMOUNT",
+        "amount": 12.5,
+        "internal_ref": "int-1",
+        "external_ref": "ext-1"
+      },
+      "capture": {
+        "breakId": "id"
+      }
+    },
+    "POST /breaks/:id/status": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{breakId}"
+      },
+      "body": {
+        "status": "RESOLVED",
+        "reason": "Contract run."
+      }
+    },
+    "GET /breaks": {
+      "status": 200
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /runs": {
+      "status": 200
+    }
+  }
+}

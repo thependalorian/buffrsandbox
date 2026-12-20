@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getPool, PLATFORM_OPERATOR_ORG_ID } from '@buffrsandbox/db';
@@ -29,12 +29,19 @@ beforeAll(async () => {
   await fx.login(applicant);
   await fx.login(operator);
   await fx.enrolAndVerify(operator);
+  // G-056: SUBMITTED requires an ACTIVE innovator_profile for the applicant org.
+  await pool.query(
+    `INSERT INTO innovator_profile (id, org_id, legal_form, status, country_code)
+     VALUES ($1, $2, 'STARTUP', 'ACTIVE', 'NA')`,
+    [randomUUID(), org],
+  );
 }, 300_000);
 
 afterAll(async () => {
   stack.stop();
   await pool.query(`UPDATE application_regulators SET deleted_at = now() WHERE application_id = ANY($1::uuid[])`, [made]);
   await pool.query(`UPDATE sandbox_applications SET deleted_at = now() WHERE id = ANY($1::uuid[])`, [made]);
+  await pool.query(`UPDATE innovator_profile SET deleted_at = now() WHERE org_id = $1 AND deleted_at IS NULL`, [org]);
   await fx.retire();
   await pool.end();
 }, 60_000);

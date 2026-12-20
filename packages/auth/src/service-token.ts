@@ -11,11 +11,13 @@ import { timingSafeEqual } from "node:crypto";
 type Env = Record<string, string | undefined>;
 type Headers = Record<string, string | string[] | undefined>;
 
+/** The `x-service-token` header for a service-to-service call, or none when no token is configured. */
 export function serviceAuthHeaders(env: Env = process.env): Record<string, string> {
   const token = env.SANDBOX_SERVICE_TOKEN;
   return token ? { "x-service-token": token } : {};
 }
 
+/** True when the request carries the configured service token. The comparison does not leak timing. */
 export function isServiceCall(headers: Headers, env: Env = process.env): boolean {
   const expected = env.SANDBOX_SERVICE_TOKEN;
   const raw = headers["x-service-token"];

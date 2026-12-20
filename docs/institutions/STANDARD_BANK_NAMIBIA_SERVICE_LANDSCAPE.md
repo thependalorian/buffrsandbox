@@ -1,7 +1,7 @@
 ---
 status: reference
 owner: Product owner
-last_reviewed: 2026-10-14
+last_reviewed: 2026-11-09
 supersedes:
 superseded_by: 
 ---
@@ -14,6 +14,7 @@ superseded_by:
 **Org seed:** `standard-bank-na` (`0012_host_bank_organizations.sql`)  
 **Document type:** Buffr Sandbox institution map — not Standard Bank Group internal architecture.
 
+**BIAN BA pack:** [standard-bank-namibia/bian/](./standard-bank-namibia/bian/) — same nine-file shape as the Bank Windhoek pack (products through WhatsApp/PayPulse digital).  
 **Evidence:** LifeCompass `consolidated_banks/Standard_Bank_Namibia` crawls + pricing PDFs.  
 **Standards:** [STANDARDS_CROSSWALK.md](./STANDARDS_CROSSWALK.md)
 
@@ -26,6 +27,10 @@ superseded_by:
 | Full bank behaviour in sandbox? | **No** — synthetic packs + OB reference rails. |
 | Real product names represented? | **Yes** — Basic Blue, Classic, Achiever, Pioneer, Digi Youth, etc. |
 | BIAN domains as runtimes? | **No** — shared simulator + unbundled AIS/PIS/CoF/CoP. |
+
+### Visual landscape
+
+![Standard Bank Namibia BIAN service landscape](./figures/standard-bank-namibia-service-landscape.svg)
 
 ---
 
@@ -47,7 +52,7 @@ superseded_by:
 
 | Domain ID | Service domain | Seeded product(s) | Category | ISO BA | Surface |
 |---|---|---|---|---|---|
-| SB-OE-01 | Current account | Basic Blue; Classic Bank Account; Achiever Bank Account | TRANSACTIONAL | acmt | AIS |
+| SB-OE-01 | Current account | Basic Blue Bank Account; Classic Bank Account; Achiever Bank Account | TRANSACTIONAL | acmt | AIS |
 | SB-OE-02 | Deposit / savings | Savings Account | SAVINGS | camt | AIS |
 | SB-OE-03 | Term deposit | Fixed Deposit | FIXED_DEPOSIT | camt | AIS |
 | SB-OE-04 | Card account | Credit Card | CREDIT_CARD | caaa | AIS stub |
@@ -109,6 +114,7 @@ balance(s), transactions. Not ported.
 
 ## 7. Source of truth in code
 
+- BIAN BA pack: [standard-bank-namibia/bian/](./standard-bank-namibia/bian/)
 - Products: `apps/synthetic-data-service/src/seed.ts` (`code: 'SB'`)
 - Ledger: `apps/bank-simulator-service`
 - Index: [README.md](./README.md)

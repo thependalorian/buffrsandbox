@@ -1,0 +1,126 @@
+{
+  "service": "qr-service",
+  "routes": {
+    "POST /payloads": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "amount": "3.00"
+      },
+      "capture": {
+        "payloadId": "id",
+        "tlv": "tlv_payload"
+      }
+    },
+    "GET /payloads/:id": {
+      "status": 200,
+      "params": {
+        "id": "{payloadId}"
+      }
+    },
+    "POST /trust-checks": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "tlv_payload": "{tlv}",
+        "merchant_ref": "m1"
+      },
+      "capture": {
+        "trustId": "id"
+      }
+    },
+    "GET /trust-checks/:id": {
+      "status": 200,
+      "params": {
+        "id": "{trustId}"
+      }
+    },
+    "POST /vault/validations": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "tlv_payload": "{tlv}"
+      }
+    },
+    "POST /verified-address-entries": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "psp_org_ref": "159991",
+        "address_alias": "keyed-{uuid1}@bankwhk",
+        "public_key_pem": "{p256_public_pem}"
+      },
+      "capture": {
+        "entryId": "id"
+      }
+    },
+    "POST /verified-address-entries/:id/revoke": {
+      "status": [
+        200,
+        201
+      ],
+      "params": {
+        "id": "{entryId}"
+      },
+      "body": {
+        "reason": "rotated"
+      }
+    },
+    "POST /transactions": {
+      "status": [
+        200,
+        201
+      ],
+      "body": {
+        "trust_check_id": "{trustId}",
+        "account_id": "{uuid2}",
+        "institution_code": "BW",
+        "amount": 3,
+        "payload_id": "{payloadId}"
+      },
+      "capture": {
+        "txId": "id"
+      }
+    },
+    "GET /transactions/:id": {
+      "status": 200,
+      "params": {
+        "id": "{txId}"
+      }
+    },
+    "GET /health": {
+      "as": "none",
+      "status": 200
+    },
+    "GET /keys/sandbox-public": {
+      "status": 200
+    },
+    "GET /transactions": {
+      "status": 200
+    },
+    "GET /verified-address-entries": {
+      "status": 200
+    }
+  },
+  "needs": [
+    "bank-simulator-service"
+  ],
+  "setup": [
+    {
+      "sql": "INSERT INTO bank_accounts (id, org_id, institution_code, customer_id, account_number_masked, currency_code, balance, status) VALUES ($1, $2, 'BW', $3, '****1234', 'NAD', 1000, 'ACTIVE')",
+      "args": [
+        "{uuid2}",
+        "{org}",
+        "{uuid3}"
+      ]
+    }
+  ]
+}
